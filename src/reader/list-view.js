@@ -367,6 +367,25 @@ export function keptPicks(picked, entries) {
 }
 
 /**
+ * Whether the line under the search field - the box that takes the search
+ * to the saved texts too - stands on the page (D315). It comes with the
+ * search rather than standing over every list: once the field has been
+ * entered on this visit, and for as long as there is anything of a search
+ * on screen - words in the field, the box ticked, the texts' results.
+ * Never taken away from under a search in progress: each of the four alone
+ * is enough to keep it.
+ *
+ * @param {{ entered: boolean, query: string, texts: boolean, results: boolean }} state
+ *   `entered` - the field took the focus on this visit to the list; `query`
+ *   as the field holds it; `texts` - the box is ticked; `results` - the
+ *   texts' results stand where the rows stand
+ * @returns {boolean}
+ */
+export function searchOptionsShown({ entered, query, texts, results }) {
+  return entered || texts || results || query.length > 0;
+}
+
+/**
  * The Search button's two states beside the field (D173): whether a press
  * would do anything, and whether the list on screen stands behind what the
  * field says. Nothing narrows the list until the button is pressed - the

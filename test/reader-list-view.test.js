@@ -14,6 +14,7 @@ import {
   noteLead,
   pickedState,
   searchButtonState,
+  searchOptionsShown,
   searchableArticle,
   startedFirst,
   uncounted,
@@ -427,6 +428,25 @@ describe("the selection (D152)", () => {
     ];
     const kept = keptPicks(new Set(["a", "deleted", "book:1"]), entries);
     assert.deepEqual([...kept].sort(), ["a", "book:1"]);
+  });
+});
+
+describe("the line with the box for the saved texts (D315)", () => {
+  const nothing = { entered: false, query: "", texts: false, results: false };
+
+  it("is not there over a list nobody is searching", () => {
+    assert.equal(searchOptionsShown(nothing), false);
+  });
+
+  it("comes once the field has been entered, and stays for as long as anything of a search is on screen", () => {
+    assert.equal(searchOptionsShown({ ...nothing, entered: true }), true);
+    assert.equal(searchOptionsShown({ ...nothing, query: "x" }), true);
+    assert.equal(searchOptionsShown({ ...nothing, texts: true }), true);
+    assert.equal(searchOptionsShown({ ...nothing, results: true }), true);
+  });
+
+  it("counts a field holding only air as holding something - the field shows it, and the cross takes it back", () => {
+    assert.equal(searchOptionsShown({ ...nothing, query: " " }), true);
   });
 });
 
