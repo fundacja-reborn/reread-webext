@@ -301,7 +301,7 @@ describe("the progress box on the reading list page (D311)", () => {
     );
   });
 
-  it("offers the box only for a backup of everything with something newer for a document already here, never ticked", async () => {
+  it("offers the box only for a backup of everything with something newer for what is already here, ticked by the script and never by the markup", async () => {
     const markup = await source("reader/reader.html");
     assert.match(
       markup,
@@ -312,15 +312,21 @@ describe("the progress box on the reading list page (D311)", () => {
     assert.equal((markup.match(/id="library-import-progress"/g) ?? []).length, 1, "two elements answer to the bar's id");
     const script = await source("reader/reader.js");
     const offering = bodyOf(script, "offerParts");
-    assert.match(offering, /parts\.manifest\?\.scope === "everything" && \(articles\.length > 0 \|\| bookProgress\.length > 0\)/, "a selection, or a file with no manifest, is offered the box");
+    assert.match(offering, /parts\.manifest\?\.scope === "everything" && \(articles\.length > 0 \|\| bookProgress\.length > 0 \|\| phrases\.length > 0\)/, "a selection, or a file with no manifest, is offered the box");
     // The offer counts only what the press could write: an article whose
     // text here is another one would otherwise bring the box back at every
     // import, for a place that cannot be taken.
-    assert.match(offering, /const \{ same \} = await placesInSameText\(plan\.articlePlaces\);\s*progress = \{ books: bookProgress, documents: plannedDocuments\(\{ \.\.\.plan, articlePlaces: same \}\) \};/, "the offer counts places it cannot take");
+    assert.match(offering, /const \{ same \} = await placesInSameText\(plan\.articlePlaces\);\s*[\s\S]*?progress = \{ books: bookProgress, documents: plannedDocuments\(\{ \.\.\.plan, articlePlaces: same \}\), learned \};/, "the offer counts places it cannot take");
+    // The phrases learned on the other device (Michał: "it is the state of
+    // my learning"), read from the store only for a file that holds one.
+    assert.match(offering, /const learned = phrases\.some\(\(row\) => row\.learnedAt !== undefined\)\s*\? learnedElsewhere\(phrases, await allPhrases\(\)\.catch\(\(\) => \[\]\)\)\s*: 0;/, "the offer does not count the phrases learned in the file");
     assert.match(offering, /const bookProgress = parts\.progress\?\.books \?\? progressOfIndex\(filed\);/, "an older backup's books say nothing of their progress");
     const rendering = bodyOf(script, "renderBackupOffer");
-    assert.match(rendering, /importReadingProgressRow\.hidden = offer\.progress === null \|\| offer\.progress\.documents === 0;/, "the box stands with nothing to take");
-    assert.match(rendering, /importReadingProgress\.checked = false;/, "the box is ticked for the reader");
+    assert.match(rendering, /importReadingProgressRow\.hidden =\s*offer\.progress === null \|\| \(offer\.progress\.documents === 0 && offer\.progress\.learned === 0\);/, "the box stands with nothing to take");
+    // Ticked for the reader (Michał's call): every rule moves one way, so
+    // an old file can take nothing back.
+    assert.match(rendering, /importReadingProgress\.checked = true;/, "the box is not ticked for the reader");
+    assert.match(rendering, /plural\(offer\.progress\.learned, "reader_backup_part_learned"\)/, "the offer does not say how many phrases the box is about");
     assert.match(rendering, /plural\(offer\.progress\.documents, "reader_backup_part_progress"\)/, "the offer does not say how many documents the box is about");
   });
 
@@ -333,9 +339,11 @@ describe("the progress box on the reading list page (D311)", () => {
     assert.ok(marks > 0 && progress > marks && settings > progress, "the progress is not taken between the highlights and the settings");
     assert.match(
       running,
-      /importReadingProgressRow\?\.hidden === false &&\s*importReadingProgress\.checked\s*\) \{\s*const report = await takeProgress\(/,
-      "the progress is taken without the box",
+      /const takesProgress =\s*offered\.progress !== null &&\s*importReadingProgress !== null &&\s*importReadingProgressRow\?\.hidden === false &&\s*importReadingProgress\.checked;/,
+      "the box as it stands at the press does not decide",
     );
+    assert.match(running, /if \(takesProgress && offered\.progress !== null\) \{\s*const report = await takeProgress\(/, "the progress is taken without the box");
+    assert.match(running, /if \(report\.learned > 0\) sentences\.push\(plural\(report\.learned, "reader_backup_learned_done"\)\);/, "the report does not say how many phrases were marked learned");
     const taking = bodyOf(script, "takeProgress");
     assert.match(taking, /const plan = progressPlan\(\{ articles, books \}, \{ articles: metas, books: shelf, positions \}\);/, "the plan is not made against the library as it stands at the press");
     // An article's place counts paragraphs: it is written only where the
@@ -348,10 +356,12 @@ describe("the progress box on the reading list page (D311)", () => {
 
   it("is promised in the user guide and in the privacy note", async () => {
     const guide = await readFile(new URL("../docs/GUIDE.md", import.meta.url), "utf8");
-    assert.match(guide, /\*\*Take the newer reading progress too\*\*/);
+    assert.match(guide, /\*\*Take the newer reading progress and learned phrases too\*\*/);
+    assert.match(guide, /A phrase marked as learned in the file is marked as learned here as well/);
+    assert.match(guide, /a phrase learned here is never brought back to the pages by a file/);
     assert.match(guide, /takes from the file the place you stopped at, when it was left later than the one here, and its read mark/);
     assert.match(guide, /A document deleted on one device is not deleted on the other/);
     const privacy = await readFile(new URL("../PRIVACY.md", import.meta.url), "utf8");
-    assert.match(privacy, /the place you stopped at and the read mark of a document already here follow the file only when you tick the box for that/);
+    assert.match(privacy, /the place you stopped at and the read mark of a document already here, and the learned mark of a phrase, follow the file only while the box for that is ticked/);
   });
 });

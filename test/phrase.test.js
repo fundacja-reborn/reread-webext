@@ -12,6 +12,7 @@ import {
   hasSentence,
   isLearned,
   learned,
+  learnedElsewhere,
   learnedOf,
   learningOf,
   resaved,
@@ -450,6 +451,52 @@ describe("the learned mark (D224)", () => {
     assert.equal(saved.recallCount, 3);
     assert.equal(saved.context, "Mine.");
     assert.deepEqual(saved.translations, ["instytucja"]);
+  });
+
+  it("is taken from a file only when the reader asks for the progress made on their other device (D311), and never taken away", () => {
+    const learningHere = bank();
+    const marked = restored(learningHere, bank({ learnedAt: 7000 }), true);
+    assert.equal(marked.learnedAt, 7000, "the file's moment is the mark's");
+    assert.notEqual(marked, learningHere, "the row is written");
+    assert.deepEqual(marked.translations, learningHere.translations, "the meanings are the row's own");
+    // The same file again finds the phrase learned, and writes nothing.
+    assert.equal(restored(marked, bank({ learnedAt: 7000 }), true), marked);
+    // Asked or not, no file brings a learned phrase back to the pages, and
+    // the device's own moment stays.
+    const learnedHere = bank({ learnedAt: 5000 });
+    assert.equal(restored(learnedHere, bank(), true), learnedHere);
+    assert.equal(restored(learnedHere, bank({ learnedAt: 9000 }), true).learnedAt, 5000);
+    // The counts rise beside the mark, as they always did.
+    const both = restored(learningHere, bank({ learnedAt: 7000, recallCount: 4 }), true);
+    assert.equal(both.learnedAt, 7000);
+    assert.equal(both.recallCount, 4);
+  });
+
+  it("counts for the offer the phrases learned in the file and still being learned here", () => {
+    const here = [bank(), { ...bank(), id: "id-river", phrase: "river", normalized: "river" }, { ...bank({ learnedAt: 5000 }), id: "id-shore", phrase: "shore", normalized: "shore" }];
+    /** @param {string} text @param {number} [learnedAt] */
+    const row = (text, learnedAt) => ({ text, langFrom: "en", langTo: "pl", ...(learnedAt === undefined ? {} : { learnedAt }) });
+    assert.equal(
+      learnedElsewhere(
+        [
+          // Learned there, learning here - by the store's own key: the pair and the normalized text.
+          row("Bank,", 7000),
+          // Named twice, marked once.
+          row("bank", 7100),
+          // Still being learned there too.
+          row("river"),
+          // Learned on both already.
+          row("shore", 7000),
+          // Not saved here: the import adds it as the file has it.
+          row("meadow", 7000),
+          // Another pair's phrase of the same spelling is another phrase.
+          { ...row("river", 7000), langFrom: "de" },
+        ],
+        here,
+      ),
+      1,
+    );
+    assert.equal(learnedElsewhere([], here), 0);
   });
 
   it("is the row's own against a file, in both directions - restored and the import's sentence never touch it", () => {

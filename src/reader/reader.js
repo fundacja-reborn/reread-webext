@@ -239,6 +239,7 @@ import { backupReminder, readExportStamp, stampOf, writeExportStamp } from "../l
 import { booksOf, fromMarksCopy, isMarksCopy, marksImportPlan, missingByKind } from "../lib/store/marks-copy.js";
 import { MARKS_FILENAME, toMarksFile } from "../lib/store/marks-file.js";
 import { fromSettingsFile, restoresSettingsUnasked } from "../lib/store/settings-file.js";
+import { learnedElsewhere } from "../lib/store/phrase.js";
 import { allPhrases, phraseTotal } from "../lib/store/vocab.js";
 import { fromVocabularyFile } from "../lib/store/vocabulary-file.js";
 import { completeLibraryCopy, restoreLibrary } from "../lib/store/library-copy.js";
@@ -1168,7 +1169,7 @@ let pendingImport = null;
  *   highlights: import("../lib/store/marks-copy.js").CopyDoc[],
  *   settings: import("../lib/config.js").ConfigPatch | null,
  *   settingsTicked: boolean,
- *   progress: { books: import("../lib/store/progress-file.js").BookProgress[], documents: number } | null,
+ *   progress: { books: import("../lib/store/progress-file.js").BookProgress[], documents: number, learned: number } | null,
  *   books: {
  *     rows: import("../lib/store/books-file.js").FileBook[],
  *     plan: { toAdd: import("../lib/store/books-file.js").FileBook[], skipped: number },
@@ -8202,9 +8203,9 @@ async function offerParts(name, parts) {
   // be taken would be offered again at every import. The press makes the
   // plan again.
   const bookProgress = parts.progress?.books ?? progressOfIndex(filed);
-  /** @type {{ books: typeof bookProgress, documents: number } | null} */
+  /** @type {{ books: typeof bookProgress, documents: number, learned: number } | null} */
   let progress = null;
-  if (parts.manifest?.scope === "everything" && (articles.length > 0 || bookProgress.length > 0)) {
+  if (parts.manifest?.scope === "everything" && (articles.length > 0 || bookProgress.length > 0 || phrases.length > 0)) {
     const plan = progressPlan(
       { articles, books: bookProgress },
       {
@@ -8214,7 +8215,13 @@ async function offerParts(name, parts) {
       },
     );
     const { same } = await placesInSameText(plan.articlePlaces);
-    progress = { books: bookProgress, documents: plannedDocuments({ ...plan, articlePlaces: same }) };
+    // The phrases learned there and still being learned here - the reader's
+    // progress as much as a place in a book is. The vocabulary is read only
+    // for a file that holds a learned phrase at all.
+    const learned = phrases.some((row) => row.learnedAt !== undefined)
+      ? learnedElsewhere(phrases, await allPhrases().catch(() => []))
+      : 0;
+    progress = { books: bookProgress, documents: plannedDocuments({ ...plan, articlePlaces: same }), learned };
   }
   pendingImport = null;
   pendingBackup = {
@@ -8303,6 +8310,9 @@ function renderBackupOffer() {
     if (offer.progress !== null && offer.progress.documents > 0) {
       lines.push(plural(offer.progress.documents, "reader_backup_part_progress"));
     }
+    if (offer.progress !== null && offer.progress.learned > 0) {
+      lines.push(plural(offer.progress.learned, "reader_backup_part_learned"));
+    }
     if (offer.invalid > 0) lines.push(plural(offer.invalid, "reader_import_unreadable"));
     importParts.replaceChildren(
       ...lines.map((line) => {
@@ -8333,12 +8343,17 @@ function renderBackupOffer() {
   if (importSettingsRow !== null) importSettingsRow.hidden = offer.settings === null;
   if (importSettings !== null) importSettings.checked = offer.settingsTicked;
   // The progress box (D311): there only when the file has something newer
-  // for a document already here, and never ticked for the reader - taking
-  // it changes what stands here, which an import otherwise never does.
+  // for what is already here - a later place or a read mark in a document,
+  // a phrase learned there and still being learned here. Ticked for the
+  // reader (Michał's call): the file is a backup of everything, which only
+  // ever comes from a device of their own, and each of its rules moves one
+  // way - a later place, a read mark, a learned mark - so an old file can
+  // take nothing back. One press leaves the import as it always was.
   if (importReadingProgressRow !== null) {
-    importReadingProgressRow.hidden = offer.progress === null || offer.progress.documents === 0;
+    importReadingProgressRow.hidden =
+      offer.progress === null || (offer.progress.documents === 0 && offer.progress.learned === 0);
   }
-  if (importReadingProgress !== null) importReadingProgress.checked = false;
+  if (importReadingProgress !== null) importReadingProgress.checked = true;
 }
 
 /**
@@ -8376,6 +8391,13 @@ async function runBackup() {
     const meter = progressMeter(units.total, paintImportProgress);
     /** @type {string[]} */
     const sentences = [];
+    // Whether the progress made on the other device is taken (D311): the box
+    // as it stands at the press, and only while it is on the page.
+    const takesProgress =
+      offered.progress !== null &&
+      importReadingProgress !== null &&
+      importReadingProgressRow?.hidden === false &&
+      importReadingProgress.checked;
     if (offered.articles.length > 0) {
       // No stage for a file whose articles are all here already: "0 of 0"
       // says nothing, and the first line stands until the next part.
@@ -8406,7 +8428,13 @@ async function runBackup() {
       meter.stage(() => t("reader_import_progress_phrases", [offered.phrases.length.toLocaleString()]), units.phrases);
       await nextPaint();
       const answer = asResult(
-        await webext().runtime.sendMessage({ kind: Message.RESTORE_VOCABULARY, rows: offered.phrases }),
+        await webext().runtime.sendMessage({
+          kind: Message.RESTORE_VOCABULARY,
+          rows: offered.phrases,
+          // The learned marks go with the box (D311): the background writes
+          // the vocabulary, so it is told what the reader chose.
+          ...(takesProgress ? { learned: true } : {}),
+        }),
       );
       if (answer.ok) {
         const report = /** @type {import("../lib/protocol.js").RestoreReport} */ (answer.value);
@@ -8414,6 +8442,7 @@ async function runBackup() {
         if (report.skipped > 0) sentences.push(plural(report.skipped, "vocab_import_skipped"));
         if (report.sentenced > 0) sentences.push(plural(report.sentenced, "vocab_import_sentenced"));
         if (report.counted > 0) sentences.push(plural(report.counted, "reader_backup_phrases_counted"));
+        if (report.learned > 0) sentences.push(plural(report.learned, "reader_backup_learned_done"));
       } else {
         sentences.push(describeError(answer.code));
       }
@@ -8444,14 +8473,11 @@ async function runBackup() {
     // The reading progress (D311), when its box is ticked: after every part
     // that adds, so a document this import brought is already here with the
     // file's own place and is left as it came.
-    if (
-      offered.progress !== null &&
-      importReadingProgress !== null &&
-      importReadingProgressRow?.hidden === false &&
-      importReadingProgress.checked
-    ) {
+    if (takesProgress && offered.progress !== null) {
       const report = await takeProgress(offered.articles, offered.progress.books);
-      sentences.push(plural(report.documents, "reader_backup_progress_done"));
+      // Said only when something moved: the box may stand for the phrases
+      // alone, and "0 documents" would read as a failure.
+      if (report.documents > 0) sentences.push(plural(report.documents, "reader_backup_progress_done"));
       if (report.kept > 0) sentences.push(plural(report.kept, "reader_backup_progress_kept"));
     }
     if (offered.settings !== null && importSettings !== null && importSettings.checked) {

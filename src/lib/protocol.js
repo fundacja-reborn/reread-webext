@@ -315,8 +315,10 @@ export const ErrorCode = Object.freeze({
  *   lastReadAt?: number,
  *   learnedAt?: number,
  * }} RestoreRow one phrase as the backup of everything carries it (D213) - its pair in the row, so one file holds every pair; `learnedAt` since D224, for a phrase the reader had marked learned
- * @typedef {{ kind: typeof Message.RESTORE_VOCABULARY, rows: RestoreRow[] }} RestoreVocabularyRequest
- * @typedef {{ added: number, skipped: number, sentenced: number, counted: number, invalid: number }} RestoreReport
+ * @typedef {{ kind: typeof Message.RESTORE_VOCABULARY, rows: RestoreRow[], learned?: true }} RestoreVocabularyRequest
+ *   `learned` (D311): the reader ticked the import's box for the progress made on another
+ *   device, so a saved phrase the file holds as learned is marked learned here too
+ * @typedef {{ added: number, skipped: number, sentenced: number, counted: number, learned: number, invalid: number }} RestoreReport
  * @typedef {{ kind: typeof Message.COUNT_PHRASES, recalled: string[], read: Array<[string, number]>, sentences: Array<[string, string]> }} CountPhrasesRequest
  * @typedef {{ kind: typeof Message.READ_PAGE }} ReadPageRequest
  * @typedef {TranslateRequest
@@ -713,7 +715,11 @@ export function asRequest(message) {
       if (one === null) return null;
       clean.push(one);
     }
-    return { kind: Message.RESTORE_VOCABULARY, rows: clean };
+    // The box for the other device's progress (D311) is an extra: only a
+    // plain true asks for it, and anything else is the import as it was.
+    return /** @type {Record<string, unknown>} */ (message)["learned"] === true
+      ? { kind: Message.RESTORE_VOCABULARY, rows: clean, learned: true }
+      : { kind: Message.RESTORE_VOCABULARY, rows: clean };
   }
 
   if (kind === Message.COUNT_PHRASES) {

@@ -183,17 +183,20 @@ export async function putMissingPhrases(phrases) {
  * transaction, each lookup paired with its write, the import's own reason.
  *
  * @param {Phrase[]} phrases every pair at once - the row carries its own
- * @returns {Promise<{ added: number, skipped: number, sentenced: number, counted: number }>}
+ * @param {boolean} [takeLearned] whether a saved phrase the file holds as learned is marked
+ *   learned here (D311, `restored`); not by default
+ * @returns {Promise<{ added: number, skipped: number, sentenced: number, counted: number, learned: number }>}
  *   `sentenced` and `counted` count the saved rows that took a sentence,
- *   and those whose counts rose
+ *   and those whose counts rose; `learned` those marked learned by the file
  */
-export async function restorePhrases(phrases) {
+export async function restorePhrases(phrases, takeLearned = false) {
   return await withPhrases("readwrite", async (store) => {
     const index = store.index(BY_KEY);
     let added = 0;
     let skipped = 0;
     let sentenced = 0;
     let risen = 0;
+    let learned = 0;
     for (const phrase of phrases) {
       const existing = /** @type {Phrase | undefined} */ (await promisify(index.get(indexKey(phrase))));
       if (existing === undefined) {
@@ -202,15 +205,16 @@ export async function restorePhrases(phrases) {
         continue;
       }
       skipped += 1;
-      const merged = restored(existing, phrase);
+      const merged = restored(existing, phrase, takeLearned);
       if (merged === existing) continue;
       await promisify(store.put(merged));
+      if (isLearned(merged) && !isLearned(existing)) learned += 1;
       if (hasSentence(merged) !== hasSentence(existing)) sentenced += 1;
       const before = countsOf(existing);
       const after = countsOf(merged);
       if (after.recalls > before.recalls || after.reads > before.reads) risen += 1;
     }
-    return { added, skipped, sentenced, counted: risen };
+    return { added, skipped, sentenced, counted: risen, learned };
   });
 }
 

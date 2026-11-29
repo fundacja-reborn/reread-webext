@@ -70,7 +70,7 @@ anywhere. The backup's file name carries the date it was written on and, if you 
 in the settings, your name for the device; that name is kept in the settings on this device,
 is used for nothing else, and is the one setting a backup does not carry. Importing a backup writes only what is missing here and changes nothing already
 saved, with two exceptions that are yours to choose: the settings in it replace yours only when
-you tick the box, and the place you stopped at and the read mark of a document already here follow the file only when you tick the box for that.
+you tick the box, and the place you stopped at and the read mark of a document already here, and the learned mark of a phrase, follow the file only while the box for that is ticked (it is offered ticked for a backup of everything, and one press unticks it).
 
 ## What leaves your device
 

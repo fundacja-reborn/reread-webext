@@ -783,11 +783,11 @@
     "message": "Ajustes restaurados."
   },
   "reader_backup_progress_take": {
-    "message": "Tomar también el progreso de lectura más reciente",
-    "description": "The checkbox under a backup's offer, below reader_backup_settings_restore (D311): whether the place the reader stopped at and the read mark of documents already here follow the file where the file's are newer. Never ticked by default."
+    "message": "Tomar también el progreso de lectura más reciente y las frases aprendidas",
+    "description": "The checkbox under a backup's offer, below reader_backup_settings_restore (D311): whether the place the reader stopped at and the read mark of documents already here follow the file where the file's are newer, and phrases learned in the file are marked learned here. Ticked by default."
   },
   "reader_transfer_progress": {
-    "message": "Con «Tomar también el progreso de lectura más reciente» marcado, un documento que está en los dos dispositivos toma del archivo el lugar donde dejaste de leer, si se dejó más tarde que el de aquí, y su marca de leído. La casilla se muestra cuando una copia de todo tiene ese progreso para un documento que ya está aquí.",
+    "message": "Con «Tomar también el progreso de lectura más reciente y las frases aprendidas» marcado, un documento que está en los dos dispositivos toma del archivo el lugar donde dejaste de leer, si se dejó más tarde que el de aquí, y su marca de leído, y una frase marcada como aprendida en el archivo se marca como aprendida también aquí. La casilla se muestra, ya marcada, cuando una copia de todo tiene ese progreso para lo que ya está aquí; desmárcala para que todo quede aquí como está.",
     "description": "Third paragraph of the .zip entry in the File format notes: the progress box, named by its own label (reader_backup_progress_take)."
   },
   "reader_backup_part_progress_one": {
@@ -797,6 +797,24 @@
   },
   "reader_backup_part_progress_other": {
     "message": "Progreso de lectura más reciente para $COUNT$ documentos que ya están aquí",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_learned_one": {
+    "message": "$COUNT$ frase aprendida en el archivo y aquí todavía no",
+    "description": "One line of the backup offer's list of parts (D311): how many saved phrases the file holds as learned while this device is still learning them. Shown with the box reader_backup_progress_take.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_learned_other": {
+    "message": "$COUNT$ frases aprendidas en el archivo y aquí todavía no",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_learned_done_one": {
+    "message": "$COUNT$ frase marcada como aprendida.",
+    "description": "The import report's sentence for the phrases marked learned because the backup holds them as learned (D311).",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_learned_done_other": {
+    "message": "$COUNT$ frases marcadas como aprendidas.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_progress_done_one": {
