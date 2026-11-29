@@ -26,17 +26,25 @@ describe("the backup's scope on the reading list page", () => {
     const scope = page.indexOf('data-i18n="reader_backup_scope"');
     const books = page.indexOf('data-i18n="reader_backup_books_note"');
     const accepts = page.indexOf('data-i18n="reader_transfer_accepts"');
-    const pick = page.indexOf('data-i18n="reader_transfer_pick"');
     const fold = page.indexOf('data-i18n="reader_format_title"');
     assert.ok(scope !== -1 && books !== -1, "a point of the backup's scope is missing");
-    assert.ok(scope < books && books < accepts && accepts < pick, "the points do not stand in the brief's order: the backup, the books, Import, Select");
-    assert.ok(pick < fold, "the points stand inside or after the fold");
-    // One list, no heading, the four points as its items (the second polish).
+    assert.ok(scope < books && books < fold, "the two points do not stand before the fold, the backup first");
+    // One list, no heading, the two points as its items: what a press on
+    // Export writes, and the one thing it leaves out. Two more stood here
+    // until D313 - what Import takes, which opens the fold now, and the way
+    // to a partial export, which the selection's own bar leads to.
     assert.match(
       page,
-      /<ul class="hint transfer-notes">\s*<li data-i18n="reader_backup_scope">[\s\S]*?<li data-i18n="reader_backup_books_note">[\s\S]*?<li data-i18n="reader_transfer_accepts">[\s\S]*?<li data-i18n="reader_transfer_pick">[\s\S]*?<\/ul>\s*<details class="fold-line">/,
-      "the four points are not one list right over the fold",
+      /<ul class="hint transfer-notes">\s*<li data-i18n="reader_backup_scope">[\s\S]*?<\/li>\s*<li data-i18n="reader_backup_books_note">[\s\S]*?<\/li>\s*<\/ul>\s*<details class="fold-line">/,
+      "the two points are not one list right over the fold",
     );
+    assert.ok(accepts > fold, "what Import takes is not said inside the fold");
+    assert.match(
+      page.slice(fold, page.indexOf("</details>", fold)),
+      /<\/summary>[\s\S]*?<p class="hint" data-i18n="reader_transfer_accepts">[\s\S]*?<\/p>\s*<ul class="hint transfer-notes">/,
+      "the fold does not open with the files Import takes, ahead of its glossary",
+    );
+    assert.doesNotMatch(page, /reader_transfer_pick/, "the point about the selection survives under the buttons");
     // The fold keeps only what the paragraphs do not say.
     assert.doesNotMatch(page, /reader_transfer_books/, "the fold still repeats that books are not in the backup");
     // The fold is a glossary: each entry opens with its extension in bold,
@@ -89,7 +97,9 @@ describe("the books' rows inside the selection", () => {
       const catalogue = JSON.parse(await readFile(new URL(`_locales/${locale}/messages.json`, ROOT), "utf8"));
       assert.equal(catalogue["reader_pick_book_title"], undefined, `${locale} still carries the tooltip's key`);
       assert.equal(catalogue["reader_pick_books_note"], undefined, `${locale} still carries the line's key`);
-      assert.match(catalogue["reader_transfer_pick"].message, /\.|book|książk|Bücher|livre|libro|книг/i, `${locale}: the fourth point does not name books`);
+      // The point that sent a reader up to Select for a partial export is
+      // gone (D313): the selection's bar has its own way down to the export.
+      assert.equal(catalogue["reader_transfer_pick"], undefined, `${locale} still carries the fourth point`);
     }
   });
 });

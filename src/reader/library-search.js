@@ -30,6 +30,7 @@
 import { prosePieces } from "../content/scan.js";
 import { plural, t } from "../lib/i18n.js";
 import { buildArticle } from "../lib/reader/article.js";
+import { shownHost } from "../lib/reader/source.js";
 import {
   DOC_HIT_LIMIT,
   LIBRARY_BATCH,
@@ -43,7 +44,7 @@ import { allDocNotes } from "../lib/store/marks.js";
 import { Segment, listedRows } from "../lib/store/saved-article.js";
 import { collectHits, storedBlockText } from "./doc-search.js";
 import { rowNote } from "./row-note.js";
-import { articleEntry, bookEntry, searchableArticle } from "./list-view.js";
+import { DETAIL_JOIN, articleEntry, bookEntry, searchableArticle } from "./list-view.js";
 
 /** @typedef {import("./doc-search.js").DocHit} DocHit */
 
@@ -214,8 +215,8 @@ function detailOf(entry) {
   const parts =
     entry.kind === "book"
       ? [entry.hostname, t("reader_book_label"), tab]
-      : [entry.hostname, tab];
-  return parts.filter((part) => part.length > 0).join(" - ");
+      : [shownHost(entry.hostname), tab];
+  return parts.filter((part) => part.length > 0).join(DETAIL_JOIN);
 }
 
 /**

@@ -1,0 +1,312 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { describe, it } from "node:test";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { bodyOf } from "./openings.js";
+
+// The reading list's top and its selection after the review of 2026-11-29
+// (D313): one line fewer over the rows, a row that is its title and nothing
+// to press beside it, a bar that says what can be done with what is ticked,
+// and a step back that finds the list where it was left. What can be drawn
+// wrong is checked in a browser; these are the wirings that would come
+// apart quietly.
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+/** @param {string} path */
+const file = (path) => readFileSync(join(ROOT, path), "utf8");
+
+const page = file("src/reader/reader.html").replace(/<!--[\s\S]*?-->/g, "");
+const script = file("src/reader/reader.js");
+const styles = file("src/reader/reader.css");
+const bare = styles.replace(/\/\*[\s\S]*?\*\//g, "");
+
+/**
+ * The declarations of the first rule whose selector list holds `selector`.
+ *
+ * @param {string} selector
+ * @returns {string}
+ */
+function ruleOf(selector) {
+  for (const match of bare.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const members = String(match[1])
+      .split(",")
+      .map((member) => member.trim());
+    if (members.includes(selector)) return String(match[2]);
+  }
+  assert.fail(`no rule for ${selector}`);
+}
+
+/**
+ * Where each of the given marks stands in the page, in the order given -
+ * every one present, each after the one before it.
+ *
+ * @param {string[]} marks
+ * @param {string} what
+ */
+function inOrder(marks, what) {
+  let last = -1;
+  for (const mark of marks) {
+    const at = page.indexOf(mark);
+    assert.ok(at !== -1, `${what}: ${mark} is missing`);
+    assert.ok(at > last, `${what}: ${mark} stands out of order`);
+    last = at;
+  }
+}
+
+describe("the lines over the reading list's rows", () => {
+  it("are the tabs, the search field, its box and the list's own line - the fold stands under the list", () => {
+    inOrder(
+      [
+        'id="library-segments"',
+        'id="library-how-top"',
+        'class="filter-line"',
+        'class="search-line"',
+        'id="library-tools"',
+        'id="library-pick-line"',
+        'id="library-rows"',
+        'id="library-pager"',
+        'id="library-how-end"',
+        'id="library-how"',
+        'id="transfer"',
+      ],
+      "the list's page",
+    );
+    assert.doesNotMatch(page, /class="fold-row"/, "the fold's old line survives over the list");
+    // The fold is written under the list, and the box over it starts empty.
+    assert.match(page, /<div id="library-how-top"><\/div>/);
+    assert.match(page, /<div id="library-how-end">\s*<details class="fold-line" id="library-how">/);
+  });
+
+  it("move the fold over an empty list, unfolded, and back under a list with a row", () => {
+    const place = bodyOf(script, "placeHow");
+    assert.match(place, /const home = empty \? libraryHowTop : libraryHowEnd;/);
+    assert.match(place, /if \(home === null \|\| libraryHow\.parentElement === home\) return;/, "the fold is moved on every refresh");
+    assert.match(place, /home\.append\(libraryHow\);\s*[\s\S]*?libraryHow\.open = empty;/);
+    assert.match(bodyOf(script, "refreshLibrary"), /placeHow\(entries\.length === 0\);/);
+    assert.match(ruleOf("#library-how-top:empty"), /display: none/);
+  });
+
+  it("keep the anchor to the transfer section on the list's line, giving its place to the filter's count", () => {
+    const tools = page.slice(page.indexOf('id="library-tools"'), page.indexOf('id="library-pick-line"'));
+    const count = tools.indexOf('id="library-count"');
+    const link = tools.indexOf('id="library-transfer-link"');
+    const pick = tools.indexOf('id="library-pick"');
+    assert.ok(count !== -1 && count < link && link < pick, "the line is not count, anchor, Select");
+    assert.match(tools, /<p class="hint" id="library-count" role="status" hidden><\/p>/, "the count is not said as it changes");
+    assert.match(tools, /<a href="#transfer" class="quiet-link" id="library-transfer-link" data-i18n="reader_transfer_link">/);
+    const refresh = bodyOf(script, "refreshLibrary");
+    assert.match(refresh, /if \(libraryTransferLink !== null\) libraryTransferLink\.hidden = filtering;/);
+    assert.match(
+      refresh,
+      /plural\(view\.inSegment, "reader_filter_status", \[view\.matching\.toLocaleString\(\), libraryQuery\.trim\(\)\]\)/,
+      "the count is not said in the saved phrases page's words",
+    );
+    assert.match(ruleOf("#library-transfer-link"), /margin-inline-start: 0/);
+  });
+
+  it("offer the saved texts where the titles answered nothing", () => {
+    const refresh = bodyOf(script, "refreshLibrary");
+    assert.match(
+      refresh,
+      /if \(librarySearchToggle !== null && !librarySearchToggle\.checked && isSearchableQuery\(libraryQuery\)\) \{/,
+      "the offer stands over a ticked box, or over words too short to scan for",
+    );
+    assert.match(refresh, /librarySearchToggle\.checked = true;\s*librarySearchToggle\.dispatchEvent\(new Event\("change"\)\);/);
+  });
+});
+
+describe("a row of the reading list", () => {
+  it("is its title and its line of detail, with no Delete beside them", () => {
+    const row = bodyOf(script, "libraryRow");
+    assert.doesNotMatch(row, /library-delete|action_delete|reader_delete_aria/);
+    assert.match(row, /text\.append\(open, detailLine\(entry\), \.\.\.noteLine\(entry\)\);\s*item\.append\(text\);/);
+    for (const [where, text] of [
+      ["the script", script],
+      ["the stylesheet", bare],
+      ["the page", page],
+    ]) {
+      assert.ok(!String(text).includes("library-delete"), `${where} still knows the row's Delete`);
+    }
+    assert.ok(!script.includes("function removeRow("), "the row's deletion survives its button");
+    assert.match(ruleOf(".library-row"), /grid-template-columns: minmax\(0, 1fr\);/, "the row keeps a second column");
+  });
+
+  it("closes its line with the place in the reading, in the text's ink", () => {
+    const from = script.indexOf("function detailLine(entry) {");
+    const line = script.slice(from, script.indexOf("\n}\n", from));
+    assert.match(line, /detail\.textContent = said\.join\(DETAIL_JOIN\);/);
+    assert.match(
+      line,
+      /progress\.className = "library-item-progress";\s*progress\.textContent = percent;\s*detail\.append\(said\.length > 0 \? DETAIL_JOIN : "", progress\);/,
+    );
+    assert.match(ruleOf(".library-item-progress"), /color: var\(--page-fg\)/);
+  });
+
+  it("is joined by the one mark, like a search result's line and a quote's", () => {
+    assert.match(file("src/reader/library-search.js"), /return parts\.filter\(\(part\) => part\.length > 0\)\.join\(DETAIL_JOIN\);/);
+    assert.match(bodyOf(script, "markRowElement"), /\.join\(DETAIL_JOIN\);/);
+    assert.ok(!file("src/reader/library-search.js").includes('.join(" - ")'));
+  });
+
+  it("names an article's site without its www., and leaves a book's author as written", () => {
+    const from = script.indexOf("function detailLine(entry) {");
+    const line = script.slice(from, script.indexOf("\n}\n", from));
+    assert.match(line, /\? \[entry\.hostname, t\("reader_book_label"\), length, pictures\]\s*: \[\s*shownHost\(entry\.hostname\),/);
+    assert.match(file("src/reader/library-search.js"), /: \[shownHost\(entry\.hostname\), tab\];/);
+  });
+});
+
+describe("the selection's bar", () => {
+  it("holds Select all, the two acts over what is ticked and the cross, with the count for a screen reader", () => {
+    const bar = page.slice(page.indexOf('id="library-pick-line"'), page.indexOf('id="library-empty"'));
+    const marks = [
+      'id="library-pick-all"',
+      'id="library-pick-all-label"',
+      'id="library-pick-count"',
+      'id="library-pick-export"',
+      'id="library-pick-delete"',
+      'id="library-pick-close"',
+    ];
+    let last = -1;
+    for (const mark of marks) {
+      const at = bar.indexOf(mark);
+      assert.ok(at > last, `${mark} is missing from the bar or out of order`);
+      last = at;
+    }
+    assert.match(bar, /<span class="visually-hidden" id="library-pick-count" role="status"><\/span>/);
+    // Greyed with nothing ticked, never taken away: both are written disabled
+    // and no rule hides them.
+    assert.match(bar, /<button type="button" id="library-pick-export" class="quiet-link pick-act" disabled><\/button>/);
+    assert.match(bar, /<button type="button" id="library-pick-delete" class="pick-delete pick-act" disabled><\/button>/);
+  });
+
+  it("stands in the list's line's own box, so the rows do not move on the way in or out", () => {
+    const render = bodyOf(script, "renderPickLine");
+    assert.match(render, /if \(libraryTools !== null\) libraryTools\.hidden = picking;/, "the line stays under the bar");
+    assert.match(render, /if \(libraryPickLine !== null\) libraryPickLine\.hidden = !picking;/);
+    const tools = ruleOf(".list-tools");
+    const pickBar = ruleOf(".pick-bar");
+    assert.equal(/margin: ([^;]+);/.exec(tools)?.[1], /margin: ([^;]+);/.exec(pickBar)?.[1], "the two boxes start at different heights");
+    // The bar is its 44px controls inside a one-pixel frame; the line's
+    // floor is the same sum.
+    assert.match(pickBar, /border: 1px solid/);
+    assert.match(tools, /min-height: 46px/);
+    assert.match(ruleOf(".pick-delete"), /min-height: 44px/);
+    assert.match(ruleOf(".pick-close"), /min-height: 44px/);
+    // The deep search's results take the whole line away, and bring it back.
+    const visible = bodyOf(script, "applyLibrarySearchVisibility");
+    assert.match(visible, /const plain = \[librarySegments, libraryTools, libraryEmpty, libraryRows, libraryPager, libraryPickLine\];/);
+    assert.match(visible, /if \(libraryTools !== null\) libraryTools\.hidden = picking;/);
+  });
+
+  it("says how many Select all covers, and counts what is ticked on both acts", () => {
+    const render = bodyOf(script, "renderPickLine");
+    assert.match(render, /t\("reader_pick_all_count", libraryShown\.selectable\.length\.toLocaleString\(\)\)/);
+    assert.match(render, /libraryPickExport\.textContent = t\("reader_pick_export", picked\.size\.toLocaleString\(\)\);/);
+    assert.match(render, /libraryPickExport\.disabled = picked\.size === 0;/);
+    assert.match(render, /libraryPickDelete\.textContent = t\("reader_pick_delete", picked\.size\.toLocaleString\(\)\);/);
+    assert.match(render, /libraryPickDelete\.disabled = picked\.size === 0 \|\| pickDeleting;/);
+    // A list of books alone can be selected from as well.
+    assert.match(render, /libraryPickToggle\.disabled = libraryShown\.metas\.length \+ libraryShown\.bookRows\.length === 0;/);
+  });
+
+  it("leads down to the export by scrolling, never by a fragment of its own", () => {
+    assert.match(
+      script,
+      /libraryPickExport\?\.addEventListener\("click", \(\) => \{\s*document\.getElementById\("transfer"\)\?\.scrollIntoView\(\{ behavior: "instant", block: "start" \}\);\s*exportButton\?\.focus\(\{ preventScroll: true \}\);\s*\}\);/,
+    );
+  });
+
+  it("deletes what is ticked on the second press: asked in the page's own word, answered for every kind", () => {
+    assert.match(
+      script,
+      /libraryPickDelete\?\.addEventListener\("click", \(\) => \{\s*if \(libraryPickDelete === null \|\| picked\.size === 0\) return;\s*if \(libraryPickDelete\.hasAttribute\("data-armed"\)\) void deletePicked\(\);\s*else armPickDelete\(\);\s*\}\);/,
+    );
+    const arm = bodyOf(script, "armPickDelete");
+    assert.match(arm, /libraryPickDelete\.style\.minWidth = `\$\{libraryPickDelete\.offsetWidth\}px`;/, "the question may land beside the first press");
+    assert.match(arm, /libraryPickDelete\.textContent = t\("reader_delete_confirm"\);/);
+    assert.match(arm, /plural\(picked\.size, "reader_pick_delete_confirm_aria"\)/);
+
+    const gone = bodyOf(script, "deletePicked");
+    assert.match(gone, /if \(books\.has\(url\)\) await deleteBook\(url\);\s*else \{\s*await deleteArticle\(url\);[\s\S]*?setKeepDeclined\(url, true\);\s*\}/);
+    assert.match(gone, /picked\.delete\(url\);/, "a deleted document stays ticked");
+    assert.match(gone, /catch \{\s*showNotice\(t\("reader_list_write_failed"\)\);\s*\}/);
+    assert.match(gone, /plural\(gone, "reader_pick_deleted"\)/);
+
+    // Standing down: the counted word again, in the width it had.
+    const down = bodyOf(script, "disarmDelete");
+    assert.match(
+      down,
+      /if \(armed === libraryPickDelete\) \{\s*armed\.style\.removeProperty\("min-width"\);\s*armed\.removeAttribute\("aria-label"\);\s*armed\.textContent = t\("reader_pick_delete", picked\.size\.toLocaleString\(\)\);\s*return;\s*\}/,
+    );
+    // The asking button wears the armed dress of every Delete on the page.
+    assert.match(bare, /button\[data-armed\],\s*\.pick-delete\[data-armed\],/);
+  });
+
+  it("closes on Escape - after a panel, a dialog and an asking Delete have had the key", () => {
+    const pick = script.indexOf('if (event.key !== "Escape" || !picking) return;');
+    const panel = script.indexOf('if (event.key !== "Escape" || !anyPanelOpen()) return;');
+    const disarm = script.indexOf('if (event.key === "Escape") disarmDelete();');
+    assert.ok(pick !== -1 && panel !== -1 && disarm !== -1);
+    // Listeners run in the order they were added: this one must still see
+    // the panel open and the Delete armed, so it is written before both.
+    assert.ok(pick < panel && pick < disarm, "the selection's Escape is added after the listeners it yields to");
+    const listener = script.slice(pick, script.indexOf("});", pick));
+    assert.match(listener, /if \(library === null \|\| library\.hidden\) return;/);
+    assert.match(listener, /if \(anyPanelOpen\(\) \|\| armedDelete\(\) !== null \|\| document\.querySelector\("dialog\[open\]"\) !== null\) return;\s*closePick\(\);/);
+    assert.match(script, /libraryPickClose\?\.addEventListener\("click", \(\) => closePick\(\)\);/);
+  });
+});
+
+describe("the list's place", () => {
+  it("is kept on every way out of the list that a step back retraces", () => {
+    assert.match(bodyOf(script, "keepListPlace"), /if \(library !== null && !library\.hidden\) listPlace = scrollY;/);
+    // A row's press, a search result's two presses, and the highlights.
+    const kept = script.match(/keepListPlace\(\);\s*history\.pushState\(docState\(/g) ?? [];
+    assert.equal(kept.length, 3, "a way from the list to a document does not keep the list's place");
+    // Matched in the script itself: the function's default parameter is a
+    // brace `bodyOf` would take for its body.
+    assert.match(script, /async function showMarks\(scope, \{ fresh = false \} = \{\}\) \{\s*keepListPlace\(\);\s*leaveDocView\(\);/);
+  });
+
+  it("is returned to by the step back alone, set before the first paint and again after the refresh", () => {
+    const show = bodyOf(script, "showLibrary");
+    assert.match(show, /const place = visit\?\.keepPlace === true \? listPlace : 0;\s*listPlace = 0;/, "a place is kept for a second return");
+    assert.match(show, /scrollTo\(0, place\);\s*await refreshLibrary\(\);\s*void refreshBackupLine\(\);\s*if \(place > 0\) scrollTo\(0, place\);/);
+    const kept = script.match(/showLibrary\(\{ keepPlace: true \}\)/g) ?? [];
+    assert.equal(kept.length, 1, "more than the step back keeps the place");
+    // The doors named for the list still open it from its top.
+    assert.match(script, /unwindToList = false;\s*hideNotice\(\);\s*void showLibrary\(\);/);
+  });
+});
+
+describe("the words the new furniture speaks", () => {
+  it("are in all six catalogues, with every plural form the language counts in", () => {
+    /** @type {Record<string, string[]>} */
+    const forms = {
+      en: ["one", "other"],
+      pl: ["one", "few", "many", "other"],
+      de: ["one", "other"],
+      fr: ["one", "many", "other"],
+      es: ["one", "many", "other"],
+      uk: ["one", "few", "many", "other"],
+    };
+    for (const [code, categories] of Object.entries(forms)) {
+      const catalogue = JSON.parse(file(`src/_locales/${code}/messages.json`));
+      for (const key of ["reader_pick_all_count", "reader_pick_export", "reader_pick_delete"]) {
+        assert.match(String(catalogue[key]?.message ?? ""), /\(\$COUNT\$\)$/, `${code}: ${key} does not end in its count`);
+      }
+      assert.ok(String(catalogue["reader_pick_export_title"]?.message ?? "").length > 0, `${code}: reader_pick_export_title`);
+      for (const family of ["reader_pick_delete_confirm_aria", "reader_pick_deleted", "reader_filter_status"]) {
+        for (const category of categories) {
+          assert.ok(String(catalogue[`${family}_${category}`]?.message ?? "").length > 0, `${code}: ${family}_${category}`);
+        }
+      }
+      const status = String(catalogue["reader_filter_status_other"].message);
+      for (const slot of ["$SHOWN$", "$TOTAL$", "$QUERY$"]) assert.ok(status.includes(slot), `${code}: the status has no ${slot}`);
+    }
+  });
+});

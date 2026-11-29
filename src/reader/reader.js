@@ -74,7 +74,7 @@ import { ErrorCode, Message, asPage, asPageRequest, asResult, ok } from "../lib/
 import { NO_BASE, buildArticle } from "../lib/reader/article.js";
 import { bookFrame } from "../lib/reader/book-frame.js";
 import { MAX_DOWNLOAD_BYTES, pictureSources, picturesState, picturesSummary } from "../lib/reader/pictures.js";
-import { sourceOf, webAddress } from "../lib/reader/source.js";
+import { shownHost, sourceOf, webAddress } from "../lib/reader/source.js";
 import { bodyBoxes, lostParts, mendBody, partsHeld } from "../lib/reader/split-body.js";
 import { freshTitle, pageHeadings } from "../lib/reader/page-title.js";
 import {
@@ -287,6 +287,7 @@ import {
   startLibrarySearch,
 } from "./library-search.js";
 import {
+  DETAIL_JOIN,
   articleEntry,
   bookEntry,
   keptPicks,
@@ -495,9 +496,13 @@ const libraryPrev = /** @type {HTMLButtonElement | null} */ (
 const libraryNext = /** @type {HTMLButtonElement | null} */ (
   document.getElementById("library-next")
 );
-// The selection's furniture (D152): the Select button on the list's line
-// over the rows, and the bar that stands in that line's place inside the
-// mode - the Select all box, the count, and the cross that closes it.
+// The list's own line over the rows (D152, D313): the filter's count or the
+// anchor to the transfer section on its left, the Select button on its
+// right - and the bar that stands in that line's place inside the mode: the
+// Select all box with the number it covers, the two acts over what is
+// ticked, and the cross that closes it.
+const libraryTools = document.getElementById("library-tools");
+const libraryTransferLink = document.getElementById("library-transfer-link");
 const libraryPickToggle = /** @type {HTMLButtonElement | null} */ (
   document.getElementById("library-pick")
 );
@@ -505,8 +510,20 @@ const libraryPickLine = document.getElementById("library-pick-line");
 const libraryPickAll = /** @type {HTMLInputElement | null} */ (
   document.getElementById("library-pick-all")
 );
+const libraryPickAllLabel = document.getElementById("library-pick-all-label");
 const libraryPickCount = document.getElementById("library-pick-count");
+const libraryPickExport = /** @type {HTMLButtonElement | null} */ (
+  document.getElementById("library-pick-export")
+);
+const libraryPickDelete = /** @type {HTMLButtonElement | null} */ (
+  document.getElementById("library-pick-delete")
+);
 const libraryPickClose = document.getElementById("library-pick-close");
+// The offline promise's fold and its two places (D313): over the list while
+// the list holds nothing, under it once there is a row to read.
+const libraryHow = /** @type {HTMLDetailsElement | null} */ (document.getElementById("library-how"));
+const libraryHowTop = document.getElementById("library-how-top");
+const libraryHowEnd = document.getElementById("library-how-end");
 const exportButton = /** @type {HTMLButtonElement | null} */ (
   document.getElementById("library-export")
 );
@@ -1018,6 +1035,22 @@ let libraryPage = 1;
 let picking = false;
 /** @type {Set<string>} */
 let picked = new Set();
+
+/**
+ * Whether the ticked documents are being deleted (D313): the bar's Delete
+ * waits for as long, so a third press cannot start the walk again.
+ */
+let pickDeleting = false;
+
+/**
+ * How far down the list the window stood when the reader left it for a
+ * document or the highlights (D313), for the step back to return to: a list
+ * of fifty rows left at the fortieth used to come back at its first, and
+ * the place was found again by hand. Held in the page's memory only and
+ * spent on the way back; a door named for the list (`leaveToList`) opens
+ * the list from its top, as it always did.
+ */
+let listPlace = 0;
 
 /**
  * What the last refresh read, kept so a tick can redraw the selection's
@@ -6108,7 +6141,20 @@ function leaveDocView() {
   refreshCurtain();
 }
 
-async function showLibrary() {
+/**
+ * The list as the view. A step back onto it - from a document, from the
+ * highlights - comes with `keepPlace` and finds the window where it stood
+ * when the list was left (`listPlace`, D313); every other way in starts at
+ * the top. The place is set twice: at once, over the rows still standing
+ * from the last visit, so the first paint is already there - on e-ink a
+ * list drawn at its top and then moved is two flashes - and again after
+ * the refresh, which may have made the list shorter than the place.
+ *
+ * @param {{ keepPlace?: boolean }} [visit]
+ */
+async function showLibrary(visit) {
+  const place = visit?.keepPlace === true ? listPlace : 0;
+  listPlace = 0;
   leaveDocView();
   enterView("list");
   marksShown = null;
@@ -6121,9 +6167,20 @@ async function showLibrary() {
   if (navSearch !== null) navSearch.hidden = true;
   if (library !== null) library.hidden = false;
   document.title = t("reader_title");
-  scrollTo(0, 0);
+  scrollTo(0, place);
   await refreshLibrary();
   void refreshBackupLine();
+  if (place > 0) scrollTo(0, place);
+}
+
+/**
+ * The window's place on the list, kept on the way out of it (D313) - to a
+ * document, to the highlights - for the step back to return to. Nothing
+ * while the list is not what stands on screen: a document left for another
+ * has no place on the list to keep.
+ */
+function keepListPlace() {
+  if (library !== null && !library.hidden) listPlace = scrollY;
 }
 
 /**
@@ -6137,6 +6194,7 @@ async function showLibrary() {
  * @param {{ fresh?: boolean }} [visit]
  */
 async function showMarks(scope, { fresh = false } = {}) {
+  keepListPlace();
   leaveDocView();
   enterView("marks");
   marksShown = { scope };
@@ -6234,23 +6292,28 @@ async function refreshLibrary() {
         : t("reader_segment_unread_count", view.unread.toLocaleString());
   }
 
-  // "3 of 12" while the filter narrows the segment down; the tabs already
-  // carry the whole counts, so with no filter the line says nothing.
+  // "3 of 12 documents for …" while the filter narrows the segment down,
+  // in the saved phrases page's own words (D313; it said a bare "3 of 12"):
+  // the tabs already carry the whole counts, so with no filter the line
+  // says nothing - and the anchor to the transfer section stands in its
+  // place, which it gives up for as long as the count has something to say.
+  const filtering = libraryQuery.trim().length > 0;
   if (libraryCount !== null) {
-    const filtering = libraryQuery.trim().length > 0;
     libraryCount.hidden = !filtering;
-    if (filtering) {
-      libraryCount.textContent = t("reader_filter_count", [
-        view.matching.toLocaleString(),
-        view.inSegment.toLocaleString(),
-      ]);
-    }
+    libraryCount.textContent = filtering
+      ? plural(view.inSegment, "reader_filter_status", [view.matching.toLocaleString(), libraryQuery.trim()])
+      : "";
   }
+  if (libraryTransferLink !== null) libraryTransferLink.hidden = filtering;
+  placeHow(entries.length === 0);
 
   if (view.rows.length === 0) {
     // Two kinds of nothing, two answers: a segment with nothing in it gets a
     // sentence, a filter that ruled everything out gets the sentence quoting
-    // the query and the one button that undoes it.
+    // the query and the one button that undoes it - and, while the search
+    // has looked at titles alone, the button that takes the same words to
+    // the saved texts (D313): the box for it stands two lines up, and
+    // "nothing matches" read as the whole answer.
     libraryEmpty.replaceChildren();
     if (view.inSegment > 0) {
       const sentence = document.createElement("p");
@@ -6264,6 +6327,19 @@ async function refreshLibrary() {
         void refreshLibrary();
       });
       libraryEmpty.append(sentence, clear);
+      if (librarySearchToggle !== null && !librarySearchToggle.checked && isSearchableQuery(libraryQuery)) {
+        const deeper = document.createElement("button");
+        deeper.type = "button";
+        deeper.textContent = t("reader_library_search_toggle");
+        deeper.addEventListener("click", () => {
+          if (librarySearchToggle === null) return;
+          // The box's own road: ticked by hand it runs the deep search over
+          // the field's words, and so does this press.
+          librarySearchToggle.checked = true;
+          librarySearchToggle.dispatchEvent(new Event("change"));
+        });
+        libraryEmpty.append(deeper);
+      }
     } else {
       libraryEmpty.textContent = emptySentence(entries.length, segment);
     }
@@ -6289,11 +6365,14 @@ async function refreshLibrary() {
  * by the refresh and by every tick; no store is read here.
  */
 function renderPickLine() {
+  // The bar stands where the whole line stood (D313) - the line's box and
+  // no other, so the rows under it keep their place on the way in and out;
+  // until then only the button stepped aside, and the emptied line's margin
+  // with the bar's own frame pushed the list six pixels down. Nothing to
+  // choose from greys the button, the way Export greys over an empty list.
+  if (libraryTools !== null) libraryTools.hidden = picking;
   if (libraryPickToggle !== null) {
-    // The bar stands where the button stood; nothing to choose from greys
-    // the button, the way Export greys over an empty list.
-    libraryPickToggle.hidden = picking;
-    libraryPickToggle.disabled = libraryShown.metas.length === 0;
+    libraryPickToggle.disabled = libraryShown.metas.length + libraryShown.bookRows.length === 0;
   }
   if (libraryPickLine !== null) libraryPickLine.hidden = !picking;
   if (libraryPickAll !== null) {
@@ -6302,10 +6381,118 @@ function renderPickLine() {
     libraryPickAll.indeterminate = state === "some";
     libraryPickAll.disabled = libraryShown.selectable.length === 0;
   }
+  // "Select all (96)": how many the box covers, said before the press - the
+  // tab as the filter left it, every page of it (D152).
+  if (libraryPickAllLabel !== null) {
+    libraryPickAllLabel.textContent = t("reader_pick_all_count", libraryShown.selectable.length.toLocaleString());
+  }
   if (libraryPickCount !== null) {
     libraryPickCount.textContent = plural(picked.size, "reader_pick_count");
   }
+  // The two acts over what is ticked, each wearing the count: greyed with
+  // nothing ticked - and the deletion while it runs - never taken away.
+  if (libraryPickExport !== null) {
+    libraryPickExport.textContent = t("reader_pick_export", picked.size.toLocaleString());
+    libraryPickExport.title = t("reader_pick_export_title");
+    libraryPickExport.disabled = picked.size === 0;
+  }
+  if (libraryPickDelete !== null) {
+    // A tick moved while Delete was asking takes the question back: the
+    // number it asked about is no longer the number it would delete.
+    if (libraryPickDelete.hasAttribute("data-armed")) disarmDelete();
+    libraryPickDelete.textContent = t("reader_pick_delete", picked.size.toLocaleString());
+    libraryPickDelete.disabled = picked.size === 0 || pickDeleting;
+  }
   renderExportControls();
+}
+
+/**
+ * The offline promise's fold where it belongs (D313): over the list and
+ * unfolded while the list holds nothing - the first visit it was written
+ * for - and under the list, as the reader left it, once there is a row to
+ * read. Moved, not doubled: one fold, one state.
+ *
+ * @param {boolean} empty whether the list holds no document at all
+ */
+function placeHow(empty) {
+  if (libraryHow === null) return;
+  const home = empty ? libraryHowTop : libraryHowEnd;
+  if (home === null || libraryHow.parentElement === home) return;
+  home.append(libraryHow);
+  // Unfolded on the way up and folded again on the way down - it was opened
+  // for an empty list, not by the reader - and left alone in between, so a
+  // fold the reader closed over an empty list stays closed.
+  libraryHow.open = empty;
+}
+
+/**
+ * The bar's Delete asking (D313): the list's two presses on one spot, over
+ * every ticked document at once. The question is the page's own "Sure?" -
+ * short, so the bar does not grow a line under the finger - in the width
+ * the counted word held, and the number is said to a screen reader.
+ */
+function armPickDelete() {
+  if (libraryPickDelete === null) return;
+  disarmDelete();
+  libraryPickDelete.style.minWidth = `${libraryPickDelete.offsetWidth}px`;
+  libraryPickDelete.setAttribute("data-armed", "");
+  libraryPickDelete.textContent = t("reader_delete_confirm");
+  libraryPickDelete.setAttribute("aria-label", plural(picked.size, "reader_pick_delete_confirm_aria"));
+}
+
+/**
+ * The confirmed press on the bar's Delete (D313): every ticked document
+ * leaves the database, one after another - articles and books alike, on
+ * this tab or the other, on this page of the list or another, which is
+ * what the count on the button said. A write that fails stops the walk
+ * and says so; what was deleted before it stays deleted, and the refresh
+ * shows the list as it now is. The mode stays open: its bar is where the
+ * press was, and the count back at nothing is the answer to it.
+ */
+async function deletePicked() {
+  if (pickDeleting || picked.size === 0) return;
+  const books = new Set(libraryShown.bookRows.map((book) => book.id));
+  pickDeleting = true;
+  disarmDelete();
+  renderPickLine();
+  let gone = 0;
+  try {
+    for (const url of [...picked]) {
+      if (books.has(url)) await deleteBook(url);
+      else {
+        await deleteArticle(url);
+        // This tab may be the live page's own: Back onto it must not keep
+        // it again (D124).
+        setKeepDeclined(url, true);
+      }
+      picked.delete(url);
+      gone += 1;
+    }
+  } catch {
+    showNotice(t("reader_list_write_failed"));
+  }
+  pickDeleting = false;
+  await refreshLibrary();
+  void refreshBackupLine();
+  // What the press did, said where a screen reader listens for the count;
+  // to the eye the rows are gone and the tabs count fewer.
+  if (gone > 0 && libraryPickCount !== null) {
+    libraryPickCount.textContent = plural(gone, "reader_pick_deleted");
+  }
+  // The button is greyed now and would drop the focus on the body.
+  libraryPickAll?.focus();
+}
+
+/**
+ * The selection closed (D152): the ticks are dropped - closing means the
+ * mode is over, not that the choice is kept for a next time nobody can
+ * see - the rows lose their boxes, and focus goes back to the button that
+ * opened it. The cross's press and Escape (D313).
+ */
+function closePick() {
+  picking = false;
+  picked = new Set();
+  void refreshLibrary().then(() => libraryPickToggle?.focus());
 }
 
 /**
@@ -6438,24 +6625,16 @@ function applyLibrarySearchVisibility() {
     // The selection's door and line (D152) go with the rows: the results
     // wear no boxes, and a mode with nothing to tick would only confuse.
     // Whatever is ticked already waits for the rows to come back.
-    const plain = [
-      librarySegments,
-      libraryCount,
-      libraryEmpty,
-      libraryRows,
-      libraryPager,
-      libraryPickToggle,
-      libraryPickLine,
-    ];
+    const plain = [librarySegments, libraryTools, libraryEmpty, libraryRows, libraryPager, libraryPickLine];
     for (const element of plain) {
       if (element !== null) element.hidden = true;
     }
   } else {
     if (librarySegments !== null) librarySegments.hidden = false;
     if (libraryRows !== null) libraryRows.hidden = false;
-    // The button comes back only outside the mode: inside it the bar has
-    // its place, and the refresh has just said which of the two stands.
-    if (libraryPickToggle !== null) libraryPickToggle.hidden = picking;
+    // The list's line comes back only outside the mode: inside it the bar
+    // has its place, and the refresh has just said which of the two stands.
+    if (libraryTools !== null) libraryTools.hidden = picking;
   }
   if (librarySearchSection !== null) librarySearchSection.hidden = !on;
 }
@@ -6552,21 +6731,27 @@ function renderLibraryPager(view) {
 }
 
 /**
- * One row: the title as the way in, the details under it, Delete beside it.
- * The title button's accessible name is the title alone, and a pseudo-element
- * in the stylesheet stretches its click over the whole text cell - the grid
- * gap keeps Delete a clear step outside that area, so a finger aiming at one
- * cannot land in the other. Titles came from somebody's page once, so they
- * enter as text - the same `textContent` rule as everywhere else.
+ * One row: the title as the way in, the details under it. The title
+ * button's accessible name is the title alone, and a pseudo-element in the
+ * stylesheet stretches its click over the whole row. Titles came from
+ * somebody's page once, so they enter as text - the same `textContent`
+ * rule as everywhere else.
+ *
+ * A row is its title and nothing to press beside it since D313. Delete
+ * stood at every row's end until then: fifty of the same word down the
+ * page's edge beside the titles, a destructive act as the one act a row
+ * showed, and a column that took a quarter of a phone's width from the
+ * titles. Deleting from the list is the selection's now - tick, then the
+ * bar's Delete, asked twice - and a single document is deleted from its
+ * own menu and action rows, as before.
  *
  * A book's detail line trades the site and the date for what a book has:
  * its author, the quiet word "Book", and how far in its reader is.
  *
  * Inside the selection (D152) the row is a box and its label instead: the
  * title, stretched over the same cell, ticks the box - the whole row is the
- * target, which a finger needs more than a box does - and Delete steps
- * away with the act it served. A book's row wears the box like an
- * article's since D218: the selection's file carries both.
+ * target, which a finger needs more than a box does. A book's row wears
+ * the box like an article's since D218: the selection's file carries both.
  *
  * @param {import("./list-view.js").LibraryEntry} entry
  */
@@ -6603,17 +6788,7 @@ function libraryRow(entry) {
 
   text.append(open, detailLine(entry), ...noteLine(entry));
 
-  const remove = document.createElement("button");
-  remove.type = "button";
-  remove.className = "library-delete";
-  remove.setAttribute("data-url", entry.url);
-  remove.setAttribute("data-kind", entry.kind);
-  remove.textContent = t("action_delete");
-  // The visible "Delete" repeats fifty times a page; to a screen reader each
-  // one carries its article, and the label follows the armed state below.
-  remove.setAttribute("aria-label", t("reader_delete_aria", entry.title));
-
-  item.append(text, remove);
+  item.append(text);
   return item;
 }
 
@@ -6639,8 +6814,13 @@ function noteLine(entry) {
 let pickBoxes = 0;
 
 /**
- * The line under a row's title: where it came from and when, what it
- * costs in pictures, how far in the reading is.
+ * The line under a row's title: where it came from and when, how long the
+ * reading is, what it costs in pictures, how far in the reading is - a few
+ * facts on one line, one mark between them (`DETAIL_JOIN`).
+ *
+ * The line said more until D313 - the site with its `www.`, the words and
+ * the minutes both - and on an e-ink reader's width it ran to a second
+ * line under every row that had pictures or a place in it.
  *
  * @param {import("./list-view.js").LibraryEntry} entry
  */
@@ -6655,32 +6835,44 @@ function detailLine(entry) {
       ? t("reader_percent_read", entry.percentRead.toLocaleString())
       : "";
   // The pictures kept with the document and what they take (D145, D183) -
-  // the one place the space a document costs is said before it is opened.
+  // the one place the space a document costs is said before it is opened,
+  // on the rows that have any.
   const pictures =
     entry.pictures === undefined
       ? ""
       : plural(entry.pictures.count, "library_pictures", [megabytes(entry.pictures.bytes)]);
-  // How long the text is (D226): its words and about how many minutes they
-  // take, on a row that has been counted - a row from before the count says
-  // nothing until its next open fills it, and a text of pictures alone says
-  // nothing rather than "0 words".
-  const length =
-    entry.words === undefined || entry.words === 0
-      ? ""
-      : `${plural(entry.words, "reader_words")} · ${timeLabel(entry.words)}`;
-  if (entry.kind === "book") {
-    // How far in the book the reading is, is the percent's to say - of the
-    // whole book, as it always was. The row used to say "Part 5 of 63" beside
-    // it: the stretches a long book is kept in are this extension's
-    // housekeeping and are said nowhere (D270).
-    detail.textContent = [entry.hostname, t("reader_book_label"), length, pictures, percent]
-      .filter((part) => part.length > 0)
-      .join(" - ");
-  } else {
-    const when = entry.savedAt > 0 ? new Date(entry.savedAt).toLocaleDateString() : "";
-    detail.textContent = [entry.hostname, when, length, pictures, percent]
-      .filter((part) => part.length > 0)
-      .join(" - ");
+  // How long the reading is (D226): about how many minutes the text takes
+  // at the reader's own pace, on a row that has been counted - a row from
+  // before the count says nothing until its next open fills it, and a text
+  // of pictures alone says nothing rather than no time at all. The count of
+  // words the minutes are worked out from stood beside them until D313; it
+  // is said under the open document's title, where the length is read
+  // rather than glanced at.
+  const length = entry.words === undefined || entry.words === 0 ? "" : timeLabel(entry.words);
+  // A book has an author where an article has a site and a date, and the
+  // quiet word "Book". How far in the book the reading is, is the percent's
+  // to say - of the whole book, as it always was; the stretches a long book
+  // is kept in are this extension's housekeeping and are said nowhere (D270).
+  const facts =
+    entry.kind === "book"
+      ? [entry.hostname, t("reader_book_label"), length, pictures]
+      : [
+          shownHost(entry.hostname),
+          entry.savedAt > 0 ? new Date(entry.savedAt).toLocaleDateString() : "",
+          length,
+          pictures,
+        ];
+  const said = facts.filter((part) => part.length > 0);
+  detail.textContent = said.join(DETAIL_JOIN);
+  // The place in the reading closes the line in the text's own ink
+  // (`.library-item-progress`): the one fact on the line that is about the
+  // reader and not about the document, and what the eye looks for when the
+  // question is where to go on.
+  if (percent.length > 0) {
+    const progress = document.createElement("span");
+    progress.className = "library-item-progress";
+    progress.textContent = percent;
+    detail.append(said.length > 0 ? DETAIL_JOIN : "", progress);
   }
   return detail;
 }
@@ -6909,7 +7101,7 @@ function markRowElement(row, index, withTitle) {
   // the quote is stored under, which is said nowhere (D270).
   detail.textContent = [withTitle ? row.title : "", row.chapter ?? "", when]
     .filter((piece) => piece.length > 0)
-    .join(" - ");
+    .join(DETAIL_JOIN);
   text.append(quote);
   // The reader's own words under the document's (D118): under, because the
   // quote is what the note is about. textContent with `pre-wrap` in the
@@ -7177,8 +7369,9 @@ function stopMarkSpeech() {
  */
 
 /**
- * The title a Delete would take with it: the article's own for the button
- * above the article, the row's name for a row's.
+ * The title a Delete would take with it: the article's own for the buttons
+ * over and under the article and the menu's row, a quote row's document
+ * for a quote row's.
  *
  * @param {HTMLElement} button
  * @returns {string}
@@ -7189,9 +7382,7 @@ function deleteTitle(button) {
   }
   // A quote row's acts carry their document's title themselves (D150): the
   // row names it in a detail line, not in a button of its own.
-  const own = button.getAttribute("data-title");
-  if (own !== null) return own;
-  return button.closest("li")?.querySelector(".library-open")?.textContent ?? "";
+  return button.getAttribute("data-title") ?? "";
 }
 
 function armedDelete() {
@@ -7230,6 +7421,14 @@ function disarmDelete() {
     armed.removeAttribute("aria-label");
     return;
   }
+  // The selection's Delete (D313) stands down to its counted word, in the
+  // width it had before it asked.
+  if (armed === libraryPickDelete) {
+    armed.style.removeProperty("min-width");
+    armed.removeAttribute("aria-label");
+    armed.textContent = t("reader_pick_delete", picked.size.toLocaleString());
+    return;
+  }
   // Every other Delete stands down to the same pair of words - the bare verb
   // to see, the act with its title to hear; only the held width was the
   // article buttons' own.
@@ -7246,38 +7445,6 @@ function armDelete(button) {
   button.setAttribute("data-armed", "");
   button.textContent = t("reader_delete_confirm");
   button.setAttribute("aria-label", t("reader_delete_confirm_aria", deleteTitle(button)));
-}
-
-/**
- * The confirmed press: the row leaves the database, and focus does not fall
- * to the body with it. Its place in the list, counted first, names the
- * successor - the next row's Delete, the previous one's after the last row,
- * the filter once the segment is empty. On a failed write the refresh keeps
- * the row, and the same count puts focus back on the button that asked.
- *
- * @param {HTMLButtonElement} button
- * @param {string} url
- * @param {string} kind
- */
-async function removeRow(button, url, kind) {
-  const deletes = () =>
-    libraryRows === null ? [] : [...libraryRows.querySelectorAll("button.library-delete")];
-  const at = deletes().indexOf(button);
-
-  try {
-    if (kind === "book") await deleteBook(url);
-    else await deleteArticle(url);
-    // This tab may be the live page's own: Back onto it must not keep it again.
-    if (kind !== "book") setKeepDeclined(url, true);
-  } catch {
-    showNotice(t("reader_list_write_failed"));
-  }
-  await refreshLibrary();
-  void refreshBackupLine();
-
-  const successor = deletes()[Math.min(at, deletes().length - 1)];
-  if (successor instanceof HTMLButtonElement) successor.focus();
-  else libraryFilter?.focus();
 }
 
 /**
@@ -10078,6 +10245,19 @@ document.addEventListener("pointerdown", (event) => {
   closePanels();
 });
 
+// Escape closes the selection (D313), the cross's own act - but only when it
+// has nothing nearer to close: an open panel, a dialog or a Delete that is
+// asking each take the key first and keep the selection standing. Written
+// before the two listeners that answer those, on purpose: listeners run in
+// the order they were added, so this one still sees the panel open and the
+// Delete armed, and steps aside.
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || !picking) return;
+  if (library === null || library.hidden) return;
+  if (anyPanelOpen() || armedDelete() !== null || document.querySelector("dialog[open]") !== null) return;
+  closePick();
+});
+
 // Escape closes the panel the way it stands down the armed Delete - and hands
 // the focus back to the bar if it was inside, rather than dropping it on the
 // body for a keyboard to hunt from the top.
@@ -10169,10 +10349,25 @@ libraryPickToggle?.addEventListener("click", () => {
   void refreshLibrary().then(() => libraryPickClose?.focus());
 });
 
-libraryPickClose?.addEventListener("click", () => {
-  picking = false;
-  picked = new Set();
-  void refreshLibrary().then(() => libraryPickToggle?.focus());
+libraryPickClose?.addEventListener("click", () => closePick());
+
+// The way down to the export (D313): the section under the list is the
+// export's one home - its buttons, its options, its report - and this is
+// the selection's own door to it. By scrolling, not by a fragment: a
+// fragment jump writes a history entry with no state of ours (the
+// highlights page's link learned it first). Focus lands on the button the
+// press is about.
+libraryPickExport?.addEventListener("click", () => {
+  document.getElementById("transfer")?.scrollIntoView({ behavior: "instant", block: "start" });
+  exportButton?.focus({ preventScroll: true });
+});
+
+// The bar's Delete (D313): two presses on the same spot, the list's way -
+// the first asks, the second deletes every ticked document.
+libraryPickDelete?.addEventListener("click", () => {
+  if (libraryPickDelete === null || picked.size === 0) return;
+  if (libraryPickDelete.hasAttribute("data-armed")) void deletePicked();
+  else armPickDelete();
 });
 
 // Select all over the rows it covers: the boxes on screen follow without
@@ -10301,16 +10496,11 @@ libraryRows?.addEventListener("click", (event) => {
   if (url.length === 0) return;
   const kind = button.getAttribute("data-kind") ?? "article";
 
-  if (button.classList.contains("library-delete")) {
-    // Two presses on the same spot (D-e), asked with text, answered for real:
-    // the second one deletes the row from the database, not from the screen.
-    if (button.hasAttribute("data-armed")) void removeRow(button, url, kind);
-    else armDelete(button);
-    return;
-  }
   // The press writes the step it takes (D102): one entry over the list, for
   // the way back to retrace. Only here - a book turning its own segments and
-  // the popstate reopenings walk on entries that already exist.
+  // the popstate reopenings walk on entries that already exist. The list's
+  // place goes with it (D313), for the same way back.
+  keepListPlace();
   history.pushState(docState(kind === "book" ? "book" : "article", url), "");
   if (kind === "book") void openBook(url);
   else void openSaved(url);
@@ -10670,7 +10860,8 @@ window.addEventListener("popstate", (event) => {
     // mid-scroll.
     if (shown !== null || marksShown !== null) {
       hideNotice();
-      void showLibrary();
+      // A step back, so the list is found where it was left (D313).
+      void showLibrary({ keepPlace: true });
     }
     return;
   }
@@ -11238,12 +11429,14 @@ configureDocSearch({
 configureLibrarySearch({
   onOpen: (kind, url, target) => {
     hideNotice();
+    keepListPlace();
     history.pushState(docState(kind, url), "");
     if (kind === "book") void openBook(url, target?.segmentIndex, target);
     else void openSaved(url, target);
   },
   onOpenSearch: (kind, url, query) => {
     hideNotice();
+    keepListPlace();
     history.pushState(docState(kind, url), "");
     const opened = kind === "book" ? openBook(url) : openSaved(url);
     // The document's own dialog opens over the landing, the phrase already

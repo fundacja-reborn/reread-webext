@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { describe, it } from "node:test";
 
-import { sourceOf, webAddress } from "../src/lib/reader/source.js";
+import { shownHost, sourceOf, webAddress } from "../src/lib/reader/source.js";
 
 /**
  * The site under the title (D232): the one door to the original page a
@@ -32,13 +32,25 @@ describe("the site under the title (D232) - the rule", () => {
     assert.deepEqual(sourceOf("http://example.com/"), { host: "example.com", href: "http://example.com/" });
   });
 
-  it("keeps the host as the row stores it: www. and all, no port, an international name in its wire form", () => {
-    assert.equal(sourceOf("https://www.theguardian.com/world/article")?.host, "www.theguardian.com");
+  it("names the host the way the list row shows it: no www. in front, no port, an international name in its wire form", () => {
+    // The line and the row show one host through one rule (`shownHost`,
+    // D313), so the two can only ever name one site the same way.
+    assert.equal(sourceOf("https://www.theguardian.com/world/article")?.host, "theguardian.com");
     assert.equal(sourceOf("http://localhost:8080/page")?.host, "localhost");
-    // `savedArticle` derives the row's hostname from the same parser, so the
-    // line and the row can only ever name one site the same way.
     const international = "https://münchen.example/stadt";
     assert.equal(sourceOf(international)?.host, new URL(international).hostname);
+  });
+
+  it("shows a host without the www. in front - and leaves alone a host that would have no name left (D313)", () => {
+    assert.equal(shownHost("www.wired.com"), "wired.com");
+    assert.equal(shownHost("WWW.Example.org"), "Example.org");
+    assert.equal(shownHost("tovejansson.com"), "tovejansson.com");
+    // Only in front: a host that merely holds the letters keeps them.
+    assert.equal(shownHost("en.www.example.org"), "en.www.example.org");
+    assert.equal(shownHost("wwwhatever.net"), "wwwhatever.net");
+    // Nothing but www. and a last label: there would be no site to name.
+    assert.equal(shownHost("www.com"), "www.com");
+    assert.equal(shownHost(""), "");
   });
 
   it("hands the address back unchanged, the way the menu's row carries it", () => {

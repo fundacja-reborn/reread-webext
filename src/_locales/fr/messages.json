@@ -977,10 +977,70 @@
       "count": { "content": "$1", "example": "12" }
     }
   },
-  "reader_transfer_pick": { "message": "Pour n'exporter que certains articles ou livres, appuyez sur « Sélectionner » au-dessus de la liste et cochez-les - en fichier de sauvegarde, ou en fichiers EPUB ou Markdown séparés." },
   "reader_pick_start": { "message": "Sélectionner" },
   "reader_pick_close": { "message": "Fermer la sélection" },
   "reader_pick_all": { "message": "Tout sélectionner" },
+  "reader_pick_all_count": {
+    "message": "Tout sélectionner ($COUNT$)",
+    "placeholders": { "count": { "content": "$1", "example": "96" } }
+  },
+  "reader_pick_export": {
+    "message": "Export ($COUNT$)",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_pick_export_title": { "message": "Aller à l'export sous la liste" },
+  "reader_pick_delete": {
+    "message": "Supprimer ($COUNT$)",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_pick_delete_confirm_aria_one": {
+    "message": "Confirmer la suppression de $COUNT$ document",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_pick_delete_confirm_aria_many": {
+    "message": "Confirmer la suppression de $COUNT$ documents",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_pick_delete_confirm_aria_other": {
+    "message": "Confirmer la suppression de $COUNT$ documents",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_pick_deleted_one": {
+    "message": "$COUNT$ document supprimé",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_pick_deleted_many": {
+    "message": "$COUNT$ documents supprimés",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_pick_deleted_other": {
+    "message": "$COUNT$ documents supprimés",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_filter_status_one": {
+    "message": "$SHOWN$ sur $TOTAL$ document pour « $QUERY$ »",
+    "placeholders": {
+      "total": { "content": "$1", "example": "96" },
+      "shown": { "content": "$2", "example": "3" },
+      "query": { "content": "$3", "example": "news" }
+    }
+  },
+  "reader_filter_status_many": {
+    "message": "$SHOWN$ sur $TOTAL$ documents pour « $QUERY$ »",
+    "placeholders": {
+      "total": { "content": "$1", "example": "96" },
+      "shown": { "content": "$2", "example": "3" },
+      "query": { "content": "$3", "example": "news" }
+    }
+  },
+  "reader_filter_status_other": {
+    "message": "$SHOWN$ sur $TOTAL$ documents pour « $QUERY$ »",
+    "placeholders": {
+      "total": { "content": "$1", "example": "96" },
+      "shown": { "content": "$2", "example": "3" },
+      "query": { "content": "$3", "example": "news" }
+    }
+  },
   "reader_pick_count_one": {
     "message": "$COUNT$ document sélectionné",
     "placeholders": {

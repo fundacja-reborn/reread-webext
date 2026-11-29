@@ -3,7 +3,9 @@ import { describe, it } from "node:test";
 
 import { Segment } from "../src/lib/store/saved-article.js";
 import {
+  DETAIL_JOIN,
   PAGE_SIZE,
+  STARTED_FIRST,
   articleEntry,
   bookEntry,
   keptPicks,
@@ -13,6 +15,7 @@ import {
   pickedState,
   searchButtonState,
   searchableArticle,
+  startedFirst,
   uncounted,
   withAllPicked,
 } from "../src/reader/list-view.js";
@@ -288,6 +291,110 @@ describe("libraryView", () => {
     assert.equal(read.selectable.length, 60);
     const books = new Set(metas.filter((one) => one.kind === "book").map((one) => one.url));
     assert.equal(read.selectable.filter((url) => books.has(url)).length, 30);
+  });
+});
+
+describe("the documents the reader is in the middle of (D313)", () => {
+  /**
+   * A row as the list holds it: when it was saved, how far it is read and
+   * when it was read last.
+   *
+   * @param {number} at
+   * @param {number | null} percent
+   * @param {number | null} read
+   * @param {Partial<ListedMeta>} [rest]
+   */
+  const row = (at, percent, read, rest = {}) => ({ ...meta(at, rest), percentRead: percent, lastReadAt: read });
+
+  it("stand first in the to-read half, the one read last on top, and the rest keep their order", () => {
+    const rows = [
+      row(900, null, null), // saved last, never opened
+      row(800, null, null),
+      row(100, 27, 500), // started long ago
+      row(700, null, null),
+      row(50, 5, 600), // started, read later than the one above
+    ];
+    const view = libraryView(rows, { segment: Segment.UNREAD, query: "", page: 1 });
+    assert.deepEqual(
+      view.rows.map((one) => one.savedAt),
+      [50, 100, 900, 800, 700],
+    );
+  });
+
+  it("are three at the most - a fourth keeps the place the list's own order gives it", () => {
+    assert.equal(STARTED_FIRST, 3);
+    const rows = [
+      row(10, 40, 1000),
+      row(20, 40, 2000),
+      row(30, 40, 3000),
+      row(40, 40, 4000),
+      row(5000, null, null), // saved after every reading
+    ];
+    const view = libraryView(rows, { segment: Segment.UNREAD, query: "", page: 1 });
+    // The three read last lead; the fourth stands where its last reading
+    // puts it among the rest - under the row saved after it.
+    assert.deepEqual(
+      view.rows.map((one) => one.savedAt),
+      [40, 30, 20, 5000, 10],
+    );
+  });
+
+  it("are neither a row never opened, nor one read to its end, nor one with no reading on record", () => {
+    const rows = [
+      row(1, 0, 900), // opened, nothing read
+      row(2, 100, 800), // read to the end, the mark not set
+      row(3, null, 700),
+      row(4, 50, null), // a percent with no clock under it
+      row(5, 12, 100),
+    ];
+    assert.deepEqual(
+      startedFirst(rows).map((one) => one.savedAt),
+      [5, 1, 2, 3, 4],
+    );
+    // Nothing started: the very rows, untouched.
+    const plain = [row(1, null, null), row(2, 100, 5)];
+    assert.equal(startedFirst(plain), plain);
+  });
+
+  it("lead the first page only, under a filter too, and never the read half", () => {
+    /** @type {ReturnType<typeof row>[]} */
+    const many = [];
+    for (let at = 1; at <= PAGE_SIZE + 5; at += 1) many.push(row(at * 10, null, null));
+    many.push(row(1, 30, 3)); // the oldest row of all, in the middle of being read
+    const first = libraryView(many, { segment: Segment.UNREAD, query: "", page: 1 });
+    assert.equal(first.rows[0]?.savedAt, 1);
+    const second = libraryView(many, { segment: Segment.UNREAD, query: "", page: 2 });
+    assert.ok(!second.rows.some((one) => one.savedAt === 1), "the started row stands on two pages");
+    assert.equal(first.rows.length + second.rows.length, many.length);
+
+    const named = [row(900, null, null, { title: "Alpha" }), row(1, 30, 3, { title: "Alpha two" }), row(800, 60, 9, { title: "Beta" })];
+    const filtered = libraryView(named, { segment: Segment.UNREAD, query: "alpha", page: 1 });
+    assert.deepEqual(
+      filtered.rows.map((one) => one.savedAt),
+      [1, 900],
+    );
+
+    // A read row's mark has said the reading is over: the read half keeps
+    // the store's order alone.
+    const read = [row(900, null, null, { readAt: 5 }), row(1, 30, 3, { readAt: 5 })];
+    assert.deepEqual(
+      libraryView(read, { segment: Segment.READ, query: "", page: 1 }).rows.map((one) => one.savedAt),
+      [900, 1],
+    );
+  });
+
+  it("count as rows like any other: the tabs, the pages and Select all see the same list", () => {
+    const rows = [row(900, null, null), row(1, 30, 3), row(800, null, null, { readAt: 7 })];
+    const view = libraryView(rows, { segment: Segment.UNREAD, query: "", page: 1 });
+    assert.equal(view.unread, 2);
+    assert.equal(view.read, 1);
+    assert.deepEqual(view.selectable, [meta(1).url, meta(900).url]);
+  });
+});
+
+describe("the mark between the facts under a title (D313)", () => {
+  it("is one middle dot with air around it", () => {
+    assert.equal(DETAIL_JOIN, ` ${String.fromCodePoint(0x00b7)} `);
   });
 });
 

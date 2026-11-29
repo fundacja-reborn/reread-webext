@@ -1398,10 +1398,86 @@
       "count": { "content": "$1", "example": "12" }
     }
   },
-  "reader_transfer_pick": { "message": "Щоб експортувати лише частину статей або книг, натисніть «Вибрати» над списком і позначте їх - у файл копії або в окремі файли EPUB чи Markdown." },
   "reader_pick_start": { "message": "Вибрати" },
   "reader_pick_close": { "message": "Закрити вибір" },
   "reader_pick_all": { "message": "Вибрати все" },
+  "reader_pick_all_count": {
+    "message": "Вибрати все ($COUNT$)",
+    "placeholders": { "count": { "content": "$1", "example": "96" } }
+  },
+  "reader_pick_export": {
+    "message": "Експорт ($COUNT$)",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_pick_export_title": { "message": "Перейти до експорту під списком" },
+  "reader_pick_delete": {
+    "message": "Видалити ($COUNT$)",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_pick_delete_confirm_aria_one": {
+    "message": "Підтвердити видалення $COUNT$ документа",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_pick_delete_confirm_aria_few": {
+    "message": "Підтвердити видалення $COUNT$ документів",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_pick_delete_confirm_aria_many": {
+    "message": "Підтвердити видалення $COUNT$ документів",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_pick_delete_confirm_aria_other": {
+    "message": "Підтвердити видалення $COUNT$ документа",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_pick_deleted_one": {
+    "message": "Видалено $COUNT$ документ",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_pick_deleted_few": {
+    "message": "Видалено $COUNT$ документи",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_pick_deleted_many": {
+    "message": "Видалено $COUNT$ документів",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_pick_deleted_other": {
+    "message": "Видалено $COUNT$ документа",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_filter_status_one": {
+    "message": "$SHOWN$ з $TOTAL$ документа для «$QUERY$»",
+    "placeholders": {
+      "total": { "content": "$1", "example": "96" },
+      "shown": { "content": "$2", "example": "3" },
+      "query": { "content": "$3", "example": "news" }
+    }
+  },
+  "reader_filter_status_few": {
+    "message": "$SHOWN$ з $TOTAL$ документів для «$QUERY$»",
+    "placeholders": {
+      "total": { "content": "$1", "example": "96" },
+      "shown": { "content": "$2", "example": "3" },
+      "query": { "content": "$3", "example": "news" }
+    }
+  },
+  "reader_filter_status_many": {
+    "message": "$SHOWN$ з $TOTAL$ документів для «$QUERY$»",
+    "placeholders": {
+      "total": { "content": "$1", "example": "96" },
+      "shown": { "content": "$2", "example": "3" },
+      "query": { "content": "$3", "example": "news" }
+    }
+  },
+  "reader_filter_status_other": {
+    "message": "$SHOWN$ з $TOTAL$ документа для «$QUERY$»",
+    "placeholders": {
+      "total": { "content": "$1", "example": "96" },
+      "shown": { "content": "$2", "example": "3" },
+      "query": { "content": "$3", "example": "news" }
+    }
+  },
   "reader_pick_count_one": {
     "message": "Вибрано $COUNT$ документ",
     "placeholders": {
