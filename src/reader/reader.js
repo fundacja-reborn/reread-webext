@@ -897,9 +897,19 @@ let galleryOpening = false;
 /**
  * Where the reading stood before the text was moved to a picture's place
  * (D319): what the notice's press goes back to. Null whenever that notice
- * does not stand.
+ * does not stand. The place is the row a save would have written; beside
+ * it, for a text read by scrolling, the render it was measured over and
+ * how far that one was scrolled - while the same render stands, the way
+ * back is to that very line of the window, the title over an article's
+ * first paragraph included, which a place counted in blocks cannot name.
  *
- * @type {{ url: string, position: import("../lib/reader/position.js").ReadingPosition } | null}
+ * @type {{
+ *   url: string,
+ *   position: import("../lib/reader/position.js").ReadingPosition,
+ *   view: { origin: "live" | "saved", url: string }
+ *     | { origin: "book", url: string, segmentIndex: number, segmentCount: number },
+ *   scrolled: number,
+ * } | null}
  */
 let readingBefore = null;
 
@@ -10593,6 +10603,7 @@ async function showPictureInText(place) {
   const target = shown;
   if (target === null) return;
   const before = positionNow();
+  const scrolled = window.scrollY;
   closePicture();
   if (target.origin === "book" && place.segmentIndex !== target.segmentIndex) {
     await openBook(target.url, place.segmentIndex, place);
@@ -10602,7 +10613,7 @@ async function showPictureInText(place) {
   const standing = shown;
   if (standing === null || standing.url !== target.url) return;
   if (standing.origin === "book" && standing.segmentIndex !== place.segmentIndex) return;
-  if (before !== null) offerReading({ url: target.url, position: before });
+  if (before !== null) offerReading({ url: target.url, position: before, view: target, scrolled });
   if (landOnPicture(place)) savePositionNow();
 }
 
@@ -10632,10 +10643,12 @@ function offerReading(before) {
 
 /**
  * The notice's press after a look at a picture's place (D319): the text
- * back where the reading stood. In the stretch on screen the place is
- * restored as an opening restores it; in another stretch of the book the
- * row is written first, and the book opened at it - the opening restores
- * from the row.
+ * back where the reading stood. Scrolled, over the render the place was
+ * measured in, the window goes back to the very line it stood at. Read by
+ * pages - where the notice standing and leaving cuts the pages again - the
+ * place is restored as an opening restores it, by its line (D303). In
+ * another stretch of the book the row is written first, and the book
+ * opened at it: the opening restores from the row.
  */
 async function returnToReading() {
   const before = readingBefore;
@@ -10649,7 +10662,8 @@ async function returnToReading() {
     if (shown === target) await openBook(target.url, position.segmentIndex);
     return;
   }
-  restorePosition(position, target.origin === "book" ? target.segmentIndex : 0);
+  if (!paged() && before.view === target) scrollTo(0, before.scrolled);
+  else restorePosition(position, target.origin === "book" ? target.segmentIndex : 0);
   savePositionNow();
 }
 

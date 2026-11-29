@@ -343,11 +343,11 @@ describe("a look through a document's pictures (D319) - the reader page", () => 
   it("lands the text on the picture, keeps where the reading stood, and offers it back", async () => {
     const reader = await source("src/reader/reader.js");
     const show = bodyOf(reader, "showPictureInText");
-    assert.match(show, /const before = positionNow\(\);\s*closePicture\(\);/, "where the reading stood is measured after the text has moved");
+    assert.match(show, /const before = positionNow\(\);\s*const scrolled = window\.scrollY;\s*closePicture\(\);/, "where the reading stood is measured after the text has moved");
     assert.match(show, /if \(target\.origin === "book" && place\.segmentIndex !== target\.segmentIndex\) \{\s*await openBook\(target\.url, place\.segmentIndex, place\);\s*\}/);
     assert.match(show, /if \(standing\.origin === "book" && standing\.segmentIndex !== place\.segmentIndex\) return;/, "an opening that was overtaken is landed on all the same");
     // The notice first: it is part of the chrome the landing measures.
-    assert.match(show, /if \(before !== null\) offerReading\(\{ url: target\.url, position: before \}\);\s*if \(landOnPicture\(place\)\) savePositionNow\(\);/);
+    assert.match(show, /if \(before !== null\) offerReading\(\{ url: target\.url, position: before, view: target, scrolled \}\);\s*if \(landOnPicture\(place\)\) savePositionNow\(\);/);
     assert.match(bodyOf(reader, "openBook"), /: "src" in target\s*\? landOnPicture\(target\)\s*: scrollToBlock\(target\.block\);/, "another stretch opens on the block's head, not on the picture");
     const land = bodyOf(reader, "landOnPicture");
     assert.match(land, /if \(picture\.getAttribute\(SOURCE_ATTRIBUTE\) !== place\.src\) continue;\s*const box = pictureBox\(picture\);\s*if \(box !== null\) return scrollToRect\(box\);/);
@@ -364,7 +364,11 @@ describe("a look through a document's pictures (D319) - the reader page", () => 
     // The notice first: it is part of the chrome the restore measures.
     assert.match(back, /const before = readingBefore;\s*const target = shown;[\s\S]*?hideNotice\(\);\s*if \(before === null \|\| target === null \|\| target\.url !== before\.url\) return;/);
     assert.match(back, /await putPosition\(position\)\.catch\(\(\) => undefined\);\s*if \(shown === target\) await openBook\(target\.url, position\.segmentIndex\);/);
-    assert.match(back, /restorePosition\(position, target\.origin === "book" \? target\.segmentIndex : 0\);\s*savePositionNow\(\);/);
+    // Scrolled over the same render, to the very line of the window: a
+    // place counted in blocks cannot name the title over the first
+    // paragraph (found in Chrome before the first review - the way back to
+    // an article's top landed under its header).
+    assert.match(back, /if \(!paged\(\) && before\.view === target\) scrollTo\(0, before\.scrolled\);\s*else restorePosition\(position, target\.origin === "book" \? target\.segmentIndex : 0\);\s*savePositionNow\(\);/);
     assert.match(bodyOf(reader, "hideNotice"), /noticeOffer = null;\s*readingBefore = null;/);
     assert.match(bodyOf(reader, "showNotice"), /noticeOffer = null;\s*readingBefore = null;/, "another sentence leaves the old way back standing under it");
   });
