@@ -110,7 +110,13 @@ describe("the Pictures row (D318) - the reader page", () => {
 
   it("says in the menu's hint and on the line's press what a download comes to while pictures are hidden", async () => {
     const row = bodyOf(await source("src/reader/reader.js"), "refreshPicturesRow");
-    assert.match(row, /settings\.reader\.pictures === "hidden" \? t\("reader_pictures_hint_hidden"\) : t\("reader_pictures_hint"\)/);
+    assert.match(row, /const downloadHint =\s*settings\.reader\.pictures === "hidden" \? t\("reader_pictures_hint_hidden"\) : t\("reader_pictures_hint"\);/);
+    // Under the offer and under the removal alike: "shown in the article"
+    // stood under Remove pictures while the pictures were hidden (found in
+    // Chrome before the first review). A book's hint promises nothing.
+    assert.match(row, /navPicturesHint\.textContent = note \?\? \(book \? t\("reader_pictures_book_hint"\) : downloadHint\);/);
+    assert.match(row, /navPicturesHint\.textContent = note \?\? downloadHint;/);
+    assert.equal(row.match(/t\("reader_pictures_hint"\)/g)?.length, 1, "a hint about shown pictures is said past the one rule");
     assert.match(row, /const line = picturesLine\(state, settings\.reader\.pictures\);/);
     assert.match(row, /line\.shows\s*\? t\("reader_pictures_offer_button"\)\s*: t\("reader_pictures_offer_button_hidden"\)/, "the press promises to show pictures that will stay hidden");
     assert.match(row, /t\("reader_pictures_hidden_count", line\.count\.toLocaleString\(\)\)/);
@@ -190,12 +196,17 @@ describe("a small picture shown over the window (D318)", () => {
     const reader = await source("src/reader/reader.js");
     assert.match(reader, /contentElement\?\.addEventListener\("click", onPicturePress\);\s*contentElement\?\.addEventListener\("keydown", onPicturePress\);/);
     const press = bodyOf(reader, "onPicturePress");
-    assert.match(press, /^\{\s*if \(settings\.reader\.pictures !== "small" \|\| markerOn\) return;/, "a picture answers a press while large, hidden, or under the pen");
+    assert.match(press, /^\{\s*if \(settings\.reader\.pictures !== "small"\) return;/, "a picture answers a press while large or hidden");
     assert.match(press, /if \(!\(picture instanceof HTMLImageElement\) \|\| !picture\.hasAttribute\("src"\)\) return;/);
-    assert.match(press, /if \(event\.key !== "Enter" && event\.key !== " "\) return;/);
+    assert.match(press, /if \(markerOn \|\| \(event\.key !== "Enter" && event\.key !== " "\)\) return;/);
     // Space would otherwise turn the page under the picture just opened.
     assert.match(press, /event\.preventDefault\(\);\s*event\.stopPropagation\(\);/);
-    assert.match(press, /else if \(event instanceof MouseEvent && event\.button !== 0\) return;\s*openPicture\(picture\);/);
+    assert.match(press, /if \(event\.button !== 0\) return;/);
+    // The pen as it was when the press began: the press itself puts it
+    // down before its click arrives, and a mouse opened the picture on the
+    // press that was the marker's (found in Chrome before the first review).
+    assert.match(press, /if \(event\.detail === 0 \? markerOn : pressWithPen\) return;\s*\}\s*openPicture\(picture\);/, "the pen is asked about after the press has put it down");
+    assert.match(reader, /pressHadWork = anyPanelOpen\(\) \|\| noteMarkShown !== null \|\| activeMark !== null;\s*pressWithPen = markerOn;/, "the pen is not read as the pointer lands");
   });
 
   it("shows the picture already in the text, behind the same address, and writes an entry to step back from", async () => {

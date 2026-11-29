@@ -3959,10 +3959,20 @@ window.addEventListener("blur", () => {
  */
 let pressHadWork = false;
 
+/**
+ * Whether the pen was in the hand when the press now ending began (D318).
+ * Read at `pointerdown` for the reason above: a press on bare ground puts
+ * the pen down before its click arrives, and a click that asked `markerOn`
+ * then would find the pen already away - and open a small picture on the
+ * very press that was the marker's.
+ */
+let pressWithPen = false;
+
 document.addEventListener(
   "pointerdown",
   () => {
     pressHadWork = anyPanelOpen() || noteMarkShown !== null || activeMark !== null;
+    pressWithPen = markerOn;
   },
   { capture: true, passive: true },
 );
@@ -9580,6 +9590,13 @@ function refreshPicturesRow(target, row) {
   });
   const note = picturesNote !== null && picturesNote.url === target.url ? picturesNote.text : null;
 
+  // The hint of an article's pictures ends on what happens to them once
+  // downloaded, and with pictures set to hidden (D318) that is not "shown
+  // in the article" - under the offer or under the removal alike. A book's
+  // hint says where its pictures came from and promises nothing about them.
+  const downloadHint =
+    settings.reader.pictures === "hidden" ? t("reader_pictures_hint_hidden") : t("reader_pictures_hint");
+
   navPictures.hidden = state.kind === "hidden";
   navPicturesHint.hidden = state.kind === "hidden";
   if (state.kind === "saving") {
@@ -9587,13 +9604,10 @@ function refreshPicturesRow(target, row) {
     navPicturesHint.textContent = t("reader_pictures_stop");
   } else if (state.kind === "kept") {
     navPicturesLabel.textContent = t("reader_pictures_remove", megabytes(state.bytes));
-    navPicturesHint.textContent = note ?? (book ? t("reader_pictures_book_hint") : t("reader_pictures_hint"));
+    navPicturesHint.textContent = note ?? (book ? t("reader_pictures_book_hint") : downloadHint);
   } else if (state.kind === "offer") {
     navPicturesLabel.textContent = t("reader_pictures_save", state.count.toLocaleString());
-    // The hint ends on what happens to downloaded pictures, and with the
-    // pictures set to hidden (D318) that is not "shown in the article".
-    navPicturesHint.textContent =
-      note ?? (settings.reader.pictures === "hidden" ? t("reader_pictures_hint_hidden") : t("reader_pictures_hint"));
+    navPicturesHint.textContent = note ?? downloadHint;
   }
 
   // The line under the header (D231) carries the offer and the save:
@@ -10115,22 +10129,34 @@ function closePicture() {
 
 /**
  * A press on the text that may be a press on a small picture (D318): a
- * click, or Enter or Space with the focus on one. Nothing with the pen in
- * the hand - every press on the text is the marker's then - and nothing in
- * the other two modes, where a picture answers no press.
+ * click, or Enter or Space with the focus on one. Nothing in the other two
+ * modes, where a picture answers no press, and nothing with the pen in the
+ * hand: every press on the text is the marker's then, and one on a picture
+ * puts the pen down as one on bare text does - the next press opens it.
+ *
+ * The pen is asked about as it was when the press began (`pressWithPen`):
+ * by the time a click arrives the same press has put the pen away, and on
+ * a mouse the picture opened on the press that was the marker's (found in
+ * Chrome before the first review; a finger never got that far - the marker
+ * claims its tap, and a claimed tap leaves no click). A click with no
+ * pointer behind it - a key on a button, a screen reader - says so itself
+ * (`detail` of zero) and is asked about the pen as it stands.
  *
  * @param {Event} event
  */
 function onPicturePress(event) {
-  if (settings.reader.pictures !== "small" || markerOn) return;
+  if (settings.reader.pictures !== "small") return;
   const picture = event.target;
   if (!(picture instanceof HTMLImageElement) || !picture.hasAttribute("src")) return;
   if (event instanceof KeyboardEvent) {
-    if (event.key !== "Enter" && event.key !== " ") return;
+    if (markerOn || (event.key !== "Enter" && event.key !== " ")) return;
     // Space would scroll the page, or turn it, under the picture just opened.
     event.preventDefault();
     event.stopPropagation();
-  } else if (event instanceof MouseEvent && event.button !== 0) return;
+  } else if (event instanceof MouseEvent) {
+    if (event.button !== 0) return;
+    if (event.detail === 0 ? markerOn : pressWithPen) return;
+  }
   openPicture(picture);
 }
 
