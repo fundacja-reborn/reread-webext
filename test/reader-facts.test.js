@@ -138,10 +138,23 @@ describe("the facts line (D226) - the count of words", () => {
 
   it("stands on the list row between the date or the book's label and the pictures", async () => {
     const reader = await source("src/reader/reader.js");
-    assert.match(reader, /\[entry\.hostname, when, length, pictures, percent\]/);
+    assert.match(
+      reader,
+      /shownHost\(entry\.hostname\),\s*entry\.savedAt > 0 \? new Date\(entry\.savedAt\)\.toLocaleDateString\(\) : "",\s*length,\s*pictures,\s*\]/,
+    );
     // A book's row said "Part 5 of 63" before the length until D270: the
     // stretches a long book is kept in are said nowhere, and the percent at
     // the row's end is of the whole book.
-    assert.match(reader, /\[entry\.hostname, t\("reader_book_label"\), length, pictures, percent\]/);
+    assert.match(reader, /\? \[entry\.hostname, t\("reader_book_label"\), length, pictures\]/);
+  });
+
+  it("says the row's length as the time alone - the words stay under the open document's title (D313)", async () => {
+    const reader = await source("src/reader/reader.js");
+    const from = reader.indexOf("function detailLine(entry) {");
+    const row = reader.slice(from, reader.indexOf("\n}\n", from));
+    assert.match(row, /const length = entry\.words === undefined \|\| entry\.words === 0 \? "" : timeLabel\(entry\.words\);/);
+    assert.doesNotMatch(row, /plural\(entry\.words, "reader_words"\)/, "the row still counts the words beside the minutes");
+    // Under the title both are said, as before.
+    assert.match(reader, /pieces\.push\(plural\(shownWords, "reader_words"\), timeLabel\(shownWords\)\);/);
   });
 });

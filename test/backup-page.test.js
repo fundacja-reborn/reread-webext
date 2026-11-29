@@ -137,7 +137,7 @@ describe("the backup of everything on the reading list page", () => {
     // counts on this page - never on every refresh of the list, whose
     // plain reads must stay the light ones (D283).
     assert.match(bodyOf(script, "showLibrary"), /await refreshLibrary\(\);\s*void refreshBackupLine\(\);/, "the line is not refreshed when the list appears");
-    assert.match(bodyOf(script, "removeRow"), /await refreshLibrary\(\);\s*void refreshBackupLine\(\);/, "a deletion leaves the line stale");
+    assert.match(bodyOf(script, "deletePicked"), /await refreshLibrary\(\);\s*void refreshBackupLine\(\);/, "a deletion leaves the line stale");
     assert.match(bodyOf(script, "runBackup"), /await refreshLibrary\(\);\s*void refreshBackupLine\(\);/, "a backup import leaves the line stale");
     assert.match(bodyOf(script, "runImport"), /await refreshLibrary\(\);\s*void refreshBackupLine\(\);/, "a list import leaves the line stale");
     assert.doesNotMatch(bodyOf(script, "refreshLibrary"), /refreshBackupLine\(\)/, "every refresh of the list reads the highlights' rows");

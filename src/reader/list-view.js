@@ -4,8 +4,9 @@
  * rules, rules can be wrong quietly, and so they live under `node --test`.
  *
  * The order and the segment split are the store's own (`listedRows`); this
- * module adds what a list on screen needs on top of them - which rows match
- * the filter box, and which slice of those is the page in view.
+ * module adds what a list on screen needs on top of them - the few started
+ * documents that stand first (`startedFirst`), which rows match the filter
+ * box, and which slice of those is the page in view.
  *
  * Books share the list with articles by wearing the same fields: the entry
  * mappers below are the one place that decides how a book answers the
@@ -53,6 +54,61 @@ import { matchesFilter } from "../options/models-view.js";
  * at roughly the same scroll.
  */
 export const PAGE_SIZE = 50;
+
+/**
+ * What stands between the facts on the line under a title - on the list's
+ * rows, the search's results and the quotes' rows alike (D313): one middle
+ * dot with air around it, the mark the facts under an open document's title
+ * already wear. The lines used to mix it with a hyphen, the hyphen between
+ * the groups and the dot inside a pair, which read as two separators with
+ * no rule to tell them by.
+ */
+export const DETAIL_JOIN = " · ";
+
+/**
+ * How many documents the reader is in the middle of stand first in the
+ * list (`startedFirst`).
+ */
+export const STARTED_FIRST = 3;
+
+/**
+ * The rows of the "to read" half with the documents the reader is in the
+ * middle of standing first (D313): up to `STARTED_FIRST` of them, the one
+ * read last on top, and under them everything else in the order it came
+ * in - the store's own, by the latest of saving and reading (`listedRows`).
+ *
+ * That one order alone let a started document sink: twenty pages saved
+ * since the last reading stand over it, and the way back to it was a
+ * search or a walk through the pages (a review of a list of 96 rows,
+ * 2026-11-29: two started documents stood near the first page's end or
+ * past it). A few rows, not a group: a page saved this morning
+ * still stands on the first screen, right under what is being read - and a
+ * document left at a few percent long ago is pushed out by the next three
+ * the reader starts, rather than held on top for good.
+ *
+ * In the middle means some of it read and not all: a row never opened has
+ * no percent, one read to its end is finished whether or not it wears the
+ * read mark, and both keep their place in the order below.
+ *
+ * @template {{ url: string, percentRead?: number | null, lastReadAt?: number | null }} T
+ * @param {T[]} rows in the list's own order
+ * @returns {T[]}
+ */
+export function startedFirst(rows) {
+  const started = rows
+    .filter(
+      (row) =>
+        typeof row.percentRead === "number" &&
+        row.percentRead > 0 &&
+        row.percentRead < 100 &&
+        typeof row.lastReadAt === "number",
+    )
+    .sort((a, b) => (b.lastReadAt ?? 0) - (a.lastReadAt ?? 0) || a.url.localeCompare(b.url))
+    .slice(0, STARTED_FIRST);
+  if (started.length === 0) return rows;
+  const first = new Set(started);
+  return [...started, ...rows.filter((row) => !first.has(row))];
+}
 
 /**
  * @param {SavedMeta} meta
@@ -223,7 +279,11 @@ export function noteLead(note) {
  * "these", and a page is only how many fit on a screen. Articles and
  * books alike since D218: the selection's file carries both.
  *
- * @template {SavedMeta & { lastReadAt?: number | null, kind?: "article" | "book" }} T
+ * The "to read" half opens with the documents the reader is in the middle
+ * of (`startedFirst`); the read half keeps the store's order alone - there
+ * the mark has said the reading is over.
+ *
+ * @template {SavedMeta & { lastReadAt?: number | null, percentRead?: number | null, kind?: "article" | "book" }} T
  * @param {T[]} metas as the stores answer, in any order
  * @param {{ segment: SegmentValue, query: string, page: number }} shown
  * @returns {{
@@ -238,7 +298,8 @@ export function noteLead(note) {
  * }}
  */
 export function libraryView(metas, { segment, query, page }) {
-  const inSegment = listedRows(metas, segment);
+  const ordered = listedRows(metas, segment);
+  const inSegment = segment === Segment.UNREAD ? startedFirst(ordered) : ordered;
   const matching = inSegment.filter((meta) => matchesFilter(searchableArticle(meta), query));
   const pages = Math.max(1, Math.ceil(matching.length / PAGE_SIZE));
   const current = Math.min(Math.max(1, page), pages);

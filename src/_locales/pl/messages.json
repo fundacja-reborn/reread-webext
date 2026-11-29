@@ -1398,10 +1398,86 @@
       "count": { "content": "$1", "example": "12" }
     }
   },
-  "reader_transfer_pick": { "message": "Żeby wyeksportować tylko niektóre artykuły lub książki, naciśnij „Zaznacz” nad listą i zaznacz je – do pliku kopii albo do osobnych plików EPUB lub Markdown." },
   "reader_pick_start": { "message": "Zaznacz" },
   "reader_pick_close": { "message": "Zamknij zaznaczanie" },
   "reader_pick_all": { "message": "Zaznacz wszystkie" },
+  "reader_pick_all_count": {
+    "message": "Zaznacz wszystkie ($COUNT$)",
+    "placeholders": { "count": { "content": "$1", "example": "96" } }
+  },
+  "reader_pick_export": {
+    "message": "Eksport ($COUNT$)",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_pick_export_title": { "message": "Przejdź do eksportu pod listą" },
+  "reader_pick_delete": {
+    "message": "Usuń ($COUNT$)",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_pick_delete_confirm_aria_one": {
+    "message": "Potwierdź usunięcie $COUNT$ dokumentu",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_pick_delete_confirm_aria_few": {
+    "message": "Potwierdź usunięcie $COUNT$ dokumentów",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_pick_delete_confirm_aria_many": {
+    "message": "Potwierdź usunięcie $COUNT$ dokumentów",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_pick_delete_confirm_aria_other": {
+    "message": "Potwierdź usunięcie $COUNT$ dokumentu",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_pick_deleted_one": {
+    "message": "Usunięto $COUNT$ dokument",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_pick_deleted_few": {
+    "message": "Usunięto $COUNT$ dokumenty",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_pick_deleted_many": {
+    "message": "Usunięto $COUNT$ dokumentów",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_pick_deleted_other": {
+    "message": "Usunięto $COUNT$ dokumentu",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_filter_status_one": {
+    "message": "$SHOWN$ z $TOTAL$ dokumentu dla „$QUERY$”",
+    "placeholders": {
+      "total": { "content": "$1", "example": "96" },
+      "shown": { "content": "$2", "example": "3" },
+      "query": { "content": "$3", "example": "news" }
+    }
+  },
+  "reader_filter_status_few": {
+    "message": "$SHOWN$ z $TOTAL$ dokumentów dla „$QUERY$”",
+    "placeholders": {
+      "total": { "content": "$1", "example": "96" },
+      "shown": { "content": "$2", "example": "3" },
+      "query": { "content": "$3", "example": "news" }
+    }
+  },
+  "reader_filter_status_many": {
+    "message": "$SHOWN$ z $TOTAL$ dokumentów dla „$QUERY$”",
+    "placeholders": {
+      "total": { "content": "$1", "example": "96" },
+      "shown": { "content": "$2", "example": "3" },
+      "query": { "content": "$3", "example": "news" }
+    }
+  },
+  "reader_filter_status_other": {
+    "message": "$SHOWN$ z $TOTAL$ dokumentu dla „$QUERY$”",
+    "placeholders": {
+      "total": { "content": "$1", "example": "96" },
+      "shown": { "content": "$2", "example": "3" },
+      "query": { "content": "$3", "example": "news" }
+    }
+  },
   "reader_pick_count_one": {
     "message": "Zaznaczono $COUNT$ dokument",
     "placeholders": {

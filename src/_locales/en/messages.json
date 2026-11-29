@@ -1200,10 +1200,6 @@
       "count": { "content": "$1", "example": "12" }
     }
   },
-  "reader_transfer_pick": {
-    "message": "To export only some of the articles or books, press Select above the list and tick them - as a backup file, or as separate EPUB or Markdown files.",
-    "description": "Hint under the Import/Export buttons (D152): the Select button stands above the list, fifty rows up, and a reader about to press Export expects the choice here."
-  },
   "reader_pick_start": {
     "message": "Select",
     "description": "Button on the reading list's own line over the rows (D152): opens the selection - every row, article or book (D218), grows a checkbox, and Export takes the ticked ones."
@@ -1215,6 +1211,51 @@
   "reader_pick_all": {
     "message": "Select all",
     "description": "Checkbox over the rows inside the selection: ticks every document the current tab and filter show, on every page; half-ticked while only some of them are."
+  },
+  "reader_pick_all_count": {
+    "message": "Select all ($COUNT$)",
+    "placeholders": { "count": { "content": "$1", "example": "96" } }
+  },
+  "reader_pick_export": {
+    "message": "Export ($COUNT$)",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_pick_export_title": { "message": "Go to the export under the list" },
+  "reader_pick_delete": {
+    "message": "Delete ($COUNT$)",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_pick_delete_confirm_aria_one": {
+    "message": "Confirm deleting $COUNT$ document",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_pick_delete_confirm_aria_other": {
+    "message": "Confirm deleting $COUNT$ documents",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_pick_deleted_one": {
+    "message": "$COUNT$ document deleted",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_pick_deleted_other": {
+    "message": "$COUNT$ documents deleted",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_filter_status_one": {
+    "message": "$SHOWN$ of $TOTAL$ document for “$QUERY$”",
+    "placeholders": {
+      "total": { "content": "$1", "example": "96" },
+      "shown": { "content": "$2", "example": "3" },
+      "query": { "content": "$3", "example": "news" }
+    }
+  },
+  "reader_filter_status_other": {
+    "message": "$SHOWN$ of $TOTAL$ documents for “$QUERY$”",
+    "placeholders": {
+      "total": { "content": "$1", "example": "96" },
+      "shown": { "content": "$2", "example": "3" },
+      "query": { "content": "$3", "example": "news" }
+    }
   },
   "reader_pick_count_one": {
     "message": "$COUNT$ document selected",

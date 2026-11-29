@@ -789,25 +789,12 @@
             Read
           </button>
         </div>
-        <!-- The offline promise, folded behind one line the way the phrases
-             page folds its intro: there to unfold on the first visit, quiet
-             on every one after. Its line ends in a quiet anchor: the transfer
-             section lives under the list, and this link is how it is found
-             without scrolling past fifty rows. The link names both things
-             the section takes, because one of them (a book) is not obvious
-             from "import and export" alone. -->
-        <div class="fold-row">
-          <details class="fold-line">
-            <summary data-i18n="reader_how_title">How it works</summary>
-            <p class="hint" data-i18n="reader_library_note">
-              Everything here is a text copy: web articles you opened in the reading view and
-              deliberately saved, and the articles and .epub files you imported with Import below.
-              They all open without a connection and stay on your device, even if the original
-              page goes away.
-            </p>
-          </details>
-          <a href="#transfer" data-i18n="reader_transfer_link">Import and export (backup or EPUB)</a>
-        </div>
+        <!-- Where the offline promise stands while the list holds nothing
+             (D313): over the empty list and unfolded, for the first visit it
+             was written for. The script moves the fold here then, and back
+             under the list once there is a row to read (`placeHow`); empty,
+             this box takes no room. -->
+        <div id="library-how-top"></div>
         <!-- The search line above the list (D173, Michał's call 2026-09-03):
              the field asks, the press answers. Nothing narrows the list
              while the words are typed - the button at the field's end (or
@@ -866,17 +853,29 @@
             </button>
           </p>
         </section>
-        <!-- The list's own line over the rows (D152): the filter's count on
-             the left while there is one, and on the right the door into the
-             selection - a mode in which the rows wear boxes and the export
-             takes what is ticked. A line of its own, apart from the filter
-             and the search: beside the filter the button read as the
-             search's own (Michał's smoke, 2026-08-29). The ticks are dropped
-             on the way out. The glyph is a list with empty boxes: a ticked
-             box read as a state already reached, not an act to take (his
+        <!-- The list's own line over the rows (D152): on the left the
+             filter's count while there is one - how many of the tab's
+             documents the words left, said to a screen reader as it changes -
+             and otherwise the quiet anchor to the transfer section, which
+             lives under the list: this link is how it is found without
+             scrolling past fifty rows, and it names both things the section
+             takes, because one of them (a book) is not obvious from "import
+             and export" alone. The anchor stood on a line of its own with
+             the "How it works" fold until D313; the fold went under the
+             list, and the anchor came here the way the highlights page
+             keeps its own. On the right the door into the selection - a
+             mode in which the rows wear boxes and the acts in its bar take
+             what is ticked. A line of its own, apart from the filter and
+             the search: beside the filter the button read as the search's
+             own (Michał's smoke, 2026-08-29). The ticks are dropped on the
+             way out. The glyph is a list with empty boxes: a ticked box
+             read as a state already reached, not an act to take (his
              second smoke). -->
-        <div class="list-tools">
-          <p class="hint" id="library-count" hidden></p>
+        <div class="list-tools" id="library-tools">
+          <p class="hint" id="library-count" role="status" hidden></p>
+          <a href="#transfer" class="quiet-link" id="library-transfer-link" data-i18n="reader_transfer_link">
+            Import and export (backup or EPUB)
+          </a>
           <button type="button" id="library-pick" class="pick-toggle">
             <svg class="reader-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
               <rect
@@ -905,19 +904,32 @@
             <span data-i18n="reader_pick_start">Select</span>
           </button>
         </div>
-        <!-- Inside the selection, its bar stands where the line above stood:
-             Select all over the rows the tab and the filter leave - every
-             page of them, in three states - how many articles are ticked in
-             all, across tabs, filters and pages, and the cross that closes
-             the selection: the page's one glyph for closing a thing
+        <!-- Inside the selection, its bar stands where the line above stood,
+             in the line's own box, so the rows under it do not move on the
+             way in or out: Select all over the rows the tab and the filter
+             leave - every page of them, in three states, with their number
+             in its words (D313: "all" of a list of two pages was a guess
+             until the count said it) - then what can be done with the
+             ticked documents, each act counting them: the way down to the
+             export, which lives under the list with its options and its
+             report (one home for the export, D152), and Delete, asked twice
+             on the same spot like every deletion here. Greyed with nothing
+             ticked, never taken away: a bar that grew at the first tick
+             would move the row under the finger. Last, the cross that
+             closes the selection: the page's one glyph for closing a thing
              (dialogs, notes), on the spot the Select button held, so the
-             way out is where the way in was. Filled by script. -->
+             way out is where the way in was. How many are ticked in all -
+             across tabs, filters and pages - is said by the two acts'
+             counts; the sentence that used to say it stands here unseen,
+             for a screen reader to hear as it changes. Filled by script. -->
         <div class="pick-bar" id="library-pick-line" hidden>
           <label class="search-toggle">
             <input type="checkbox" id="library-pick-all" />
-            <span data-i18n="reader_pick_all">Select all</span>
+            <span id="library-pick-all-label" data-i18n="reader_pick_all">Select all</span>
           </label>
-          <span class="hint" id="library-pick-count"></span>
+          <span class="visually-hidden" id="library-pick-count" role="status"></span>
+          <button type="button" id="library-pick-export" class="quiet-link pick-act" disabled></button>
+          <button type="button" id="library-pick-delete" class="pick-delete pick-act" disabled></button>
           <button
             type="button"
             id="library-pick-close"
@@ -974,6 +986,22 @@
             </svg>
           </button>
         </nav>
+        <!-- The offline promise, folded behind one line the way the phrases
+             page folds its intro. Under the list since D313: it stood over
+             it, a line of the first screen on every visit for words that
+             are read once. While the list holds nothing the script lifts it
+             over the list and unfolds it (`placeHow`, `#library-how-top`). -->
+        <div id="library-how-end">
+          <details class="fold-line" id="library-how">
+            <summary data-i18n="reader_how_title">How it works</summary>
+            <p class="hint" data-i18n="reader_library_note">
+              Everything here is a text copy: web articles you opened in the reading view and
+              deliberately saved, and the articles and .epub files you imported with Import below.
+              They all open without a connection and stay on your device, even if the original
+              page goes away.
+            </p>
+          </details>
+        </div>
         <!-- Import and export, after the list the way the acts themselves come
              after the reading: visiting them is a decision, not a toll on the
              way to the rows, and the anchor above is the short way here.
@@ -1133,9 +1161,11 @@
                details said that books are not in the backup, and a reader who
                had just imported books could take Export for a backup of the
                whole list (Michał). One list, no heading (his second polish):
-               the backup, the books, what Import takes, the way to a partial
-               export (D152, said where a reader about to press Export expects
-               the choice - the button that offers it stands fifty rows up).
+               the backup and the books - the two points that say what a
+               press on Export writes and what it leaves out. Two more stood
+               here until D313: what Import takes, which the fold below says
+               first now, and the way to a partial export, which the
+               selection's own bar says since it leads here itself.
                Plain hints, not a framed note - a description, not a warning;
                the bullets in the text's own ink, so they survive e-ink. -->
           <ul class="hint transfer-notes">
@@ -1145,22 +1175,21 @@
             <li data-i18n="reader_backup_books_note">
               Books are in the backup only when you tick "Export with books"; otherwise keep your .epub files - when you import the same book again and the backup after it, its highlights come back.
             </li>
-            <li data-i18n="reader_transfer_accepts">
-              Import reads the file it is given: a re/read backup (.zip - or the older .json files of the list and of the highlights), a book (.epub), or a Markdown text (.md).
-            </li>
-            <li data-i18n="reader_transfer_pick">
-              To export only some of the articles or books, press Select above the list and tick them - as a backup file, or as separate EPUB or Markdown files.
-            </li>
           </ul>
           <details class="fold-line">
             <summary data-i18n="reader_format_title">File format</summary>
-            <!-- A glossary: each entry opens with its extension in bold, the
-                 one bold of the section, written here and not in the
-                 catalogues - a marked element holds text only. Only what
-                 the list above does not say: the import's merging rules and
-                 the settings box (two paragraphs of one entry, the way the
-                 settings page's "First steps" keeps its paragraphs), what a
-                 book becomes, and the notes file. -->
+            <!-- First the files Import takes, in one sentence (it stood in
+                 the list above until D313), then a glossary: each entry
+                 opens with its extension in bold, the one bold of the
+                 section, written here and not in the catalogues - a marked
+                 element holds text only. Only what the list above does not
+                 say: the import's merging rules and the settings box (two
+                 paragraphs of one entry, the way the settings page's "First
+                 steps" keeps its paragraphs), what a book becomes, and the
+                 notes file. -->
+            <p class="hint" data-i18n="reader_transfer_accepts">
+              Import reads the file it is given: a re/read backup (.zip - or the older .json files of the list and of the highlights), a book (.epub), or a Markdown text (.md).
+            </p>
             <ul class="hint transfer-notes">
               <li>
                 <p>
@@ -1271,8 +1300,8 @@
         <!-- The page's own line over the rows, the reading list's shape: the
              filter's count on the left while there is one, and on the right
              the way down to the export (D152/D153) - the button stands under
-             the rows, a page away once the list is long; the reading list's
-             fold-row anchor, on the tools line. An anchor, not a second
+             the rows, a page away once the list is long; the reading list
+             keeps the same kind of link on its own tools line. An anchor, not a second
              button: two exports on one page put the report under the bar,
              a page from the lower button (Michał's smoke, 2026-08-29).
              Hidden with nothing to write, as the button greys. -->

@@ -1524,41 +1524,22 @@ body.reader:has(#library:not([hidden])) {
   margin: 0 0 0.75rem;
 }
 
-/* --- the fold's line, shared with the anchor to the transfer section --- */
+/* --- the offline promise's fold, in its two places (D313) --- */
 
-/* One line, two quiet doors: the fold on the left, the link to the import
-   and export section on the right - the summary's own muted voice, kept a
-   link by its underline. An opened fold needs the whole line for its prose,
-   so the link steps down to the line below, still on the right. */
-.fold-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 0 1rem;
-  margin: 0.25rem 0 0;
+/* Under the list on every visit, a quiet line before the transfer section;
+   over the list, unfolded, while the list holds nothing (`placeHow` moves
+   the one fold between the two boxes). An empty box takes no room, so the
+   box the fold is not in leaves nothing behind. Until D313 the fold stood
+   over the list always, on one line with the anchor to the transfer
+   section - 45px of every first screen for words read once; the anchor
+   went to the list's own line (`#library-transfer-link`, below). */
+#library-how-top:empty,
+#library-how-end:empty {
+  display: none;
 }
 
-.fold-row .fold-line {
-  flex: 1 1 auto;
-  min-width: 0;
-  margin: 0;
-}
-
-.fold-row .fold-line[open] {
-  flex-basis: 100%;
-}
-
-.fold-row a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin-inline-start: auto;
-  color: var(--page-muted);
-  font-size: 0.9rem;
-}
-
-.fold-row a:hover {
-  color: var(--page-accent);
+#library-how-end {
+  margin: 1.25rem 0 0;
 }
 
 /* --- the filter line above the list it narrows --- */
@@ -1758,8 +1739,20 @@ body.reader:has(#library:not([hidden])) {
   border-top: 1px solid var(--page-line);
 }
 
+/* The sentence, and under it the buttons that answer it - one that takes
+   the search back, and beside it, where the search has not read the texts
+   yet, one that sends it there (D313). A wrapping row: two worded buttons
+   do not share a phone's line in every language. Only where there is a
+   sentence to stand under - the plain empty states are text alone. */
+#library-empty:has(> p) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 #library-empty p {
-  margin: 0 0 0.75rem;
+  flex-basis: 100%;
+  margin: 0 0 0.25rem;
 }
 
 #library-empty button {
@@ -1767,7 +1760,7 @@ body.reader:has(#library:not([hidden])) {
   padding: 0.35rem 1rem;
 }
 
-/* --- the rows: a grid, the whole text cell one target, Delete outside it --- */
+/* --- the rows: the whole row one target --- */
 
 .library-rows {
   list-style: none;
@@ -1782,13 +1775,16 @@ body.reader:has(#library:not([hidden])) {
   display: none;
 }
 
-/* Text | action, one layout at every width. `minmax(0, 1fr)` lets long titles
-   wrap instead of pushing Delete off the row, and the 1rem gap is the moat
-   around Delete: the title's stretched click area ends a clear step before
-   the button begins, so a finger aiming at one cannot land in the other. */
+/* One cell, the row's whole width: the title and its line of detail, and
+   nothing to press beside them (D313 - Delete stood in a second column
+   until then, and took a seventh of an e-ink reader's line and a quarter
+   of a phone's from the titles). A grid still, because the selection puts
+   its box in front of the same cell (`.library-row-pick`), and the quote
+   rows keep their acts in a column of their own. `minmax(0, 1fr)` lets
+   long titles wrap instead of widening the row. */
 .library-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0 1rem;
   border-bottom: 1px solid var(--page-line);
 }
@@ -1830,6 +1826,15 @@ body.reader:has(#library:not([hidden])) {
   margin-top: 0.15rem;
   color: var(--page-muted);
   font-size: 0.85rem;
+}
+
+/* How far in the reading is, at the line's end, in the text's own ink
+   (D313): the one fact on the line about the reader rather than the
+   document, and the one looked for when the question is where to go on.
+   Ink, not weight or a frame - a word that stands out from the muted
+   line without becoming a second title. */
+.library-item-progress {
+  color: var(--page-fg);
 }
 
 /* The reader's note on the document under its row (D283, D308): its first
@@ -1917,29 +1922,6 @@ body.reader:has(#library:not([hidden])) {
   background: color-mix(in srgb, var(--page-fg) 5%, transparent);
   outline: 2px solid var(--page-accent);
   outline-offset: -2px;
-}
-
-/* Delete, always visible but dressed down - touch and e-ink have no hover to
-   reveal it with: no resting border, muted color, a 44px hit box. Aligned to
-   the top of the row and nowrap, so "Sure?" grows leftward from a fixed right
-   edge and the second press lands where the first one did. */
-.library-delete {
-  align-self: start;
-  margin-top: 0.35rem;
-  min-height: 44px;
-  min-width: 44px;
-  padding: 0.35rem 0.8rem;
-  border-color: transparent;
-  color: var(--page-muted);
-  font-size: 0.85rem;
-  white-space: nowrap;
-}
-
-.library-delete:hover,
-.library-delete:focus-visible {
-  border-color: var(--page-border);
-  background: color-mix(in srgb, var(--page-fg) 6%, transparent);
-  color: var(--page-fg);
 }
 
 /* --- the highlights page (D108): quote rows in the list's own dress --- */
@@ -2624,15 +2606,19 @@ a.marks-act {
 /* --- the selection (D152): the list's line over the rows, the bar that
    stands in its place inside the mode, and the rows wearing boxes --- */
 
-/* The list's own line: the filter's count on the left when there is one,
-   the Select button on the right. A line of its own, apart from the filter
-   and the search line - beside the filter the button read as the search's
-   own (Michał's smoke, 2026-08-29). The count is a hint by voice, not by
-   place: as a flex item it would take the hint's top margin as a real one. */
+/* The list's own line: on the left the filter's count while there is one,
+   otherwise the anchor to the transfer section; the Select button on the
+   right. A line of its own, apart from the filter and the search line -
+   beside the filter the button read as the search's own (Michał's smoke,
+   2026-08-29). The count is a hint by voice, not by place: as a flex item
+   it would take the hint's top margin as a real one. The floor is the
+   selection's bar's own height - its controls' 44px and its frame - so the
+   bar can stand in this line's place without moving a row (D313). */
 .list-tools {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  min-height: 46px;
   margin: 0.25rem 0 0;
 }
 
@@ -2640,9 +2626,25 @@ a.marks-act {
   margin: 0;
 }
 
+/* What stands on the line's left gives way to the Select button on a
+   phone: its words break onto a second line rather than push the button
+   off the row. */
+.list-tools > :is(.hint, .quiet-link) {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* The anchor to the transfer section at the line's left end (D313): the
+   quiet link the highlights page keeps at its line's right, here leading
+   the line - the right end is the Select button's. */
+#library-transfer-link {
+  margin-inline-start: 0;
+}
+
 /* A quiet link at the line's right end: the highlights page's way down to
-   its export (D152/D153) - the reading list's fold-row anchor, on the tools
-   line, at the same finger of height. */
+   its export (D152/D153), on the tools line at a finger of height - and,
+   since D313, the reading list's way down to its transfer section, at its
+   own line's other end (`#library-transfer-link`). */
 .quiet-link {
   display: inline-flex;
   align-items: center;
@@ -2663,6 +2665,20 @@ a.marks-act {
   color: var(--page-accent);
 }
 
+/* An anchor in this dress is as muted as a button in it. The pages' own
+   rule for links (`a[href]`, page.css) outweighs a single class, so an
+   anchor wore the accent at rest - and on the reading list's line that
+   made the way to the transfer section the loudest thing over the titles
+   (found in Chrome with the branch's own sheet, 2026-11-29). */
+a.quiet-link[href] {
+  color: var(--page-muted);
+}
+
+a.quiet-link[href]:hover,
+a.quiet-link[href]:focus-visible {
+  color: var(--page-accent);
+}
+
 /* The glyph beside its word, and the right end of the line whether or not
    the count stands on the left. */
 .pick-toggle {
@@ -2675,17 +2691,19 @@ a.marks-act {
   white-space: nowrap;
 }
 
-/* Inside the selection, its bar: Select all, the count, and the cross
-   that closes it, where the Select button stood. Framed and washed a
-   shade, so the mode is seen to be a mode and not a line of hints; the
-   wash is the page's own ink, not the accent - the accent is what a
-   ticked row wears below, and the bar must not compete with it. Wraps on
-   a phone rather than run off its edge: the count steps down a line. In
-   the flow, where the Select line stood, and it scrolls away with the
-   rows: not a second stuck strip under the page's bar (D219 - the bar
-   and the selection's bar together would be a lot of chrome over a
-   list), and with no stacking of its own it passes under the stuck bar
-   like every row. */
+/* Inside the selection, its bar: Select all with the number it covers,
+   the two acts over what is ticked, and the cross that closes it, where
+   the Select button stood. Framed and washed a shade, so the mode is seen
+   to be a mode and not a line of hints; the wash is the page's own ink,
+   not the accent - the accent is what a ticked row wears below, and the
+   bar must not compete with it. In the line's own box (`.list-tools`: the
+   same margin, and a height the line's floor matches), so the rows do not
+   move on the way in or out (D313); on a phone it wraps rather than run
+   off its edge, and the acts step down a line. In the flow, where the
+   Select line stood, and it scrolls away with the rows: not a second
+   stuck strip under the page's bar (D219 - the bar and the selection's
+   bar together would be a lot of chrome over a list), and with no
+   stacking of its own it passes under the stuck bar like every row. */
 .pick-bar {
   display: flex;
   flex-wrap: wrap;
@@ -2698,9 +2716,35 @@ a.marks-act {
   background: color-mix(in srgb, var(--page-fg) 4%, transparent);
 }
 
-.pick-bar .hint {
-  margin: 0;
-  margin-inline-start: auto;
+/* The two acts over what is ticked (D313), at the bar's far end before
+   the cross. The way down to the export is a quiet link (`.quiet-link`
+   pushes itself and what follows to the end); Delete is a quiet button -
+   no resting frame, the muted ink, a 44px hit box - whose word never
+   breaks, so "Sure?" lands where the first press did. Neither is taken
+   away with nothing ticked: greyed in the theme's disabled ink, without
+   the link's underline, which would still say "press me". */
+.pick-delete {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.35rem 0.6rem;
+  border-color: transparent;
+  color: var(--page-muted);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.pick-delete:hover:not(:disabled),
+.pick-delete:focus-visible {
+  border-color: var(--page-border);
+  background: color-mix(in srgb, var(--page-fg) 6%, transparent);
+  color: var(--page-fg);
+}
+
+.pick-act:disabled,
+.pick-act:disabled:hover {
+  border-color: transparent;
+  color: var(--page-disabled);
+  text-decoration: none;
 }
 
 /* The cross in the note's dress: quiet at rest, a 44px hit box, the page's
@@ -3077,9 +3121,9 @@ a.marks-act {
    while the text keeps the page's own color: readable in all four themes.
    Last, so the armed state outranks the quiet hovers above. */
 button[data-armed],
-.library-delete[data-armed],
-.library-delete[data-armed]:hover,
-.library-delete[data-armed]:focus-visible,
+.pick-delete[data-armed],
+.pick-delete[data-armed]:hover,
+.pick-delete[data-armed]:focus-visible,
 .article-actions button[data-armed],
 .article-actions button[data-armed]:hover,
 .article-actions button[data-armed]:focus-visible {
