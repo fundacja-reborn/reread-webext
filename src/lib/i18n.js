@@ -105,9 +105,16 @@ export function aside(detail) {
 }
 
 /**
+ * The space between a number and its unit: one that no line breaks at, so a
+ * narrow row never ends in "1.3" with "MB" alone under it. Written by code -
+ * a literal one in the source is a character nobody sees in a diff.
+ */
+const UNIT_SPACE = String.fromCodePoint(0x00a0);
+
+/**
  * A size in megabytes, to one decimal, in the reader's own decimal mark:
  * `12.3` where the browser writes dots, `12,3` where it writes commas. The
- * unit needs no catalogue.
+ * unit needs no catalogue, and stays on the number's line (`UNIT_SPACE`).
  *
  * @param {number} bytes
  * @returns {string}
@@ -117,7 +124,7 @@ export function megabytes(bytes) {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   });
-  return `${amount} MB`;
+  return `${amount}${UNIT_SPACE}MB`;
 }
 
 /**
@@ -151,7 +158,7 @@ export function speedFactor(percent) {
  */
 export function fileSize(bytes) {
   if (bytes >= 1048576) return megabytes(bytes);
-  return `${Math.max(1, Math.round(bytes / 1024)).toLocaleString()} KB`;
+  return `${Math.max(1, Math.round(bytes / 1024)).toLocaleString()}${UNIT_SPACE}KB`;
 }
 
 /**

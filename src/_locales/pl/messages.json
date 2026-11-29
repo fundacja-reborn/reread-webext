@@ -1662,15 +1662,15 @@
     "placeholders": { "count": { "content": "$1", "example": "1,5" } }
   },
   "reader_time_minutes": {
-    "message": "ok. $MINUTES$ min",
+    "message": "ok.\u00a0$MINUTES$\u00a0min",
     "placeholders": { "minutes": { "content": "$1", "example": "12" } }
   },
   "reader_time_hours": {
-    "message": "ok. $HOURS$ godz.",
+    "message": "ok.\u00a0$HOURS$\u00a0godz.",
     "placeholders": { "hours": { "content": "$1", "example": "8" } }
   },
   "reader_time_hours_minutes": {
-    "message": "ok. $HOURS$ godz. $MINUTES$ min",
+    "message": "ok.\u00a0$HOURS$\u00a0godz.\u00a0$MINUTES$\u00a0min",
     "placeholders": {
       "hours": { "content": "$1", "example": "1" },
       "minutes": { "content": "$2", "example": "35" }
@@ -1694,7 +1694,7 @@
   },
   "reader_phrases_here_none": { "message": "Brak zapisanych fraz w tym tekście" },
   "reader_percent_read": {
-    "message": "przeczytane $PERCENT$%",
+    "message": "przeczytane\u00a0$PERCENT$%",
     "placeholders": {
       "percent": { "content": "$1", "example": "34" }
     }

@@ -1116,15 +1116,15 @@
     "placeholders": { "count": { "content": "$1", "example": "1.234" } }
   },
   "reader_time_minutes": {
-    "message": "etwa $MINUTES$ Min.",
+    "message": "etwa\u00a0$MINUTES$\u00a0Min.",
     "placeholders": { "minutes": { "content": "$1", "example": "12" } }
   },
   "reader_time_hours": {
-    "message": "etwa $HOURS$ Std.",
+    "message": "etwa\u00a0$HOURS$\u00a0Std.",
     "placeholders": { "hours": { "content": "$1", "example": "8" } }
   },
   "reader_time_hours_minutes": {
-    "message": "etwa $HOURS$ Std. $MINUTES$ Min.",
+    "message": "etwa\u00a0$HOURS$\u00a0Std.\u00a0$MINUTES$\u00a0Min.",
     "placeholders": {
       "hours": { "content": "$1", "example": "1" },
       "minutes": { "content": "$2", "example": "35" }
@@ -1140,7 +1140,7 @@
   },
   "reader_phrases_here_none": { "message": "Keine gespeicherten Einträge in diesem Text" },
   "reader_percent_read": {
-    "message": "$PERCENT$ % gelesen",
+    "message": "$PERCENT$\u00a0%\u00a0gelesen",
     "placeholders": {
       "percent": { "content": "$1", "example": "34" }
     }

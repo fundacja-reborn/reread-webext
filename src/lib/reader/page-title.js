@@ -83,3 +83,77 @@ export function freshTitle({ found, tabTitle, headings }) {
   if (meta.includes(named)) return found;
   return heading;
 }
+
+/**
+ * What stands between a page's title and the name a site signs it with:
+ * a bar, a bullet or a dash, with air on both sides. The two long dashes
+ * are written by their code points - a dash nobody can tell from a hyphen
+ * in a diff is no way to write a rule.
+ */
+const NAME_SEPARATOR = /\s+[|•–—-]\s+/gu;
+
+/**
+ * A name as it is compared: `folded`, with no air inside and no `www.` in
+ * front - "The Verge", "theverge" and "www.theverge.com"'s first label are
+ * one name.
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+function nameKey(text) {
+  return folded(text).replace(/\s+/gu, "").replace(/^www\./u, "");
+}
+
+/**
+ * The names a site may sign a title with: the one its metadata declares,
+ * its host, and each label of the host but the last - "wired" of
+ * `www.wired.com`, "wikipedia" of `en.wikipedia.org`. The last label is a
+ * country or a kind of site, never a name.
+ *
+ * @param {string} siteName
+ * @param {string} hostname
+ * @returns {Set<string>}
+ */
+function siteNames(siteName, hostname) {
+  const names = new Set();
+  const declared = nameKey(siteName);
+  if (declared.length > 0) names.add(declared);
+  const host = nameKey(hostname);
+  if (host.length > 0) {
+    names.add(host);
+    for (const label of host.split(".").slice(0, -1)) {
+      if (label.length > 1) names.add(label);
+    }
+  }
+  return names;
+}
+
+/**
+ * The title without the site's name at its end. A site signs its titles -
+ * "Story | WIRED", "Story • Tovejansson.com" - and the list says the site
+ * on the line under the title already, so the signature is the same word
+ * twice in every row. Taken off where the title is first read from the
+ * page, so the list, the heading over the text, the search and the
+ * exported files all say one title; a title already saved keeps the words
+ * it was saved with, and the reader's own (D307) is never touched.
+ *
+ * Only the last part, only after a separator with air around it, and only
+ * when it is the site's name (`siteNames`) - never by its look. A section
+ * in front ("Opinion | Story") stays, a part that merely resembles a name
+ * stays, and a title that is nothing but the name stays whole.
+ *
+ * @param {{ title: string, siteName?: string | null, hostname?: string | null }} page
+ *   `title` as the extractor (or `freshTitle`) left it, `siteName` what the
+ *   page's metadata calls the site, `hostname` the host of its address
+ * @returns {string}
+ */
+export function withoutSiteName({ title, siteName, hostname }) {
+  /** @type {RegExpMatchArray | null} */
+  let last = null;
+  for (const match of title.matchAll(NAME_SEPARATOR)) last = match;
+  if (last === null || last.index === undefined) return title;
+  const head = title.slice(0, last.index).trim();
+  const tail = title.slice(last.index + last[0].length).trim();
+  if (head.length === 0 || tail.length === 0) return title;
+  return siteNames(siteName ?? "", hostname ?? "").has(nameKey(tail)) ? head : title;
+}

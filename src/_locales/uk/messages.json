@@ -1662,15 +1662,15 @@
     "placeholders": { "count": { "content": "$1", "example": "1,5" } }
   },
   "reader_time_minutes": {
-    "message": "бл. $MINUTES$ хв",
+    "message": "бл.\u00a0$MINUTES$\u00a0хв",
     "placeholders": { "minutes": { "content": "$1", "example": "12" } }
   },
   "reader_time_hours": {
-    "message": "бл. $HOURS$ год",
+    "message": "бл.\u00a0$HOURS$\u00a0год",
     "placeholders": { "hours": { "content": "$1", "example": "8" } }
   },
   "reader_time_hours_minutes": {
-    "message": "бл. $HOURS$ год $MINUTES$ хв",
+    "message": "бл.\u00a0$HOURS$\u00a0год\u00a0$MINUTES$\u00a0хв",
     "placeholders": {
       "hours": { "content": "$1", "example": "1" },
       "minutes": { "content": "$2", "example": "35" }
@@ -1694,7 +1694,7 @@
   },
   "reader_phrases_here_none": { "message": "Немає збережених фраз у цьому тексті" },
   "reader_percent_read": {
-    "message": "прочитано $PERCENT$%",
+    "message": "прочитано\u00a0$PERCENT$%",
     "placeholders": {
       "percent": { "content": "$1", "example": "34" }
     }

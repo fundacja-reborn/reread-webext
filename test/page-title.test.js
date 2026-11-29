@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { describe, it } from "node:test";
 
-import { freshTitle, pageHeadings } from "../src/lib/reader/page-title.js";
+import { freshTitle, pageHeadings, withoutSiteName } from "../src/lib/reader/page-title.js";
 import { bodyOf } from "./openings.js";
 
 /**
@@ -101,6 +101,79 @@ describe("freshTitle", () => {
   });
 });
 
+/**
+ * The site's own name off the end of a title. The first two cases are the
+ * rows the reading list showed in Michał's screenshots (2026-11-29): the
+ * name stood at the title's end and again on the line under it.
+ */
+describe("withoutSiteName", () => {
+  it("takes the site's name off the end, whichever separator the site writes", () => {
+    assert.equal(
+      withoutSiteName({
+        title: "AI Agents Are About to Flood the Workforce. No One's Ready for It | WIRED",
+        siteName: "WIRED",
+        hostname: "www.wired.com",
+      }),
+      "AI Agents Are About to Flood the Workforce. No One's Ready for It",
+    );
+    assert.equal(
+      withoutSiteName({ title: "Signe Hammarsten Jansson • Tovejansson.com", siteName: null, hostname: "tovejansson.com" }),
+      "Signe Hammarsten Jansson",
+    );
+    assert.equal(withoutSiteName({ title: "Rust - Wikipedia", siteName: null, hostname: "en.wikipedia.org" }), "Rust");
+    const enDash = String.fromCodePoint(0x2013);
+    const emDash = String.fromCodePoint(0x2014);
+    assert.equal(
+      withoutSiteName({ title: `A story ${enDash} The Verge`, siteName: null, hostname: "www.theverge.com" }),
+      "A story",
+    );
+    assert.equal(
+      withoutSiteName({ title: `A story ${emDash} Ars Technica`, siteName: "Ars Technica", hostname: "arstechnica.com" }),
+      "A story",
+    );
+  });
+
+  it("knows the name from the page's metadata where the host does not spell it", () => {
+    assert.equal(
+      withoutSiteName({ title: "A story - The New York Times", siteName: "The New York Times", hostname: "www.nytimes.com" }),
+      "A story",
+    );
+    assert.equal(
+      withoutSiteName({ title: "A story - The New York Times", siteName: null, hostname: "www.nytimes.com" }),
+      "A story - The New York Times",
+    );
+  });
+
+  it("leaves a section in front, and a last part that is not the site's name", () => {
+    assert.equal(
+      withoutSiteName({ title: "Opinion | Why We Still Read Long Things", siteName: "The New York Times", hostname: "www.nytimes.com" }),
+      "Opinion | Why We Still Read Long Things",
+    );
+    assert.equal(
+      withoutSiteName({ title: "Peer review in the age of preprints - a field guide", siteName: null, hostname: "example.org" }),
+      "Peer review in the age of preprints - a field guide",
+    );
+    // Only the last part is ever looked at.
+    assert.equal(
+      withoutSiteName({ title: "A story | WIRED | Business", siteName: "WIRED", hostname: "www.wired.com" }),
+      "A story | WIRED | Business",
+    );
+  });
+
+  it("never takes a word for a name by the host's last label, and wants air around the separator", () => {
+    assert.equal(withoutSiteName({ title: "The best of - com", siteName: null, hostname: "example.com" }), "The best of - com");
+    assert.equal(withoutSiteName({ title: "A well-known wired", siteName: "WIRED", hostname: "wired.com" }), "A well-known wired");
+    assert.equal(withoutSiteName({ title: "State-of-the-art|WIRED", siteName: "WIRED", hostname: "wired.com" }), "State-of-the-art|WIRED");
+  });
+
+  it("leaves a title that is nothing but the name, and a page with no name to compare", () => {
+    assert.equal(withoutSiteName({ title: "WIRED", siteName: "WIRED", hostname: "www.wired.com" }), "WIRED");
+    assert.equal(withoutSiteName({ title: " | WIRED", siteName: "WIRED", hostname: "www.wired.com" }), " | WIRED");
+    assert.equal(withoutSiteName({ title: "A story | WIRED", siteName: null, hostname: null }), "A story | WIRED");
+    assert.equal(withoutSiteName({ title: "A story | WIRED" }), "A story | WIRED");
+  });
+});
+
 describe("the title check in the reader (D309)", () => {
   it("reads the heading off the first parse before Readability rewrites it, and checks the chosen article's title", async () => {
     const script = await readFile(new URL("../src/reader/reader.js", import.meta.url), "utf8");
@@ -110,6 +183,11 @@ describe("the title check in the reader (D309)", () => {
     const whole = extracting.indexOf("const found = wholeArticle(page, parsed);");
     assert.ok(parse !== -1 && read > parse && whole > read, "the heading is not read before the extractor runs");
     assert.match(extracting, /found\.title = freshTitle\(\{ found: found\.title, tabTitle: page\.title, headings \}\);/);
+    // The site's name comes off the checked title, not off the extractor's raw one.
+    const checked = extracting.indexOf("found.title = freshTitle(");
+    const signed = extracting.indexOf("found.title = withoutSiteName({");
+    assert.ok(signed > checked, "the site's name is not taken off after the title is checked");
+    assert.match(extracting, /hostname: sourceOf\(page\.url\)\?\.host \?\? null,/);
     // The live render takes the checked title; the saved copy is written from what it shows.
     assert.match(bodyOf(script, "renderLive"), /const found = extractArticle\(page\);/);
   });
