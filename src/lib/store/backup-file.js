@@ -42,8 +42,9 @@ import { VOCABULARY_ENTRY, toVocabularyFile } from "./vocabulary-file.js";
  * @typedef {import("./book.js").BookMeta} BookMeta
  */
 
-/** What the export is called. No date: a browser numbers a second download by itself. */
-export const BACKUP_FILENAME = "reread-backup.zip";
+/* What the export is called lives in `backup-name.js` (D310): the day it is
+   written on and the device's name are in it, and the settings page shows
+   it too. */
 
 /**
  * What the selection's export is called (D218): the same format cut to

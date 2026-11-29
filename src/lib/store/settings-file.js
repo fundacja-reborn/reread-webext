@@ -3,7 +3,10 @@
  * as the settings page keeps it - the pair, the reader's dress, the
  * switches, the voices, the custom CSS, the sites switched off - in the
  * reading list's file's shape. Never the published platform: that is where
- * the file is read, not where it was written.
+ * the file is read, not where it was written. And never the device's name
+ * (D310), for the same reason in the other direction: it says where the
+ * file was written, and restored it would name another device after this
+ * one.
  *
  * Restoring is a patch, not a replacement: only the keys the file holds
  * move, and each of them passes the gate every stored value passes
@@ -35,13 +38,37 @@ const VERSION = 1;
 export const SETTINGS_ENTRY = "settings.json";
 
 /**
- * The whole file, as one string: the config exactly as it stands.
+ * Whether the import offer's box "Restore the settings too" starts ticked
+ * (D310): only over a device that holds nothing yet - a fresh install,
+ * or one that lost everything - where the file is the one answer to how
+ * re/read should look. A device with phrases, documents or highlights of
+ * its own has its own settings, and a backup read into it is most often
+ * another device's: ticked unasked, the box replaced an e-reader's paper,
+ * layout and type size with a desktop's (Michał's two devices,
+ * 2026-11-29). The box is still there and one press away - this is only
+ * where it starts.
+ *
+ * @param {{ phrases: number, articles: number, books: number, highlights: number }} here
+ *   what the device holds now, in the parts the export stamp counts
+ * @returns {boolean}
+ */
+export function restoresSettingsUnasked(here) {
+  return here.phrases === 0 && here.articles === 0 && here.books === 0 && here.highlights === 0;
+}
+
+/** The settings that stay with the device and never enter the file (D310). */
+const STAYS_HERE = Object.freeze(["deviceName"]);
+
+/**
+ * The whole file, as one string: the config as it stands, without what
+ * stays with the device.
  *
  * @param {Config} config
  * @returns {string}
  */
 export function toSettingsFile(config) {
-  return JSON.stringify({ format: FORMAT, version: VERSION, settings: config }, null, 2) + "\n";
+  const settings = Object.fromEntries(Object.entries(config).filter(([key]) => !STAYS_HERE.includes(key)));
+  return JSON.stringify({ format: FORMAT, version: VERSION, settings }, null, 2) + "\n";
 }
 
 /**
@@ -71,6 +98,9 @@ export function fromSettingsFile(text) {
   /** @type {Record<string, unknown>} */
   const patch = {};
   for (const key of Object.keys(raw)) {
+    // A file that names a device anyway - written by hand - names the one
+    // it came from, never this one.
+    if (STAYS_HERE.includes(key)) continue;
     if (key === "sourceLang" || key === "targetLang") {
       // The pair only ever travels whole - `withDefaults` reads half a
       // pair as none, and none is not a patch.

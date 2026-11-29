@@ -1434,6 +1434,32 @@
           always made.
         </p>
       </div>
+      <!-- A name for this device or browser profile (D310, Michał's ask):
+           added to the backup file's name, so that files written on several
+           devices can be told apart in one folder. Here, beside the copies,
+           because the file is the one place the name shows. A typed field in
+           the font name's manner - stored on leaving it, and saying so. The
+           line after the description is the file's name as it would be
+           written today, filled by options.js from the same function the
+           export uses: what a space or a slash in the name turns into is
+           shown rather than explained. -->
+      <div class="row row-value" id="s-deviceName" data-setting="deviceName" data-keywords="options_keywords_device" data-section="copies">
+        <label class="row-name" for="device-name" data-i18n="options_device_name">Name of this device</label>
+        <p class="inline">
+          <input id="device-name" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" />
+          <output class="field-saved" id="device-name-saved" data-i18n="options_field_saved" hidden>Saved</output>
+        </p>
+        <p class="row-note">
+          <span data-i18n="options_device_name_hint"
+            >Optional. A short name for this device or browser profile, for example mac. It is
+            added to the backup file's name, so that you can tell apart files written on different
+            devices. The file's name keeps only the letters a-z, digits, the hyphen and the underscore.
+            Letters such as ó or ł are written as o and l, and any other character as a hyphen. The
+            name is not part of a backup's settings, so it stays on this device.</span
+          >
+          <span id="device-name-file"></span>
+        </p>
+      </div>
     </div>
 
     <!-- The one thing a copy inside the browser cannot survive, and the file
@@ -1453,10 +1479,10 @@
       >
       <button type="button" class="doorway" id="copy-library" data-i18n="options_copies_reading_list">the offline reading list</button
       ><span data-i18n="options_copies_uninstall_rest"
-        > writes one reread-backup.zip with the reading list, your phrases, your highlights and the
-        settings. Models and dictionaries are not in it - they can be downloaded again. The export
-        on the saved phrases page is a different file: the phrases alone, as TSV, for Anki or the
-        KOReader plugin.</span
+        > writes one file with the reading list, your phrases, your highlights and the settings. Its
+        name carries the date, for example reread-backup-2026-11-29.zip. Models and dictionaries
+        are not in it - they can be downloaded again. The export on the saved phrases page is a
+        different file: the phrases alone, as TSV, for Anki or the KOReader plugin.</span
       >
     </p>
     </div>

@@ -1029,7 +1029,7 @@
   "reader_backup_done": {
     "message": "Kopia zapisana do $FILE$ ($SIZE$): $PARTS$.",
     "placeholders": {
-      "file": { "content": "$1", "example": "reread-backup.zip" },
+      "file": { "content": "$1", "example": "reread-backup-2026-11-29.zip" },
       "size": { "content": "$2", "example": "2.3 MB" },
       "parts": { "content": "$3", "example": "12 articles, 856 saved phrases, 41 highlights, the settings" }
     }
@@ -1040,7 +1040,7 @@
   "reader_backup_summary": {
     "message": "$NAME$ to kopia re/read z $DATE$ (re/read $APP$):",
     "placeholders": {
-      "name": { "content": "$1", "example": "reread-backup.zip" },
+      "name": { "content": "$1", "example": "reread-backup-2026-11-29.zip" },
       "date": { "content": "$2", "example": "13/09/2026" },
       "app": { "content": "$3", "example": "0.5.56" }
     }
@@ -1048,7 +1048,7 @@
   "reader_backup_summary_highlights": {
     "message": "$NAME$ zawiera zakreślenia:",
     "placeholders": {
-      "name": { "content": "$1", "example": "reread-backup.zip" }
+      "name": { "content": "$1", "example": "reread-backup-2026-11-29.zip" }
     }
   },
   "reader_backup_settings_restore": {
@@ -2433,7 +2433,7 @@
   },
 
   "options_copies_uninstall_rest": {
-    "message": " tworzy plik reread-backup.zip z czytelnią, frazami, zakreśleniami i ustawieniami. Modeli i słowników w nim nie ma – pobierzesz je ponownie. Eksport na stronie zapisanych fraz to inny plik: same frazy w formacie TSV, dla Anki albo wtyczki KOReadera.",
+    "message": " tworzy jeden plik z czytelnią, frazami, zakreśleniami i ustawieniami. W nazwie pliku jest data, na przykład reread-backup-2026-11-29.zip. Modeli i słowników w nim nie ma – pobierzesz je ponownie. Eksport na stronie zapisanych fraz to inny plik: same frazy w formacie TSV, dla Anki albo wtyczki KOReadera.",
     "description": "Closes options_copies_uninstall after the door, and says how the saved phrases' own export differs."
   },
 
@@ -2461,6 +2461,26 @@
   "options_library_copy": { "message": "Wykonuj kopię zapasową czytelni" },
   "options_library_copy_hint": {
     "message": "Czytelnia zajmuje wtedy dwa razy więcej miejsca. Kopie fraz i zakreśleń są wykonywane zawsze."
+  },
+
+  "options_device_name": {
+    "message": "Nazwa tego urządzenia",
+    "description": "Settings, Backups: the label of the field where the reader may name this device or browser profile (D310)."
+  },
+  "options_device_name_hint": {
+    "message": "Pole opcjonalne. Krótka nazwa tego urządzenia albo profilu przeglądarki, na przykład mac. Jest dodawana do nazwy pliku kopii, żeby dało się odróżnić pliki zapisane na różnych urządzeniach. W nazwie pliku zostają tylko litery a-z, cyfry, dywiz i podkreślenie. Litery takie jak ó albo ł są zapisywane jako o i l, a każdy inny znak jako dywiz. Nazwa nie wchodzi do ustawień w kopii, więc zostaje na tym urządzeniu.",
+    "description": "Under the device name field. 'mac' is an example of a name and stays as it is."
+  },
+  "options_device_name_file": {
+    "message": "Kopia zapisana dzisiaj ma nazwę $NAME$.",
+    "description": "After the hint under the device name field: the backup file's name as it would be written today, following what is typed.",
+    "placeholders": {
+      "name": { "content": "$1", "example": "reread-backup-2026-11-29-mac.zip" }
+    }
+  },
+  "options_keywords_device": {
+    "message": "nazwa urządzenia, profil, nazwa pliku kopii, etykieta",
+    "description": "Words the settings search also finds this row by; never shown."
   },
 
   "reader_marks_delete_all_one": {

@@ -69,7 +69,7 @@ The [user guide](docs/GUIDE.md) describes every screen, button and setting.
 
 - **Local database.** Vocabulary, models, dictionaries, articles and books are stored in the browser's local extension storage (IndexedDB) on your device - no account, no sync, no server.
 - **Safety copies.** Saved phrases, highlights and the reading list keep a second copy in the extension's own storage. If the browser ever clears the databases, they are restored from it automatically.
-- **Backup.** **Export** on the reading list writes one `reread-backup.zip` with everything re/read keeps; **Import** reads it back, adding what is missing and never overwriting what is here. A selection of articles or books can be exported the same way, for sharing.
+- **Backup.** **Export** on the reading list writes one dated `.zip` file with everything re/read keeps; **Import** reads it back, adding what is missing and never overwriting what is here. A selection of articles or books can be exported the same way, for sharing.
 - **Toolbar popup.** Per-site off switch, language pair, a field to look up a word, and the reader, the reading list, the saved phrases and the settings in one place.
 - **Six UI languages.** English, Polish, German, French, Spanish, Ukrainian.
 - **Settings you can search.** The settings page is grouped into sections, with a table of contents beside it and a search field over it. Every setting has its own address (`#s-<name>`), so a link to one lands on it.

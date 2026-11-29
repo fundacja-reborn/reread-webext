@@ -723,7 +723,7 @@
   "reader_backup_done": {
     "message": "Sicherung geschrieben nach $FILE$ ($SIZE$): $PARTS$.",
     "placeholders": {
-      "file": { "content": "$1", "example": "reread-backup.zip" },
+      "file": { "content": "$1", "example": "reread-backup-2026-11-29.zip" },
       "size": { "content": "$2", "example": "2.3 MB" },
       "parts": { "content": "$3", "example": "12 articles, 856 saved phrases, 41 highlights, the settings" }
     }
@@ -734,7 +734,7 @@
   "reader_backup_summary": {
     "message": "$NAME$ ist eine re/read-Sicherung vom $DATE$ (re/read $APP$):",
     "placeholders": {
-      "name": { "content": "$1", "example": "reread-backup.zip" },
+      "name": { "content": "$1", "example": "reread-backup-2026-11-29.zip" },
       "date": { "content": "$2", "example": "13/09/2026" },
       "app": { "content": "$3", "example": "0.5.56" }
     }
@@ -742,7 +742,7 @@
   "reader_backup_summary_highlights": {
     "message": "$NAME$ enthält Markierungen:",
     "placeholders": {
-      "name": { "content": "$1", "example": "reread-backup.zip" }
+      "name": { "content": "$1", "example": "reread-backup-2026-11-29.zip" }
     }
   },
   "reader_backup_settings_restore": {
@@ -1729,7 +1729,7 @@
   },
 
   "options_copies_uninstall_rest": {
-    "message": " schreibt eine reread-backup.zip mit der Leseliste, Ihren Phrasen, Ihren Markierungen und den Einstellungen. Modelle und Wörterbücher sind nicht darin - sie lassen sich erneut herunterladen. Der Export auf der Seite der gespeicherten Phrasen ist eine andere Datei: nur die Phrasen, als TSV, für Anki oder das KOReader-Plugin.",
+    "message": " schreibt eine Datei mit der Leseliste, Ihren Phrasen, Ihren Markierungen und den Einstellungen. Der Dateiname enthält das Datum, zum Beispiel reread-backup-2026-11-29.zip. Modelle und Wörterbücher sind nicht darin - sie lassen sich erneut herunterladen. Der Export auf der Seite der gespeicherten Phrasen ist eine andere Datei: nur die Phrasen, als TSV, für Anki oder das KOReader-Plugin.",
     "description": "Closes options_copies_uninstall after the door, and says how the saved phrases' own export differs."
   },
 
@@ -1757,6 +1757,26 @@
   "options_library_copy": { "message": "Sicherungskopie der Leseliste anlegen" },
   "options_library_copy_hint": {
     "message": "Die Leseliste belegt dann doppelt so viel Platz. Kopien der Phrasen und der Markierungen werden immer angelegt."
+  },
+
+  "options_device_name": {
+    "message": "Name dieses Geräts",
+    "description": "Settings, Backups: the label of the field where the reader may name this device or browser profile (D310)."
+  },
+  "options_device_name_hint": {
+    "message": "Optional. Ein kurzer Name für dieses Gerät oder Browserprofil, zum Beispiel mac. Er wird an den Namen der Sicherungsdatei angehängt, damit sich Dateien von verschiedenen Geräten unterscheiden lassen. Im Dateinamen bleiben nur die Buchstaben a-z, Ziffern, Bindestrich und Unterstrich. Buchstaben wie ö oder ß werden als o und ss geschrieben, jedes andere Zeichen als Bindestrich. Der Name gehört nicht zu den Einstellungen in einer Sicherung und bleibt deshalb auf diesem Gerät.",
+    "description": "Under the device name field. 'mac' is an example of a name and stays as it is."
+  },
+  "options_device_name_file": {
+    "message": "Eine heute geschriebene Sicherung heißt $NAME$.",
+    "description": "After the hint under the device name field: the backup file's name as it would be written today, following what is typed.",
+    "placeholders": {
+      "name": { "content": "$1", "example": "reread-backup-2026-11-29-mac.zip" }
+    }
+  },
+  "options_keywords_device": {
+    "message": "Gerätename, Profil, Name der Sicherungsdatei, Bezeichnung",
+    "description": "Words the settings search also finds this row by; never shown."
   },
 
   "reader_marks_delete_all_one": {

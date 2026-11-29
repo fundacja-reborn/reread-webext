@@ -1029,7 +1029,7 @@
   "reader_backup_done": {
     "message": "Резервну копію записано до $FILE$ ($SIZE$): $PARTS$.",
     "placeholders": {
-      "file": { "content": "$1", "example": "reread-backup.zip" },
+      "file": { "content": "$1", "example": "reread-backup-2026-11-29.zip" },
       "size": { "content": "$2", "example": "2.3 MB" },
       "parts": { "content": "$3", "example": "12 articles, 856 saved phrases, 41 highlights, the settings" }
     }
@@ -1040,7 +1040,7 @@
   "reader_backup_summary": {
     "message": "$NAME$ - резервна копія re/read від $DATE$ (re/read $APP$):",
     "placeholders": {
-      "name": { "content": "$1", "example": "reread-backup.zip" },
+      "name": { "content": "$1", "example": "reread-backup-2026-11-29.zip" },
       "date": { "content": "$2", "example": "13/09/2026" },
       "app": { "content": "$3", "example": "0.5.56" }
     }
@@ -1048,7 +1048,7 @@
   "reader_backup_summary_highlights": {
     "message": "$NAME$ містить позначення:",
     "placeholders": {
-      "name": { "content": "$1", "example": "reread-backup.zip" }
+      "name": { "content": "$1", "example": "reread-backup-2026-11-29.zip" }
     }
   },
   "reader_backup_settings_restore": {
@@ -2433,7 +2433,7 @@
   },
 
   "options_copies_uninstall_rest": {
-    "message": " створює один файл reread-backup.zip зі списком читання, вашими фразами, позначеннями та налаштуваннями. Моделей і словників у ньому немає - їх можна завантажити ще раз. Експорт на сторінці збережених фраз - це інший файл: самі фрази у форматі TSV, для Anki або плагіна KOReader.",
+    "message": " створює один файл зі списком читання, вашими фразами, позначеннями та налаштуваннями. У назві файлу є дата, наприклад reread-backup-2026-11-29.zip. Моделей і словників у ньому немає - їх можна завантажити ще раз. Експорт на сторінці збережених фраз - це інший файл: самі фрази у форматі TSV, для Anki або плагіна KOReader.",
     "description": "Closes options_copies_uninstall after the door, and says how the saved phrases' own export differs."
   },
 
@@ -2461,6 +2461,26 @@
   "options_library_copy": { "message": "Створювати резервну копію списку читання" },
   "options_library_copy_hint": {
     "message": "Список читання займає тоді вдвічі більше місця. Копії фраз і позначень створюються завжди."
+  },
+
+  "options_device_name": {
+    "message": "Назва цього пристрою",
+    "description": "Settings, Backups: the label of the field where the reader may name this device or browser profile (D310)."
+  },
+  "options_device_name_hint": {
+    "message": "Необов'язково. Коротка назва цього пристрою або профілю браузера, наприклад mac. Вона додається до назви файлу копії, щоб розрізняти файли, записані на різних пристроях. У назві файлу залишаються лише літери a-z, цифри, дефіс і підкреслення. Кожен інший символ, зокрема кирилична літера, замінюється дефісом, тому назву варто писати латинкою. Назва не входить до налаштувань у копії, тому залишається на цьому пристрої.",
+    "description": "Under the device name field. 'mac' is an example of a name and stays as it is."
+  },
+  "options_device_name_file": {
+    "message": "Копія, записана сьогодні, має назву $NAME$.",
+    "description": "After the hint under the device name field: the backup file's name as it would be written today, following what is typed.",
+    "placeholders": {
+      "name": { "content": "$1", "example": "reread-backup-2026-11-29-mac.zip" }
+    }
+  },
+  "options_keywords_device": {
+    "message": "назва пристрою, профіль, назва файлу копії, мітка",
+    "description": "Words the settings search also finds this row by; never shown."
   },
 
   "reader_marks_delete_all_one": {

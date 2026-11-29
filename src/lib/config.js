@@ -297,6 +297,17 @@ export const CONFIG_KEY = "config";
  *   rules too. The names the rules address are the bubble's own classes and
  *   the reader page's, with no promise between versions; the settings page
  *   says so.
+ * @property {string} deviceName What the reader calls this device or this
+ *   browser profile (D310) - "mac", "boox" - typed once in the settings and
+ *   empty until then. Its one use is the backup file's name
+ *   (`backupFilename`), so that files written on several devices can be told
+ *   apart in one folder. The one setting that is about where the config
+ *   stands rather than about how re/read behaves, and so the one setting a
+ *   backup does not carry (`settings-file.js`): restored on another device
+ *   it would name that device after this one, which is the confusion the
+ *   name exists to end. Stored clean - no control characters, no
+ *   surrounding space, a cap - and turned into a piece of a file name only
+ *   where the name is built.
  */
 
 /** @type {readonly string[]} */
@@ -551,6 +562,7 @@ export const DEFAULTS = Object.freeze({
   readingPace: WORDS_PER_MINUTE,
   underline: DEFAULT_UNDERLINE,
   customCss: "",
+  deviceName: "",
 });
 
 /**
@@ -692,6 +704,31 @@ export function cleanFontFamily(value) {
 }
 
 /**
+ * As long as a device's name gets: it ends up inside a file name, and a
+ * file name has a length a file system accepts - the one kind of limit
+ * that is the machine's and not ours.
+ */
+export const DEVICE_NAME_LIMIT = 40;
+
+/**
+ * The typed device name (D310), clean enough to keep: no control
+ * characters, no surrounding space, and the cap counted in characters as a
+ * reader counts them, so that a name in a script outside the basic plane is
+ * never cut through the middle of a letter. What may stand in a file name
+ * is decided where the file is named (`fileLabel`) - the field shows the
+ * name as it was typed. Exported for the settings page, which shows the
+ * resulting file name while the field is being typed in.
+ *
+ * @param {unknown} value
+ * @returns {string}
+ */
+export function cleanDeviceName(value) {
+  if (typeof value !== "string") return DEFAULTS.deviceName;
+  const typed = value.replace(new RegExp("[\\u0000-\\u001f\\u007f]", "g"), "").trim();
+  return [...typed].slice(0, DEVICE_NAME_LIMIT).join("").trim();
+}
+
+/**
  * Pure half of reading the config, so the rules can be tested without a browser.
  *
  * Unknown keys are dropped and wrong types fall back to the default: stored
@@ -773,6 +810,7 @@ export function withDefaults(stored) {
     // and the screen at the point of use is what decides whether the text
     // dresses anything (D176).
     customCss: typeof raw["customCss"] === "string" ? raw["customCss"] : DEFAULTS.customCss,
+    deviceName: cleanDeviceName(raw["deviceName"]),
   };
 }
 
@@ -830,6 +868,7 @@ export async function readConfig() {
  * @property {number} [readingPace]
  * @property {import("./underline.js").UnderlineWeight} [underline]
  * @property {string} [customCss]
+ * @property {string} [deviceName]
  */
 
 /**

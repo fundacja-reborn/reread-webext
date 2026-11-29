@@ -67,6 +67,7 @@ const ROWS = [
   { setting: "ttsRate", section: "reading-aloud", control: "tts-rate-up" },
   { setting: "storage", section: "data", control: null },
   { setting: "libraryCopy", section: "copies", control: "library-copy" },
+  { setting: "deviceName", section: "copies", control: "device-name" },
 ];
 
 describe("the settings page's sections", () => {

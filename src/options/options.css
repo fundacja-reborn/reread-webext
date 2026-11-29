@@ -2015,6 +2015,7 @@ button.model-delete {
    empty field is not a line across the page. Its inline font-family is the
    preview: options.js sets it from the cleaned name. */
 #font-custom,
+#device-name,
 #dictionary-link,
 #disabled-host,
 #reading-pace {
@@ -2034,6 +2035,13 @@ button.model-delete {
    whose description reads in the track beside it, and a font name is short
    (the longest anybody types is "Atkinson Hyperlegible"). */
 #font-custom {
+  flex: 0 0 auto;
+  width: 14rem;
+}
+
+/* The device's name (D310) stands in the same kind of row - a sentence in
+   the track beside it - and is as short as a font's. */
+#device-name {
   flex: 0 0 auto;
   width: 14rem;
 }

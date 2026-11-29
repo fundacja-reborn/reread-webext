@@ -754,7 +754,7 @@
   "reader_backup_done": {
     "message": "Sauvegarde écrite dans $FILE$ ($SIZE$) : $PARTS$.",
     "placeholders": {
-      "file": { "content": "$1", "example": "reread-backup.zip" },
+      "file": { "content": "$1", "example": "reread-backup-2026-11-29.zip" },
       "size": { "content": "$2", "example": "2.3 MB" },
       "parts": { "content": "$3", "example": "12 articles, 856 saved phrases, 41 highlights, the settings" }
     }
@@ -765,7 +765,7 @@
   "reader_backup_summary": {
     "message": "$NAME$ est une sauvegarde re/read du $DATE$ (re/read $APP$) :",
     "placeholders": {
-      "name": { "content": "$1", "example": "reread-backup.zip" },
+      "name": { "content": "$1", "example": "reread-backup-2026-11-29.zip" },
       "date": { "content": "$2", "example": "13/09/2026" },
       "app": { "content": "$3", "example": "0.5.56" }
     }
@@ -773,7 +773,7 @@
   "reader_backup_summary_highlights": {
     "message": "$NAME$ contient des surlignages :",
     "placeholders": {
-      "name": { "content": "$1", "example": "reread-backup.zip" }
+      "name": { "content": "$1", "example": "reread-backup-2026-11-29.zip" }
     }
   },
   "reader_backup_settings_restore": {
@@ -1814,7 +1814,7 @@
   },
 
   "options_copies_uninstall_rest": {
-    "message": " écrit un reread-backup.zip avec la liste de lecture, vos phrases, vos surlignages et les paramètres. Les modèles et les dictionnaires n'y sont pas - ils peuvent être téléchargés à nouveau. L'export de la page des phrases enregistrées est un autre fichier : les phrases seules, au format TSV, pour Anki ou le module KOReader.",
+    "message": " écrit un fichier avec la liste de lecture, vos phrases, vos surlignages et les paramètres. Son nom contient la date, par exemple reread-backup-2026-11-29.zip. Les modèles et les dictionnaires n'y sont pas - ils peuvent être téléchargés à nouveau. L'export de la page des phrases enregistrées est un autre fichier : les phrases seules, au format TSV, pour Anki ou le module KOReader.",
     "description": "Closes options_copies_uninstall after the door, and says how the saved phrases' own export differs."
   },
 
@@ -1842,6 +1842,26 @@
   "options_library_copy": { "message": "Sauvegarder la liste de lecture" },
   "options_library_copy_hint": {
     "message": "La liste de lecture occupe alors deux fois plus de place. Les copies des phrases et des surlignages sont toujours faites."
+  },
+
+  "options_device_name": {
+    "message": "Nom de cet appareil",
+    "description": "Settings, Backups: the label of the field where the reader may name this device or browser profile (D310)."
+  },
+  "options_device_name_hint": {
+    "message": "Facultatif. Un nom court pour cet appareil ou ce profil de navigateur, par exemple mac. Il est ajouté au nom du fichier de sauvegarde, pour distinguer les fichiers écrits sur des appareils différents. Le nom du fichier ne garde que les lettres a-z, les chiffres, le trait d'union et le tiret bas. Des lettres comme é ou œ sont écrites e et oe, et tout autre caractère devient un trait d'union. Le nom ne fait pas partie des paramètres d'une sauvegarde : il reste sur cet appareil.",
+    "description": "Under the device name field. 'mac' is an example of a name and stays as it is."
+  },
+  "options_device_name_file": {
+    "message": "Une sauvegarde écrite aujourd'hui s'appelle $NAME$.",
+    "description": "After the hint under the device name field: the backup file's name as it would be written today, following what is typed.",
+    "placeholders": {
+      "name": { "content": "$1", "example": "reread-backup-2026-11-29-mac.zip" }
+    }
+  },
+  "options_keywords_device": {
+    "message": "nom de l'appareil, profil, nom du fichier de sauvegarde, étiquette",
+    "description": "Words the settings search also finds this row by; never shown."
   },
 
   "reader_marks_delete_all_one": {

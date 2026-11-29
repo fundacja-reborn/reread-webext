@@ -167,7 +167,7 @@ describe("the settings rows", () => {
 
   it("says when what was typed into a field is stored, and takes the word back on the next keystroke", async () => {
     const markup = await source("options/options.html");
-    for (const field of ["font-custom", "reading-pace"]) {
+    for (const field of ["font-custom", "reading-pace", "device-name"]) {
       assert.match(
         markup,
         new RegExp(`<output class="field-saved" id="${field}-saved" data-i18n="options_field_saved" hidden>`),
@@ -179,6 +179,8 @@ describe("the settings rows", () => {
     assert.match(script, /tellSaved\("font-custom", false\)/, "the word stands over a field being retyped");
     assert.match(script, /tellSaved\("reading-pace", true\)/, "the pace is stored without saying so");
     assert.match(script, /tellSaved\("reading-pace", false\)/, "the word stands over a pace being retyped");
+    assert.match(script, /tellSaved\("device-name", true\)/, "the device's name is stored without saying so");
+    assert.match(script, /tellSaved\("device-name", false\)/, "the word stands over a device name being retyped");
     // Never on a clock: every disappearance is one more refresh of an e-ink
     // panel, and the word has a reason to leave - the next keystroke.
     const body = script.slice(script.indexOf("function tellSaved"), script.indexOf("\n}\n", script.indexOf("function tellSaved")));

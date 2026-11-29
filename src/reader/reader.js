@@ -228,16 +228,16 @@ import {
 } from "../lib/store/books-file.js";
 import {
   BACKUP_ENTRIES,
-  BACKUP_FILENAME,
   SELECTION_FILENAME,
   backupEntries,
   fromManifest,
   isNewerBackup,
 } from "../lib/store/backup-file.js";
+import { backupFilename } from "../lib/store/backup-name.js";
 import { backupReminder, readExportStamp, stampOf, writeExportStamp } from "../lib/store/export-stamp.js";
 import { booksOf, fromMarksCopy, isMarksCopy, marksImportPlan, missingByKind } from "../lib/store/marks-copy.js";
 import { MARKS_FILENAME, toMarksFile } from "../lib/store/marks-file.js";
-import { fromSettingsFile } from "../lib/store/settings-file.js";
+import { fromSettingsFile, restoresSettingsUnasked } from "../lib/store/settings-file.js";
 import { allPhrases, phraseTotal } from "../lib/store/vocab.js";
 import { fromVocabularyFile } from "../lib/store/vocabulary-file.js";
 import { completeLibraryCopy, restoreLibrary } from "../lib/store/library-copy.js";
@@ -1160,6 +1160,7 @@ let pendingImport = null;
  *   phrases: import("../lib/protocol.js").RestoreRow[],
  *   highlights: import("../lib/store/marks-copy.js").CopyDoc[],
  *   settings: import("../lib/config.js").ConfigPatch | null,
+ *   settingsTicked: boolean,
  *   books: {
  *     rows: import("../lib/store/books-file.js").FileBook[],
  *     plan: { toAdd: import("../lib/store/books-file.js").FileBook[], skipped: number },
@@ -6387,23 +6388,31 @@ function renderExportControls() {
  */
 async function refreshBackupLine() {
   if (lastBackupLine === null) return;
-  const [stamp, phrases, rows] = await Promise.all([
-    readExportStamp(),
+  const [stamp, here] = await Promise.all([readExportStamp(), heldHere()]);
+  const reminder = backupReminder(stamp, here, Date.now(), uiLocale());
+  lastBackupLine.hidden = reminder === null;
+  lastBackupLine.textContent = reminder?.text ?? "";
+  if (reminder?.due === true) lastBackupLine.dataset["tone"] = "due";
+  else delete lastBackupLine.dataset["tone"];
+}
+
+/**
+ * What the device holds now, in the four parts the export stamp counts
+ * (D288): the articles and the books as the list just read them, the
+ * phrases as one count off their store, the highlights summed over their
+ * rows. A store that will not answer counts as empty - the line under
+ * Export then says nothing rather than something wrong.
+ *
+ * @returns {Promise<{ phrases: number, articles: number, books: number, highlights: number }>}
+ */
+async function heldHere() {
+  const [phrases, rows] = await Promise.all([
     phraseTotal().catch(() => 0),
     allMarksRows().catch(() => ({ marks: new Map(), notes: new Map() })),
   ]);
   let highlights = 0;
   for (const marks of rows.marks.values()) highlights += marks.length;
-  const reminder = backupReminder(
-    stamp,
-    { phrases, articles: libraryShown.metas.length, books: libraryShown.bookRows.length, highlights },
-    Date.now(),
-    uiLocale(),
-  );
-  lastBackupLine.hidden = reminder === null;
-  lastBackupLine.textContent = reminder?.text ?? "";
-  if (reminder?.due === true) lastBackupLine.dataset["tone"] = "due";
-  else delete lastBackupLine.dataset["tone"];
+  return { phrases, articles: libraryShown.metas.length, books: libraryShown.bookRows.length, highlights };
 }
 
 /**
@@ -7319,7 +7328,11 @@ async function exportList() {
         books,
       }),
     );
-    const size = downloadFile(archive, BACKUP_FILENAME, "application/zip");
+    // Named for the day it is written on, and for this device when the
+    // settings name it (D310): the file travels between a reader's devices
+    // and stands in a folder beside the ones before it.
+    const filename = backupFilename(Date.now(), config.deviceName);
+    const size = downloadFile(archive, filename, "application/zip");
     // What the file holds, said where the press was (D153): each count in
     // its own words and the settings as a word - a download is a quiet
     // thing, and this one is the whole of somebody's reading. The books
@@ -7344,7 +7357,7 @@ async function exportList() {
       plural(highlights, "reader_backup_highlights"),
       t("reader_backup_settings_word"),
     ];
-    transferStatus(t("reader_backup_done", [BACKUP_FILENAME, fileSize(size), parts.join(", ")]));
+    transferStatus(t("reader_backup_done", [filename, fileSize(size), parts.join(", ")]));
   } catch {
     transferStatus(describeError(ErrorCode.INTERNAL), "error");
   } finally {
@@ -8158,6 +8171,10 @@ async function offerParts(name, parts) {
           account: archiveAccount(new Map(filed.map((book) => [book.meta.id, book.pictures ?? []])), parts.books.entries),
           bytes: parts.books.bytes,
         };
+  // Where the settings box starts (D310): ticked only over a device that
+  // holds nothing yet. Asked once, as the offer is made - the box is the
+  // reader's from then on.
+  const settingsTicked = settings !== null && restoresSettingsUnasked(await heldHere());
   pendingImport = null;
   pendingBackup = {
     name,
@@ -8173,6 +8190,7 @@ async function offerParts(name, parts) {
     phrases,
     highlights,
     settings,
+    settingsTicked,
     books,
   };
   transferStatus("");
@@ -8266,7 +8284,7 @@ function renderBackupOffer() {
   }
 
   if (importSettingsRow !== null) importSettingsRow.hidden = offer.settings === null;
-  if (importSettings !== null) importSettings.checked = true;
+  if (importSettings !== null) importSettings.checked = offer.settingsTicked;
 }
 
 /**
