@@ -586,6 +586,14 @@
   },
   "reader_pictures_offer_button": { "message": "Завантажити й показати в тексті" },
   "reader_pictures_offer_stop": { "message": "Зупинити" },
+  "reader_pictures_offer_button_hidden": { "message": "Завантажити без показу" },
+  "reader_pictures_hidden_count": {
+    "message": "Приховані зображення: $COUNT$",
+    "placeholders": { "count": { "content": "$1", "example": "9" } }
+  },
+  "reader_pictures_hint_hidden": { "message": "Завантажуються один раз із серверів статті, без cookie, і зберігаються разом зі статтею на цьому пристрої. Вони не відображаються в статті, доки в панелі Aa, у рядку «Зображення», вибрано «Приховані»." },
+  "reader_picture_open": { "message": "Показати це зображення більшим" },
+  "reader_picture_view": { "message": "Зображення" },
   "reader_fullscreen": { "message": "На весь екран" },
   "reader_fullscreen_exit": { "message": "Вийти з повноекранного режиму" },
   "library_pictures_one": {
@@ -650,6 +658,10 @@
   "reader_paragraphs_spaced": { "message": "З проміжком" },
   "reader_paragraphs_indented": { "message": "Червоний рядок" },
   "reader_paragraphs_both": { "message": "Обидва" },
+  "reader_pictures": { "message": "Зображення" },
+  "reader_pictures_large": { "message": "Великі" },
+  "reader_pictures_small": { "message": "Малі" },
+  "reader_pictures_hidden": { "message": "Приховані" },
   "reader_links": { "message": "Посилання" },
   "reader_links_plain": { "message": "Звичайний текст" },
   "reader_links_active": { "message": "Активні" },

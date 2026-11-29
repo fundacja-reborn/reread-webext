@@ -28,6 +28,8 @@ The reading list opens from the toolbar popup, from the reader's menu, and from 
 
 Pictures are not saved by default; a saved article contains only text until you ask for them. **Download pictures** in the reader's menu, or **Download and show in the text** on the line under the article's title, stores an article's pictures with it, on one press, scaled down to screen size where that saves space. The pictures are downloaded from the addresses the article's pictures point at, once, without cookies or referrer (see [PRIVACY.md](../PRIVACY.md)). Once they are stored, the line under the title disappears and the menu row changes to **Remove pictures**, which deletes them again. The reading list shows how many pictures an article or a book keeps and how much space they take.
 
+**Large, small or hidden.** The **Pictures** row of the Aa panel sets how stored pictures are shown in the text of every article and book on this device: **Large** (as wide as the text column, the default), **Small** or **Hidden**. With **Small**, no picture is taller than a quarter of the page; press a picture to see it over the whole window, and press anywhere, press `Esc` or go back to close it. With **Hidden**, pictures are not shown in the text and their captions stay; the line under the title then shows how many pictures are hidden, and its button for an article whose pictures are not downloaded yet reads **Download without showing**. The setting does not change what is stored: the pictures stay with the document in the reading list, in an exported file and in a backup.
+
 ### Private tabs in Firefox
 
 In a private tab Firefox gives the extension's pages (reading list, reader, saved phrases) a separate database and deletes it when the private session ends. The pages fill it from the safety copies, so the reading list and the highlights show there as they are, but an article saved, a book imported, a highlight made or anything deleted in a private tab is gone with the session: the copies are read in private browsing and never written. Saved phrases are the one exception: they go through the extension's background, which is never private, and are kept. The pages show a notice about this at the top. Nothing is lost, because the database of your normal tabs is unchanged; open re/read from a normal tab again (Firefox shows a mask icon in private mode).
@@ -103,6 +105,7 @@ The **Aa** button in the reader's bar opens the appearance panel:
 - **Alignment**: left-aligned or justified lines.
 - **Hyphenation**: the browser's own, in the language the page or book declares. Which languages it covers depends on the browser and the system, a page that declares no language is not hyphenated, and nothing is downloaded for it (see [PRIVACY.md](../PRIVACY.md), "Hyphenation").
 - **Paragraphs**: set apart by a blank line, by an indented first line as in a book, or by both.
+- **Pictures**: large, small or hidden (see [Pictures](#pictures)).
 - **Links**: active, or shown as plain text, so that a book is shown without blue links.
 - **Highlighter**: the colour the highlighter marks with.
 - **Underline**: three thicknesses for the dotted underline of saved phrases.

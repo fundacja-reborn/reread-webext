@@ -417,6 +417,27 @@
         </div>
 
         <!--
+          How the pictures a document keeps stand in its text (D318): as
+          they always did, held to a quarter of the page's height, or not at
+          all. Asked for from an e-ink reader read by pages, where a picture
+          that does not fit the rest of a page moves whole to the next and
+          leaves the rest empty - a text with many pictures turned a page
+          for each. Small, a picture is a press that shows it over the whole
+          window; hidden, its caption stays. Nothing stored changes: the
+          pictures stay with the document. Here and not in the settings
+          (D163) because it is turned mid-reading - over the one text whose
+          pictures are wanted after all.
+        -->
+        <div class="reader-setting">
+          <span class="reader-setting-name" data-i18n="reader_pictures">Pictures</span>
+          <span class="reader-choices" id="pictures-choices">
+            <button type="button" data-pictures="large" data-i18n="reader_pictures_large">Large</button>
+            <button type="button" data-pictures="small" data-i18n="reader_pictures_small">Small</button>
+            <button type="button" data-pictures="hidden" data-i18n="reader_pictures_hidden">Hidden</button>
+          </span>
+        </div>
+
+        <!--
           Whether links in the article answer a press (D95). Plain - the
           default - keeps their words as ordinary text: the main gesture here
           is selecting a phrase, and a live link under it turns a slightly
@@ -1832,6 +1853,40 @@
         </form>
         <p class="hint search-status" id="search-status" hidden></p>
         <nav id="search-rows" class="toc-rows search-rows" aria-labelledby="search-title"></nav>
+      </dialog>
+
+      <!--
+        One picture over the whole window (D318): what a press on a small
+        picture opens. A native dialog for the reasons the contents' has -
+        Esc, the focus trap and the way back to the picture come from the
+        engine - laid over everything rather than grown in the text: grown
+        in place, the picture would cut the pages again under the reader and
+        could move to the next one. Any press inside closes it, the cross
+        included; so does a step back, through an entry of its own
+        (`pictureState`). The picture is the one already in the text,
+        behind the same address - nothing is read or decoded twice.
+      -->
+      <dialog id="picture-dialog" class="picture-dialog" aria-label="Picture" data-i18n-aria-label="reader_picture_view">
+        <button
+          type="button"
+          id="picture-close"
+          class="toc-close picture-close"
+          title="Close"
+          data-i18n-title="close"
+          aria-label="Close"
+          data-i18n-aria-label="close"
+        >
+          <svg class="reader-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path
+              d="M4.25 4.25l7.5 7.5M11.75 4.25l-7.5 7.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.3"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+        <img id="picture-shown" alt="" />
       </dialog>
 
       <!--

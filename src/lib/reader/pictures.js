@@ -297,7 +297,7 @@ export function asPicturesSummary(value) {
  *
  * @typedef {{ kind: "hidden" }
  *   | { kind: "saving" }
- *   | { kind: "kept", bytes: number }
+ *   | { kind: "kept", bytes: number, count: number }
  *   | { kind: "offer", count: number }} PicturesState
  */
 
@@ -318,7 +318,62 @@ export function asPicturesSummary(value) {
 export function picturesState({ saved, book, asked, kept, saving }) {
   if (saving) return { kind: "saving" };
   if (!saved) return { kind: "hidden" };
-  if (kept !== null) return { kind: "kept", bytes: kept.bytes };
+  if (kept !== null) return { kind: "kept", bytes: kept.bytes, count: kept.count };
   if (!book && asked > 0) return { kind: "offer", count: asked };
   return { kind: "hidden" };
+}
+
+/**
+ * What the line under the header says about a document's pictures (D231),
+ * given how the reader has set pictures to stand in the text (D318,
+ * `ReaderConfig["pictures"]`). Nothing, a save under way, the offer - or,
+ * new with the setting, that the pictures the document keeps are hidden.
+ *
+ * Downloaded pictures take the line away while they stand in the text,
+ * being their own announcement. Hidden they announce nothing, and a reader
+ * who pressed the offer a moment ago would see the line go and no picture
+ * come: so the line stays, and says how many are kept and not shown. The
+ * offer itself has to know too - its press promises "show in the text"
+ * where the text will show them, and must not where it will not.
+ *
+ * @typedef {{ kind: "none" }
+ *   | { kind: "saving" }
+ *   | { kind: "offer", count: number, shows: boolean }
+ *   | { kind: "kept-hidden", count: number }} PicturesLine
+ */
+
+/**
+ * @param {PicturesState} state
+ * @param {"large" | "small" | "hidden"} pictures
+ * @returns {PicturesLine}
+ */
+export function picturesLine(state, pictures) {
+  const shows = pictures !== "hidden";
+  if (state.kind === "saving") return { kind: "saving" };
+  if (state.kind === "offer") return { kind: "offer", count: state.count, shows };
+  if (state.kind === "kept" && !shows) return { kind: "kept-hidden", count: state.count };
+  return { kind: "none" };
+}
+
+/**
+ * How wide a picture stands to how tall, as the stylesheet is told it
+ * (`--picture-ratio`, D318) - or null for a picture that states no size,
+ * which the stylesheet then holds by its height alone.
+ *
+ * A small picture is held to a share of the page's height, and its box has
+ * to end where the picture does: the box is what a press lands on, and a
+ * tall picture in a box the column's width would answer presses a hand's
+ * width away from it - in the very strips of the window that turn the
+ * page. The width that goes with the height is the height times this, and
+ * only the stored size can say it before the picture is decoded.
+ *
+ * @param {string | null} width the `width` attribute, as written
+ * @param {string | null} height the `height` attribute, as written
+ * @returns {string | null} a number for the stylesheet, four places
+ */
+export function pictureRatio(width, height) {
+  const across = Number(width);
+  const down = Number(height);
+  if (!(across > 0) || !(down > 0) || !Number.isFinite(across) || !Number.isFinite(down)) return null;
+  return (across / down).toFixed(4);
 }

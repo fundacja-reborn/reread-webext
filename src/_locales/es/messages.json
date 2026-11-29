@@ -441,6 +441,14 @@
   },
   "reader_pictures_offer_button": { "message": "Descargar y mostrar en el texto" },
   "reader_pictures_offer_stop": { "message": "Detener" },
+  "reader_pictures_offer_button_hidden": { "message": "Descargar sin mostrar" },
+  "reader_pictures_hidden_count": {
+    "message": "Imágenes ocultas: $COUNT$",
+    "placeholders": { "count": { "content": "$1", "example": "9" } }
+  },
+  "reader_pictures_hint_hidden": { "message": "Se descargan una vez de los servidores del artículo, sin cookies, y se guardan con el artículo en este dispositivo. No se muestran en el artículo mientras en el panel Aa, en la fila «Imágenes», esté elegido «Ocultas»." },
+  "reader_picture_open": { "message": "Mostrar esta imagen más grande" },
+  "reader_picture_view": { "message": "Imagen" },
   "reader_fullscreen": { "message": "Pantalla completa" },
   "reader_fullscreen_exit": { "message": "Salir de pantalla completa" },
   "library_pictures_one": {
@@ -491,6 +499,10 @@
   "reader_paragraphs_spaced": { "message": "Con espacio" },
   "reader_paragraphs_indented": { "message": "Con sangría" },
   "reader_paragraphs_both": { "message": "Ambos" },
+  "reader_pictures": { "message": "Imágenes" },
+  "reader_pictures_large": { "message": "Grandes" },
+  "reader_pictures_small": { "message": "Pequeñas" },
+  "reader_pictures_hidden": { "message": "Ocultas" },
   "reader_links": { "message": "Enlaces" },
   "reader_links_plain": { "message": "Texto simple" },
   "reader_links_active": { "message": "Activos" },

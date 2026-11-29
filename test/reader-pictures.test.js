@@ -11,7 +11,9 @@ import {
   fitWithin,
   isIllustration,
   keepsOriginal,
+  pictureRatio,
   pictureSources,
+  picturesLine,
   picturesState,
   picturesSummary,
   sniffPictureType,
@@ -157,11 +159,46 @@ describe("an article's pictures", () => {
     // The offer carries the count the text asks for.
     assert.deepEqual(picturesState(over), { kind: "offer", count: 9 });
     // Pictures held: the removal, with what they take - whatever the text asks for now.
-    assert.deepEqual(picturesState({ ...over, kept }), { kind: "kept", bytes: 4096 });
+    assert.deepEqual(picturesState({ ...over, kept }), { kind: "kept", bytes: 4096, count: 3 });
     // An article whose text kept no address - saved before pictures - is offered nothing.
     assert.deepEqual(picturesState({ ...over, asked: 0 }), { kind: "hidden" });
     // A book is never offered a download: its pictures came with the file. Removal stands.
     assert.deepEqual(picturesState({ ...over, book: true, asked: 4 }), { kind: "hidden" });
-    assert.deepEqual(picturesState({ ...over, book: true, asked: 0, kept }), { kind: "kept", bytes: 4096 });
+    assert.deepEqual(picturesState({ ...over, book: true, asked: 0, kept }), { kind: "kept", bytes: 4096, count: 3 });
+  });
+
+  it("keeps the line under the header honest about pictures that are hidden (D318)", () => {
+    const kept = /** @type {const} */ ({ kind: "kept", bytes: 4096, count: 3 });
+    const offer = /** @type {const} */ ({ kind: "offer", count: 9 });
+    // Shown in the text, downloaded pictures are their own announcement:
+    // no line, large or small.
+    assert.deepEqual(picturesLine(kept, "large"), { kind: "none" });
+    assert.deepEqual(picturesLine(kept, "small"), { kind: "none" });
+    // Hidden they announce nothing, so the line stays and counts them.
+    assert.deepEqual(picturesLine(kept, "hidden"), { kind: "kept-hidden", count: 3 });
+    // The offer stands either way, and knows whether its press may promise
+    // "show in the text".
+    assert.deepEqual(picturesLine(offer, "large"), { kind: "offer", count: 9, shows: true });
+    assert.deepEqual(picturesLine(offer, "small"), { kind: "offer", count: 9, shows: true });
+    assert.deepEqual(picturesLine(offer, "hidden"), { kind: "offer", count: 9, shows: false });
+    // A save under way is the progress and the stop, however pictures stand.
+    for (const pictures of /** @type {const} */ (["large", "small", "hidden"])) {
+      assert.deepEqual(picturesLine({ kind: "saving" }, pictures), { kind: "saving" });
+      assert.deepEqual(picturesLine({ kind: "hidden" }, pictures), { kind: "none" });
+    }
+  });
+
+  it("tells the stylesheet a picture's proportions from its stored size, or nothing", () => {
+    assert.equal(pictureRatio("1600", "1067"), "1.4995");
+    assert.equal(pictureRatio("600", "900"), "0.6667");
+    assert.equal(pictureRatio("300", "300"), "1.0000");
+    // A picture that states no size is held by its height alone.
+    assert.equal(pictureRatio(null, "900"), null);
+    assert.equal(pictureRatio("600", null), null);
+    assert.equal(pictureRatio("", ""), null);
+    assert.equal(pictureRatio("0", "900"), null);
+    assert.equal(pictureRatio("-4", "900"), null);
+    assert.equal(pictureRatio("wide", "tall"), null);
+    assert.equal(pictureRatio("Infinity", "900"), null);
   });
 });
