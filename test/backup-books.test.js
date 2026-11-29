@@ -42,7 +42,7 @@ describe("the export with books", () => {
     const exporting = bodyOf(script, "exportList");
     assert.match(exporting, /readConfig\(\),\s*listBooks\(\),\s*\]\);/, "the books are not read with the other parts");
     assert.match(exporting, /const withBooks = exportBooks !== null && !exportBooksRow\?\.hidden && exportBooks\.checked;/, "the box does not decide");
-    assert.match(exporting, /packArchive\(\s*backupStream\(\{[\s\S]*?settings: config,\s*books,\s*\}\),\s*\)/, "the archive is not packed from the stream with the books");
+    assert.match(exporting, /packArchive\(\s*backupStream\(\{[\s\S]*?settings: config,\s*books,[\s\S]*?shelf,\s*\}\),\s*\)/, "the archive is not packed from the stream with the books, and the whole shelf for its progress (D311)");
     assert.match(exporting, /\.\.\.\(withBooks \? \[plural\(books\.length, "reader_backup_books"\)\] : \[\]\)/, "the report does not count the books only when they went in");
     // A generator: `bodyOf` looks for a plain function, so the body is cut
     // from the head to the first close at the margin.

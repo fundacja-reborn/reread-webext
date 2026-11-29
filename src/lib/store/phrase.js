@@ -392,23 +392,29 @@ export function withRestoredCounts(phrase, counts) {
  * TSV import's rule, D212), and of each count the greater, with the later
  * of the two moments - and what the row says stays: its meanings, its
  * spelling, the day it was kept, and whether the reader marked it learned
- * (D224) - in both directions. A file cannot make a learned phrase of one
- * this device is still learning, nor bring one back that this device
- * marked learned: the file is somebody's past, the row is this reader's
- * decision, and the whole point of the mark is that no file undoes it.
- * Never lower: the backup was made somewhere the reader read as well, not
- * instead. The same object back when nothing rises, so the store can tell
- * there is nothing to write.
+ * (D224). A file never brings back a phrase this device marked learned:
+ * the whole point of the mark is that no file undoes it. The other way is
+ * the reader's to ask for (D311): with `takeLearned` - the import's box
+ * for the progress made on another device of their own - a phrase the file
+ * holds as learned is marked learned here too, with the file's moment;
+ * without it a file cannot make a learned phrase of one this device is
+ * still learning. Never lower: the backup was made somewhere the reader
+ * read as well, not instead. The same object back when nothing rises, so
+ * the store can tell there is nothing to write.
  *
  * @param {Phrase} existing
  * @param {Phrase} incoming as the file's row was built
+ * @param {boolean} [takeLearned] whether the file's learned mark is taken; not by default
  * @returns {Phrase}
  */
-export function restored(existing, incoming) {
+export function restored(existing, incoming, takeLearned = false) {
   let next = withImportedSentence(existing, incoming);
   const mine = countsOf(existing);
   const theirs = countsOf(incoming);
   const own = () => (next === existing ? (next = { ...existing }) : next);
+  if (takeLearned && isLearned(incoming) && !isLearned(existing)) {
+    own().learnedAt = incoming.learnedAt;
+  }
   if (theirs.recalls > mine.recalls) {
     const row = own();
     row.recallCount = theirs.recalls;
@@ -479,4 +485,29 @@ export function counted(phrase, counts, now) {
     next.lastReadAt = now;
   }
   return next;
+}
+
+/**
+ * How many of a backup's phrases the file holds as learned while this
+ * device is still learning them (D311) - what the import's box would mark
+ * learned, counted for the offer before anything is written. A phrase is
+ * found the way the store finds it: its pair and its normalized text.
+ *
+ * @param {{ text: string, langFrom: string, langTo: string, learnedAt?: number }[]} rows the file's
+ * @param {Phrase[]} phrases every phrase here, every pair
+ * @returns {number}
+ */
+export function learnedElsewhere(rows, phrases) {
+  const learning = new Set();
+  for (const phrase of phrases) {
+    if (!isLearned(phrase)) learning.add(`${phrase.langFrom}\t${phrase.langTo}\t${phrase.normalized}`);
+  }
+  let count = 0;
+  for (const row of rows) {
+    if (!isMoment(row.learnedAt)) continue;
+    const key = `${row.langFrom}\t${row.langTo}\t${normalize(row.text)}`;
+    // Once per phrase: a file naming one twice marks it once.
+    if (learning.delete(key)) count += 1;
+  }
+  return count;
 }

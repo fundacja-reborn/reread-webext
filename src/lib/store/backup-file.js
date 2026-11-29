@@ -28,6 +28,7 @@
 import { ARTICLES_ENTRY } from "./articles-archive.js";
 import { BOOKS_ENTRY } from "./books-file.js";
 import { toMarksCopy } from "./marks-copy.js";
+import { PROGRESS_ENTRY, toProgressFile } from "./progress-file.js";
 import { SETTINGS_ENTRY, toSettingsFile } from "./settings-file.js";
 import { VOCABULARY_ENTRY, toVocabularyFile } from "./vocabulary-file.js";
 
@@ -110,6 +111,10 @@ export const BACKUP_VERSION = 1;
  * @property {Config | null} settings the config, or null to leave it out
  * @property {BookMeta[]} [books] the books going into the archive (D218) - written by the
  *   page after these entries, one at a time; none by default
+ * @property {BookMeta[]} [shelf] every book in the list, whatever goes into the archive
+ *   (D311): the backup of everything says where the reader stopped in each and whether they
+ *   marked it read (`progress-file.js`), so that a book kept as its .epub on two devices can
+ *   take its place from one to the other; none by default
  * @property {boolean} [selection] whether the archive is a selection of documents to hand on
  *   (D218) rather than the backup of everything: the manifest says so, and the vocabulary's
  *   entry is left out rather than written empty
@@ -160,7 +165,10 @@ function textEntry(name, text) {
  * the books after it (D218). Every part here is written even when empty,
  * so a reader opening the archive sees what the file is made of - except
  * the vocabulary of a selection (D218), which hands on documents and
- * never held phrases: written empty it would read as phrases lost.
+ * never held phrases: written empty it would read as phrases lost. The
+ * books' progress (D311) is the backup of everything's alone for a reason
+ * of its own: a selection is a file for somebody else, and where its
+ * maker stopped in the books they did not hand on is theirs to keep.
  *
  * @param {BackupInput} input
  * @returns {ArchiveEntry[]}
@@ -172,6 +180,7 @@ export function backupEntries(input) {
   if (input.selection !== true) entries.push(textEntry(VOCABULARY_ENTRY, toVocabularyFile(input.phrases)));
   entries.push(textEntry(HIGHLIGHTS_ENTRY, toMarksCopy(input.highlights)));
   if (input.settings !== null) entries.push(textEntry(SETTINGS_ENTRY, toSettingsFile(input.settings)));
+  if (input.selection !== true) entries.push(textEntry(PROGRESS_ENTRY, toProgressFile(input.shelf ?? [], input.positions)));
   return entries;
 }
 
@@ -242,4 +251,5 @@ export const BACKUP_ENTRIES = Object.freeze({
   settings: SETTINGS_ENTRY,
   articles: ARTICLES_ENTRY,
   books: BOOKS_ENTRY,
+  progress: PROGRESS_ENTRY,
 });

@@ -80,7 +80,7 @@ describe("the backup of everything on the reading list page", () => {
     assert.ok(articles !== -1 && phrases !== -1 && marks !== -1 && settings !== -1, "a part is not written");
     assert.ok(articles < phrases && phrases < marks && marks < settings, "the parts are not written articles, vocabulary, highlights, settings");
     // The vocabulary goes through the background, which owns every write to it.
-    assert.match(running, /webext\(\)\.runtime\.sendMessage\(\{ kind: Message\.RESTORE_VOCABULARY, rows: offered\.phrases \}\)/, "the vocabulary is written from the page");
+    assert.match(running, /webext\(\)\.runtime\.sendMessage\(\{\s*kind: Message\.RESTORE_VOCABULARY,\s*rows: offered\.phrases,[\s\S]*?\.\.\.\(takesProgress \? \{ learned: true \} : \{\}\),\s*\}\)/, "the vocabulary is written from the page, or the learned marks go without the box (D311)");
     assert.match(running, /if \(offered\.settings !== null && importSettings !== null && importSettings\.checked\) \{/, "the settings are restored without the box");
     // The marks are planned after the articles, against the library as it then stands.
     // The book documents are laid against their books' text first (D223,

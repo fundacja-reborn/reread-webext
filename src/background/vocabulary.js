@@ -412,7 +412,10 @@ export async function importPhrases(request) {
  * saved is added as the file has it - the day it was kept, its sentence,
  * its counts, and whether the reader had marked it learned (D224); a saved
  * one takes only what it lacks (`restored`), and its learned mark is its
- * own in both directions. The setting for the sentence does not enter, as
+ * own - unless the request says the reader asked for the progress made on
+ * their other device (D311), and then a phrase the file holds as learned is
+ * marked learned here too. Never the other way: no file brings a learned
+ * phrase back. The setting for the sentence does not enter, as
  * it does not for the TSV import (D212): the file is the reader's own.
  *
  * @param {import("../lib/protocol.js").RestoreVocabularyRequest} request
@@ -443,10 +446,13 @@ export async function restoreFromBackup(request) {
     else invalid += 1;
   }
 
-  const report = await restorePhrases(rows);
+  const report = await restorePhrases(rows, request.learned === true);
   // Anything written reaches the mirror and the copy; a restore of what the
-  // browser deleted is a change too.
-  if (report.added > 0 || report.sentenced > 0 || report.counted > 0 || restored > 0) await afterWrite(config);
+  // browser deleted is a change too - and so is a phrase marked learned,
+  // which leaves the mirror and with it every page's underlines.
+  if (report.added > 0 || report.sentenced > 0 || report.counted > 0 || report.learned > 0 || restored > 0) {
+    await afterWrite(config);
+  }
   return ok({ ...report, invalid });
 }
 

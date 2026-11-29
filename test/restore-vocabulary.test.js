@@ -29,8 +29,10 @@ describe("restoring the vocabulary from the backup of everything", () => {
     // says was learned comes back learned.
     assert.match(restoring, /rows\.push\(withLearnedAt\(withRestoredCounts\(built\.value, row\), row\.learnedAt\)\)/, "the counts or the learned mark do not reach the row");
     assert.doesNotMatch(restoring, /pairOf\(config\)|chosenPair|saveSentence/, "the restore is gated by the pair being read or by the sentence setting");
-    assert.match(restoring, /const report = await restorePhrases\(rows\);/, "the rows do not go through the store's restore");
-    assert.match(restoring, /if \(report\.added > 0 \|\| report\.sentenced > 0 \|\| report\.counted > 0 \|\| restored > 0\) await afterWrite\(config\);/, "a change never reaches the mirror and the copy");
+    // The learned marks only when the request says the reader asked (D311).
+    assert.match(restoring, /const report = await restorePhrases\(rows, request\.learned === true\);/, "the rows do not go through the store's restore, or the learned marks are taken unasked");
+    // A phrase marked learned leaves the mirror, and with it the pages' underlines.
+    assert.match(restoring, /if \(report\.added > 0 \|\| report\.sentenced > 0 \|\| report\.counted > 0 \|\| report\.learned > 0 \|\| restored > 0\) \{\s*await afterWrite\(config\);/, "a change never reaches the mirror and the copy");
     assert.match(restoring, /return ok\(\{ \.\.\.report, invalid \}\);/, "the report leaves the broken rows out");
   });
 
@@ -41,7 +43,9 @@ describe("restoring the vocabulary from the backup of everything", () => {
 
   it("keeps the store's promise: a saved row's meanings are never rewritten, and nothing is written when nothing rises", async () => {
     const store = bodyOf(await source("lib/store/vocab.js"), "restorePhrases");
-    assert.match(store, /const merged = restored\(existing, phrase\);\s*if \(merged === existing\) continue;\s*await promisify\(store\.put\(merged\)\);/, "a saved row is rewritten by something other than the restore rule, or rewritten unchanged");
+    assert.match(store, /const merged = restored\(existing, phrase, takeLearned\);\s*if \(merged === existing\) continue;\s*await promisify\(store\.put\(merged\)\);/, "a saved row is rewritten by something other than the restore rule, or rewritten unchanged");
+    assert.match(await source("lib/store/vocab.js"), /export async function restorePhrases\(phrases, takeLearned = false\)/, "the learned marks are taken by default");
+    assert.match(store, /if \(isLearned\(merged\) && !isLearned\(existing\)\) learned \+= 1;/, "the report does not count the phrases the file marked learned");
     assert.doesNotMatch(store, /resaved\(|translations:/, "a restore re-saves a phrase as a bubble would");
   });
 });

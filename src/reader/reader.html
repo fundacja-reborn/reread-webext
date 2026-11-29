@@ -1079,6 +1079,19 @@
                 <span data-i18n="reader_backup_settings_restore">Restore the settings too</span>
               </label>
             </p>
+            <!-- The one box that lets an import change what stands here
+                 (D311): the place the reader stopped at and the read mark of
+                 a document that is on both devices, where the file's is the
+                 newer, and the learned mark of a phrase learned there. Shown
+                 by script, and only when the file - a backup of everything -
+                 holds something newer for what is already here; the script
+                 ticks it, and one press leaves the import as it always was. -->
+            <p class="hint transfer-option" id="library-import-reading-progress-row" hidden>
+              <label>
+                <input type="checkbox" id="library-import-reading-progress" />
+                <span data-i18n="reader_backup_progress_take">Take the newer reading progress and learned phrases too</span>
+              </label>
+            </p>
             <p class="transfer">
               <button type="button" id="library-import-run" data-i18n="action_import">Import</button>
               <button type="button" id="library-import-cancel" data-i18n="action_cancel">Cancel</button>
@@ -1156,6 +1169,9 @@
                 </p>
                 <p data-i18n="reader_transfer_settings">
                   The settings are restored only when you tick "Restore the settings too".
+                </p>
+                <p data-i18n="reader_transfer_progress">
+                  With "Take the newer reading progress and learned phrases too" ticked, a document that is on both devices takes from the file the place you stopped at, when it was left later than the one here, and its read mark, and a phrase marked as learned in the file is marked as learned here. The box is shown, already ticked, when a backup of everything has such progress for what is already here; untick it to leave everything here as it is.
                 </p>
               </li>
               <li>

@@ -982,11 +982,64 @@
   },
   "reader_backup_settings_restore": {
     "message": "Restore the settings too",
-    "description": "The checkbox under a backup's offer: whether the settings in the file replace the ones here. Ticked by default."
+    "description": "The checkbox under a backup's offer: whether the settings in the file replace the ones here. Ticked only over a device that holds nothing yet (D310)."
   },
   "reader_backup_settings_done": {
     "message": "Settings restored.",
     "description": "The report's sentence after the settings were restored from the backup."
+  },
+  "reader_backup_progress_take": {
+    "message": "Take the newer reading progress and learned phrases too",
+    "description": "The checkbox under a backup's offer, below reader_backup_settings_restore (D311): whether the place the reader stopped at and the read mark of documents already here follow the file where the file's are newer, and phrases learned in the file are marked learned here. Ticked by default."
+  },
+  "reader_transfer_progress": {
+    "message": "With \"Take the newer reading progress and learned phrases too\" ticked, a document that is on both devices takes from the file the place you stopped at, when it was left later than the one here, and its read mark, and a phrase marked as learned in the file is marked as learned here. The box is shown, already ticked, when a backup of everything has such progress for what is already here; untick it to leave everything here as it is.",
+    "description": "Third paragraph of the .zip entry in the File format notes: the progress box, named by its own label (reader_backup_progress_take)."
+  },
+  "reader_backup_part_progress_one": {
+    "message": "Newer reading progress for $COUNT$ document already here",
+    "description": "One line of the backup offer's list of parts (D311): how many documents already here have a later place or a read mark in the file. Shown with the box reader_backup_progress_take.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_progress_other": {
+    "message": "Newer reading progress for $COUNT$ documents already here",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_learned_one": {
+    "message": "$COUNT$ phrase learned in the file and still being learned here",
+    "description": "One line of the backup offer's list of parts (D311): how many saved phrases the file holds as learned while this device is still learning them. Shown with the box reader_backup_progress_take.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_learned_other": {
+    "message": "$COUNT$ phrases learned in the file and still being learned here",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_learned_done_one": {
+    "message": "$COUNT$ phrase marked as learned.",
+    "description": "The import report's sentence for the phrases marked learned because the backup holds them as learned (D311).",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_learned_done_other": {
+    "message": "$COUNT$ phrases marked as learned.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_progress_done_one": {
+    "message": "Reading progress taken for $COUNT$ document.",
+    "description": "The import report's sentence after the reading progress was taken from the backup (D311).",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_progress_done_other": {
+    "message": "Reading progress taken for $COUNT$ documents.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_progress_kept_one": {
+    "message": "$COUNT$ document kept its place: its text here is not the same as in the file.",
+    "description": "After reader_backup_progress_done: documents whose place was not taken because the stored text differs from the file's (an article saved separately on each device, a book cut differently).",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_progress_kept_other": {
+    "message": "$COUNT$ documents kept their place: their text here is not the same as in the file.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_newer": {
     "message": "That file was written by a newer re/read ($APP$). Update re/read and import it again.",

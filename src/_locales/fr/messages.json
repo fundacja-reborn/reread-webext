@@ -782,6 +782,59 @@
   "reader_backup_settings_done": {
     "message": "Paramètres restaurés."
   },
+  "reader_backup_progress_take": {
+    "message": "Reprendre aussi la progression de lecture plus récente et les phrases apprises",
+    "description": "The checkbox under a backup's offer, below reader_backup_settings_restore (D311): whether the place the reader stopped at and the read mark of documents already here follow the file where the file's are newer, and phrases learned in the file are marked learned here. Ticked by default."
+  },
+  "reader_transfer_progress": {
+    "message": "Quand « Reprendre aussi la progression de lecture plus récente et les phrases apprises » est coché, un document présent sur les deux appareils reprend du fichier l'endroit où vous vous êtes arrêté, s'il a été quitté plus tard que celui d'ici, et sa marque de lecture, et une phrase marquée comme apprise dans le fichier l'est aussi ici. La case est affichée, déjà cochée, quand une sauvegarde complète contient une telle progression pour ce qui est déjà présent ici ; décochez-la pour que tout reste ici tel quel.",
+    "description": "Third paragraph of the .zip entry in the File format notes: the progress box, named by its own label (reader_backup_progress_take)."
+  },
+  "reader_backup_part_progress_one": {
+    "message": "Progression de lecture plus récente pour $COUNT$ document déjà présent",
+    "description": "One line of the backup offer's list of parts (D311): how many documents already here have a later place or a read mark in the file. Shown with the box reader_backup_progress_take.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_progress_other": {
+    "message": "Progression de lecture plus récente pour $COUNT$ documents déjà présents",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_learned_one": {
+    "message": "$COUNT$ phrase apprise dans le fichier et pas encore ici",
+    "description": "One line of the backup offer's list of parts (D311): how many saved phrases the file holds as learned while this device is still learning them. Shown with the box reader_backup_progress_take.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_learned_other": {
+    "message": "$COUNT$ phrases apprises dans le fichier et pas encore ici",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_learned_done_one": {
+    "message": "$COUNT$ phrase marquée comme apprise.",
+    "description": "The import report's sentence for the phrases marked learned because the backup holds them as learned (D311).",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_learned_done_other": {
+    "message": "$COUNT$ phrases marquées comme apprises.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_progress_done_one": {
+    "message": "Progression de lecture reprise pour $COUNT$ document.",
+    "description": "The import report's sentence after the reading progress was taken from the backup (D311).",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_progress_done_other": {
+    "message": "Progression de lecture reprise pour $COUNT$ documents.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_progress_kept_one": {
+    "message": "$COUNT$ document a gardé son emplacement : son texte ici n'est pas le même que dans le fichier.",
+    "description": "After reader_backup_progress_done: documents whose place was not taken because the stored text differs from the file's (an article saved separately on each device, a book cut differently).",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_progress_kept_other": {
+    "message": "$COUNT$ documents ont gardé leur emplacement : leur texte ici n'est pas le même que dans le fichier.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
   "reader_backup_newer": {
     "message": "Ce fichier a été écrit par une version plus récente de re/read ($APP$). Mettez re/read à jour et importez-le à nouveau.",
     "placeholders": {

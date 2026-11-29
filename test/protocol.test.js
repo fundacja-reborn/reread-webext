@@ -717,5 +717,15 @@ describe("a row of the backup of everything (D213)", () => {
     assert.deepEqual(asRequest({ kind: Message.RESTORE_VOCABULARY, rows: [] }), { kind: Message.RESTORE_VOCABULARY, rows: [] });
     assert.equal(asRequest({ kind: Message.RESTORE_VOCABULARY, rows: [row, { text: "no pair" }] }), null);
     assert.equal(asRequest({ kind: Message.RESTORE_VOCABULARY }), null);
+    // The box for the other device's progress (D311): only a plain true
+    // asks for the learned marks, anything else is the restore as it was.
+    assert.deepEqual(asRequest({ kind: Message.RESTORE_VOCABULARY, rows: [row], learned: true }), {
+      kind: Message.RESTORE_VOCABULARY,
+      rows: [row],
+      learned: true,
+    });
+    for (const not of [false, "true", 1, null]) {
+      assert.deepEqual(asRequest({ kind: Message.RESTORE_VOCABULARY, rows: [row], learned: not }), { kind: Message.RESTORE_VOCABULARY, rows: [row] });
+    }
   });
 });
