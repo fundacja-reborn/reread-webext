@@ -75,8 +75,9 @@ describe("the Pictures row (D318) - the reader page", () => {
     assert.match(apply, /root\.dataset\["readerPictures"\] = reader\.pictures;/, "how pictures stand is not stamped");
     assert.match(apply, /\["data-pictures", reader\.pictures\]/, "the row's buttons never light");
     assert.match(apply, /applyPictureStops\(reader\.pictures\);/, "a setting that moved leaves the pictures dressed for the last one");
-    // A picture shown over the window was opened from a small one.
-    assert.match(apply, /if \(reader\.pictures !== "small"\) closePicture\(\);/);
+    // The dialog a picture is shown in is opened from the menu too (D319),
+    // under any setting: a setting written somewhere must not close it.
+    assert.doesNotMatch(apply, /closePicture\(\)/, "a setting that moved closes the shown picture");
     // The line under the header says how the pictures stand: drawn again,
     // from what it was last drawn from, never from a fresh read.
     assert.match(apply, /if \(picturesRowOf !== null && picturesRowOf\.target === shown\) refreshPicturesRow\(picturesRowOf\.target, picturesRowOf\.row\);/);
@@ -119,10 +120,11 @@ describe("the Pictures row (D318) - the reader page", () => {
     assert.equal(row.match(/t\("reader_pictures_hint"\)/g)?.length, 1, "a hint about shown pictures is said past the one rule");
     assert.match(row, /const line = picturesLine\(state, settings\.reader\.pictures\);/);
     assert.match(row, /line\.shows\s*\? t\("reader_pictures_offer_button"\)\s*: t\("reader_pictures_offer_button_hidden"\)/, "the press promises to show pictures that will stay hidden");
-    assert.match(row, /t\("reader_pictures_hidden_count", line\.count\.toLocaleString\(\)\)/);
-    // The count of hidden pictures is a sentence alone: no press, no dot.
-    assert.match(row, /const pressed = line\.kind === "saving" \|\| line\.kind === "offer";\s*picturesOfferButton\.hidden = !pressed;/);
-    assert.match(row, /picturesOffer\.hidden = line\.kind === "none";/);
+    // The count of hidden pictures has a press of its own since D319: the
+    // look through them, which the click reads off the flag set here.
+    assert.match(row, /t\("reader_pictures_hidden_count", line\.count\.toLocaleString\(\)\);\s*picturesOfferButton\.textContent = t\("reader_pictures_view"\);/);
+    assert.match(row, /picturesLineLooks = line\.kind === "kept-hidden";\s*picturesOffer\.hidden = line\.kind === "none";/);
+    assert.doesNotMatch(row, /picturesOfferButton\.hidden/, "a line stands with its press hidden");
   });
 });
 
@@ -184,11 +186,11 @@ describe("the Pictures row (D318) - the stylesheet", () => {
 });
 
 describe("a small picture shown over the window (D318)", () => {
-  it("is a native dialog with the cross and the picture, named for a screen reader", async () => {
+  it("is a native dialog with the cross and the picture in a room of its own, named for a screen reader", async () => {
     const html = (await source("src/reader/reader.html")).replace(/<!--[\s\S]*?-->/g, "");
     assert.match(
       html,
-      /<dialog id="picture-dialog" class="picture-dialog" aria-label="Picture" data-i18n-aria-label="reader_picture_view">\s*<button\s+type="button"\s+id="picture-close"\s+class="toc-close picture-close"\s+title="Close"\s+data-i18n-title="close"\s+aria-label="Close"\s+data-i18n-aria-label="close"\s*>[\s\S]*?<\/button>\s*<img id="picture-shown" alt="" \/>\s*<\/dialog>/,
+      /<dialog id="picture-dialog" class="picture-dialog" aria-label="Picture" data-i18n-aria-label="reader_picture_view">\s*<button\s+type="button"\s+id="picture-close"\s+class="toc-close picture-close"\s+title="Close"\s+data-i18n-title="close"\s+aria-label="Close"\s+data-i18n-aria-label="close"\s*>[\s\S]*?<\/button>\s*<div id="picture-stage" class="picture-stage">\s*<img id="picture-shown" alt="" \/>\s*<\/div>\s*<div id="picture-foot" class="picture-foot" hidden>[\s\S]*?<\/div>\s*<\/dialog>/,
     );
   });
 
@@ -205,25 +207,40 @@ describe("a small picture shown over the window (D318)", () => {
     // The pen as it was when the press began: the press itself puts it
     // down before its click arrives, and a mouse opened the picture on the
     // press that was the marker's (found in Chrome before the first review).
-    assert.match(press, /if \(event\.detail === 0 \? markerOn : pressWithPen\) return;\s*\}\s*openPicture\(picture\);/, "the pen is asked about after the press has put it down");
+    assert.match(press, /if \(event\.detail === 0 \? markerOn : pressWithPen\) return;\s*\}\s*void openGallery\(picture\);/, "the pen is asked about after the press has put it down");
     assert.match(reader, /pressHadWork = anyPanelOpen\(\) \|\| noteMarkShown !== null \|\| activeMark !== null;\s*pressWithPen = markerOn;/, "the pen is not read as the pointer lands");
   });
 
   it("shows the picture already in the text, behind the same address, and writes an entry to step back from", async () => {
-    const open = bodyOf(await source("src/reader/reader.js"), "openPicture");
-    assert.match(open, /pictureShown\.src = address;\s*pictureShown\.alt = picture\.alt;/);
-    assert.match(open, /history\.pushState\(pictureState\(history\.state\), ""\);\s*pictureDialog\.showModal\(\);/);
+    const reader = await source("src/reader/reader.js");
+    // A picture of the text on screen is the one already standing there.
+    const view = bodyOf(reader, "shownPictureView");
+    assert.match(view, /address: picture\.getAttribute\("src"\) \?\? "",\s*alt: picture\.alt,/);
+    assert.match(view, /owned: false,/, "the text's own address is given back under the text");
+    assert.doesNotMatch(view, /createObjectURL|fetch\(/, "the picture is read or decoded a second time");
+    const open = bodyOf(reader, "openGallery");
+    // The entry and the dialog together, once the first picture is ready.
+    assert.match(open, /history\.pushState\(pictureState\(history\.state\), ""\);\s*showGallery\(source, first\.at, first\.view\);/);
+    assert.match(open, /await pictureReady\(first\.view\.address\);/, "the dialog opens before its picture can be painted");
     // Whatever stood open is put away first: the dialog covers it.
     assert.match(open, /closePanels\(\);\s*dismiss\(\);/);
-    assert.doesNotMatch(open, /createObjectURL|fetch\(/, "the picture is read or decoded a second time");
+    // A press on a picture never comes to nothing, whatever the document's
+    // other pictures answer.
+    assert.match(open, /if \(pressed !== undefined && from === null\) \{\s*source = lonePicture\(pressed\);\s*from = 0;\s*\}/);
+    assert.match(bodyOf(await source("src/reader/picture-gallery.js"), "showGallery"), /paint\(\);\s*dialog\.showModal\(\);/);
   });
 
-  it("closes on any press inside it, and steps off its own entry wherever the close came from", async () => {
-    const reader = await source("src/reader/reader.js");
-    assert.match(reader, /pictureDialog\?\.addEventListener\("click", \(\) => closePicture\(\)\);/);
+  it("closes on a press on the picture or the paper, and steps off its own entry wherever the close came from", async () => {
+    const gallery = await source("src/reader/picture-gallery.js");
+    // The foot holds the buttons: a press there is its own (D319).
     assert.match(
-      reader,
-      /pictureDialog\?\.addEventListener\("close", \(\) => \{[\s\S]*?if \(asPictureState\(history\.state\) === null\) return;\s*pictureStep = true;\s*history\.back\(\);\s*\}\);/,
+      gallery,
+      /dialog\?\.addEventListener\("click", \(event\) => \{\s*const target = event\.target;\s*if \(target instanceof Element && target\.closest\("\.picture-foot"\) !== null\) return;\s*closeGallery\(\);\s*\}\);/,
+    );
+    assert.match(gallery, /dialog\?\.addEventListener\("close", \(\) => \{[\s\S]*?picture\?\.removeAttribute\("src"\);[\s\S]*?context\?\.onClosed\(left\.at\);\s*\}\);/);
+    assert.match(
+      await source("src/reader/reader.js"),
+      /onClosed: \(at\) => \{[\s\S]*?if \(asPictureState\(history\.state\) === null\) return;\s*pictureStep = true;\s*history\.back\(\);\s*\},/,
       "a close by hand leaves the picture's entry standing",
     );
   });
@@ -235,7 +252,7 @@ describe("a small picture shown over the window (D318)", () => {
     const step = reader.slice(at, reader.indexOf("const room = asRoomState(event.state);", at));
     // Read before the room, the highlights and the document: the document
     // under a picture never left, and a step read by them would leave it.
-    assert.match(step, /if \(pictureStep\) \{\s*pictureStep = false;\s*return;\s*\}\s*if \(pictureDialog !== null && pictureDialog\.open\) \{\s*closePicture\(\);\s*return;\s*\}/);
+    assert.match(step, /if \(pictureStep\) \{\s*pictureStep = false;\s*return;\s*\}\s*if \(galleryOpen\(\)\) \{\s*closePicture\(\);\s*return;\s*\}/);
     assert.match(step, /const picture = asPictureState\(event\.state\);\s*if \(picture !== null\) \{\s*history\.replaceState\(underPicture\(picture\), ""\);\s*return;\s*\}/);
     // A reload standing on a picture's entry: turned back before the
     // load-time ask reads the state.
@@ -265,7 +282,7 @@ describe("the Pictures row (D318) - the promises", () => {
     assert.match(await source("README.md"), /links as plain text, and pictures large, small or hidden\./);
     const guide = await source("docs/GUIDE.md");
     assert.match(guide, /- \*\*Pictures\*\*: large, small or hidden \(see \[Pictures\]\(#pictures\)\)\./);
-    assert.match(guide, /With \*\*Small\*\*, no picture is taller than a quarter of the page; press a picture to see it over the whole window, and press anywhere, press `Esc` or go back to close it\./);
+    assert.match(guide, /With \*\*Small\*\*, no picture is taller than a quarter of the page; press a picture to see it over the whole window, and press the picture, press `Esc` or go back to close it\./);
     assert.match(guide, /With \*\*Hidden\*\*, pictures are not shown in the text and their captions stay;/);
     assert.match(guide, /The setting does not change what is stored: the pictures stay with the document in the reading list, in an exported file and in a backup\./);
     assert.match(await source("PRIVACY.md"), /only changes how stored\s+pictures are shown - large, small or hidden - and makes no request/);

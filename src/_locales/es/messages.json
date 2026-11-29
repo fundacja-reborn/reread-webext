@@ -449,6 +449,23 @@
   "reader_pictures_hint_hidden": { "message": "Se descargan una vez de los servidores del artículo, sin cookies, y se guardan con el artículo en este dispositivo. No se muestran en el artículo mientras en el panel Aa, en la fila «Imágenes», esté elegido «Ocultas»." },
   "reader_picture_open": { "message": "Mostrar esta imagen más grande" },
   "reader_picture_view": { "message": "Imagen" },
+  "reader_gallery": {
+    "message": "Imágenes ($COUNT$)",
+    "placeholders": { "count": { "content": "$1", "example": "9" } }
+  },
+  "reader_picture_of": {
+    "message": "Imagen $AT$ de $OF$",
+    "placeholders": {
+      "at": { "content": "$1", "example": "3" },
+      "of": { "content": "$2", "example": "9" }
+    }
+  },
+  "reader_picture_previous": { "message": "Imagen anterior" },
+  "reader_picture_next": { "message": "Imagen siguiente" },
+  "reader_picture_in_text": { "message": "Mostrar en el texto" },
+  "reader_pictures_view": { "message": "Ver" },
+  "reader_picture_in_text_notice": { "message": "Este es el lugar de la imagen en el texto." },
+  "reader_picture_return": { "message": "Volver a donde estabas leyendo" },
   "reader_fullscreen": { "message": "Pantalla completa" },
   "reader_fullscreen_exit": { "message": "Salir de pantalla completa" },
   "library_pictures_one": {

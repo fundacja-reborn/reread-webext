@@ -300,9 +300,12 @@ describe("the reader's wiring of the reopened page", () => {
 
   it("writes the first line with the place, measured on the page being read (D303)", async () => {
     const reader = await readFile(new URL("../src/reader/reader.js", import.meta.url), "utf8");
-    const save = bodyOf(reader, "savePositionNow");
+    // The measurement is a value of its own since D319 - the save writes
+    // it, and the way back from a picture's place returns to it.
+    const save = bodyOf(reader, "positionNow");
+    assert.match(bodyOf(reader, "savePositionNow"), /const record = positionNow\(\);\s*if \(record !== null\) void putPosition\(record\)\.catch\(\(\) => undefined\);/, "the save writes a place of its own measuring");
     assert.match(save, /const line = placeLine\(pages\);\n  const at = topBlockIndex\(line\);/, "the block and the line are measured at two places");
-    assert.match(save, /positionRecord\(target\.url, segment, at, Date\.now\(\), percent, topLineOffset\(root, at, line\)\)/, "the row is written without its first line");
+    assert.match(save, /return positionRecord\(target\.url, segment, at, Date\.now\(\), percent, topLineOffset\(root, at, line\)\);/, "the row is written without its first line");
     // Off its page under a bubble, the window is not the place: the page is.
     assert.match(bodyOf(reader, "placeLine"), /pages\.tops\[pageShown\(pages\)\]/, "the line is read off the window, not off the page shown");
     const measure = bodyOf(reader, "topLineOffset");

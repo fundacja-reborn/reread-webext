@@ -39,6 +39,9 @@ describe("the reader's menu", () => {
       // Inside the open text.
       "nav-toc",
       "nav-search",
+      // What the text holds besides its words (D319): its pictures, one at
+      // a time - before the reader's own words on it.
+      "nav-gallery",
       "nav-marks",
       // The reader's own words on the whole document (D282), beside the
       // highlights they belong with.

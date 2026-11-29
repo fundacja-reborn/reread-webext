@@ -594,6 +594,23 @@
   "reader_pictures_hint_hidden": { "message": "Завантажуються один раз із серверів статті, без cookie, і зберігаються разом зі статтею на цьому пристрої. Вони не відображаються в статті, доки в панелі Aa, у рядку «Зображення», вибрано «Приховані»." },
   "reader_picture_open": { "message": "Показати це зображення більшим" },
   "reader_picture_view": { "message": "Зображення" },
+  "reader_gallery": {
+    "message": "Зображення ($COUNT$)",
+    "placeholders": { "count": { "content": "$1", "example": "9" } }
+  },
+  "reader_picture_of": {
+    "message": "Зображення $AT$ з $OF$",
+    "placeholders": {
+      "at": { "content": "$1", "example": "3" },
+      "of": { "content": "$2", "example": "9" }
+    }
+  },
+  "reader_picture_previous": { "message": "Попереднє зображення" },
+  "reader_picture_next": { "message": "Наступне зображення" },
+  "reader_picture_in_text": { "message": "Показати в тексті" },
+  "reader_pictures_view": { "message": "Переглянути" },
+  "reader_picture_in_text_notice": { "message": "Це місце зображення в тексті." },
+  "reader_picture_return": { "message": "Повернутися до місця читання" },
   "reader_fullscreen": { "message": "На весь екран" },
   "reader_fullscreen_exit": { "message": "Вийти з повноекранного режиму" },
   "library_pictures_one": {

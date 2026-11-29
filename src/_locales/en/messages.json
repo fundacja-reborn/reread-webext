@@ -586,7 +586,7 @@
   },
   "reader_pictures_hidden_count": {
     "message": "Hidden pictures: $COUNT$",
-    "description": "The line under a document's header while the Pictures row of the Aa panel is set to Hidden and the document keeps pictures: how many are stored and not shown. A sentence alone, with no button after it.",
+    "description": "The line under a document's header while the Pictures row of the Aa panel is set to Hidden and the document keeps pictures: how many are stored and not shown. The button after it wears reader_pictures_view.",
     "placeholders": { "count": { "content": "$1", "example": "9" } }
   },
   "reader_pictures_hint_hidden": {
@@ -600,6 +600,43 @@
   "reader_picture_view": {
     "message": "Picture",
     "description": "Name of the dialog that shows one picture over the whole window, for a screen reader."
+  },
+  "reader_gallery": {
+    "message": "Pictures ($COUNT$)",
+    "description": "Row of the reader's menu over a document that shows pictures of its own: opens the document's pictures one at a time over the whole window. The number is how many pictures the document has.",
+    "placeholders": { "count": { "content": "$1", "example": "9" } }
+  },
+  "reader_picture_of": {
+    "message": "Picture $AT$ of $OF$",
+    "description": "What a screen reader says for the count under a picture shown over the whole window, which reads \"3 / 9\" on screen: which of the document's pictures is shown, out of how many.",
+    "placeholders": {
+      "at": { "content": "$1", "example": "3" },
+      "of": { "content": "$2", "example": "9" }
+    }
+  },
+  "reader_picture_previous": {
+    "message": "Previous picture",
+    "description": "Button under a picture shown over the whole window: shows the document's picture before this one. Also its hover title."
+  },
+  "reader_picture_next": {
+    "message": "Next picture",
+    "description": "Button under a picture shown over the whole window: shows the document's next picture. Also its hover title."
+  },
+  "reader_picture_in_text": {
+    "message": "Show in the text",
+    "description": "Button under a picture shown over the whole window: closes the picture and moves the text to the place where the picture stands."
+  },
+  "reader_pictures_view": {
+    "message": "View",
+    "description": "Button after the line \"Hidden pictures: 9\" under a document's header (reader_pictures_hidden_count): shows the document's pictures one at a time over the whole window. One word."
+  },
+  "reader_picture_in_text_notice": {
+    "message": "This is the picture's place in the text.",
+    "description": "The reader's notice after \"Show in the text\" (reader_picture_in_text) moved the text to a picture's place. The button under it wears reader_picture_return."
+  },
+  "reader_picture_return": {
+    "message": "Go back to where you were reading",
+    "description": "Button under reader_picture_in_text_notice: moves the text back to where it stood before the picture's place was shown."
   },
   "reader_fullscreen": {
     "message": "Full screen",
