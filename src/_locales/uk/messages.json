@@ -1057,6 +1057,65 @@
   "reader_backup_settings_done": {
     "message": "Налаштування відновлено."
   },
+  "reader_backup_progress_take": {
+    "message": "Перенести також новіший прогрес читання",
+    "description": "The checkbox under a backup's offer, below reader_backup_settings_restore (D311): whether the place the reader stopped at and the read mark of documents already here follow the file where the file's are newer. Never ticked by default."
+  },
+  "reader_transfer_progress": {
+    "message": "Якщо позначити «Перенести також новіший прогрес читання», документ, який є на обох пристроях, бере з файлу місце, де ви зупинилися, якщо воно пізніше, ніж тут, і позначку «Прочитано». Поле видно, коли копія всього має такий прогрес для документа, який уже є тут.",
+    "description": "Third paragraph of the .zip entry in the File format notes: the progress box, named by its own label (reader_backup_progress_take)."
+  },
+  "reader_backup_part_progress_one": {
+    "message": "Новіший прогрес читання для $COUNT$ документа, який уже є тут",
+    "description": "One line of the backup offer's list of parts (D311): how many documents already here have a later place or a read mark in the file. Shown with the box reader_backup_progress_take.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_progress_few": {
+    "message": "Новіший прогрес читання для $COUNT$ документів, які вже є тут",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_progress_many": {
+    "message": "Новіший прогрес читання для $COUNT$ документів, які вже є тут",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_progress_other": {
+    "message": "Новіший прогрес читання для $COUNT$ документа, який уже є тут",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_progress_done_one": {
+    "message": "Перенесено прогрес читання $COUNT$ документа.",
+    "description": "The import report's sentence after the reading progress was taken from the backup (D311).",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_progress_done_few": {
+    "message": "Перенесено прогрес читання $COUNT$ документів.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_progress_done_many": {
+    "message": "Перенесено прогрес читання $COUNT$ документів.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_progress_done_other": {
+    "message": "Перенесено прогрес читання $COUNT$ документа.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_progress_kept_one": {
+    "message": "$COUNT$ документ зберіг своє місце: його текст тут інший, ніж у файлі.",
+    "description": "After reader_backup_progress_done: documents whose place was not taken because the stored text differs from the file's (an article saved separately on each device, a book cut differently).",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_progress_kept_few": {
+    "message": "$COUNT$ документи зберегли своє місце: їхній текст тут інший, ніж у файлі.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_progress_kept_many": {
+    "message": "$COUNT$ документів зберегли своє місце: їхній текст тут інший, ніж у файлі.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_progress_kept_other": {
+    "message": "$COUNT$ документа зберегли своє місце: їхній текст тут інший, ніж у файлі.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
   "reader_backup_newer": {
     "message": "Цей файл записала новіша версія re/read ($APP$). Оновіть re/read та імпортуйте його знову.",
     "placeholders": {

@@ -1057,6 +1057,65 @@
   "reader_backup_settings_done": {
     "message": "Ustawienia przywrócone."
   },
+  "reader_backup_progress_take": {
+    "message": "Przenieś też nowszy postęp czytania",
+    "description": "The checkbox under a backup's offer, below reader_backup_settings_restore (D311): whether the place the reader stopped at and the read mark of documents already here follow the file where the file's are newer. Never ticked by default."
+  },
+  "reader_transfer_progress": {
+    "message": "Gdy zaznaczysz „Przenieś też nowszy postęp czytania”, dokument, który jest na obu urządzeniach, bierze z pliku miejsce, w którym skończono czytać, jeśli jest ono późniejsze niż tutaj, oraz oznaczenie „Przeczytane”. Pole jest widoczne, gdy kopia wszystkiego ma taki postęp dla dokumentu, który już tu jest.",
+    "description": "Third paragraph of the .zip entry in the File format notes: the progress box, named by its own label (reader_backup_progress_take)."
+  },
+  "reader_backup_part_progress_one": {
+    "message": "Nowszy postęp czytania dla $COUNT$ dokumentu, który już tu jest",
+    "description": "One line of the backup offer's list of parts (D311): how many documents already here have a later place or a read mark in the file. Shown with the box reader_backup_progress_take.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_progress_few": {
+    "message": "Nowszy postęp czytania dla $COUNT$ dokumentów, które już tu są",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_progress_many": {
+    "message": "Nowszy postęp czytania dla $COUNT$ dokumentów, które już tu są",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_progress_other": {
+    "message": "Nowszy postęp czytania dla $COUNT$ dokumentu, który już tu jest",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_progress_done_one": {
+    "message": "Przeniesiono postęp czytania $COUNT$ dokumentu.",
+    "description": "The import report's sentence after the reading progress was taken from the backup (D311).",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_progress_done_few": {
+    "message": "Przeniesiono postęp czytania $COUNT$ dokumentów.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_progress_done_many": {
+    "message": "Przeniesiono postęp czytania $COUNT$ dokumentów.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_progress_done_other": {
+    "message": "Przeniesiono postęp czytania $COUNT$ dokumentu.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_progress_kept_one": {
+    "message": "$COUNT$ dokument zachował swoje miejsce: jego tekst tutaj jest inny niż w pliku.",
+    "description": "After reader_backup_progress_done: documents whose place was not taken because the stored text differs from the file's (an article saved separately on each device, a book cut differently).",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_progress_kept_few": {
+    "message": "$COUNT$ dokumenty zachowały swoje miejsce: ich tekst tutaj jest inny niż w pliku.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_progress_kept_many": {
+    "message": "$COUNT$ dokumentów zachowało swoje miejsce: ich tekst tutaj jest inny niż w pliku.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_progress_kept_other": {
+    "message": "$COUNT$ dokumentu zachowało swoje miejsce: ich tekst tutaj jest inny niż w pliku.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
   "reader_backup_newer": {
     "message": "Ten plik zapisała nowsza wersja re/read ($APP$). Zaktualizuj re/read i zaimportuj go ponownie.",
     "placeholders": {

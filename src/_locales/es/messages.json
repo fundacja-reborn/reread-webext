@@ -782,6 +782,41 @@
   "reader_backup_settings_done": {
     "message": "Ajustes restaurados."
   },
+  "reader_backup_progress_take": {
+    "message": "Tomar también el progreso de lectura más reciente",
+    "description": "The checkbox under a backup's offer, below reader_backup_settings_restore (D311): whether the place the reader stopped at and the read mark of documents already here follow the file where the file's are newer. Never ticked by default."
+  },
+  "reader_transfer_progress": {
+    "message": "Con «Tomar también el progreso de lectura más reciente» marcado, un documento que está en los dos dispositivos toma del archivo el lugar donde dejaste de leer, si se dejó más tarde que el de aquí, y su marca de leído. La casilla se muestra cuando una copia de todo tiene ese progreso para un documento que ya está aquí.",
+    "description": "Third paragraph of the .zip entry in the File format notes: the progress box, named by its own label (reader_backup_progress_take)."
+  },
+  "reader_backup_part_progress_one": {
+    "message": "Progreso de lectura más reciente para $COUNT$ documento que ya está aquí",
+    "description": "One line of the backup offer's list of parts (D311): how many documents already here have a later place or a read mark in the file. Shown with the box reader_backup_progress_take.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_progress_other": {
+    "message": "Progreso de lectura más reciente para $COUNT$ documentos que ya están aquí",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_progress_done_one": {
+    "message": "Progreso de lectura tomado para $COUNT$ documento.",
+    "description": "The import report's sentence after the reading progress was taken from the backup (D311).",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_progress_done_other": {
+    "message": "Progreso de lectura tomado para $COUNT$ documentos.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_progress_kept_one": {
+    "message": "$COUNT$ documento conservó su lugar: su texto aquí no es el mismo que en el archivo.",
+    "description": "After reader_backup_progress_done: documents whose place was not taken because the stored text differs from the file's (an article saved separately on each device, a book cut differently).",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_progress_kept_other": {
+    "message": "$COUNT$ documentos conservaron su lugar: su texto aquí no es el mismo que en el archivo.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
   "reader_backup_newer": {
     "message": "Ese archivo lo escribió una versión más nueva de re/read ($APP$). Actualiza re/read e impórtalo de nuevo.",
     "placeholders": {

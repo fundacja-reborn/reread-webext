@@ -91,6 +91,12 @@ function input() {
 /** @param {Uint8Array} data */
 const text = (data) => new TextDecoder().decode(data);
 
+/**
+ * @param {import("../src/lib/store/articles-archive.js").ArchiveEntry[]} entries
+ * @param {string} name
+ */
+const byNameOf = (entries, name) => text(entries.find((entry) => entry.name === name)?.data ?? new Uint8Array());
+
 describe("the backup of everything", () => {
   it("is named for what it is and the day it was written on (D310)", () => {
     // The reader's own day, on both sides of midnight: half past midnight is
@@ -157,8 +163,11 @@ describe("the backup of everything", () => {
     const entries = backupEntries(input());
     assert.deepEqual(
       entries.map((entry) => entry.name),
-      [BACKUP_ENTRIES.manifest, BACKUP_ENTRIES.vocabulary, BACKUP_ENTRIES.highlights, BACKUP_ENTRIES.settings],
+      // The books' progress last of the light parts (D311) - written even with no
+      // book to speak of, like every part of a backup of everything.
+      [BACKUP_ENTRIES.manifest, BACKUP_ENTRIES.vocabulary, BACKUP_ENTRIES.highlights, BACKUP_ENTRIES.settings, BACKUP_ENTRIES.progress],
     );
+    assert.deepEqual(JSON.parse(byNameOf(entries, BACKUP_ENTRIES.progress)), { format: "reread-progress", version: 1, books: [] });
     const byName = new Map(entries.map((entry) => [entry.name, text(entry.data)]));
     const manifest = fromManifest(byName.get(BACKUP_ENTRIES.manifest) ?? "");
     assert.ok(manifest !== null);
