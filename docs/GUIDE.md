@@ -60,6 +60,8 @@ Any saved article or imported book can be exported as a file of its own. **Expor
 
 The reader shows a page as a clean article in the extension's own tab. It opens from the right-click menu (**re/read** → **Open in reading view**), from the page icon in the translation bubble, with `Alt`+`Shift`+`R`, or from the toolbar popup. Translation, saving and underlining work in the reader as on any page.
 
+Some pages hold their text twice, once laid out for a narrow window and once for a wide one, and display one of the two. The reader shows such a text once: it keeps the copy the page was displaying when the reader was opened.
+
 Under the title the reader shows the author, and the site the article came from with an arrow beside it that opens the original page in a new tab. The next line gives the length of the text: its words, and about how many minutes they take at your own reading speed, which you type once in the settings (200 words a minute until you do), together with how many of your saved phrases were found in the text. A book's line shows how many words the whole book holds and about how many hours it takes. An article whose pictures are not stored yet has one more line, with how many pictures it has and a **Download and show in the text** button.
 
 ### The reader's menu
