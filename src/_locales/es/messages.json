@@ -519,6 +519,7 @@
   "reader_panel_more": { "message": "Mostrar más" },
   "reader_marker": { "message": "Resaltador" },
   "reader_underline": { "message": "Subrayado" },
+  "reader_underline_sample": { "message": "Abc" },
   "underline_fine": { "message": "Fino" },
   "underline_medium": { "message": "Medio" },
   "underline_strong": { "message": "Marcado" },

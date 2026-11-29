@@ -678,6 +678,7 @@
   "reader_panel_more": { "message": "Показати більше" },
   "reader_marker": { "message": "Маркер" },
   "reader_underline": { "message": "Підкреслення" },
+  "reader_underline_sample": { "message": "Абв" },
   "underline_fine": { "message": "Тонке" },
   "underline_medium": { "message": "Середнє" },
   "underline_strong": { "message": "Виразне" },

@@ -107,7 +107,23 @@ describe("the bar's full-screen tool", () => {
     const narrow = shared.slice(shared.indexOf("@media (max-width: 30rem) {\n  .page-bar {"));
     assert.match(narrow, /\.page-tools > button \{\s*min-width: 2\.4rem;/, "the tools keep the desktop's floor on a phone");
     assert.doesNotMatch(narrow, /#fullscreen \{\s*display: none/, "the stylesheet takes the tool away by width, which the zoom makes a lie");
-    assert.doesNotMatch(sheet, /@media \(max-width: 30rem\) \{/, "the reader keeps a tight dress of its own for the bar");
+    // The reader's own sheet may have a phone's dress for what is the
+    // reader's alone (the Aa panel's grid, D314) - never one for the bar.
+    const bare = sheet.replace(/\/\*[\s\S]*?\*\//g, "");
+    for (let at = bare.indexOf("@media (max-width: 30rem) {"); at !== -1; at = bare.indexOf("@media (max-width: 30rem) {", at + 1)) {
+      let depth = 0;
+      let end = at;
+      do {
+        if (bare[end] === "{") depth += 1;
+        else if (bare[end] === "}") depth -= 1;
+        end += 1;
+      } while (depth > 0 || !bare.slice(at, end).includes("{"));
+      assert.doesNotMatch(
+        bare.slice(at, end),
+        /\.page-bar|\.page-tools|\.reader-bar|#fullscreen/,
+        "the reader keeps a tight dress of its own for the bar",
+      );
+    }
     // The glyph is the tool's whole state: the corners turn inward while
     // the page has the screen, and no wash or frame lights the bar for the
     // whole of a reading on top of it (Michał's photo, 2026-09-14).

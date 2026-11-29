@@ -678,6 +678,7 @@
   "reader_panel_more": { "message": "Pokaż więcej" },
   "reader_marker": { "message": "Zakreślacz" },
   "reader_underline": { "message": "Podkreślenie" },
+  "reader_underline_sample": { "message": "Abc" },
   "underline_fine": { "message": "Cienkie" },
   "underline_medium": { "message": "Średnie" },
   "underline_strong": { "message": "Mocne" },
