@@ -297,6 +297,16 @@ describe("a book document addressed to one copy (D223)", () => {
   });
 });
 
+describe("a book the reader renamed (D307)", () => {
+  it("is found by the title it came with, not by the one it wears", () => {
+    const shelf = [{ id: "mine", title: "My novel", originalTitle: "A Novel", author: "Somebody" }];
+    assert.deepEqual(booksOf(BOOK, shelf).map((book) => book.id), ["mine"]);
+    assert.deepEqual(booksOf({ ...BOOK, title: "My novel" }, shelf), []);
+    const plan = marksImportPlan([BOOK], library({ books: shelf }));
+    assert.deepEqual(plan.targets.map((target) => target.docId), ["mine"]);
+  });
+});
+
 describe("the note on a whole document in the file (D282)", () => {
   /** @type {CopyDoc} */
   const NOTED = {

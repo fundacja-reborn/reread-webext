@@ -18,8 +18,10 @@
  * title and author, both read from the same `.epub` every time it is
  * imported, so the same file makes the same names. Exact equality, no
  * folding: the same file gives the same strings, and folding would invite
- * another book of the same name. An article is its address, the database's
- * own key.
+ * another book of the same name. The title is the one the book came with,
+ * whatever the reader has renamed it to here (D307, `identityTitle`): the
+ * file is written with it and matched against it. An article is its
+ * address, the database's own key.
  *
  * Import adds and never overwrites or removes - the reading list's promise,
  * carried down to the single mark (`marksImportPlan`): a mark already
@@ -43,6 +45,7 @@
  */
 
 import { asMark, asNote, compareMarks, mergePlan } from "../reader/marks.js";
+import { identityTitle } from "./title.js";
 
 /** @typedef {import("../reader/marks.js").Mark} Mark */
 
@@ -232,7 +235,7 @@ export function fromMarksCopy(text) {
  *
  * @typedef {object} MarksLibrary
  * @property {{ url: string, title: string }[]} articles
- * @property {{ id: string, title: string, author: string | null }[]} books
+ * @property {{ id: string, title: string, originalTitle?: string, author: string | null }[]} books
  * @property {Map<string, Mark[]>} marks keyed by `docId`
  * @property {Map<string, string>} [notes] each document's note (D282), keyed by `docId`; none
  *   when left out
@@ -293,9 +296,10 @@ function sameMark(a, b) {
  * which is what makes "import the book again first, delete the old one
  * later" work in either order - or, for a document the page addressed
  * (D223), the one copy it names. An article has none. The rows come back
- * as they were given, whatever else each carries.
+ * as they were given, whatever else each carries. A copy is found by the
+ * title it came with (D307): the file names a book that way.
  *
- * @template {{ id: string, title: string, author: string | null }} B
+ * @template {{ id: string, title: string, originalTitle?: string, author: string | null }} B
  * @param {CopyDoc} doc
  * @param {B[]} books
  * @returns {B[]}
@@ -303,7 +307,7 @@ function sameMark(a, b) {
 export function booksOf(doc, books) {
   if (doc.kind !== "book") return [];
   if (doc.docId !== undefined) return books.filter((book) => book.id === doc.docId);
-  return books.filter((book) => book.title === doc.title && authorOf(book.author) === doc.author);
+  return books.filter((book) => identityTitle(book) === doc.title && authorOf(book.author) === doc.author);
 }
 
 /**

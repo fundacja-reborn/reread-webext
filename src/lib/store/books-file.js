@@ -22,7 +22,9 @@
  * Identity: a book's id is minted at import (`import-book.js`) and comes
  * back from the file as it is; between the two roads a book can take into
  * the list - its `.epub` and this file - the identity is its title and
- * author, the highlights' rule (D168). The import adds and never
+ * author, the highlights' rule (D168): the title the book came with, kept
+ * beside a title the reader gave it (D307, `identityTitle`), so a book
+ * renamed on one device is still the same book in its file. The import adds and never
  * overwrites: a book already here, by id or by name, keeps everything it
  * has, its reading position included.
  *
@@ -39,6 +41,7 @@ import { MAX_DOWNLOAD_BYTES, isStoredPictureType, sniffPictureType } from "../re
 import { asPosition } from "../reader/position.js";
 import { SNIFF_BYTES, asPictureRef } from "./articles-archive.js";
 import { asBookMeta, asSegment } from "./book.js";
+import { identityTitle } from "./title.js";
 
 /**
  * @typedef {import("./book.js").BookMeta} BookMeta
@@ -278,7 +281,7 @@ export function fromBookText(text, id) {
  * and the press writes exactly that.
  *
  * @param {FileBook[]} books the index's books, each id once
- * @param {{ books: { id: string, title: string, author: string | null }[] }} library
+ * @param {{ books: { id: string, title: string, originalTitle?: string, author: string | null }[] }} library
  * @returns {{ toAdd: FileBook[], skipped: number }}
  */
 export function booksImportPlan(books, library) {
@@ -298,13 +301,14 @@ export function booksImportPlan(books, library) {
 }
 
 /**
- * A book's name for the identity rule (D168): title and author, exact.
+ * A book's name for the identity rule (D168): title and author, exact - the
+ * title the book came with, whatever the reader calls it (D307).
  *
- * @param {{ title: string, author: string | null }} book
+ * @param {{ title: string, originalTitle?: string, author: string | null }} book
  * @returns {string}
  */
 function nameOf(book) {
-  return `${book.title}\n${book.author ?? ""}`;
+  return `${identityTitle(book)}\n${book.author ?? ""}`;
 }
 
 /**

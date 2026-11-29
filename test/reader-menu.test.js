@@ -43,6 +43,9 @@ describe("the reader's menu", () => {
       // The reader's own words on the whole document (D282), beside the
       // highlights they belong with.
       "nav-note",
+      // The reader's own name for the document (D307), beside the note -
+      // both are the reader's words about the document, not acts on it.
+      "nav-title",
       // The document as a whole: its read mark, its pictures, the files it
       // is written out as - and last the act that cannot be taken back (D272).
       "nav-mark-read",

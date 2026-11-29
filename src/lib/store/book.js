@@ -11,6 +11,7 @@
 
 import { asWordCount } from "../reader/length.js";
 import { asPicturesSummary } from "../reader/pictures.js";
+import { asOriginalTitle } from "./title.js";
 
 /**
  * `toc` is the book's table of contents (D116): the h1-h3 rows of its own
@@ -39,9 +40,16 @@ import { asPicturesSummary } from "../reader/pictures.js";
  * field, which the reader counts and fills the next time the book is
  * opened, the way it fills a missing table of contents.
  *
+ * `originalTitle` is the title the book came with, kept where the reader
+ * put one of their own in its place (D307, `title.js`) - an article's
+ * field, and also the name the book is found by again between its two roads
+ * into the list (`identityTitle`). Absent on a book whose title nobody
+ * changed; an import never writes it.
+ *
  * @typedef {{
  *   id: string,
  *   title: string,
+ *   originalTitle?: string,
  *   author: string | null,
  *   lang: string | null,
  *   segmentCount: number,
@@ -173,16 +181,20 @@ export function bookRecord({ id, title, author, lang, segmentCount, totalChars, 
  */
 export function asBookMeta(value) {
   if (typeof value !== "object" || value === null) return null;
-  const { id, title, author, lang, segmentCount, totalChars, addedAt, readAt, toc, pictures, cut, words } =
+  const { id, title, originalTitle, author, lang, segmentCount, totalChars, addedAt, readAt, toc, pictures, cut, words } =
     /** @type {Record<string, unknown>} */ (value);
   if (typeof id !== "string" || id.length === 0) return null;
   if (!isCount(segmentCount)) return null;
   const kept = asPicturesSummary(pictures);
   const counted = asWordCount(words);
+  const shown = typeof title === "string" && title.length > 0 ? title : id;
+  const original = asOriginalTitle(originalTitle, shown);
 
   return {
     id,
-    title: typeof title === "string" && title.length > 0 ? title : id,
+    title: shown,
+    // Only where the reader changed the title (D307), as on an article's row.
+    ...(original === undefined ? {} : { originalTitle: original }),
     author: keptWord(author),
     lang: keptWord(lang),
     segmentCount: /** @type {number} */ (segmentCount),

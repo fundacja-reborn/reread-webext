@@ -127,6 +127,17 @@ describe("asSavedMeta", () => {
     const row = { url: "https://example.com/a", hostname: "example.com", title: "A", savedAt: 5, readAt: 9 };
     assert.deepEqual(asSavedMeta(row), row);
   });
+
+  it("carries the page's own title only beside a title the reader changed (D307)", () => {
+    const row = { url: "https://example.com/a", hostname: "example.com", title: "Mine", savedAt: 1, readAt: null };
+    assert.deepEqual(asSavedMeta({ ...row, originalTitle: "Site name" }), { ...row, originalTitle: "Site name" });
+    // The same name twice, an empty one, or no name at all: no change, no field.
+    assert.deepEqual(asSavedMeta({ ...row, originalTitle: "Mine" }), row);
+    assert.deepEqual(asSavedMeta({ ...row, originalTitle: "" }), row);
+    assert.deepEqual(asSavedMeta({ ...row, originalTitle: 3 }), row);
+    // A fresh save never says it was renamed.
+    assert.equal("originalTitle" in (build({}) ?? {}), false);
+  });
 });
 
 describe("listedRows", () => {

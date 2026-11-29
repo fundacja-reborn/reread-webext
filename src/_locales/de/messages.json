@@ -1030,6 +1030,13 @@
   "reader_doc_note_add": { "message": "Notiz zu diesem Dokument hinzufügen" },
   "reader_doc_note_edit": { "message": "Notiz zu diesem Dokument bearbeiten" },
   "reader_doc_note_label": { "message": "Notiz zu diesem Dokument" },
+  "reader_title_change": { "message": "Titel ändern" },
+  "reader_title_heading": { "message": "Titel" },
+  "reader_title_original": {
+    "message": "Ursprünglicher Titel: $TITLE$",
+    "placeholders": { "title": { "content": "$1", "example": "Tove Jansson • Tovejansson.com" } }
+  },
+  "reader_title_restore": { "message": "Wiederherstellen" },
   "reader_marks_no_match": {
     "message": "Keine Markierung passt zu „$QUERY$“.",
     "placeholders": { "query": { "content": "$1", "example": "wikipedia" } }

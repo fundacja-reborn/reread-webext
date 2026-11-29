@@ -91,6 +91,15 @@ describe("asBookMeta", () => {
     });
   });
 
+  it("carries the title the book came with only beside one the reader gave it (D307)", () => {
+    const row = { ...whole, readAt: null, toc: [] };
+    assert.equal(asBookMeta({ ...row, title: "Mine", originalTitle: "Dracula" })?.originalTitle, "Dracula");
+    assert.equal("originalTitle" in (asBookMeta({ ...row, originalTitle: "Dracula" }) ?? {}), false);
+    assert.equal("originalTitle" in (asBookMeta({ ...row, originalTitle: 7 }) ?? {}), false);
+    // An import never says the book was renamed.
+    assert.equal("originalTitle" in (bookRecord(whole) ?? {}), false);
+  });
+
   it("reads a row without an id or without segments as absent", () => {
     assert.equal(asBookMeta(null), null);
     assert.equal(asBookMeta({ title: "x", segmentCount: 3 }), null);

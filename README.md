@@ -32,7 +32,7 @@ The [user guide](docs/GUIDE.md) describes every screen, button and setting.
 
 **Reader and reading list**
 
-- **Offline reading list.** A saved article is stored in full on your device and opens with no network, also when the original page is gone. Pages opened in the reader are saved by default; pictures are downloaded only on request. Every row shows the text's length and how long it takes at your reading speed.
+- **Offline reading list.** A saved article is stored in full on your device and opens with no network, also when the original page is gone. Pages opened in the reader are saved by default; pictures are downloaded only on request. Every row shows the text's length and how long it takes at your reading speed. A document's title can be changed when the page gave a wrong one.
 - **EPUB books.** Import a book into the reading list and read it as one text, with its table of contents, footnotes and pictures. A long book is loaded part by part as you read on.
 - **Markdown texts.** Import a `.md` file (a note from re/notes or Obsidian, or a document exported from the reader) and it joins the list like a book.
 - **Reader mode.** Opens the page as a clean article in the extension's own tab: from the right-click menu, from the bubble, with `Alt`+`Shift`+`R`, or from the toolbar popup. The reader's menu has the table of contents, search, full screen, export and a link to the original page.
