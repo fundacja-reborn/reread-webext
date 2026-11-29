@@ -73,6 +73,7 @@ import { describeError } from "../lib/messages.js";
 import { ErrorCode, Message, asPage, asPageRequest, asResult, ok } from "../lib/protocol.js";
 import { NO_BASE, buildArticle } from "../lib/reader/article.js";
 import { bookFrame } from "../lib/reader/book-frame.js";
+import { dropParts, hiddenTwins, keepsAll, saidTwice } from "../lib/reader/hidden-twins.js";
 import { MAX_DOWNLOAD_BYTES, pictureSources, picturesState, picturesSummary } from "../lib/reader/pictures.js";
 import { shownHost, sourceOf, webAddress } from "../lib/reader/source.js";
 import { bodyBoxes, lostParts, mendBody, partsHeld } from "../lib/reader/split-body.js";
@@ -1850,18 +1851,18 @@ function parsePage(page) {
  * of the paragraphs in question; a page whose article came out whole is read
  * once, as before.
  *
- * @param {import("../lib/protocol.js").Page} page
  * @param {Document} parsed the page's first parse, which Readability rewrites
+ * @param {() => Document} read the same page parsed afresh, on every call
  * @returns {ReadabilityArticle | null}
  */
-function wholeArticle(page, parsed) {
+function wholeArticle(parsed, read) {
   const boxes = bodyBoxes(parsed);
   const found = new Readability(parsed).parse();
   if (found === null || typeof found.textContent !== "string") return found;
   const lost = lostParts(boxes, found.textContent);
   if (lost === null) return found;
 
-  const again = parsePage(page);
+  const again = read();
   mendBody(bodyBoxes(again), lost);
   const second = new Readability(again).parse();
   if (second === null || typeof second.textContent !== "string") return found;
@@ -1871,7 +1872,44 @@ function wholeArticle(page, parsed) {
 }
 
 /**
- * The article on the page (`wholeArticle`), with its title checked against
+ * The whole article (`wholeArticle`), said once (D316). A page that changes
+ * with the width of the window may hold its text twice - one copy for a
+ * narrow window, one for a wide one - and display one of them; Readability
+ * reads markup and no stylesheet, and gives back both. The content script
+ * marks what the page was not displaying (`lib/reader/page-html.js`), and
+ * when the article holds one of those hidden parts beside the shown text it
+ * is a copy of, the page is read again without the part
+ * (`lib/reader/hidden-twins.js`).
+ *
+ * The answer made without the parts replaces the first only when it holds
+ * every text the first one held. A page without such a part - nearly every
+ * page - is read exactly as before, and so is one whose article came out
+ * saying everything once: what a page hides and says nowhere else stays.
+ *
+ * @param {import("../lib/protocol.js").Page} page
+ * @param {Document} parsed the page's first parse, which Readability rewrites
+ * @returns {ReadabilityArticle | null}
+ */
+function articleSaidOnce(page, parsed) {
+  // Read before Readability is at the document: it rewrites what it is given.
+  const twins = hiddenTwins(parsed);
+  const found = wholeArticle(parsed, () => parsePage(page));
+  if (twins === null || found === null || typeof found.textContent !== "string") return found;
+  const twice = saidTwice(twins, found.textContent);
+  if (twice.length === 0) return found;
+
+  const shown = () => {
+    const doc = parsePage(page);
+    dropParts(doc, twice);
+    return doc;
+  };
+  const second = wholeArticle(shown(), shown);
+  if (second === null || typeof second.textContent !== "string") return found;
+  return keepsAll(twins, twice, found.textContent, second.textContent) ? second : found;
+}
+
+/**
+ * The article on the page (`articleSaidOnce`), with its title checked against
  * the page (D309): metadata left over from the page a site's own navigation
  * came from gives way to the page's one heading, where the tab's title
  * vouches for it (`lib/reader/page-title.js`). The heading is read off the
@@ -1883,7 +1921,7 @@ function wholeArticle(page, parsed) {
 function extractArticle(page) {
   const parsed = parsePage(page);
   const headings = pageHeadings(parsed);
-  const found = wholeArticle(page, parsed);
+  const found = articleSaidOnce(page, parsed);
   if (found !== null && typeof found.title === "string" && found.title !== "") {
     found.title = freshTitle({ found: found.title, tabTitle: page.title, headings });
     // The site's own name at the title's end goes where the title is first
