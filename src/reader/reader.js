@@ -76,6 +76,7 @@ import { bookFrame } from "../lib/reader/book-frame.js";
 import { MAX_DOWNLOAD_BYTES, pictureSources, picturesState, picturesSummary } from "../lib/reader/pictures.js";
 import { sourceOf, webAddress } from "../lib/reader/source.js";
 import { bodyBoxes, lostParts, mendBody, partsHeld } from "../lib/reader/split-body.js";
+import { freshTitle, pageHeadings } from "../lib/reader/page-title.js";
 import {
   ARTICLES_ENTRY,
   archiveAccount,
@@ -1792,10 +1793,10 @@ function parsePage(page) {
  * once, as before.
  *
  * @param {import("../lib/protocol.js").Page} page
+ * @param {Document} parsed the page's first parse, which Readability rewrites
  * @returns {ReadabilityArticle | null}
  */
-function extractArticle(page) {
-  const parsed = parsePage(page);
+function wholeArticle(page, parsed) {
   const boxes = bodyBoxes(parsed);
   const found = new Readability(parsed).parse();
   if (found === null || typeof found.textContent !== "string") return found;
@@ -1809,6 +1810,26 @@ function extractArticle(page) {
   return partsHeld(boxes, lost, second.textContent) > partsHeld(boxes, lost, found.textContent)
     ? second
     : found;
+}
+
+/**
+ * The article on the page (`wholeArticle`), with its title checked against
+ * the page (D309): metadata left over from the page a site's own navigation
+ * came from gives way to the page's one heading, where the tab's title
+ * vouches for it (`lib/reader/page-title.js`). The heading is read off the
+ * first parse before Readability rewrites it.
+ *
+ * @param {import("../lib/protocol.js").Page} page
+ * @returns {ReadabilityArticle | null}
+ */
+function extractArticle(page) {
+  const parsed = parsePage(page);
+  const headings = pageHeadings(parsed);
+  const found = wholeArticle(page, parsed);
+  if (found !== null && typeof found.title === "string" && found.title !== "") {
+    found.title = freshTitle({ found: found.title, tabTitle: page.title, headings });
+  }
+  return found;
 }
 
 /**
