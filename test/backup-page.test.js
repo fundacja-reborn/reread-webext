@@ -124,6 +124,20 @@ describe("the backup of everything on the reading list page", () => {
     assert.match(script, /marksImportPlan\(laid\.documents/, "the highlights' plan is gone with the copy");
   });
 
+  it("says in the guide and in the privacy note that an exported file is not encrypted - true while nothing here encrypts one", async () => {
+    const guide = await readFile(new URL("../docs/GUIDE.md", import.meta.url), "utf8");
+    assert.match(guide, /\*\*The backup file is not encrypted\.\*\* It is an ordinary `\.zip` file: anyone who can open it can read your reading list, your saved phrases, your highlights and your notes\./);
+    assert.match(guide, /re\/read does not send these files anywhere; where a file goes after the export is your decision\./);
+    const privacy = await readFile(new URL("../PRIVACY.md", import.meta.url), "utf8");
+    assert.match(privacy, /They are not encrypted either: a backup is an ordinary `\.zip` file, and anyone who\s+can open it can read what it holds\./);
+    // The two sentences are a statement about the code. The day a file is
+    // encrypted here, they have to be written again - and this is where
+    // that is found out.
+    for (const path of ["reader/reader.js", "reader/zip.js", "lib/store/backup-file.js"]) {
+      assert.doesNotMatch(await source(path), /\.encrypt\(|deriveKey\(|deriveBits\(/, `${path} encrypts something, and the guide says no exported file is encrypted`);
+    }
+  });
+
   it("stamps the backup of everything at the press - the shelf whole, never from a private window, never for the selection's file (D288)", async () => {
     const script = await source("reader/reader.js");
     const exporting = bodyOf(script, "exportList");
