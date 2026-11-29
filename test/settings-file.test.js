@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { DEFAULTS, withDefaults } from "../src/lib/config.js";
-import { SETTINGS_ENTRY, fromSettingsFile, toSettingsFile } from "../src/lib/store/settings-file.js";
+import { SETTINGS_ENTRY, fromSettingsFile, restoresSettingsUnasked, toSettingsFile } from "../src/lib/store/settings-file.js";
 
 /**
  * The settings inside the backup of everything (D213): written as they
@@ -67,6 +67,22 @@ describe("toSettingsFile and fromSettingsFile", () => {
   it("is null for a text that is not this file", () => {
     for (const text of ["not json", "[]", JSON.stringify({ format: "reread-articles", settings: {} }), JSON.stringify({ format: "reread-settings" })]) {
       assert.equal(fromSettingsFile(text), null, text);
+    }
+  });
+});
+
+describe("where the box that restores the settings starts (D310)", () => {
+  const empty = { phrases: 0, articles: 0, books: 0, highlights: 0 };
+
+  it("is ticked over a device that holds nothing - a fresh install takes the file's settings", () => {
+    assert.equal(restoresSettingsUnasked(empty), true);
+  });
+
+  it("is left unticked as soon as the device holds anything of its own", () => {
+    // Each part alone is enough: a device with one book has been set up to
+    // read on, and a backup from another device must not redress it unasked.
+    for (const part of /** @type {(keyof typeof empty)[]} */ (["phrases", "articles", "books", "highlights"])) {
+      assert.equal(restoresSettingsUnasked({ ...empty, [part]: 1 }), false, `a device with ${part} had its settings replaced unasked`);
     }
   });
 });

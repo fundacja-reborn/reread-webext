@@ -35,6 +35,25 @@ const VERSION = 1;
 export const SETTINGS_ENTRY = "settings.json";
 
 /**
+ * Whether the import offer's box "Restore the settings too" starts ticked
+ * (D310): only over a device that holds nothing yet - a fresh install,
+ * or one that lost everything - where the file is the one answer to how
+ * re/read should look. A device with phrases, documents or highlights of
+ * its own has its own settings, and a backup read into it is most often
+ * another device's: ticked unasked, the box replaced an e-reader's paper,
+ * layout and type size with a desktop's (Michał's two devices,
+ * 2026-11-29). The box is still there and one press away - this is only
+ * where it starts.
+ *
+ * @param {{ phrases: number, articles: number, books: number, highlights: number }} here
+ *   what the device holds now, in the parts the export stamp counts
+ * @returns {boolean}
+ */
+export function restoresSettingsUnasked(here) {
+  return here.phrases === 0 && here.articles === 0 && here.books === 0 && here.highlights === 0;
+}
+
+/**
  * The whole file, as one string: the config exactly as it stands.
  *
  * @param {Config} config

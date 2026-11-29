@@ -92,13 +92,19 @@ describe("the backup of everything on the reading list page", () => {
 
   it("offers a backup in the list's own frame: what the file is, one line per part, the settings' box", async () => {
     const markup = await source("reader/reader.html");
-    assert.match(markup, /<p id="library-import-summary"><\/p>[\s\S]*?<ul id="library-import-parts" class="import-sample" hidden><\/ul>\s*<ul id="library-import-sample" class="import-sample"><\/ul>\s*<p class="hint transfer-option" id="library-import-settings-row" hidden>\s*<label>\s*<input type="checkbox" id="library-import-settings" checked \/>/, "the frame lacks the parts' lines or the settings' box");
+    assert.match(markup, /<p id="library-import-summary"><\/p>[\s\S]*?<ul id="library-import-parts" class="import-sample" hidden><\/ul>\s*<ul id="library-import-sample" class="import-sample"><\/ul>\s*<p class="hint transfer-option" id="library-import-settings-row" hidden>\s*<label>\s*<input type="checkbox" id="library-import-settings" \/>/, "the frame lacks the parts' lines or the settings' box");
     const script = await source("reader/reader.js");
     const rendering = bodyOf(script, "renderBackupOffer");
     assert.match(rendering, /t\("reader_backup_summary", \[[\s\S]*?new Date\(offer\.manifest\.createdAt\)\.toLocaleDateString\(uiLocale\(\)\),\s*offer\.manifest\.app,/, "the offer does not say when and by which version the file was written");
     assert.match(rendering, /plural\(offer\.articles\.length, "reader_backup_part_articles", \[offer\.newArticles\.toLocaleString\(\)\]\)/, "the offer does not say how many articles are new");
     assert.match(rendering, /plural\(offer\.phrases\.length, "reader_backup_part_phrases", \[pairs\.join\(", "\)\]\)/, "the offer does not name the pairs");
     assert.match(rendering, /importSettingsRow\.hidden = offer\.settings === null;/, "the settings' box stands for a file without settings");
+    // Where the box starts (D310): ticked only over a device that holds
+    // nothing yet, decided once as the offer is made - never by the markup,
+    // and never ticked again by a redraw of the frame.
+    assert.match(rendering, /importSettings\.checked = offer\.settingsTicked;/, "the box is ticked whatever the device holds");
+    assert.match(bodyOf(script, "offerParts"), /const settingsTicked = settings !== null && restoresSettingsUnasked\(await heldHere\(\)\);/, "the offer does not ask what the device holds before ticking the box");
+    assert.match(bodyOf(script, "heldHere"), /return \{ phrases, articles: libraryShown\.metas\.length, books: libraryShown\.bookRows\.length, highlights \};/, "the device's own data is not counted in the stamp's four parts");
     assert.match(script, /importRun\?\.addEventListener\("click", \(\) => void \(pendingBackup !== null \? runBackup\(\) : runImport\(\)\)\);/, "the Import press does not know which offer stands");
   });
 
@@ -136,7 +142,10 @@ describe("the backup of everything on the reading list page", () => {
     assert.match(bodyOf(script, "runImport"), /await refreshLibrary\(\);\s*void refreshBackupLine\(\);/, "a list import leaves the line stale");
     assert.doesNotMatch(bodyOf(script, "refreshLibrary"), /refreshBackupLine\(\)/, "every refresh of the list reads the highlights' rows");
     const refreshing = bodyOf(script, "refreshBackupLine");
-    assert.match(refreshing, /readExportStamp\(\),\s*phraseTotal\(\)\.catch\(\(\) => 0\),\s*allMarksRows\(\)/, "the counts are not one read each");
+    // The four counts are `heldHere`'s since D310 - the import offer asks the
+    // same question - and still one read each.
+    assert.match(refreshing, /await Promise\.all\(\[readExportStamp\(\), heldHere\(\)\]\)/, "the line no longer reads the stamp beside the counts");
+    assert.match(bodyOf(script, "heldHere"), /phraseTotal\(\)\.catch\(\(\) => 0\),\s*allMarksRows\(\)/, "the counts are not one read each");
     assert.match(refreshing, /lastBackupLine\.dataset\["tone"\] = "due"/, "the ink is not the line's tone");
     const markup = await source("reader/reader.html");
     assert.match(markup, /<\/p>\s*(?:<!--[\s\S]*?-->\s*)?<p class="hint last-backup" id="library-last-backup" hidden><\/p>\s*(?:<!--[\s\S]*?-->\s*)?<p class="hint transfer-option" id="library-export-pictures-row" hidden>/, "the line does not stand under the buttons, ahead of the boxes");

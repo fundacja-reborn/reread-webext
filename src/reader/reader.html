@@ -1067,12 +1067,15 @@
             <!-- The backup of everything (D213): one line per part the file
                  holds, over the sample of titles, and under it the box that
                  decides about the settings - both shown by script for a
-                 backup, hidden for the list's own file. -->
+                 backup, hidden for the list's own file. The box carries no
+                 tick of its own (D310): the script ticks it only over a
+                 device that holds nothing yet, where the file's settings
+                 replace nobody's. -->
             <ul id="library-import-parts" class="import-sample" hidden></ul>
             <ul id="library-import-sample" class="import-sample"></ul>
             <p class="hint transfer-option" id="library-import-settings-row" hidden>
               <label>
-                <input type="checkbox" id="library-import-settings" checked />
+                <input type="checkbox" id="library-import-settings" />
                 <span data-i18n="reader_backup_settings_restore">Restore the settings too</span>
               </label>
             </p>
