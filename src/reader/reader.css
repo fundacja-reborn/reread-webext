@@ -1850,7 +1850,14 @@ body.reader:has(#library:not([hidden])) {
   line-height: 1.4;
 }
 
+/* The words take the whole width the chevron leaves them, folded or open,
+   so the chevron stands at the line's end in both states: sized to a short
+   sentence, the words put it right after themselves, and opening the note
+   threw it to the far edge - the second press, on the spot of the first,
+   landed on the note and opened the document instead (found in Chrome
+   with the branch's own sheet, 2026-11-29). */
 .library-doc-note-text {
+  flex: 1 1 auto;
   min-width: 0;
   overflow-wrap: anywhere;
 }

@@ -87,6 +87,9 @@ describe("the reading list page and the notes (D283, D308)", () => {
     assert.match(css, /\.library-doc-note-more \{\n  position: relative;\n  z-index: 1;/);
     assert.match(css, /\.library-open::after \{\n  content: "";\n  position: absolute;\n  inset: 0;/);
     assert.match(css, /\.library-doc-note\[data-open\] \.library-doc-note-text \{\n  white-space: pre-line;/);
+    // The chevron stands at the line's end folded and open alike: the words
+    // fill the line, so opening the note does not move it from under the finger.
+    assert.match(css, /\.library-doc-note-text \{\n  flex: 1 1 auto;/, "the chevron moves when the note opens");
     assert.doesNotMatch(css.slice(css.indexOf(".library-doc-note {"), css.indexOf(".library-doc-note-text {")), /nowrap|ellipsis/, "the note is still cut by the stylesheet");
   });
 
