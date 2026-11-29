@@ -1528,6 +1528,13 @@
   "reader_doc_note_add": { "message": "Додати нотатку до цього документа" },
   "reader_doc_note_edit": { "message": "Редагувати нотатку до цього документа" },
   "reader_doc_note_label": { "message": "Нотатка до цього документа" },
+  "reader_title_change": { "message": "Змінити назву" },
+  "reader_title_heading": { "message": "Назва" },
+  "reader_title_original": {
+    "message": "Початкова назва: $TITLE$",
+    "placeholders": { "title": { "content": "$1", "example": "Tove Jansson • Tovejansson.com" } }
+  },
+  "reader_title_restore": { "message": "Відновити" },
   "reader_marks_no_match": {
     "message": "Жодне позначення не відповідає «$QUERY$».",
     "placeholders": { "query": { "content": "$1", "example": "wikipedia" } }

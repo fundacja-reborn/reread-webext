@@ -29,10 +29,16 @@
  * from before the field, which the reader counts and fills the next time
  * the article is opened.
  *
+ * `originalTitle` is the title the page gave, kept where the reader put a
+ * title of their own in its place (D307, `title.js`): `title` is then the
+ * reader's, everywhere a title is read. Absent on a row whose title nobody
+ * changed.
+ *
  * @typedef {{
  *   url: string,
  *   hostname: string,
  *   title: string,
+ *   originalTitle?: string,
  *   savedAt: number,
  *   readAt: number | null,
  *   pictures?: import("../reader/pictures.js").PicturesSummary,
@@ -51,6 +57,7 @@
 import { t } from "../i18n.js";
 import { asWordCount, wordsIn } from "../reader/length.js";
 import { asPicturesSummary } from "../reader/pictures.js";
+import { asOriginalTitle } from "./title.js";
 
 /** The two segments of the list, and the only filter it has. */
 export const Segment = Object.freeze({
@@ -147,12 +154,13 @@ function keptWord(value) {
  */
 export function asSavedMeta(value) {
   if (typeof value !== "object" || value === null) return null;
-  const { url, hostname, title, savedAt, readAt, pictures, words } =
+  const { url, hostname, title, originalTitle, savedAt, readAt, pictures, words } =
     /** @type {Record<string, unknown>} */ (value);
   if (typeof url !== "string" || url.length === 0) return null;
 
   const host = typeof hostname === "string" ? hostname : "";
   const shown = typeof title === "string" && title.length > 0 ? title : host.length > 0 ? host : url;
+  const original = asOriginalTitle(originalTitle, shown);
   const kept = asPicturesSummary(pictures);
   const counted = asWordCount(words);
 
@@ -160,6 +168,9 @@ export function asSavedMeta(value) {
     url,
     hostname: host,
     title: shown,
+    // Only where the reader changed the title (D307): every other row is
+    // one shape with the rows from before the field.
+    ...(original === undefined ? {} : { originalTitle: original }),
     savedAt: typeof savedAt === "number" && Number.isFinite(savedAt) ? savedAt : 0,
     readAt: typeof readAt === "number" && Number.isFinite(readAt) ? readAt : null,
     // The field stands only where there are pictures: a row without it is

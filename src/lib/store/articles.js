@@ -37,6 +37,7 @@ import {
 import { promisify, withLibrary } from "./library-db.js";
 import { noteOfRow, rebuildMarksBackup, restoreMarks } from "./marks.js";
 import { asSavedMeta } from "./saved-article.js";
+import { retitled } from "./title.js";
 
 /**
  * @typedef {import("./saved-article.js").SavedMeta} SavedMeta
@@ -472,4 +473,32 @@ export async function setReadAt(url, readAt) {
   });
   if (updated !== null) await patchArticleCopy(updated);
   return updated;
+}
+
+/**
+ * The reader's own title on an article (D307), or the page's back - which
+ * of the two, `retitled` decides: an empty title or the page's own brings
+ * the page's back. A no-op when the title would not change, and when the
+ * article is gone. The highlights' copy remembers every document's title
+ * for the day the library is lost (`marks-backup.js`), so it is rebuilt
+ * after a change, the way every write that touches what it holds is.
+ *
+ * @param {string} url
+ * @param {string} text what the reader typed
+ * @returns {Promise<SavedMeta | null>} the row as it stands now
+ */
+export async function setArticleTitle(url, text) {
+  const { row, changed } = await withLibrary("readwrite", async (stores) => {
+    const row = asSavedMeta(await promisify(stores.meta.get(url)));
+    if (row === null) return { row: null, changed: false };
+    const updated = retitled(row, text);
+    if (updated === null) return { row, changed: false };
+    await promisify(stores.meta.put(updated));
+    return { row: updated, changed: true };
+  });
+  if (row !== null && changed) {
+    await patchArticleCopy(row);
+    await rebuildMarksBackup();
+  }
+  return row;
 }

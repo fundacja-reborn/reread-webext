@@ -1061,6 +1061,13 @@
   "reader_doc_note_add": { "message": "Ajouter une note sur ce document" },
   "reader_doc_note_edit": { "message": "Modifier la note sur ce document" },
   "reader_doc_note_label": { "message": "Note sur ce document" },
+  "reader_title_change": { "message": "Modifier le titre" },
+  "reader_title_heading": { "message": "Titre" },
+  "reader_title_original": {
+    "message": "Titre d'origine : $TITLE$",
+    "placeholders": { "title": { "content": "$1", "example": "Tove Jansson • Tovejansson.com" } }
+  },
+  "reader_title_restore": { "message": "Restaurer" },
   "reader_marks_no_match": {
     "message": "Aucun surlignage ne correspond à « $QUERY$ ».",
     "placeholders": { "query": { "content": "$1", "example": "wikipedia" } }

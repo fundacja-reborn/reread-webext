@@ -2841,6 +2841,39 @@ a.marks-act {
   background: color-mix(in srgb, var(--page-accent) 12%, transparent);
 }
 
+/* --- the rename dialog (D307): the note dialog's dress on one field --- */
+
+/* The field wears the note box's dress on one line: what is typed here is
+   the reader's name for the document, in the interface face. It keeps its
+   height whatever the cap does - one line has nothing to give back. */
+.title-field {
+  flex-shrink: 0;
+  margin: 0.8rem 1rem 0;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--page-border);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--page-fg);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+/* The name the document came with, muted under the field like a hint, and
+   the press that brings it back right after the words - beside them while
+   they are short, under them when they are long. */
+.title-original {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 0.75rem;
+  flex-shrink: 0;
+  margin: 0.6rem 1rem 0;
+  color: var(--page-muted);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
 /* --- the transfer section: import and export, under the list --- */
 
 /* Its own quiet area below the pager, reached by the anchor beside the fold;

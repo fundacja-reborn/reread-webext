@@ -579,6 +579,16 @@
              document the list holds; hidden over a page not saved yet, the
              list and the highlights page. The words are set by script. -->
         <button id="nav-note" type="button" hidden>Add a note to this document</button>
+        <!-- The document's title as the reader would have it (D307): the
+             extractor names an article by what the page says about itself,
+             and some pages say only the site's name there; a book or a text
+             may come with a file's name. The row opens a dialog with the
+             title in a field, and the name the document came with under it
+             while another one stands. Over every document the list holds,
+             like the note row above it. -->
+        <button id="nav-title" type="button" data-i18n="reader_title_change" hidden>
+          Change the title
+        </button>
         <!-- The read mark of the document on screen (D272): the act of the
              button over the title and under the last line, in the bar that
              is always in reach. A long book wears those buttons only at its
@@ -2143,6 +2153,57 @@
       <p class="note-acts">
         <button type="button" id="note-cancel" data-i18n="action_cancel">Cancel</button>
         <button type="button" id="note-save" class="note-save" data-i18n="action_save">Save</button>
+      </p>
+    </dialog>
+
+    <!--
+      The document's title, renamed by the reader (D307): the note dialog's
+      dress on one field. The field holds the title as it stands; Save or
+      Enter writes it, an emptied field saved brings back the name the
+      document came with. While the reader's own title stands, the line
+      under the field says that name and offers it back in one press. The
+      name came off a page or out of a file, so it enters as textContent
+      only.
+    -->
+    <dialog id="title-dialog" class="note-dialog title-dialog" aria-labelledby="title-dialog-heading">
+      <header class="toc-head">
+        <h2 id="title-dialog-heading" data-i18n="reader_title_heading">Title</h2>
+        <button
+          type="button"
+          id="title-close"
+          class="toc-close"
+          title="Close"
+          data-i18n-title="close"
+          aria-label="Close"
+          data-i18n-aria-label="close"
+        >
+          <svg class="reader-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path
+              d="M4.25 4.25l7.5 7.5M11.75 4.25l-7.5 7.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.3"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+      </header>
+      <input
+        id="title-field"
+        class="title-field"
+        type="text"
+        maxlength="300"
+        autocomplete="off"
+        aria-label="Title"
+        data-i18n-aria-label="reader_title_heading"
+      />
+      <p id="title-original" class="title-original" hidden>
+        <span id="title-original-text"></span>
+        <button type="button" id="title-restore" data-i18n="reader_title_restore">Restore</button>
+      </p>
+      <p class="note-acts">
+        <button type="button" id="title-cancel" data-i18n="action_cancel">Cancel</button>
+        <button type="button" id="title-save" class="note-save" data-i18n="action_save">Save</button>
       </p>
     </dialog>
 

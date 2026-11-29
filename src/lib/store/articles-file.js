@@ -29,6 +29,7 @@ import { MAX_PAGE_HTML } from "../protocol.js";
 import { asMark, compareMarks } from "../reader/marks.js";
 import { asPosition } from "../reader/position.js";
 import { savedArticle } from "./saved-article.js";
+import { asOriginalTitle } from "./title.js";
 
 /** @typedef {import("./saved-article.js").SavedArticle} SavedArticle */
 /** @typedef {import("../reader/marks.js").Mark} Mark */
@@ -88,6 +89,7 @@ export const ARTICLES_FILENAME = "reread-articles.json";
  * @typedef {{
  *   url: string,
  *   title: string,
+ *   originalTitle?: string,
  *   savedAt: number,
  *   readAt: number | null,
  *   content: string,
@@ -106,7 +108,9 @@ export const ARTICLES_FILENAME = "reread-articles.json";
  * up the pen reads exactly as it always did. The same for where the reader
  * stopped (D213): a row with a position carries it, one without carries
  * nothing - and a file from before positions travelled reads as it did.
- * The archive with pictures (`articles-archive.js`) starts from these same
+ * A title the reader changed (D307) travels as the row's title, with the
+ * page's own beside it; a row whose title nobody changed carries no such
+ * field. The archive with pictures (`articles-archive.js`) starts from these same
  * rows.
  *
  * @param {SavedArticle[]} articles
@@ -115,12 +119,13 @@ export const ARTICLES_FILENAME = "reread-articles.json";
  * @returns {FileRow[]}
  */
 export function fileRows(articles, marks = new Map(), positions = new Map()) {
-  return fileOrder(articles).map(({ url, title, savedAt, readAt, content, dir, lang }) => {
+  return fileOrder(articles).map(({ url, title, originalTitle, savedAt, readAt, content, dir, lang }) => {
     const kept = marks.get(url);
     const where = positions.get(url);
     return {
       url,
       title,
+      ...(originalTitle === undefined ? {} : { originalTitle }),
       savedAt,
       readAt,
       content,
@@ -235,7 +240,7 @@ export function fromArticlesFile(text) {
  */
 function asFileArticle(value) {
   if (typeof value !== "object" || value === null) return null;
-  const { url, title, savedAt, readAt, content, dir, lang, marks, position } =
+  const { url, title, originalTitle, savedAt, readAt, content, dir, lang, marks, position } =
     /** @type {Record<string, unknown>} */ (value);
 
   if (typeof url !== "string" || typeof content !== "string") return null;
@@ -253,6 +258,9 @@ function asFileArticle(value) {
   if (built === null) return null;
 
   const kept = asFileMarks(marks);
+  // The page's own title beside the reader's (D307), by the row's own rule:
+  // what is not a title, or says what the title says, is no change.
+  const original = asOriginalTitle(originalTitle, built.title);
   // Where the reader stopped (D213), narrowed by the store's own rule with
   // the address as its document - the entry is not refused over a broken
   // position, the lean the whole file reads by.
@@ -262,6 +270,7 @@ function asFileArticle(value) {
       : null;
   return {
     ...built,
+    ...(original === undefined ? {} : { originalTitle: original }),
     readAt: typeof readAt === "number" && Number.isFinite(readAt) ? readAt : null,
     ...(kept.length === 0 ? {} : { marks: kept }),
     ...(where === null ? {} : { position: where }),

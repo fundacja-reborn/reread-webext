@@ -36,6 +36,7 @@ import {
 } from "./library-copy.js";
 import { promisify, withLibrary } from "./library-db.js";
 import { rebuildMarksBackup, restoreMarks } from "./marks.js";
+import { retitled } from "./title.js";
 
 /**
  * @typedef {import("./book.js").BookMeta} BookMeta
@@ -327,6 +328,32 @@ export async function setBookReadAt(id, readAt) {
   });
   if (updated !== null) await patchBookCopy(updated);
   return updated;
+}
+
+/**
+ * The reader's own title on a book (D307), or the book's own back - an
+ * article's rule (`setArticleTitle`), with the name it came with kept
+ * beside it: that name, not the reader's, is what finds the book again in
+ * a backup and in a highlights file (`identityTitle`).
+ *
+ * @param {string} id
+ * @param {string} text what the reader typed
+ * @returns {Promise<BookMeta | null>} the row as it stands now
+ */
+export async function setBookTitle(id, text) {
+  const { row, changed } = await withLibrary("readwrite", async (stores) => {
+    const row = asBookMeta(await promisify(stores.books.get(id)));
+    if (row === null) return { row: null, changed: false };
+    const updated = retitled(row, text);
+    if (updated === null) return { row, changed: false };
+    await promisify(stores.books.put(updated));
+    return { row: updated, changed: true };
+  });
+  if (row !== null && changed) {
+    await patchBookCopy(row);
+    await rebuildMarksBackup();
+  }
+  return row;
 }
 
 /**

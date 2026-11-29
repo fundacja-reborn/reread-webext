@@ -16,6 +16,8 @@ The reading list opens from the toolbar popup, from the reader's menu, and from 
 
 **Mark as read, delete.** Both are shown next to the title and under the last line of a document in the reader, and in the reader's menu. Deleting a document removes everything stored for it (text, pictures, highlights and notes, reading position) from the database and from the reading list's safety copy. Saved phrases are not part of a document: a phrase you saved while reading an article stays in your vocabulary, with no record of where it came from.
 
+**Title.** A saved article is named by the title the page gives itself, and some pages give only the name of the site; a book or a Markdown text is named by what its file says. **Change the title** in the reader's menu opens a window with the title in a field: type a new one and press **Save** or `Enter`. The new title is used everywhere: in the list, in search, on the Highlights page, in the browser tab and in the name of an exported file. Opening the same page in the reader again shows your title, and the page is not added to the list a second time. While your title is in place, the window shows the original title under the field, with a **Restore** button that brings it back; saving an empty field does the same. The backup keeps both titles. A book you renamed is still recognised by its original title when the same book comes back from a backup and when highlights are imported.
+
 **Search across the list.** The search box searches titles, sites and your notes on documents, and, with **Search in the texts too** ticked, the stored texts, with snippets; clicking a snippet opens the document at that place. A row found by its note shows the note under the title. The cross at the end of the search box clears the search and shows the whole list again. Going back from a document returns to the search results it was opened from; opening the reading list from the reader's menu or with the name **re/read** in the bar shows the whole list, with the search box empty.
 
 **Select.** **Select** ticks articles or books, for a backup of only those (see [Backup and safety copies](#backup-and-safety-copies)) or for exporting each as a file of its own (see [Export a document](#export-a-document)).
@@ -69,6 +71,7 @@ The ⋮ button in the reader's bar opens the menu:
 - **Download pictures**, which changes to **Remove pictures** once the pictures are stored (see [Pictures](#pictures)).
 - **Export as EPUB** and **Export as Markdown (.md)** (see [Export a document](#export-a-document)).
 - **Add a note to this document**, which reads **Edit this document's note** once a note is written (see [A note on a whole document](#a-note-on-a-whole-document)).
+- **Change the title**, for a document that is in the reading list (see **Title** under [The offline reading list](#the-offline-reading-list)).
 - **Full screen** (below).
 - **Saved phrases**, **Offline reading list** and **Settings**: the extension's other pages.
 - **Open the original**: the page the article came from, in a new tab.

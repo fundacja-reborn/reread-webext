@@ -1528,6 +1528,13 @@
   "reader_doc_note_add": { "message": "Dodaj notatkę do tego dokumentu" },
   "reader_doc_note_edit": { "message": "Edytuj notatkę do tego dokumentu" },
   "reader_doc_note_label": { "message": "Notatka do tego dokumentu" },
+  "reader_title_change": { "message": "Zmień tytuł" },
+  "reader_title_heading": { "message": "Tytuł" },
+  "reader_title_original": {
+    "message": "Pierwotny tytuł: $TITLE$",
+    "placeholders": { "title": { "content": "$1", "example": "Tove Jansson • Tovejansson.com" } }
+  },
+  "reader_title_restore": { "message": "Przywróć" },
   "reader_marks_no_match": {
     "message": "Żadne zakreślenie nie pasuje do „$QUERY$”.",
     "placeholders": { "query": { "content": "$1", "example": "wikipedia" } }

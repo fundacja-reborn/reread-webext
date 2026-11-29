@@ -164,6 +164,39 @@ describe("booksImportPlan", () => {
   });
 });
 
+describe("a book the reader renamed, in the backup (D307)", () => {
+  const dracula = book("b-2", { title: "Dracula", author: "Bram Stoker" });
+
+  it("travels with both titles, the reader's and the one it came with", () => {
+    const renamed = { ...dracula, title: "My Dracula", originalTitle: "Dracula" };
+    const [read] = fromBooksIndex(toBooksIndex([{ meta: renamed, pictures: [] }])).books;
+    assert.equal(read?.meta.title, "My Dracula");
+    assert.equal(read?.meta.originalTitle, "Dracula");
+    const [plain] = fromBooksIndex(toBooksIndex([{ meta: dracula, pictures: [] }])).books;
+    assert.equal("originalTitle" in (plain?.meta ?? {}), false);
+  });
+
+  it("is found by the title it came with, whichever side renamed it", () => {
+    const filed = fromBooksIndex(toBooksIndex([{ meta: dracula, pictures: [] }])).books;
+    // Renamed here: the library's row wears the reader's title.
+    const here = booksImportPlan(filed, {
+      books: [{ id: "x", title: "My Dracula", originalTitle: "Dracula", author: "Bram Stoker" }],
+    });
+    assert.equal(here.skipped, 1);
+    // Renamed where the file was written.
+    const renamed = fromBooksIndex(
+      toBooksIndex([{ meta: { ...dracula, title: "My Dracula", originalTitle: "Dracula" }, pictures: [] }]),
+    ).books;
+    const there = booksImportPlan(renamed, { books: [{ id: "x", title: "Dracula", author: "Bram Stoker" }] });
+    assert.equal(there.skipped, 1);
+    // A title the reader gave is no name a book is found by.
+    const stranger = booksImportPlan(filed, {
+      books: [{ id: "x", title: "Dracula", originalTitle: "Another book", author: "Bram Stoker" }],
+    });
+    assert.equal(stranger.skipped, 0);
+  });
+});
+
 describe("booksAccount", () => {
   it("counts the books and what they take - their text and their pictures - off the light rows", () => {
     const account = booksAccount([

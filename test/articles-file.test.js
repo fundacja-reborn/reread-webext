@@ -114,6 +114,36 @@ describe("toArticlesFile", () => {
   });
 });
 
+describe("a title the reader gave an article, in the file (D307)", () => {
+  it("travels as the title, with the page's own beside it, and no field without a change", () => {
+    const renamed = { ...article("one"), title: "Mine", originalTitle: "Title of one" };
+    const plain = article("two", { savedAt: 2000 });
+    const text = toArticlesFile([renamed, plain]);
+    assert.deepEqual(fromArticlesFile(text).articles, [renamed, plain]);
+    const [first, second] = JSON.parse(text).articles;
+    assert.equal(first.title, "Mine");
+    assert.equal(first.originalTitle, "Title of one");
+    assert.equal("originalTitle" in second, false);
+  });
+
+  it("reads a page title that is no title, or says what the title says, as no change", () => {
+    const entry = { url: "https://example.com/a", title: "Mine", content: "<p>x</p>", savedAt: 1 };
+    const file = JSON.stringify({
+      format: "reread-articles",
+      version: 1,
+      articles: [
+        { ...entry, originalTitle: "Mine" },
+        { ...entry, url: "https://example.com/b", originalTitle: 7 },
+        { ...entry, url: "https://example.com/c", originalTitle: "Site" },
+      ],
+    });
+    const [same, broken, kept] = fromArticlesFile(file).articles;
+    assert.equal("originalTitle" in (same ?? {}), false);
+    assert.equal("originalTitle" in (broken ?? {}), false);
+    assert.equal(kept?.originalTitle, "Site");
+  });
+});
+
 describe("fromArticlesFile", () => {
   it("holds zero articles when the file is not ours at all", () => {
     assert.deepEqual(fromArticlesFile("not json"), { articles: [], invalid: 0 });

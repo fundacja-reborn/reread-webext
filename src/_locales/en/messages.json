@@ -1336,6 +1336,23 @@
     "message": "Note on this document",
     "description": "The caption over the reader's note on the document's own highlights page (D282)."
   },
+  "reader_title_change": {
+    "message": "Change the title",
+    "description": "The reader's menu row over a saved document (D307): it opens a dialog where the reader gives the document a title of their own - an article named only by its site, a text named by its file."
+  },
+  "reader_title_heading": {
+    "message": "Title",
+    "description": "The heading of the rename dialog, and the accessible name of its one field."
+  },
+  "reader_title_original": {
+    "message": "Original title: $TITLE$",
+    "description": "The line under the rename dialog's field while the reader's own title stands: the name the document came with, from the page or the file.",
+    "placeholders": { "title": { "content": "$1", "example": "Tove Jansson • Tovejansson.com" } }
+  },
+  "reader_title_restore": {
+    "message": "Restore",
+    "description": "The button beside that line: it gives the document back the name it came with and closes the dialog."
+  },
   "reader_marks_no_match": {
     "message": "No highlight matches \"$QUERY$\".",
     "placeholders": { "query": { "content": "$1", "example": "wikipedia" } }

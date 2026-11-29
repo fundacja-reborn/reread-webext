@@ -172,6 +172,7 @@ import {
   putArticle,
   putPicture,
   putPosition,
+  setArticleTitle,
   setPictures,
   setReadAt,
   setWords,
@@ -206,6 +207,7 @@ import {
   putBookPicture,
   putBookSegment,
   setBookReadAt,
+  setBookTitle,
   setBookToc,
   setBookWords,
   sweepOrphanSegments,
@@ -250,6 +252,7 @@ import {
 } from "../lib/store/marks.js";
 import { keptTitles, readMarksBackup } from "../lib/store/marks-backup.js";
 import { Segment, emptySentence, savedArticle } from "../lib/store/saved-article.js";
+import { identityTitle, liveTitle } from "../lib/store/title.js";
 import { watchToolbarScheme } from "../lib/theme-icon.js";
 import {
   canSpeak,
@@ -367,6 +370,8 @@ const navLibrary = document.getElementById("nav-library");
 const navMarks = document.getElementById("nav-marks");
 // The document's note row (D282): the words say Add or Edit, set by script.
 const navNote = document.getElementById("nav-note");
+// The row that renames the document (D307), and the dialog it opens.
+const navTitle = document.getElementById("nav-title");
 // The note itself under the title (D284), and the door to the dialog beside it.
 const docNoteLine = document.getElementById("doc-note");
 const docNoteText = document.getElementById("doc-note-text");
@@ -661,6 +666,19 @@ const noteSaveButton = document.getElementById("note-save");
 const noteCancelButton = document.getElementById("note-cancel");
 const noteCloseButton = document.getElementById("note-close");
 
+// The dialog that renames the document on screen (D307): one field, and
+// under it the name the document came with while another one stands.
+const titleDialog = /** @type {HTMLDialogElement | null} */ (
+  document.getElementById("title-dialog")
+);
+const titleField = /** @type {HTMLInputElement | null} */ (document.getElementById("title-field"));
+const titleOriginal = document.getElementById("title-original");
+const titleOriginalText = document.getElementById("title-original-text");
+const titleRestoreButton = document.getElementById("title-restore");
+const titleSaveButton = document.getElementById("title-save");
+const titleCancelButton = document.getElementById("title-cancel");
+const titleCloseButton = document.getElementById("title-close");
+
 /**
  * What is on screen: a live page's article, a saved one, a book's segment, or
  * the list (null). A fresh object every time something renders, so a slow
@@ -700,6 +718,16 @@ let docMarks = [];
  */
 let docNote;
 let docTitle = "";
+
+/**
+ * The name the document on screen came with, while the reader's own title
+ * stands in its place (D307) - undefined while the title is the document's
+ * own, and over a page the list does not hold. Read with the row, like the
+ * title beside it, for the rename dialog's line under the field.
+ *
+ * @type {string | undefined}
+ */
+let docOriginalTitle;
 
 /**
  * The save of pictures under way, if one is (D145): which article's, the
@@ -1784,8 +1812,10 @@ function extractArticle(page) {
 
 /**
  * @param {import("../lib/protocol.js").Page} page
+ * @param {SavedMeta | null} kept the list's row for the page's address, or
+ *   null when the list holds none
  */
-function renderLive(page) {
+function renderLive(page, kept) {
   const found = extractArticle(page);
   if (found === null || typeof found.content !== "string") {
     showNotice(t("reader_no_article"));
@@ -1800,7 +1830,7 @@ function renderLive(page) {
   renderArticle({
     origin: "live",
     url: page.url,
-    title: typeof found.title === "string" && found.title !== "" ? found.title : page.title,
+    title: liveTitle(typeof found.title === "string" && found.title !== "" ? found.title : page.title, kept),
     credit,
     dir: typeof found.dir === "string" && found.dir !== "" ? found.dir : null,
     lang: typeof found.lang === "string" && found.lang !== "" ? found.lang : null,
@@ -5002,9 +5032,10 @@ document.addEventListener("pointerdown", (event) => {
 // active mark stands down first, the pen second - stepping outward is what
 // the key means everywhere else on this page too. With the note dialog up,
 // the same press is the dialog's to answer (the keydown still bubbles here
-// while the engine closes it): one Esc, one step.
+// while the engine closes it): one Esc, one step. The rename dialog (D307)
+// answers the same press the same way.
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && markerOn && noteDialog?.open !== true) stepOut();
+  if (event.key === "Escape" && markerOn && noteDialog?.open !== true && titleDialog?.open !== true) stepOut();
 });
 
 // A badge holds a box it measured once, and the boxes move twice over:
@@ -5110,7 +5141,12 @@ async function showPage(firstLoad = false) {
     if (shown === null) await showLibrary();
     return;
   }
-  renderLive(page);
+  // The list's row for this address, read before the first paint: a title
+  // the reader gave the page (D307) stands over it from the start, rather
+  // than the page's own name for a moment first - a flicker on e-ink.
+  const kept = await getArticleMeta(page.url).catch(() => null);
+  if (turn !== epoch) return;
+  renderLive(page, kept);
 }
 
 /**
@@ -6017,11 +6053,12 @@ function leaveDocView() {
   // action rows for the same reason.
   if (navExportEpub !== null) navExportEpub.hidden = true;
   if (navExportMarkdown !== null) navExportMarkdown.hidden = true;
-  // And so are the document's two acts in the menu (D272), and its note
-  // row (D282).
+  // And so are the document's two acts in the menu (D272), its note row
+  // (D282) and its rename row (D307).
   if (navMarkRead !== null) navMarkRead.hidden = true;
   if (navDelete !== null) navDelete.hidden = true;
   if (navNote !== null) navNote.hidden = true;
+  if (navTitle !== null) navTitle.hidden = true;
   showSegmentNav(null);
   showBookNote(null);
   docToc = [];
@@ -7532,12 +7569,15 @@ async function exportPickedDocuments(format) {
  * of both files the page writes, cut to the documents `wanted` says yes to:
  * one, when the page asking is scoped (D108); everybody's otherwise. The
  * quotes are already in the marks' own rows, so no document's content is
- * ever opened for this.
+ * ever opened for this. A book in the library also carries the title it
+ * came with (D307, `identityTitle`): the backup names it by that, the notes
+ * file by the title it wears.
  *
  * @typedef {{
  *   docId: string,
  *   kind: "article" | "book",
  *   title: string,
+ *   identity?: string,
  *   author: string | null,
  *   at: number,
  *   note?: string,
@@ -7592,6 +7632,7 @@ async function marksDocs(wanted) {
         docId: book.id,
         kind: "book",
         title: book.title,
+        identity: identityTitle(book),
         author: book.author,
         at: book.addedAt,
         ...words,
@@ -7630,7 +7671,8 @@ function notesDocOf(doc) {
 
 /**
  * A document as the backup wants it (D168): what it is found by again - an
- * article's address, which is its key, a book's title and author.
+ * article's address, which is its key, a book's title and author: the title
+ * it came with, where the reader renamed it (D307).
  *
  * @param {MarksDoc} doc
  * @returns {import("../lib/store/marks-copy.js").CopyDoc}
@@ -7639,7 +7681,7 @@ function copyDocOf(doc) {
   const note = doc.note === undefined ? {} : { note: doc.note };
   return doc.kind === "article"
     ? { kind: "article", url: doc.docId, title: doc.title, ...note, marks: doc.marks }
-    : { kind: "book", title: doc.title, author: doc.author, ...note, marks: doc.marks };
+    : { kind: "book", title: doc.identity ?? doc.title, author: doc.author, ...note, marks: doc.marks };
 }
 
 /**
@@ -8558,6 +8600,7 @@ async function refreshActions() {
     if (navMarkRead !== null) navMarkRead.hidden = true;
     if (navDelete !== null) navDelete.hidden = true;
     if (navNote !== null) navNote.hidden = true;
+    if (navTitle !== null) navTitle.hidden = true;
     if (docNoteLine !== null) docNoteLine.hidden = true;
     return;
   }
@@ -8576,6 +8619,7 @@ async function refreshActions() {
   if (shown !== target) return;
   docNote = note;
   docTitle = row?.title ?? "";
+  docOriginalTitle = row?.originalTitle;
 
   const book = target.origin === "book";
   // A book opens on its acts once, at its beginning, and closes on the acts
@@ -8653,6 +8697,9 @@ async function refreshActions() {
   // The note row (D282) over every document the list holds, like the two
   // acts above it: a page not saved yet has no row for a note to live on.
   if (navNote !== null) navNote.hidden = row === null;
+  // The rename row (D307) on the same terms: the title it changes is the
+  // row's, and a page not saved yet has none.
+  if (navTitle !== null) navTitle.hidden = row === null;
   dressDocNote();
 
   refreshPicturesRow(target, row);
@@ -8743,6 +8790,96 @@ function onMarksDocNotePress() {
       if (marksShown !== null) await refreshMarks();
     })();
   });
+}
+
+/**
+ * The document the rename dialog stands over (D307), while it stands - the
+ * one the title lands on, even if the view moved meanwhile: the row is
+ * keyed by the document, not by the view. Null while the dialog is down.
+ * The type is spelled out: a type query at the top level would read the
+ * view's type as narrowed there, where it is still null.
+ *
+ * @type {{ origin: "live" | "saved", url: string }
+ *   | { origin: "book", url: string, segmentIndex: number, segmentCount: number }
+ *   | null}
+ */
+let titleTarget = null;
+
+/**
+ * The rename row pressed (D307): the dialog over the document on screen,
+ * the field holding the title as it stands, selected - typing replaces it,
+ * an arrow key keeps it to be corrected - and, while the reader's own
+ * title stands, the name the document came with under the field, with the
+ * way back beside it. The menu closes first, as under the note row.
+ */
+function onTitlePress() {
+  const target = shown;
+  if (target === null || titleDialog === null || titleField === null) return;
+  setPanel(menuButton, menuPanel, false);
+  titleTarget = target;
+  titleField.value = docTitle;
+  if (titleOriginal !== null) titleOriginal.hidden = docOriginalTitle === undefined;
+  // The name came off a page or out of a file: it enters as text.
+  if (titleOriginalText !== null) {
+    titleOriginalText.textContent = docOriginalTitle === undefined ? "" : t("reader_title_original", docOriginalTitle);
+  }
+  titleDialog.showModal();
+  titleField.select();
+}
+
+/** The dialog down without a word written - every way out but Save and Restore. */
+function closeTitleDialog() {
+  titleTarget = null;
+  if (titleDialog !== null && titleDialog.open) titleDialog.close();
+}
+
+/**
+ * Save pressed, Enter in the field, or Restore: the dialog down and the
+ * title to the row. Restore is the empty title - `retitled`'s word for the
+ * name the document came with.
+ *
+ * @param {string} text
+ */
+function onTitleSave(text) {
+  const target = titleTarget;
+  closeTitleDialog();
+  if (target !== null) void applyTitle(target, text);
+}
+
+/**
+ * The title landing on the document (D307): written first and shown after,
+ * from the row as the write left it - the cleaned title, not the typed one,
+ * and nothing changed where nothing changed. The notice when the write does
+ * not land, as under a note.
+ *
+ * @param {NonNullable<typeof shown>} target
+ * @param {string} text
+ */
+async function applyTitle(target, text) {
+  /** @type {{ title: string } | null} */
+  let row;
+  try {
+    row = target.origin === "book" ? await setBookTitle(target.url, text) : await setArticleTitle(target.url, text);
+  } catch {
+    showNotice(t("reader_list_write_failed"));
+    return;
+  }
+  if (row === null || shown !== target) return;
+  showTitle(row.title);
+  await refreshActions();
+}
+
+/**
+ * A new title over the document on screen, in the places its render put
+ * the old one: the heading, the tab, and the name a stretch of a book past
+ * its beginning is announced by.
+ *
+ * @param {string} title
+ */
+function showTitle(title) {
+  if (titleElement !== null) titleElement.textContent = title;
+  document.title = `${title} - re/read`;
+  if (article !== null && article.hasAttribute("aria-label")) article.setAttribute("aria-label", title);
 }
 
 /**
@@ -10776,6 +10913,29 @@ navMarks?.addEventListener("click", () => {
 navNote?.addEventListener("click", () => onDocNotePress());
 docNoteEdit?.addEventListener("click", () => onDocNotePress());
 marksDocNoteEdit?.addEventListener("click", () => onMarksDocNotePress());
+
+// The rename row (D307) and its dialog.
+navTitle?.addEventListener("click", () => onTitlePress());
+titleSaveButton?.addEventListener("click", () => onTitleSave(titleField?.value ?? ""));
+titleRestoreButton?.addEventListener("click", () => onTitleSave(""));
+titleCancelButton?.addEventListener("click", () => closeTitleDialog());
+titleCloseButton?.addEventListener("click", () => closeTitleDialog());
+// Esc closes a native dialog on its own; ours is only to drop the target.
+titleDialog?.addEventListener("close", () => {
+  titleTarget = null;
+});
+// A click on the dialog element itself hit the backdrop (the note's tell).
+titleDialog?.addEventListener("click", (event) => {
+  if (event.target === titleDialog) closeTitleDialog();
+});
+// Enter saves - a title is one line, and the field has no other use for
+// the key - unless it closes a word an input method is still composing.
+titleField?.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && !event.isComposing) {
+    event.preventDefault();
+    onTitleSave(titleField.value);
+  }
+});
 
 navVocabulary?.addEventListener("click", () => {
   setPanel(menuButton, menuPanel, false);
