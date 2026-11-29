@@ -134,9 +134,14 @@ const WORK = 30_000_000;
  */
 
 /**
+ * The page as read: its blocks, and the hidden parts that are a piece of a
+ * shown block - half a sentence in a hidden `<span>` - each with the text it
+ * hides. Such a part is no copy of a paragraph, and its text is no text the
+ * page shows.
+ *
  * @typedef {{
  *   blocks: Map<Element, Block>,
- *   open: Set<Element>,
+ *   open: Map<Element, string[]>,
  * }} Reading
  */
 
@@ -182,11 +187,15 @@ function read(element, block, part, reading) {
         known = { pieces: [], part: null };
         reading.blocks.set(block, known);
       }
+      // Text of a hidden part in a block that began outside it: kept apart,
+      // so that the block says what the page shows of it and no more.
+      if (part !== null && known.part !== part) {
+        const pieces = reading.open.get(part);
+        if (pieces === undefined) reading.open.set(part, [text]);
+        else pieces.push(text);
+        continue;
+      }
       known.pieces.push(text);
-      // Text of a hidden part in a block that began outside it - half a
-      // sentence in a hidden `<span>`. Such a part is a piece of a paragraph
-      // and no copy of one.
-      if (part !== null && known.part !== part) reading.open.add(part);
       continue;
     }
     if (child.nodeType !== ELEMENT_NODE) continue;
@@ -272,7 +281,7 @@ export function hiddenTwins(doc) {
   if (marked.length === 0 || body === null) return null;
 
   /** @type {Reading} */
-  const reading = { blocks: new Map(), open: new Set() };
+  const reading = { blocks: new Map(), open: new Map() };
   reading.blocks.set(body, { pieces: [], part: null });
   read(body, body, null, reading);
 
@@ -316,9 +325,13 @@ export function hiddenTwins(doc) {
   /** @type {string[]} */
   const others = [];
   marked.forEach((part, place) => {
-    const texts = hidden.get(part);
-    if (texts === undefined) return;
-    if (reading.open.has(part) || TABLE_PARTS.has(part.tagName) || !texts.some(anchored)) {
+    const texts = hidden.get(part) ?? [];
+    const loose = reading.open.get(part);
+    if (loose !== undefined) {
+      others.push(bare(loose.join("")), ...texts);
+      return;
+    }
+    if (TABLE_PARTS.has(part.tagName) || !texts.some(anchored)) {
       others.push(...texts);
       return;
     }

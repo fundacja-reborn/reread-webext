@@ -331,6 +331,27 @@ describe("hiddenTwins (D316)", () => {
     assert.equal(hiddenTwins(doc), null);
   });
 
+  it("does not take what a hidden piece of a paragraph says for shown", () => {
+    // A menu's description, once in a hidden `<span>` inside the shown link
+    // and once in a hidden `<div>` beside it: the page shows neither.
+    const lone = page([
+      el("a", [text("Art"), hidden("span", [text(prose("described"))])]),
+      hidden("div", [text(prose("described"))]),
+    ]);
+    assert.equal(hiddenTwins(lone.doc), null);
+
+    // Beside a real copy, the piece's text is one more text an answer may
+    // not lose, and the block around it says what the page shows of it.
+    const beside = page([
+      el("p", [text("Shown words, then "), hidden("span", [text("some hidden ones")]), text(" and more.")]),
+      el("div", [p("one")]),
+      hidden("div", [p("one")]),
+    ]);
+    const twins = hiddenTwins(beside.doc);
+    assert.deepEqual(twins?.parts.map((part) => part.place), [1]);
+    assert.deepEqual([...(twins?.texts ?? [])].sort(), ["Shownwords,thenandmore.", bare("one"), "somehiddenones"].sort());
+  });
+
   it("never names a cell, a row or a column of a table", () => {
     for (const tagName of ["td", "th", "tr", "tbody", "thead", "tfoot", "caption", "colgroup", "col"]) {
       const { doc } = page([el("div", [p("one")]), hidden(tagName, [p("one")])]);
