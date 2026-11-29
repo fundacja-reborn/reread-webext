@@ -1844,6 +1844,26 @@
     "message": "La liste de lecture occupe alors deux fois plus de place. Les copies des phrases et des surlignages sont toujours faites."
   },
 
+  "options_device_name": {
+    "message": "Nom de cet appareil",
+    "description": "Settings, Backups: the label of the field where the reader may name this device or browser profile (D310)."
+  },
+  "options_device_name_hint": {
+    "message": "Facultatif. Un nom court pour cet appareil ou ce profil de navigateur, par exemple mac. Il est ajouté au nom du fichier de sauvegarde, pour distinguer les fichiers écrits sur des appareils différents. Le nom ne fait pas partie des paramètres d'une sauvegarde : il reste sur cet appareil.",
+    "description": "Under the device name field. 'mac' is an example of a name and stays as it is."
+  },
+  "options_device_name_file": {
+    "message": "Une sauvegarde écrite aujourd'hui s'appelle $NAME$.",
+    "description": "After the hint under the device name field: the backup file's name as it would be written today, following what is typed.",
+    "placeholders": {
+      "name": { "content": "$1", "example": "reread-backup-2026-11-29-mac.zip" }
+    }
+  },
+  "options_keywords_device": {
+    "message": "nom de l'appareil, profil, nom du fichier de sauvegarde, étiquette",
+    "description": "Words the settings search also finds this row by; never shown."
+  },
+
   "reader_marks_delete_all_one": {
     "message": "Supprimer la $COUNT$ citation de cette page",
     "placeholders": { "count": { "content": "$1", "example": "1" } }

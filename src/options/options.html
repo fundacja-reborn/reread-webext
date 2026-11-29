@@ -1434,6 +1434,30 @@
           always made.
         </p>
       </div>
+      <!-- A name for this device or browser profile (D310, Michał's ask):
+           added to the backup file's name, so that files written on several
+           devices can be told apart in one folder. Here, beside the copies,
+           because the file is the one place the name shows. A typed field in
+           the font name's manner - stored on leaving it, and saying so. The
+           line after the description is the file's name as it would be
+           written today, filled by options.js from the same function the
+           export uses: what a space or a slash in the name turns into is
+           shown rather than explained. -->
+      <div class="row row-value" id="s-deviceName" data-setting="deviceName" data-keywords="options_keywords_device" data-section="copies">
+        <label class="row-name" for="device-name" data-i18n="options_device_name">Name of this device</label>
+        <p class="inline">
+          <input id="device-name" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" />
+          <output class="field-saved" id="device-name-saved" data-i18n="options_field_saved" hidden>Saved</output>
+        </p>
+        <p class="row-note">
+          <span data-i18n="options_device_name_hint"
+            >Optional. A short name for this device or browser profile, for example mac. It is
+            added to the backup file's name, so that you can tell apart files written on different
+            devices. The name is not part of a backup's settings, so it stays on this device.</span
+          >
+          <span id="device-name-file"></span>
+        </p>
+      </div>
     </div>
 
     <!-- The one thing a copy inside the browser cannot survive, and the file

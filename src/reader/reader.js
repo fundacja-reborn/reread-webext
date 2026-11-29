@@ -230,10 +230,10 @@ import {
   BACKUP_ENTRIES,
   SELECTION_FILENAME,
   backupEntries,
-  backupFilename,
   fromManifest,
   isNewerBackup,
 } from "../lib/store/backup-file.js";
+import { backupFilename } from "../lib/store/backup-name.js";
 import { backupReminder, readExportStamp, stampOf, writeExportStamp } from "../lib/store/export-stamp.js";
 import { booksOf, fromMarksCopy, isMarksCopy, marksImportPlan, missingByKind } from "../lib/store/marks-copy.js";
 import { MARKS_FILENAME, toMarksFile } from "../lib/store/marks-file.js";
@@ -7328,9 +7328,10 @@ async function exportList() {
         books,
       }),
     );
-    // Named for the day it is written on (D310): the file travels between a
-    // reader's devices and stands in a folder beside the ones before it.
-    const filename = backupFilename(Date.now());
+    // Named for the day it is written on, and for this device when the
+    // settings name it (D310): the file travels between a reader's devices
+    // and stands in a folder beside the ones before it.
+    const filename = backupFilename(Date.now(), config.deviceName);
     const size = downloadFile(archive, filename, "application/zip");
     // What the file holds, said where the press was (D153): each count in
     // its own words and the settings as a word - a download is a quiet

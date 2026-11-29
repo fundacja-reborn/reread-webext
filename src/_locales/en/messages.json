@@ -2205,6 +2205,26 @@
     "message": "The reading list then takes twice the space. Copies of your phrases and highlights are always made."
   },
 
+  "options_device_name": {
+    "message": "Name of this device",
+    "description": "Settings, Backups: the label of the field where the reader may name this device or browser profile (D310)."
+  },
+  "options_device_name_hint": {
+    "message": "Optional. A short name for this device or browser profile, for example mac. It is added to the backup file's name, so that you can tell apart files written on different devices. The name is not part of a backup's settings, so it stays on this device.",
+    "description": "Under the device name field. 'mac' is an example of a name and stays as it is."
+  },
+  "options_device_name_file": {
+    "message": "A backup written today is named $NAME$.",
+    "description": "After the hint under the device name field: the backup file's name as it would be written today, following what is typed.",
+    "placeholders": {
+      "name": { "content": "$1", "example": "reread-backup-2026-11-29-mac.zip" }
+    }
+  },
+  "options_keywords_device": {
+    "message": "device name, profile, backup file name, label",
+    "description": "Words the settings search also finds this row by; never shown."
+  },
+
   "reader_marks_delete_all_one": {
     "message": "Delete the $COUNT$ quote of this page",
     "description": "Plural family; the quiet text act under the missing-document note on the highlights page (D150), naming how many quotes the document-wide deletion takes. Shown only for more than one quote - the one-form is the family's formality.",

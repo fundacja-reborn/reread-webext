@@ -5,6 +5,7 @@ import {
   BUBBLE_SCALE,
   DEFAULTS,
   DEFAULT_LAYOUT,
+  DEVICE_NAME_LIMIT,
   MEASURE,
   READER_DEFAULTS,
   READING_PACE,
@@ -12,6 +13,7 @@ import {
   TOUCH_TURN_WIDE,
   TTS_RATE,
   chosenPair,
+  cleanDeviceName,
   effectiveLayout,
   effectiveLibraryCopy,
   effectiveReaderOnly,
@@ -112,6 +114,22 @@ describe("withDefaults", () => {
   it("drops keys it does not know, so a downgrade cannot resurrect them", () => {
     const result = withDefaults({ sourceLang: "de", experimentalMode: true });
     assert.deepEqual(Object.keys(result).sort(), Object.keys(DEFAULTS).sort());
+  });
+
+  it("keeps the device's name as typed, clean and no longer than a file name can take (D310)", () => {
+    assert.equal(DEFAULTS.deviceName, "", "a device is named before anybody named it");
+    assert.equal(withDefaults({ deviceName: "  My Mac  " }).deviceName, "My Mac");
+    // Control characters cannot be typed into a field, but a hand-edited
+    // settings file can hold them.
+    assert.equal(withDefaults({ deviceName: "ma" + String.fromCodePoint(0x0000) + "c" + String.fromCodePoint(0x000a) }).deviceName, "mac");
+    assert.equal(withDefaults({ deviceName: 7 }).deviceName, "");
+    assert.equal(cleanDeviceName("x".repeat(DEVICE_NAME_LIMIT + 5)), "x".repeat(DEVICE_NAME_LIMIT));
+    // Counted as a reader counts: a letter outside the basic plane is one
+    // character, and the cap never cuts through it.
+    const wide = String.fromCodePoint(0x1f4d6);
+    assert.equal(cleanDeviceName(wide.repeat(DEVICE_NAME_LIMIT + 1)), wide.repeat(DEVICE_NAME_LIMIT));
+    // The cut may land on a space, and the name never ends in one.
+    assert.equal(cleanDeviceName("a".repeat(DEVICE_NAME_LIMIT - 1) + " b"), "a".repeat(DEVICE_NAME_LIMIT - 1));
   });
 
   it("does not hand out the frozen defaults object", () => {

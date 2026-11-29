@@ -1810,6 +1810,26 @@
     "message": "La lista de lectura ocupa entonces el doble de espacio. Las copias de las frases y de los resaltados se hacen siempre."
   },
 
+  "options_device_name": {
+    "message": "Nombre de este dispositivo",
+    "description": "Settings, Backups: the label of the field where the reader may name this device or browser profile (D310)."
+  },
+  "options_device_name_hint": {
+    "message": "Opcional. Un nombre corto para este dispositivo o perfil del navegador, por ejemplo mac. Se añade al nombre del archivo de copia, para distinguir los archivos escritos en dispositivos distintos. El nombre no forma parte de los ajustes de una copia, así que se queda en este dispositivo.",
+    "description": "Under the device name field. 'mac' is an example of a name and stays as it is."
+  },
+  "options_device_name_file": {
+    "message": "Una copia escrita hoy se llama $NAME$.",
+    "description": "After the hint under the device name field: the backup file's name as it would be written today, following what is typed.",
+    "placeholders": {
+      "name": { "content": "$1", "example": "reread-backup-2026-11-29-mac.zip" }
+    }
+  },
+  "options_keywords_device": {
+    "message": "nombre del dispositivo, perfil, nombre del archivo de copia, etiqueta",
+    "description": "Words the settings search also finds this row by; never shown."
+  },
+
   "reader_marks_delete_all_one": {
     "message": "Eliminar la $COUNT$ cita de esta página",
     "placeholders": { "count": { "content": "$1", "example": "1" } }

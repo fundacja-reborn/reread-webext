@@ -8,11 +8,11 @@ import {
   BACKUP_VERSION,
   SELECTION_FILENAME,
   backupEntries,
-  backupFilename,
   fromManifest,
   isNewerBackup,
   manifestOf,
 } from "../src/lib/store/backup-file.js";
+import { backupFilename, fileLabel } from "../src/lib/store/backup-name.js";
 import { fromMarksCopy } from "../src/lib/store/marks-copy.js";
 import { savedArticle } from "../src/lib/store/saved-article.js";
 import { fromSettingsFile } from "../src/lib/store/settings-file.js";
@@ -102,6 +102,34 @@ describe("the backup of everything", () => {
     assert.equal(backupFilename(new Date(2027, 0, 5, 12).getTime()), "reread-backup-2027-01-05.zip");
   });
 
+  it("carries the name the reader gave this device after the day, and nothing when they gave none (D310)", () => {
+    const noon = new Date(2026, 10, 29, 12).getTime();
+    assert.equal(backupFilename(noon, "mac"), "reread-backup-2026-11-29-mac.zip");
+    assert.equal(backupFilename(noon, ""), "reread-backup-2026-11-29.zip");
+    assert.equal(backupFilename(noon), "reread-backup-2026-11-29.zip");
+    // A name of nothing a file name can hold is no name: no hyphen left
+    // hanging before the ending.
+    assert.equal(backupFilename(noon, " / . "), "reread-backup-2026-11-29.zip");
+  });
+
+  it("turns the device's name into a piece of a file name: letters and digits of any script, one hyphen for the rest", () => {
+    assert.equal(fileLabel("mac"), "mac");
+    assert.equal(fileLabel("My Mac"), "My-Mac");
+    assert.equal(fileLabel("Boox Page_2"), "Boox-Page_2");
+    // The reader's own letters stay: the name is theirs to read.
+    assert.equal(fileLabel("Mój Boox"), "Mój-Boox");
+    assert.equal(fileLabel("планшет"), "планшет");
+    // Composed and decomposed spellings of one letter make one name.
+    assert.equal(fileLabel("Mo" + String.fromCodePoint(0x0301) + "j"), fileLabel("M" + String.fromCodePoint(0x00f3) + "j"));
+    // Nothing typed can add a folder, climb out of one, or add an ending of
+    // its own: every run of such characters is one hyphen, none at the ends.
+    assert.equal(fileLabel("../../etc/passwd"), "etc-passwd");
+    assert.equal(fileLabel("mac.exe"), "mac-exe");
+    assert.equal(fileLabel('a\\b:c*d?e"f<g>h|i'), "a-b-c-d-e-f-g-h-i");
+    assert.equal(fileLabel("  -- mac --  "), "mac");
+    assert.equal(fileLabel(""), "");
+  });
+
   it("says in its manifest what it holds", () => {
     const manifest = manifestOf(input());
     assert.deepEqual(manifest, {
@@ -127,7 +155,9 @@ describe("the backup of everything", () => {
     // Each part comes back through the reader it always had.
     assert.deepEqual(fromVocabularyFile(byName.get(BACKUP_ENTRIES.vocabulary) ?? "").rows, vocabularyRows(input().phrases));
     assert.equal(fromMarksCopy(byName.get(BACKUP_ENTRIES.highlights) ?? "").documents.length, 1);
-    assert.deepEqual(fromSettingsFile(byName.get(BACKUP_ENTRIES.settings) ?? ""), input().settings);
+    // Every setting but the device's name, which stays with the device (D310).
+    const { deviceName: _stays, ...travels } = input().settings ?? DEFAULTS;
+    assert.deepEqual(fromSettingsFile(byName.get(BACKUP_ENTRIES.settings) ?? ""), travels);
   });
 
   it("says whether the articles' pictures ride along by the light rows' account, before any is read (D222)", () => {

@@ -2463,6 +2463,26 @@
     "message": "Список читання займає тоді вдвічі більше місця. Копії фраз і позначень створюються завжди."
   },
 
+  "options_device_name": {
+    "message": "Назва цього пристрою",
+    "description": "Settings, Backups: the label of the field where the reader may name this device or browser profile (D310)."
+  },
+  "options_device_name_hint": {
+    "message": "Необов'язково. Коротка назва цього пристрою або профілю браузера, наприклад mac. Вона додається до назви файлу копії, щоб розрізняти файли, записані на різних пристроях. Назва не входить до налаштувань у копії, тому залишається на цьому пристрої.",
+    "description": "Under the device name field. 'mac' is an example of a name and stays as it is."
+  },
+  "options_device_name_file": {
+    "message": "Копія, записана сьогодні, має назву $NAME$.",
+    "description": "After the hint under the device name field: the backup file's name as it would be written today, following what is typed.",
+    "placeholders": {
+      "name": { "content": "$1", "example": "reread-backup-2026-11-29-mac.zip" }
+    }
+  },
+  "options_keywords_device": {
+    "message": "назва пристрою, профіль, назва файлу копії, мітка",
+    "description": "Words the settings search also finds this row by; never shown."
+  },
+
   "reader_marks_delete_all_one": {
     "message": "Видалити $COUNT$ цитату з цієї сторінки",
     "placeholders": { "count": { "content": "$1", "example": "1" } }

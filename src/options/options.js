@@ -20,8 +20,10 @@ import { onStorageChanged } from "../lib/storage-changes.js";
 import {
   BUBBLE_SCALE,
   CONFIG_KEY,
+  DEVICE_NAME_LIMIT,
   READING_PACE,
   TTS_RATE,
+  cleanDeviceName,
   cleanFontFamily,
   effectiveLibraryCopy,
   effectiveReaderOnly,
@@ -81,6 +83,7 @@ import { testLoadModel } from "../lib/models/validate.js";
 import { Message } from "../lib/protocol.js";
 import { ensurePersistent, isWebKit, persistenceNote, readStorage } from "../lib/storage-report.js";
 import { readBackupSummary } from "../lib/store/backup.js";
+import { backupFilename } from "../lib/store/backup-name.js";
 import { readExportStamp } from "../lib/store/export-stamp.js";
 import { listArticles } from "../lib/store/articles.js";
 import { listBooks } from "../lib/store/books.js";
@@ -677,6 +680,28 @@ function renderFontCustom() {
   // eat a half-typed name.
   if (document.activeElement !== field) field.value = config.reader.fontFamily;
   previewFontFamily(field);
+}
+
+/**
+ * The device's name (D310) - the field shows what is stored, and the line
+ * under it the backup file's name as it would be written today, from what
+ * stands in the field: the same function the export names its file with,
+ * so the line cannot promise another name than the file gets.
+ */
+function renderDeviceName() {
+  const field = document.getElementById("device-name");
+  if (!(field instanceof HTMLInputElement)) return;
+  field.maxLength = DEVICE_NAME_LIMIT;
+  // Not while it is the thing being typed in, for the font name's reason.
+  if (document.activeElement !== field) field.value = config.deviceName;
+  previewDeviceName(field);
+}
+
+/**
+ * @param {HTMLInputElement} field
+ */
+function previewDeviceName(field) {
+  fill("device-name-file", t("options_device_name_file", [backupFilename(Date.now(), cleanDeviceName(field.value))]));
 }
 
 /**
@@ -3637,6 +3662,7 @@ async function render() {
   renderLibraryCopy();
   renderFontCustom();
   renderPace();
+  renderDeviceName();
   renderCustomCss();
   renderNoTranslation();
   renderBubbleScale();
@@ -3707,6 +3733,7 @@ async function refresh() {
   renderLibraryCopy();
   renderFontCustom();
   renderPace();
+  renderDeviceName();
   renderCustomCss();
   renderNoTranslation();
   renderBubbleScale();
@@ -3886,6 +3913,28 @@ document.getElementById("reading-pace")?.addEventListener("input", () => {
   tellSaved("reading-pace", false);
 });
 document.getElementById("reading-pace")?.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && event.target instanceof HTMLElement) event.target.blur();
+});
+// The device's name (D310), committed on change - blur or Enter - the way
+// the font's name is. What was actually stored comes back into the field;
+// an emptied field stores no name, and the file is named without one.
+document.getElementById("device-name")?.addEventListener("change", (event) => {
+  const field = event.target;
+  if (!(field instanceof HTMLInputElement)) return;
+  void writeConfig({ deviceName: cleanDeviceName(field.value) }).then((written) => {
+    config = written;
+    renderDeviceName();
+    tellSaved("device-name", true);
+  });
+});
+// The file's name under the field follows every keystroke; only the stored
+// value waits for the change.
+document.getElementById("device-name")?.addEventListener("input", (event) => {
+  const field = event.target;
+  if (field instanceof HTMLInputElement) previewDeviceName(field);
+  tellSaved("device-name", false);
+});
+document.getElementById("device-name")?.addEventListener("keydown", (event) => {
   if (event.key === "Enter" && event.target instanceof HTMLElement) event.target.blur();
 });
 // The reader's own rules (D176), stored on the press and not per keystroke:

@@ -249,8 +249,9 @@ describe("the data section", () => {
     for (const entry of ["ARTICLES_ENTRY", "BOOKS_ENTRY", "SETTINGS_ENTRY", "VOCABULARY_ENTRY", "toMarksCopy"]) {
       assert.ok(backup.includes(entry), `the backup no longer writes ${entry}`);
     }
-    assert.match(backup, /BACKUP_BASENAME = "reread-backup"/, "the file is no longer called what the note says");
-    assert.match(backup, /`\$\{BACKUP_BASENAME\}-\$\{localDay\(now\)\}/, "the file's name no longer carries the day, which the note's example shows");
+    const naming = await source("lib/store/backup-name.js");
+    assert.match(naming, /BACKUP_BASENAME = "reread-backup"/, "the file is no longer called what the note says");
+    assert.match(naming, /`\$\{BACKUP_BASENAME\}-\$\{localDay\(now\)\}/, "the file's name no longer carries the day, which the note's example shows");
     assert.doesNotMatch(backup, /models|dictionar/i, "the backup grew models or dictionaries, which the note says it has not");
     // And the saved phrases' own export is the other format the note names.
     const vocab = await source("vocab/vocab.js");

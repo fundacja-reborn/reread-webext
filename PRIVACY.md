@@ -66,7 +66,9 @@ selection of the reading list - articles and books - as a `.zip` of the same kin
 as Markdown, and any one article or book as an EPUB or Markdown file of its own, written from
 the copy stored here (with the pictures already kept with it; nothing is fetched for the file).
 The browser saves those files the way it saves any download; they are not uploaded
-anywhere. Importing a backup writes only what is missing here and changes nothing already
+anywhere. The backup's file name carries the date it was written on and, if you typed one
+in the settings, your name for the device; that name is kept in the settings on this device,
+is used for nothing else, and is the one setting a backup does not carry. Importing a backup writes only what is missing here and changes nothing already
 saved; the settings in it replace yours only when you tick the box.
 
 ## What leaves your device
