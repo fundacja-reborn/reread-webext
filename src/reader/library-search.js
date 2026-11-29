@@ -42,6 +42,7 @@ import { getBookSegment, listBooks } from "../lib/store/books.js";
 import { allDocNotes } from "../lib/store/marks.js";
 import { Segment, listedRows } from "../lib/store/saved-article.js";
 import { collectHits, storedBlockText } from "./doc-search.js";
+import { rowNote } from "./row-note.js";
 import { articleEntry, bookEntry, searchableArticle } from "./list-view.js";
 
 /** @typedef {import("./doc-search.js").DocHit} DocHit */
@@ -423,16 +424,13 @@ function docRow(doc, hits, folded, query) {
 
   text.append(open, detail);
 
-  // An own-words row found by the reader's note shows it (D283), the
-  // list's own note line: the note is the part of the answer the row
+  // An own-words row found by the reader's note shows it (D283), in the
+  // list's own note line (D308): the note is the part of the answer the row
   // cannot otherwise show - decided by the same fold that put the row in
   // its group, so the line and the group can never disagree. A text row
   // has its snippets to explain itself.
   if (hits === null && doc.note !== undefined && metaMatches(doc.note, folded)) {
-    const note = document.createElement("p");
-    note.className = "library-doc-note";
-    note.textContent = doc.note;
-    text.append(note);
+    text.append(rowNote(doc.note));
   }
 
   if (hits !== null) {

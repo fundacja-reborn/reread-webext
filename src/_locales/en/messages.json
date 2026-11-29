@@ -1328,6 +1328,10 @@
     "message": "Add a note to this document",
     "description": "The reader's menu row over a saved document that has no note of its own (D282): it opens the note dialog over the document's title, and the note is read and written there. While a note stands the row wears the key below."
   },
+  "reader_doc_note_whole": {
+    "message": "Whole note",
+    "description": "The accessible name and tooltip of the chevron beside the reader's note under a row of the reading list (D308). The row shows the note's first sentence; the chevron opens the whole note in place and folds it again (aria-expanded says which)."
+  },
   "reader_doc_note_edit": {
     "message": "Edit this document's note",
     "description": "The same menu row while the document has a note, and the accessible name of the note act beside the note on the document's highlights page."

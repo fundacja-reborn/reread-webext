@@ -37,7 +37,7 @@ The [user guide](docs/GUIDE.md) describes every screen, button and setting.
 - **Markdown texts.** Import a `.md` file (a note from re/notes or Obsidian, or a document exported from the reader) and it joins the list like a book.
 - **Reader mode.** Opens the page as a clean article in the extension's own tab: from the right-click menu, from the bubble, with `Alt`+`Shift`+`R`, or from the toolbar popup. The reader's menu has the table of contents, search, full screen, export and a link to the original page.
 - **Reading position.** Every saved document reopens where you stopped.
-- **Highlighter.** Highlights snap to whole words, can span paragraphs, come in four colours and take notes. A Highlights page lists every mark, exports them as Markdown, and keeps a highlight even when its article is deleted. A note can also be written on a whole document.
+- **Highlighter.** Highlights snap to whole words, can span paragraphs, come in four colours and take notes. A Highlights page lists every mark, exports them as Markdown, and keeps a highlight even when its article is deleted. A note can also be written on a whole document; the reading list shows it under the document's title.
 - **Read aloud.** A whole article or book in the reader, or a phrase from the translation bubble, with the word being spoken highlighted, pause and resume, sentence skip and speed control. Only the device's offline voices are used.
 - **Search.** Inside the open document and across the reading list: titles, sites, your notes and, on request, the stored texts, with snippets.
 - **Export a document.** Any saved article or book can be exported as an EPUB or a Markdown file, from the reader's menu or from a selection in the reading list. An exported `.md` file imports back.

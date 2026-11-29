@@ -1526,6 +1526,7 @@
   },
   "reader_marks_empty_doc": { "message": "W tym dokumencie nie ma jeszcze zakreśleń." },
   "reader_doc_note_add": { "message": "Dodaj notatkę do tego dokumentu" },
+  "reader_doc_note_whole": { "message": "Cała notatka" },
   "reader_doc_note_edit": { "message": "Edytuj notatkę do tego dokumentu" },
   "reader_doc_note_label": { "message": "Notatka do tego dokumentu" },
   "reader_title_change": { "message": "Zmień tytuł" },

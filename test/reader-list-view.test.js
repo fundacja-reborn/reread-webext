@@ -7,8 +7,9 @@ import {
   articleEntry,
   bookEntry,
   keptPicks,
+  NOTE_LEAD_LIMIT,
   libraryView,
-  noteShown,
+  noteLead,
   pickedState,
   searchButtonState,
   searchableArticle,
@@ -72,14 +73,46 @@ describe("the reader's note on a row (D283)", () => {
     assert.equal("note" in bookEntry(book, null), false);
   });
 
-  it("is shown under a row when any word of the query stands in it, and only then", () => {
-    const entry = { note: "Compare with Baxter\nand Sagart" };
-    assert.equal(noteShown(entry, "baxter"), true);
-    assert.equal(noteShown(entry, "BAXTER chinese"), true);
-    assert.equal(noteShown(entry, "chinese"), false);
-    assert.equal(noteShown(entry, ""), false);
-    assert.equal(noteShown(entry, "   "), false);
-    assert.equal(noteShown({}, "baxter"), false);
+});
+
+describe("noteLead - the note folded under a row (D308)", () => {
+  it("shows a note of one sentence whole, with nothing behind a chevron", () => {
+    assert.deepEqual(noteLead("O Signe Hammarsten Jansson - mamie autorki muminków"), {
+      lead: "O Signe Hammarsten Jansson - mamie autorki muminków",
+      more: false,
+    });
+    assert.deepEqual(noteLead("  Compare with Baxter.  "), { lead: "Compare with Baxter.", more: false });
+  });
+
+  it("folds a longer note to its first sentence, whole", () => {
+    assert.deepEqual(noteLead("Read part 3 again. Compare with Baxter and Sagart."), {
+      lead: "Read part 3 again.",
+      more: true,
+    });
+    assert.deepEqual(noteLead("Why? Because of Ham."), { lead: "Why?", more: true });
+  });
+
+  it("does not end a sentence at an abbreviation or a number followed by a lowercase word", () => {
+    assert.equal(noteLead("Ciekawy tekst, np. o tym, jak pracowały. Druga część.").lead, "Ciekawy tekst, np. o tym, jak pracowały.");
+    assert.equal(noteLead("Tekst z 2024 r. o Ham. Reszta.").lead, "Tekst z 2024 r. o Ham.");
+  });
+
+  it("ends the opening at a line break the reader typed before a sentence ended", () => {
+    assert.deepEqual(noteLead("Compare with Baxter\nand Sagart"), { lead: "Compare with Baxter", more: true });
+    assert.deepEqual(noteLead("\n\nFirst line\n"), { lead: "First line", more: false });
+  });
+
+  it("cuts only an opening longer than the limit, at a space, with an ellipsis", () => {
+    const words = Array.from({ length: 60 }, (_, index) => `word${index}`).join(" ");
+    const { lead, more } = noteLead(words);
+    assert.equal(more, true);
+    assert.ok(lead.endsWith("…"));
+    assert.ok(Array.from(lead).length <= NOTE_LEAD_LIMIT + 1);
+    assert.ok(words.startsWith(lead.slice(0, -1)), "the cut is not at a space");
+    assert.match(lead, /word\d+…$/, "the cut splits a word");
+    // A long opening with no space at all is cut at the limit.
+    const solid = "x".repeat(NOTE_LEAD_LIMIT + 20);
+    assert.equal(noteLead(solid).lead, `${"x".repeat(NOTE_LEAD_LIMIT)}…`);
   });
 });
 

@@ -1526,6 +1526,7 @@
   },
   "reader_marks_empty_doc": { "message": "У цьому документі поки що нічого не позначено." },
   "reader_doc_note_add": { "message": "Додати нотатку до цього документа" },
+  "reader_doc_note_whole": { "message": "Уся нотатка" },
   "reader_doc_note_edit": { "message": "Редагувати нотатку до цього документа" },
   "reader_doc_note_label": { "message": "Нотатка до цього документа" },
   "reader_title_change": { "message": "Змінити назву" },

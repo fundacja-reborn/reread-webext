@@ -1832,23 +1832,74 @@ body.reader:has(#library:not([hidden])) {
   font-size: 0.85rem;
 }
 
-/* The reader's note under a row the search found by it (D283): one line,
-   cut with an ellipsis - the row says which words matched, the note is
-   read whole on the document's highlights page - in the muted voice and
-   the interface face, behind the hairline the quote notes and the
-   snippets wear, so it reads as the reader's words about the row and not
-   as more of the detail. `nowrap` folds the note's own line breaks into
-   the one line. */
+/* The reader's note on the document under its row (D283, D308): its first
+   sentence whole - the settings page's lesson (D254): a line cut at the
+   screen's edge ends in the middle of a word - in the muted voice and the
+   interface face, behind the hairline the quote notes and the snippets
+   wear, so it reads as the reader's words about the row and not as more
+   of the detail. Where the note holds more, the chevron beside it opens
+   the whole note in place, its own line breaks kept. */
 .library-doc-note {
+  display: flex;
+  align-items: flex-start;
   margin: 0.3rem 0 0;
   padding-inline-start: 0.6rem;
   border-inline-start: 2px solid var(--page-line);
   color: var(--page-muted);
   font-size: 0.9rem;
   line-height: 1.4;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+}
+
+/* The words take the whole width the chevron leaves them, folded or open,
+   so the chevron stands at the line's end in both states: sized to a short
+   sentence, the words put it right after themselves, and opening the note
+   threw it to the far edge - the second press, on the spot of the first,
+   landed on the note and opened the document instead (found in Chrome
+   with the branch's own sheet, 2026-11-29). */
+.library-doc-note-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.library-doc-note[data-open] .library-doc-note-text {
+  white-space: pre-line;
+}
+
+/* The chevron wears the quiet icon dress of the act beside the note under
+   the title (`.reader-note button`): a 44px target whose negative margins
+   keep it from growing the line. It stands over the title's stretched
+   click area (`.library-open::after`), which takes every other press in
+   the cell - under it, the press would open the document instead. */
+.library-doc-note-more {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  margin-block: -0.75rem;
+  margin-inline-start: 0.1rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: var(--page-muted);
+  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+.library-doc-note-more:hover,
+.library-doc-note-more:focus-visible {
+  border-color: var(--page-border);
+  background: color-mix(in srgb, var(--page-fg) 6%, transparent);
+  color: var(--page-fg);
+}
+
+/* Down while the note is folded, up while it stands open. */
+.library-doc-note-more[aria-expanded="true"] .reader-icon {
+  transform: rotate(180deg);
 }
 
 /* The row answers the pointer and the keyboard as one thing: a wash from the

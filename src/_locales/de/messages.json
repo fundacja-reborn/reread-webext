@@ -1028,6 +1028,7 @@
   },
   "reader_marks_empty_doc": { "message": "In diesem Dokument ist noch nichts markiert." },
   "reader_doc_note_add": { "message": "Notiz zu diesem Dokument hinzufügen" },
+  "reader_doc_note_whole": { "message": "Ganze Notiz" },
   "reader_doc_note_edit": { "message": "Notiz zu diesem Dokument bearbeiten" },
   "reader_doc_note_label": { "message": "Notiz zu diesem Dokument" },
   "reader_title_change": { "message": "Titel ändern" },

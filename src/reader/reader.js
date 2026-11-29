@@ -177,6 +177,7 @@ import {
   setReadAt,
   setWords,
 } from "../lib/store/articles.js";
+import { rowNote } from "./row-note.js";
 import { exportDocument } from "./export-doc.js";
 import { importMarkdown } from "./import-markdown.js";
 import { savePictures } from "./pictures.js";
@@ -241,6 +242,7 @@ import { fromVocabularyFile } from "../lib/store/vocabulary-file.js";
 import { completeLibraryCopy, restoreLibrary } from "../lib/store/library-copy.js";
 import {
   allDocNotes,
+  docNotesFor,
   allMarks,
   allMarksRows,
   getDocNote,
@@ -286,7 +288,6 @@ import {
   bookEntry,
   keptPicks,
   libraryView,
-  noteShown,
   pickedState,
   searchButtonState,
   uncounted,
@@ -6153,10 +6154,10 @@ async function refreshLibrary() {
   await completeLibraryCopy();
   // One list, two stores: books enter dressed as rows (`bookEntry`), with
   // their positions read in bulk - fifty rows must not mean fifty lookups.
-  // The readers' notes on the documents (D283) only while the list is
-  // being searched: the search finds a document by its note and the row
-  // shows it, and the plain list - every visit, every step back - never
-  // pays for a read of the highlights store it would not use.
+  // Every document's note (D283) only while the list is being searched:
+  // the search finds a document by its note. The plain list - every visit,
+  // every step back - reads the notes of the rows it shows, below (D308),
+  // and never the whole highlights store.
   const searching = libraryQuery.trim().length > 0;
   const [metas, books, positions, notes] = await Promise.all([
     listArticles(),
@@ -6170,6 +6171,20 @@ async function refreshLibrary() {
   ];
   const view = libraryView(entries, { segment, query: libraryQuery, page: libraryPage });
   libraryPage = view.page;
+  // The plain list shows each row's note too (D308), read for the rows on
+  // this page and no others - fifty at most, in one transaction. A search
+  // has read every note already: it finds a document by its note.
+  const rows =
+    searching || view.rows.length === 0
+      ? view.rows
+      : await docNotesFor(view.rows.map((row) => row.url))
+          .catch(() => new Map())
+          .then((notes) =>
+            view.rows.map((row) => {
+              const note = notes.get(row.url);
+              return note === undefined ? row : { ...row, note };
+            }),
+          );
   // The selection held to the list as it stands (D152), and what this read
   // found kept for the ticks that follow it.
   picked = keptPicks(picked, entries);
@@ -6225,7 +6240,7 @@ async function refreshLibrary() {
     libraryEmpty.hidden = true;
   }
 
-  libraryRows.replaceChildren(...view.rows.map(libraryRow));
+  libraryRows.replaceChildren(...rows.map(libraryRow));
   renderPickLine();
   renderLibraryPager(view);
   applyLibrarySearchVisibility();
@@ -6563,22 +6578,17 @@ function libraryRow(entry) {
 }
 
 /**
- * The reader's note under a row the search found by it (D283): one line,
- * cut by the stylesheet, in the muted voice - the part of the answer the
- * row cannot otherwise show, since the title and the site are on it
- * already. Nothing over a row the note did not help find, and nothing at
- * all while the list stands unsearched (`noteShown`, under test). The note
- * is the reader's own text and enters as textContent.
+ * The reader's note under a row (D308): on every row whose document has
+ * one, searched or not - the reader's own description of the document, and
+ * the list is where a document is recognised. Folded to its first sentence
+ * with the rest behind a chevron (`rowNote`). Until D308 the line stood
+ * only under a row a search found by its note (D283).
  *
  * @param {import("./list-view.js").LibraryEntry} entry
  * @returns {HTMLElement[]} the line, or nothing to append
  */
 function noteLine(entry) {
-  if (!noteShown(entry, libraryQuery)) return [];
-  const note = document.createElement("p");
-  note.className = "library-doc-note";
-  note.textContent = entry.note ?? "";
-  return [note];
+  return entry.note === undefined ? [] : [rowNote(entry.note)];
 }
 
 /**

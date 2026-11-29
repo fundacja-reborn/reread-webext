@@ -120,6 +120,25 @@ export async function getDocNote(docId) {
 }
 
 /**
+ * The notes of some documents and no others (D308): the reading list's
+ * page of rows, each showing its note. One transaction, one `get` per row,
+ * so the plain list pays for the rows it shows - fifty at most - and not
+ * for every row the highlights store holds; `allDocNotes` is the search's,
+ * which has to find a document by a note it has not shown yet.
+ *
+ * @param {string[]} docIds
+ * @returns {Promise<Map<string, string>>} keyed by `docId`; a document
+ *   without a note is not in it
+ */
+export async function docNotesFor(docIds) {
+  if (docIds.length === 0) return new Map();
+  const rows = await withLibrary("readonly", (stores) =>
+    Promise.all(docIds.map((docId) => /** @type {Promise<unknown>} */ (promisify(stores.marks.get(docId))))),
+  );
+  return docNotesOf(rows);
+}
+
+/**
  * The document's marks, replaced whole - the latest word, like a position.
  * The document's note stands as it stood: a mark drawn, recoloured or taken
  * out says nothing about the words on the whole document, so the write
