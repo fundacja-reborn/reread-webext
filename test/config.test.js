@@ -18,6 +18,7 @@ import {
   effectiveLibraryCopy,
   effectiveReaderOnly,
   effectiveTouchTurn,
+  isPictures,
   isTouchTurn,
   isTurnEffect,
   osFrom,
@@ -971,6 +972,34 @@ describe("the reader's appearance", () => {
       /** @type {any} */ (store["config"]).reader,
       { ...READER_DEFAULTS, hyphens: "auto", align: "justify" },
     );
+  });
+
+  it("shows a profile from before the Pictures row its pictures as it always did (D318)", () => {
+    assert.equal(READER_DEFAULTS.pictures, "large");
+    assert.equal(withDefaults(undefined).reader.pictures, "large");
+    assert.equal(withDefaults({ reader: { theme: "dark", fontSize: 22 } }).reader.pictures, "large");
+  });
+
+  it("keeps a choice about pictures, and heals a name it does not know", () => {
+    const reader = (/** @type {object} */ value) => withDefaults({ reader: value }).reader;
+    for (const pictures of ["large", "small", "hidden"]) {
+      assert.ok(isPictures(pictures));
+      assert.equal(reader({ pictures }).pictures, pictures);
+    }
+    // A name the stylesheet has no rule under would dress nothing.
+    for (const pictures of ["whole", "none", "thumbnails", 0.25, true, null, {}]) {
+      assert.ok(!isPictures(pictures));
+      assert.equal(reader({ pictures }).pictures, "large");
+    }
+  });
+
+  it("changes how pictures stand without resetting another row", async () => {
+    const store = installFakeBrowser();
+    await writeConfig({ reader: { layout: "paged" } });
+    const written = await writeConfig({ reader: { pictures: "small" } });
+
+    assert.deepEqual(written.reader, { ...READER_DEFAULTS, layout: "paged", pictures: "small" });
+    assert.deepEqual(/** @type {any} */ (store["config"]).reader, { ...READER_DEFAULTS, layout: "paged", pictures: "small" });
   });
 
   it("keeps links plain on profiles old and new", () => {

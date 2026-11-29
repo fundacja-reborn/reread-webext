@@ -113,7 +113,10 @@ page first showed you the pictures: your IP address and your browser's user agen
 nothing more. The extension never downloads a picture on its own; a saved article
 contains only text until you press that row or that line. Once the pictures are
 downloaded, the line disappears and the menu row changes to **Remove pictures**, which
-deletes them again. The pictures of a book come from the `.epub` file you import and
+deletes them again. The **Pictures** row of the reader's Aa panel only changes how stored
+pictures are shown - large, small or hidden - and makes no request: while it is set to
+**Hidden**, the button on the line reads **Download without showing**, and after the
+download the line shows how many pictures are hidden. The pictures of a book come from the `.epub` file you import and
 are stored with the book at that moment; no request is made for them, ever. A Markdown
 text you import keeps its pictures only as the addresses written in the file; nothing is
 fetched for them either.

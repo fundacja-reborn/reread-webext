@@ -133,6 +133,21 @@ export const CONFIG_KEY = "config";
  *   in the current one. A name, never a value: the stylesheet holds a wash
  *   for each name in each theme. Marks already made keep the colour they
  *   were drawn in; this only says what the next stroke wears.
+ * @property {"large" | "small" | "hidden"} pictures How the pictures a
+ *   document keeps stand in its text (D318). `large` is the picture as it
+ *   has always been drawn - the column's width, up to a page's height - and
+ *   the default, so a profile from before the row reads unchanged. `small`
+ *   holds every picture to a quarter of the page's height and makes it a
+ *   press that shows it over the whole window; `hidden` takes the pictures
+ *   out of the text and leaves their captions. Asked for from an e-ink
+ *   reader read by pages, where a picture is never cut in two: one that does
+ *   not fit the rest of a page moves whole to the next and leaves the rest
+ *   empty, so a text with many pictures turned a page for each of them.
+ *   Presentation only - nothing stored for the document changes, the
+ *   pictures stay with it in the list, in an export and in a backup - and a
+ *   name with a rule in the stylesheet under it, like the rows around it.
+ *   Stored where the whole config is (`storage.local`), so a choice made on
+ *   an e-reader does not follow onto a desk's wide screen.
  */
 
 /**
@@ -325,6 +340,8 @@ const HYPHENS = ["none", "auto"];
 /** @type {readonly string[]} */
 const PARAGRAPHS = ["spaced", "indented", "both"];
 /** @type {readonly string[]} */
+const PICTURES = ["large", "small", "hidden"];
+/** @type {readonly string[]} */
 const LAYOUTS = ["scroll", "paged"];
 /** @type {readonly string[]} */
 const TOUCH_TURNS = ["zones", "swipe", "off"];
@@ -393,6 +410,14 @@ export function isHyphens(value) {
  */
 export function isParagraphs(value) {
   return typeof value === "string" && PARAGRAPHS.includes(value);
+}
+
+/**
+ * @param {unknown} value
+ * @returns {value is ReaderConfig["pictures"]}
+ */
+export function isPictures(value) {
+  return typeof value === "string" && PICTURES.includes(value);
 }
 
 /**
@@ -538,6 +563,7 @@ export const READER_DEFAULTS = Object.freeze({
   turnEffect: "smooth",
   links: "plain",
   markerColor: DEFAULT_MARK_COLOR,
+  pictures: "large",
 });
 
 /** @type {Readonly<Config>} */
@@ -677,6 +703,9 @@ function readerWithDefaults(stored) {
     turnEffect: isTurnEffect(raw["turnEffect"]) ? raw["turnEffect"] : READER_DEFAULTS.turnEffect,
     links: isLinks(raw["links"]) ? raw["links"] : READER_DEFAULTS.links,
     markerColor: isMarkColor(raw["markerColor"]) ? raw["markerColor"] : READER_DEFAULTS.markerColor,
+    // The default is the picture as it was drawn before the row existed
+    // (D318), so a profile without the key shows its pictures as it did.
+    pictures: isPictures(raw["pictures"]) ? raw["pictures"] : READER_DEFAULTS.pictures,
   };
 }
 

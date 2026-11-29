@@ -410,6 +410,14 @@
   },
   "reader_pictures_offer_button": { "message": "Herunterladen und im Text anzeigen" },
   "reader_pictures_offer_stop": { "message": "Abbrechen" },
+  "reader_pictures_offer_button_hidden": { "message": "Herunterladen, ohne anzuzeigen" },
+  "reader_pictures_hidden_count": {
+    "message": "Ausgeblendete Bilder: $COUNT$",
+    "placeholders": { "count": { "content": "$1", "example": "9" } }
+  },
+  "reader_pictures_hint_hidden": { "message": "Werden einmal von den Servern des Artikels geladen, ohne Cookies, und zusammen mit dem Artikel auf diesem Gerät gespeichert. Sie werden im Artikel nicht angezeigt, solange im Aa-Fenster in der Zeile „Bilder“ der Eintrag „Ausgeblendet“ gewählt ist." },
+  "reader_picture_open": { "message": "Dieses Bild größer anzeigen" },
+  "reader_picture_view": { "message": "Bild" },
   "reader_fullscreen": { "message": "Vollbild" },
   "reader_fullscreen_exit": { "message": "Vollbild beenden" },
   "library_pictures_one": {
@@ -460,6 +468,10 @@
   "reader_paragraphs_spaced": { "message": "Mit Abstand" },
   "reader_paragraphs_indented": { "message": "Mit Einzug" },
   "reader_paragraphs_both": { "message": "Beides" },
+  "reader_pictures": { "message": "Bilder" },
+  "reader_pictures_large": { "message": "Groß" },
+  "reader_pictures_small": { "message": "Klein" },
+  "reader_pictures_hidden": { "message": "Ausgeblendet" },
   "reader_links": { "message": "Links" },
   "reader_links_plain": { "message": "Nur Text" },
   "reader_links_active": { "message": "Aktiv" },

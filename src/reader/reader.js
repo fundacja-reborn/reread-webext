@@ -63,6 +63,7 @@ import {
   isLayout,
   isLinks,
   isParagraphs,
+  isPictures,
   isTheme,
   readConfig,
   writeConfig,
@@ -75,7 +76,14 @@ import { NO_BASE, buildArticle } from "../lib/reader/article.js";
 import { bookFrame } from "../lib/reader/book-frame.js";
 import { dropParts, hiddenTwins, keepsAll, saidTwice } from "../lib/reader/hidden-twins.js";
 import { bringsBack, freeFigures, lostFigures, pageFigures } from "../lib/reader/lost-figures.js";
-import { MAX_DOWNLOAD_BYTES, pictureSources, picturesState, picturesSummary } from "../lib/reader/pictures.js";
+import {
+  MAX_DOWNLOAD_BYTES,
+  pictureRatio,
+  pictureSources,
+  picturesLine,
+  picturesState,
+  picturesSummary,
+} from "../lib/reader/pictures.js";
 import { shownHost, sourceOf, webAddress } from "../lib/reader/source.js";
 import { bodyBoxes, lostParts, mendBody, partsHeld } from "../lib/reader/split-body.js";
 import { freshTitle, pageHeadings, withoutSiteName } from "../lib/reader/page-title.js";
@@ -89,7 +97,17 @@ import {
   pictureEntries,
 } from "../lib/store/articles-archive.js";
 import { fileOrder } from "../lib/store/articles-file.js";
-import { asDocState, asMarksState, asRoomState, docState, marksState, roomState } from "../lib/reader/history-state.js";
+import {
+  asDocState,
+  asMarksState,
+  asPictureState,
+  asRoomState,
+  docState,
+  marksState,
+  pictureState,
+  roomState,
+  underPicture,
+} from "../lib/reader/history-state.js";
 import { asRoomRequest } from "../lib/room-frame.js";
 import { importKind } from "../lib/reader/import-kind.js";
 import { exportUnits, promisedPictures } from "../lib/reader/export-progress.js";
@@ -658,6 +676,14 @@ const tocDialog = /** @type {HTMLDialogElement | null} */ (
 );
 const tocRows = document.getElementById("toc-rows");
 const tocCloseButton = document.getElementById("toc-close");
+// One picture over the whole window (D318): the dialog a press on a small
+// picture opens.
+const pictureDialog = /** @type {HTMLDialogElement | null} */ (
+  document.getElementById("picture-dialog")
+);
+const pictureShown = /** @type {HTMLImageElement | null} */ (
+  document.getElementById("picture-shown")
+);
 const actions = document.getElementById("actions");
 const toLibraryButton = document.getElementById("to-library");
 const keepButton = document.getElementById("keep");
@@ -1615,6 +1641,9 @@ function renderArticle(piece) {
   showBookNote(null);
   closeTocDialog();
   closeDocSearch();
+  // Before the addresses below are given back: the picture shown over the
+  // window (D318) is one of them.
+  closePicture();
   // A save of pictures belongs to the article it was pressed on (D145): a
   // different document on screen is the stop. The pictures shown so far
   // were reached through addresses of this page's making, given back now
@@ -1683,6 +1712,7 @@ function renderArticle(piece) {
   }
   updateTocButtons();
   applyLinkStops(settings.reader.links);
+  applyPictureStops(settings.reader.pictures);
   // The footnote marks of the text that just stood up - and whatever note
   // was open belonged to the text that just left.
   hideNotePopover();
@@ -3672,6 +3702,7 @@ function refreshCurtain() {
 function onBareTap(x, y, target) {
   if (!paged() || markerOn || pressHadWork || roomShown !== null) return;
   if (target instanceof Element && target.closest(TURN_STOPS) !== null) return;
+  if (target instanceof Element && target.closest(PICTURE_PRESS) !== null) return;
   if (touchTurnNow() !== "zones") return;
   const tap = lastTap();
   if (tap === null) return;
@@ -3687,6 +3718,16 @@ function onBareTap(x, y, target) {
  */
 const TURN_STOPS =
   "button, a[href], input, select, textarea, summary, dialog, .reader-chrome, .panel-scrim, .speech-bar, .mark-bar, .pager, .article-actions, .note-popover, #mark-note-badges";
+
+/**
+ * A picture that answers a press (D318): one that is shown, while pictures
+ * are small. A tap on it opens it over the window and must not also turn
+ * the page it stands on. Asked by the tap alone and kept off the list above:
+ * a swipe that began over a picture is still a swipe - a finger that
+ * travels opens nothing, and a small picture is too much of the page to be
+ * a place where turning it stops working.
+ */
+const PICTURE_PRESS = ':root[data-reader-pictures="small"] #content img[src]';
 
 /**
  * A swipe, read at the pointer's own lift (D250) - which is the only place
@@ -6225,7 +6266,9 @@ function leaveDocView() {
   flushPosition();
   shown = null;
   // A save of pictures was pressed on the article leaving the screen, and
-  // is stopped with it (D145); the pictures it showed are given back.
+  // is stopped with it (D145); the pictures it showed are given back - the
+  // one shown over the window (D318) first, being one of them.
+  closePicture();
   if (picturesTask !== null) picturesTask.controller.abort();
   for (const address of shownPictures) URL.revokeObjectURL(address);
   shownPictures = [];
@@ -9496,6 +9539,20 @@ async function onExportPress(format) {
 }
 
 /**
+ * What the pictures row and the line under the header were last drawn from
+ * (`refreshPicturesRow`): the document and its light row. Kept so that the
+ * Pictures setting changing (D318) draws them again without asking the
+ * database - what the document keeps has not moved, only how it stands.
+ *
+ * @type {{
+ *   target: { origin: "live" | "saved", url: string }
+ *     | { origin: "book", url: string, segmentIndex: number, segmentCount: number },
+ *   row: SavedMeta | BookMeta | null,
+ * } | null}
+ */
+let picturesRowOf = null;
+
+/**
  * The pictures row of the menu (D145), over the document on screen. Three
  * states, told apart by the database's light row and the save under way:
  * the offer, with how many pictures the text asks for; the save, with its
@@ -9509,6 +9566,7 @@ async function onExportPress(format) {
  * @param {SavedMeta | BookMeta | null} row
  */
 function refreshPicturesRow(target, row) {
+  picturesRowOf = { target, row };
   if (navPictures === null || navPicturesLabel === null || navPicturesHint === null) return;
   const book = target.origin === "book";
   const root = contentRoot();
@@ -9532,23 +9590,38 @@ function refreshPicturesRow(target, row) {
     navPicturesHint.textContent = note ?? (book ? t("reader_pictures_book_hint") : t("reader_pictures_hint"));
   } else if (state.kind === "offer") {
     navPicturesLabel.textContent = t("reader_pictures_save", state.count.toLocaleString());
-    navPicturesHint.textContent = note ?? t("reader_pictures_hint");
+    // The hint ends on what happens to downloaded pictures, and with the
+    // pictures set to hidden (D318) that is not "shown in the article".
+    navPicturesHint.textContent =
+      note ?? (settings.reader.pictures === "hidden" ? t("reader_pictures_hint_hidden") : t("reader_pictures_hint"));
   }
 
-  // The line under the header (D231) carries the offer and the save only:
+  // The line under the header (D231) carries the offer and the save:
   // downloaded pictures stand in the text and are their own announcement,
   // and the removal stays a menu act. What the last press came to - none
   // could be downloaded, pictures removed - takes the sentence's place,
-  // with the press beside it to try again.
+  // with the press beside it to try again. Pictures set to hidden (D318)
+  // announce nothing, so the line stays over the ones a document keeps and
+  // says how many are not shown - a sentence alone, with no press - and the
+  // offer's press stops promising to show them (`picturesLine`).
   if (picturesOffer === null || picturesOfferText === null || picturesOfferButton === null) return;
-  if (state.kind === "saving") {
+  const line = picturesLine(state, settings.reader.pictures);
+  if (line.kind === "saving") {
     picturesOfferText.textContent = task?.label ?? "";
     picturesOfferButton.textContent = t("reader_pictures_offer_stop");
-  } else if (state.kind === "offer") {
-    picturesOfferText.textContent = note ?? plural(state.count, "reader_pictures_offer");
-    picturesOfferButton.textContent = t("reader_pictures_offer_button");
+  } else if (line.kind === "offer") {
+    picturesOfferText.textContent = note ?? plural(line.count, "reader_pictures_offer");
+    picturesOfferButton.textContent = line.shows
+      ? t("reader_pictures_offer_button")
+      : t("reader_pictures_offer_button_hidden");
+  } else if (line.kind === "kept-hidden") {
+    picturesOfferText.textContent = t("reader_pictures_hidden_count", line.count.toLocaleString());
   }
-  picturesOffer.hidden = state.kind !== "saving" && state.kind !== "offer";
+  const pressed = line.kind === "saving" || line.kind === "offer";
+  picturesOfferButton.hidden = !pressed;
+  const dot = picturesOffer.querySelector(".reader-pictures-sep");
+  if (dot instanceof HTMLElement) dot.hidden = !pressed;
+  picturesOffer.hidden = line.kind === "none";
 }
 
 /**
@@ -9852,6 +9925,9 @@ function applyAppearance(reader) {
   root.dataset["readerAlign"] = reader.align;
   root.dataset["readerHyphens"] = reader.hyphens;
   root.dataset["readerParagraphs"] = reader.paragraphs;
+  // How the pictures stand in the text (D318), a name with its rule too:
+  // `large` matches none and is the picture as it has always been drawn.
+  root.dataset["readerPictures"] = reader.pictures;
   // The layout (D233), stamped the same way: the stylesheet takes the
   // finger's scroll away under it, and the page table below answers to it.
   // The layout in force, that is - pages while nobody has chosen (D279).
@@ -9891,6 +9967,14 @@ function applyAppearance(reader) {
   // full-screen tool cannot see for itself.
   refreshFullscreenTool();
   applyLinkStops(reader.links);
+  // The pictures answer a press only while they are small (D318), and the
+  // one shown over the window was opened from a small one: a setting that
+  // moved - here, or in another tab - puts it away. The line under the
+  // header and the menu's hint say how the pictures stand, so they are
+  // drawn again from what they were last drawn from.
+  applyPictureStops(reader.pictures);
+  if (reader.pictures !== "small") closePicture();
+  if (picturesRowOf !== null && picturesRowOf.target === shown) refreshPicturesRow(picturesRowOf.target, picturesRowOf.row);
 
   // The rows of named choices, each button's attribute against the name
   // in force: one list for all of them, so a row is one line here.
@@ -9902,6 +9986,7 @@ function applyAppearance(reader) {
     ["data-align", reader.align],
     ["data-hyphens", reader.hyphens],
     ["data-paragraphs", reader.paragraphs],
+    ["data-pictures", reader.pictures],
     ["data-layout", layout],
     ["data-links", reader.links],
     ["data-marker-color", reader.markerColor],
@@ -9953,6 +10038,100 @@ function applyLinkStops(links) {
       anchor.removeAttribute("draggable");
     }
   }
+}
+
+/**
+ * The pictures of the text on screen, dressed for how they stand (D318) -
+ * the links' walk above, for pictures, and run at the same two moments: a
+ * text standing up, and the setting moving under it.
+ *
+ * Each shown picture is told its own proportions (`--picture-ratio`, from
+ * the size the database gave it), which is what lets the stylesheet end a
+ * small picture's box where the picture ends. And while pictures are small
+ * each is a press: a stop in the tab order, a button to whoever hears the
+ * page rather than sees it, with a title that says what the press does. All
+ * of it taken back in the other two modes, where a picture is a picture.
+ *
+ * Only pictures with an address of this page's making: a picture nobody
+ * downloaded takes no room and answers nothing - and a live page, the one
+ * text whose markup is ever read back to be stored, has no other kind.
+ *
+ * @param {import("../lib/config.js").ReaderConfig["pictures"]} pictures
+ */
+function applyPictureStops(pictures) {
+  if (contentElement === null) return;
+  for (const picture of contentElement.querySelectorAll("img[src]")) {
+    if (!(picture instanceof HTMLImageElement)) continue;
+    const ratio = pictureRatio(picture.getAttribute("width"), picture.getAttribute("height"));
+    if (ratio !== null) picture.style.setProperty("--picture-ratio", ratio);
+    if (pictures === "small") {
+      picture.setAttribute("tabindex", "0");
+      picture.setAttribute("role", "button");
+      picture.title = t("reader_picture_open");
+    } else {
+      picture.removeAttribute("tabindex");
+      picture.removeAttribute("role");
+      picture.removeAttribute("title");
+    }
+  }
+}
+
+/**
+ * Whether the next step back through the history is the shown picture's own
+ * (D318) - the entry its opening wrote, stepped off after a close by hand -
+ * and so shows nothing: the view under the picture never left.
+ */
+let pictureStep = false;
+
+/**
+ * A small picture, shown over the whole window (D318): the same picture
+ * behind the same address, in a dialog of the page's own paper, with an
+ * entry in the history so that the step back every platform offers closes
+ * the picture instead of leaving the document under it.
+ *
+ * Whatever else stood open is put away first - a panel, the pen, a bubble:
+ * the dialog covers them, and a bubble left under it would wait for a
+ * press that cannot reach it.
+ *
+ * @param {HTMLImageElement} picture
+ */
+function openPicture(picture) {
+  if (pictureDialog === null || pictureShown === null || pictureDialog.open) return;
+  const address = picture.getAttribute("src");
+  if (address === null) return;
+  closePanels();
+  dismiss();
+  pictureShown.src = address;
+  pictureShown.alt = picture.alt;
+  history.pushState(pictureState(history.state), "");
+  pictureDialog.showModal();
+}
+
+/** Puts the shown picture away, wherever the closing came from - a press,
+ *  the cross, Esc, a step back, or the text changing under it. */
+function closePicture() {
+  if (pictureDialog !== null && pictureDialog.open) pictureDialog.close();
+}
+
+/**
+ * A press on the text that may be a press on a small picture (D318): a
+ * click, or Enter or Space with the focus on one. Nothing with the pen in
+ * the hand - every press on the text is the marker's then - and nothing in
+ * the other two modes, where a picture answers no press.
+ *
+ * @param {Event} event
+ */
+function onPicturePress(event) {
+  if (settings.reader.pictures !== "small" || markerOn) return;
+  const picture = event.target;
+  if (!(picture instanceof HTMLImageElement) || !picture.hasAttribute("src")) return;
+  if (event instanceof KeyboardEvent) {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    // Space would scroll the page, or turn it, under the picture just opened.
+    event.preventDefault();
+    event.stopPropagation();
+  } else if (event instanceof MouseEvent && event.button !== 0) return;
+  openPicture(picture);
 }
 
 /**
@@ -10224,6 +10403,7 @@ async function onDisplayPress(event) {
   const align = button.getAttribute("data-align");
   const hyphens = button.getAttribute("data-hyphens");
   const paragraphs = button.getAttribute("data-paragraphs");
+  const pictures = button.getAttribute("data-pictures");
   const layout = button.getAttribute("data-layout");
   const links = button.getAttribute("data-links");
   const markerColor = button.getAttribute("data-marker-color");
@@ -10238,6 +10418,7 @@ async function onDisplayPress(event) {
   else if (isAlign(align)) patch = { align };
   else if (isHyphens(hyphens)) patch = { hyphens };
   else if (isParagraphs(paragraphs)) patch = { paragraphs };
+  else if (isPictures(pictures)) patch = { pictures };
   else if (isLayout(layout)) patch = { layout };
   else if (isLinks(links)) patch = { links };
   else if (isMarkColor(markerColor)) patch = { markerColor };
@@ -10891,6 +11072,21 @@ tocRows?.addEventListener("click", (event) => {
   jumpToTocEntry(entry);
 });
 
+// A press anywhere in the shown picture's dialog closes it (D318) - the
+// picture, the paper around it, the cross - and so does Esc, which the
+// engine answers by closing. Whichever it was, the entry the opening wrote
+// is stepped off here, where every close arrives: a close that came from a
+// step back finds the entry already left, and steps nowhere.
+pictureDialog?.addEventListener("click", () => closePicture());
+pictureDialog?.addEventListener("close", () => {
+  // The address is given back with the document's others, not here: the
+  // picture in the text still stands behind it.
+  pictureShown?.removeAttribute("src");
+  if (asPictureState(history.state) === null) return;
+  pictureStep = true;
+  history.back();
+});
+
 bookNoteSettings?.addEventListener("click", () => goToSettings());
 
 // The leavings of an import a closed tab cut short, taken out at the door:
@@ -10982,6 +11178,25 @@ for (const button of [toLibraryButton, toLibraryEndButton]) {
  * belong to the system.
  */
 window.addEventListener("popstate", (event) => {
+  // A picture over the window (D318) is read before anything else. The step
+  // its own closing took shows nothing; a step taken while it stands - the
+  // browser's Back, the system's gesture - closes it and stops there,
+  // because the document under it never left; and a step onto an entry a
+  // picture once wrote, with no picture to show for it, turns that entry
+  // back into the document's and asks for nothing more.
+  if (pictureStep) {
+    pictureStep = false;
+    return;
+  }
+  if (pictureDialog !== null && pictureDialog.open) {
+    closePicture();
+    return;
+  }
+  const picture = asPictureState(event.state);
+  if (picture !== null) {
+    history.replaceState(underPicture(picture), "");
+    return;
+  }
   // A room over the reading (D243) is the first thing a step reads. Forward
   // into one opens it again; a step out of one takes it away and stops
   // there, because the view underneath never left - unless the room was
@@ -11921,6 +12136,8 @@ function onArticleLink(event) {
 
 contentElement?.addEventListener("click", onArticleLink);
 contentElement?.addEventListener("auxclick", onArticleLink);
+contentElement?.addEventListener("click", onPicturePress);
+contentElement?.addEventListener("keydown", onPicturePress);
 
 // The same reading side as on any other page, on whichever ground the view
 // stands: the article in the document views, the quote rows on the
@@ -12053,6 +12270,13 @@ function rootReadingSide(ground) {
         : { lang: speechLang(), voiceURI: settings.ttsVoices[primaryLanguage(speechLang())] },
   });
 }
+
+// A reload standing on a shown picture's entry (D318) has no picture to show
+// for it: the entry is turned back into the document's it was written over,
+// before the line below reads it - so the reload opens that document, and the
+// step back from it is the document's own.
+const pictureStanding = asPictureState(history.state);
+if (pictureStanding !== null) history.replaceState(underPicture(pictureStanding), "");
 
 // The load-time ask is the one that may be a reload standing on a document's
 // history entry - the only caller allowed to reopen from it (D102).

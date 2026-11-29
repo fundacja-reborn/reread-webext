@@ -441,6 +441,14 @@
   },
   "reader_pictures_offer_button": { "message": "Télécharger et afficher dans le texte" },
   "reader_pictures_offer_stop": { "message": "Interrompre" },
+  "reader_pictures_offer_button_hidden": { "message": "Télécharger sans afficher" },
+  "reader_pictures_hidden_count": {
+    "message": "Images masquées : $COUNT$",
+    "placeholders": { "count": { "content": "$1", "example": "9" } }
+  },
+  "reader_pictures_hint_hidden": { "message": "Téléchargées une fois depuis les serveurs de l'article, sans cookies, et conservées avec l'article sur cet appareil. Elles ne sont pas affichées dans l'article tant que « Masquées » est choisi dans le panneau Aa, à la ligne « Images »." },
+  "reader_picture_open": { "message": "Afficher cette image en plus grand" },
+  "reader_picture_view": { "message": "Image" },
   "reader_fullscreen": { "message": "Plein écran" },
   "reader_fullscreen_exit": { "message": "Quitter le plein écran" },
   "library_pictures_one": {
@@ -491,6 +499,10 @@
   "reader_paragraphs_spaced": { "message": "Espacés" },
   "reader_paragraphs_indented": { "message": "Avec retrait" },
   "reader_paragraphs_both": { "message": "Les deux" },
+  "reader_pictures": { "message": "Images" },
+  "reader_pictures_large": { "message": "Grandes" },
+  "reader_pictures_small": { "message": "Petites" },
+  "reader_pictures_hidden": { "message": "Masquées" },
   "reader_links": { "message": "Liens" },
   "reader_links_plain": { "message": "Texte simple" },
   "reader_links_active": { "message": "Actifs" },

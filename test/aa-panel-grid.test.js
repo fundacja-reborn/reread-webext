@@ -122,7 +122,9 @@ describe("the rows each room of the reader page shows", () => {
     for (const match of page.matchAll(/<div class="reader-setting"([^>]*)>\s*<(?:span|label) class="reader-setting-name"[^>]*data-i18n="([a-z_]+)"/g)) {
       scopes[String(match[2])] = /data-scope="([a-z]+)"/.exec(String(match[1]))?.[1] ?? null;
     }
-    assert.equal(Object.keys(scopes).length, 14, "a row of the panel was not read");
+    assert.equal(Object.keys(scopes).length, 15, "a row of the panel was not read");
+    // The Pictures row (D318) changes a document's text and nothing else.
+    assert.equal(scopes["reader_pictures"], null, "the Pictures row is shown where no picture stands");
     assert.deepEqual(
       Object.entries(scopes)
         .filter(([, scope]) => scope === "page")

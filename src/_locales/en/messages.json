@@ -580,6 +580,27 @@
     "message": "Stop",
     "description": "The press of the line under the header while the pictures are being downloaded: stops the download, after which the article has no pictures (a stopped download keeps nothing)."
   },
+  "reader_pictures_offer_button_hidden": {
+    "message": "Download without showing",
+    "description": "The press of the line under the header (see reader_pictures_offer_button) while the Pictures row of the Aa panel is set to Hidden: the pictures are downloaded and kept with the article, and are not shown in the text."
+  },
+  "reader_pictures_hidden_count": {
+    "message": "Hidden pictures: $COUNT$",
+    "description": "The line under a document's header while the Pictures row of the Aa panel is set to Hidden and the document keeps pictures: how many are stored and not shown. A sentence alone, with no button after it.",
+    "placeholders": { "count": { "content": "$1", "example": "9" } }
+  },
+  "reader_pictures_hint_hidden": {
+    "message": "Downloaded once from the article's own servers, without cookies, and kept with the article on this device. They are not shown in the article while \"Hidden\" is chosen in the Aa panel, in the \"Pictures\" row.",
+    "description": "The hint under the menu's 'Download pictures' row (see reader_pictures_hint) while the Pictures row of the Aa panel is set to Hidden. The names in quotation marks are reader_pictures_hidden and reader_pictures."
+  },
+  "reader_picture_open": {
+    "message": "Show this picture larger",
+    "description": "Hover title of a picture in the text while the Pictures row of the Aa panel is set to Small: a press on the picture shows it over the whole window. Also what a screen reader says the press does."
+  },
+  "reader_picture_view": {
+    "message": "Picture",
+    "description": "Name of the dialog that shows one picture over the whole window, for a screen reader."
+  },
   "reader_fullscreen": {
     "message": "Full screen",
     "description": "The reader menu's row that asks the browser for the whole screen: Firefox for Android hides its address bar and Android its status bar. Also the name and hover title of the drawn full-screen tool in the bar of every page (D195; D220: the reader in every view, the saved phrases and the settings, on every platform where the row has room). While the page has the whole screen the tool's name is reader_fullscreen_exit."
@@ -640,6 +661,22 @@
   "reader_paragraphs_spaced": { "message": "Spaced" },
   "reader_paragraphs_indented": { "message": "Indented" },
   "reader_paragraphs_both": { "message": "Both" },
+  "reader_pictures": {
+    "message": "Pictures",
+    "description": "Name of a row in the reader's Aa panel (D318): how the pictures a document keeps stand in its text. Its three choices are reader_pictures_large, reader_pictures_small and reader_pictures_hidden. The setting changes nothing that is stored."
+  },
+  "reader_pictures_large": {
+    "message": "Large",
+    "description": "Choice in the Pictures row of the Aa panel: pictures as wide as the text column, the default."
+  },
+  "reader_pictures_small": {
+    "message": "Small",
+    "description": "Choice in the Pictures row of the Aa panel: every picture is held to a quarter of the page's height, and a press on one shows it over the whole window."
+  },
+  "reader_pictures_hidden": {
+    "message": "Hidden",
+    "description": "Choice in the Pictures row of the Aa panel: pictures are not shown in the text; their captions stay, and the pictures stay stored with the document."
+  },
   "reader_links": { "message": "Links" },
   "reader_links_plain": { "message": "Plain text" },
   "reader_links_active": { "message": "Active" },

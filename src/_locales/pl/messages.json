@@ -586,6 +586,14 @@
   },
   "reader_pictures_offer_button": { "message": "Pobierz i wyświetl w tekście" },
   "reader_pictures_offer_stop": { "message": "Przerwij" },
+  "reader_pictures_offer_button_hidden": { "message": "Pobierz bez wyświetlania" },
+  "reader_pictures_hidden_count": {
+    "message": "Ukryte obrazki: $COUNT$",
+    "placeholders": { "count": { "content": "$1", "example": "9" } }
+  },
+  "reader_pictures_hint_hidden": { "message": "Pobierane raz z serwerów artykułu, bez ciasteczek, i zapisywane razem z artykułem na tym urządzeniu. Nie są wyświetlane w artykule, dopóki w panelu Aa, w wierszu „Obrazki”, wybrane jest „Ukryte”." },
+  "reader_picture_open": { "message": "Pokaż ten obrazek w większym rozmiarze" },
+  "reader_picture_view": { "message": "Obrazek" },
   "reader_fullscreen": { "message": "Pełny ekran" },
   "reader_fullscreen_exit": { "message": "Wyjdź z pełnego ekranu" },
   "library_pictures_one": {
@@ -650,6 +658,10 @@
   "reader_paragraphs_spaced": { "message": "Z odstępem" },
   "reader_paragraphs_indented": { "message": "Z wcięciem" },
   "reader_paragraphs_both": { "message": "Z oboma" },
+  "reader_pictures": { "message": "Obrazki" },
+  "reader_pictures_large": { "message": "Duże" },
+  "reader_pictures_small": { "message": "Małe" },
+  "reader_pictures_hidden": { "message": "Ukryte" },
   "reader_links": { "message": "Linki" },
   "reader_links_plain": { "message": "Zwykły tekst" },
   "reader_links_active": { "message": "Aktywne" },

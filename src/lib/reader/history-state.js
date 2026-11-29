@@ -137,3 +137,59 @@ export function asRoomState(state) {
   if (section === undefined) return { kind };
   return typeof section === "string" && section.length > 0 ? { kind, section } : { kind };
 }
+
+/**
+ * A history entry standing for a picture shown over the whole window
+ * (D318). An entry per opening for the reason a room gets one: a picture
+ * that fills the window is left by the step back every platform already
+ * offers, and without an entry of its own that step would leave the
+ * document instead. It carries the document's entry it was written over,
+ * so the entry can be turned back into that one wherever it is found with
+ * no picture to show - after a reload, or a step forward onto it.
+ *
+ * @typedef {object} PictureState
+ * @property {DocState | null} doc the document's own entry beneath, or null
+ *   when the document stood on an entry that was not one of ours
+ */
+
+/**
+ * The state a shown picture's history entry carries.
+ *
+ * The document's entry rides inside as that entry's own state, mark and
+ * all, so the way back in reads it by the one rule a document's entry is
+ * read by (`asDocState`) - a second shape for the same thing would be a
+ * second rule to keep true.
+ *
+ * @param {unknown} under the state of the entry the picture is opened over
+ * @returns {{ [MARK]: "picture", doc: (DocState & { [MARK]: "doc" }) | null }}
+ */
+export function pictureState(under) {
+  const doc = asDocState(under);
+  return { [MARK]: "picture", doc: doc === null ? null : docState(doc.kind, doc.url) };
+}
+
+/**
+ * The shown picture an entry stands for, or null for every other entry.
+ * A document beneath that does not read as one is no document: the entry
+ * is still a picture's, over nothing of ours.
+ *
+ * @param {unknown} state
+ * @returns {PictureState | null}
+ */
+export function asPictureState(state) {
+  if (typeof state !== "object" || state === null) return null;
+  const { [MARK]: mark, doc } = /** @type {Record<string, unknown>} */ (state);
+  if (mark !== "picture") return null;
+  return { doc: asDocState(doc) };
+}
+
+/**
+ * What a picture's entry is turned back into: the document's entry it was
+ * written over, as that entry's own state, or null where there was none.
+ *
+ * @param {PictureState} picture
+ * @returns {(DocState & { [MARK]: "doc" }) | null}
+ */
+export function underPicture(picture) {
+  return picture.doc === null ? null : docState(picture.doc.kind, picture.doc.url);
+}

@@ -1,7 +1,17 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { asDocState, asMarksState, asRoomState, docState, marksState, roomState } from "../src/lib/reader/history-state.js";
+import {
+  asDocState,
+  asMarksState,
+  asPictureState,
+  asRoomState,
+  docState,
+  marksState,
+  pictureState,
+  roomState,
+  underPicture,
+} from "../src/lib/reader/history-state.js";
 
 describe("history state", () => {
   it("reads back exactly what it wrote", () => {
@@ -108,5 +118,45 @@ describe("a room's history state (D243)", () => {
     // The section becomes a fragment in the frame's address.
     assert.deepEqual(asRoomState({ reread: "room", kind: "settings", section: "" }), { kind: "settings" });
     assert.deepEqual(asRoomState({ reread: "room", kind: "settings", section: 7 }), { kind: "settings" });
+  });
+});
+
+describe("a shown picture's history state (D318)", () => {
+  it("carries the document's entry it was written over, and gives it back as that entry's own state", () => {
+    const under = docState("book", "book-7");
+    const picture = asPictureState(pictureState(under));
+    assert.deepEqual(picture, { doc: { kind: "book", url: "book-7" } });
+    assert.ok(picture !== null);
+    assert.deepEqual(underPicture(picture), under);
+  });
+
+  it("stands over nothing of ours where the document had no entry", () => {
+    // A document the reader was pointed straight at stands on the base
+    // entry, whose state is null - or anything some other code wrote.
+    for (const under of [null, undefined, { some: "other" }, marksState(null), roomState("settings")]) {
+      const picture = asPictureState(pictureState(under));
+      assert.deepEqual(picture, { doc: null });
+      assert.ok(picture !== null);
+      assert.equal(underPicture(picture), null);
+    }
+  });
+
+  it("answers null for every entry that is not a picture's, and reads a torn one as over nothing", () => {
+    assert.equal(asPictureState(null), null);
+    assert.equal(asPictureState("picture"), null);
+    assert.equal(asPictureState({ doc: null }), null);
+    assert.equal(asPictureState(docState("article", "https://example.com/a")), null);
+    assert.deepEqual(asPictureState({ reread: "picture" }), { doc: null });
+    assert.deepEqual(asPictureState({ reread: "picture", doc: { reread: "doc", kind: "shelf", url: "x" } }), { doc: null });
+  });
+
+  it("keeps a picture's entry from answering for a document's, the highlights' or a room's", () => {
+    // Four kinds of entry on one stack: a step lands on exactly one. A
+    // picture's entry read as its document's would reopen the document
+    // under a picture that is still standing.
+    const state = pictureState(docState("article", "https://example.com/a"));
+    assert.equal(asDocState(state), null);
+    assert.equal(asMarksState(state), null);
+    assert.equal(asRoomState(state), null);
   });
 });
