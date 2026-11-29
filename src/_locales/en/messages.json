@@ -1450,17 +1450,17 @@
     "placeholders": { "count": { "content": "$1", "example": "1,234" } }
   },
   "reader_time_minutes": {
-    "message": "about $MINUTES$ min",
+    "message": "about\u00a0$MINUTES$\u00a0min",
     "description": "About how long a text takes to read, under an hour, at a steady 200 words a minute; abbreviated unit, next to the word count.",
     "placeholders": { "minutes": { "content": "$1", "example": "12" } }
   },
   "reader_time_hours": {
-    "message": "about $HOURS$ h",
+    "message": "about\u00a0$HOURS$\u00a0h",
     "description": "About how long a text takes to read, in whole hours (a book); abbreviated unit.",
     "placeholders": { "hours": { "content": "$1", "example": "8" } }
   },
   "reader_time_hours_minutes": {
-    "message": "about $HOURS$ h $MINUTES$ min",
+    "message": "about\u00a0$HOURS$\u00a0h\u00a0$MINUTES$\u00a0min",
     "description": "About how long a text takes to read, above an hour and not on the hour (the minutes are rounded to the nearest five); abbreviated units.",
     "placeholders": {
       "hours": { "content": "$1", "example": "1" },
@@ -1481,7 +1481,7 @@
     "description": "The same line when the underlines found none of the reader's saved phrases in the text; not shown at all when nothing is saved yet."
   },
   "reader_percent_read": {
-    "message": "$PERCENT$% read",
+    "message": "$PERCENT$%\u00a0read",
     "description": "The tail of an unread row's detail line, shown once some of the document has been read: how much of the whole has passed before the eyes, in percent.",
     "placeholders": {
       "percent": { "content": "$1", "example": "34" }

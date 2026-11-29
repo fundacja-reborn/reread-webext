@@ -2586,6 +2586,41 @@ a.marks-act {
   min-height: 44px;
 }
 
+/* One size of box on this page: the rows of the selection wear 1.15rem
+   (below), and every other box stood at the browser's own 13px - the
+   Select all box smaller than the rows it ticks, two sizes in one glance.
+   The element and its type, not a class alone: the page's own
+   `input[type="checkbox"]` rule outweighs a single class. */
+.search-toggle > input[type="checkbox"],
+.transfer-option input[type="checkbox"] {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+/* The boxes under the list - what the export takes along, what the import
+   may change - each a box and its words as one target a finger of height,
+   like the line above the list. The words may run to a second line on a
+   phone, so the box keeps to the first one: stepped down by half of what
+   the line stands taller than the box. */
+.transfer-option {
+  margin: 0.25rem 0 0;
+}
+
+.transfer-option > label {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding-block: max(0px, calc((44px - 1.6em) / 2));
+}
+
+/* In rem, not em: a box has a font size of its own, and the line it stands
+   on is the hint's - 0.9rem at the page's 1.6. */
+.transfer-option input[type="checkbox"] {
+  margin-top: calc((0.9rem * 1.6 - 1.15rem) / 2);
+}
+
 /* --- the selection (D152): the list's line over the rows, the bar that
    stands in its place inside the mode, and the rows wearing boxes --- */
 

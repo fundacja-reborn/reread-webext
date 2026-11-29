@@ -164,6 +164,23 @@
   --page-pressed-frame: var(--page-border);
 }
 
+/* The window's own high-contrast mode replaces every colour the pages
+   choose, and a control that is on says so with a wash and a frame colour -
+   both gone there, so the chosen theme, the tab in view and the tool in
+   hand looked like their neighbours. Said in the system's own keywords,
+   the one thing a forced palette honours (the settings page's cards say
+   their frames the same way). `!important`, because each page lights its
+   own controls with rules more specific than this one, and under a forced
+   palette this is the only answer that shows. */
+@media (forced-colors: active) {
+  button[aria-pressed="true"],
+  .page-tools > button[aria-expanded="true"] {
+    border-color: Highlight !important;
+    background: Highlight !important;
+    color: HighlightText !important;
+  }
+}
+
 /* The press itself, one grey under a control that is on (D237): a finger
    on a button gets an answer while it is down, and a panel that catches
    the state mid-press shows a fill it can render. Nothing on the other
@@ -320,8 +337,12 @@ h3 {
   margin: 2rem 0 0.5rem;
 }
 
+/* A button that cannot be pressed wears the theme's disabled grey (D201) on
+   every page. It wore the notes' muted ink, and a greyed "Previous" on a
+   list's first page stood one shade from the live "Next" beside it - on an
+   e-ink panel, no shade at all. */
 button:disabled {
-  color: var(--page-muted);
+  color: var(--page-disabled);
   cursor: default;
 }
 
@@ -490,6 +511,16 @@ input[type="radio"] {
   min-width: 44px;
   padding: 0.35rem 0.9rem;
   white-space: nowrap;
+}
+
+/* The end that leads nowhere steps back whole: its frame in the separators'
+   line, under the disabled grey of its word and chevron. Under a phone's
+   width the chevron is all the button shows, and a grey chevron in a live
+   frame still read as a button. Still there, so the count between the two
+   ends keeps its place from the first page to the last. */
+.pager button:disabled,
+.pager button:disabled:hover {
+  border-color: var(--page-line);
 }
 
 /* The chevron follows the text around it (`em`), the drawn buttons' rule

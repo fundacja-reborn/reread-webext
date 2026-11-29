@@ -76,7 +76,7 @@ import { bookFrame } from "../lib/reader/book-frame.js";
 import { MAX_DOWNLOAD_BYTES, pictureSources, picturesState, picturesSummary } from "../lib/reader/pictures.js";
 import { sourceOf, webAddress } from "../lib/reader/source.js";
 import { bodyBoxes, lostParts, mendBody, partsHeld } from "../lib/reader/split-body.js";
-import { freshTitle, pageHeadings } from "../lib/reader/page-title.js";
+import { freshTitle, pageHeadings, withoutSiteName } from "../lib/reader/page-title.js";
 import {
   ARTICLES_ENTRY,
   archiveAccount,
@@ -1839,6 +1839,13 @@ function extractArticle(page) {
   const found = wholeArticle(page, parsed);
   if (found !== null && typeof found.title === "string" && found.title !== "") {
     found.title = freshTitle({ found: found.title, tabTitle: page.title, headings });
+    // The site's own name at the title's end goes where the title is first
+    // read (`withoutSiteName`): the row under it names the site already.
+    found.title = withoutSiteName({
+      title: found.title,
+      siteName: typeof found.siteName === "string" ? found.siteName : null,
+      hostname: sourceOf(page.url)?.host ?? null,
+    });
   }
   return found;
 }
