@@ -17,7 +17,7 @@
 import { overallPercent } from "../lib/reader/position.js";
 import { isSearchableQuery } from "../lib/reader/search.js";
 import { Segment, listedRows } from "../lib/store/saved-article.js";
-import { matchesFilter, queryWords } from "../options/models-view.js";
+import { matchesFilter } from "../options/models-view.js";
 
 /** @typedef {import("../lib/store/saved-article.js").SavedMeta} SavedMeta */
 /** @typedef {import("../lib/store/saved-article.js").SegmentValue} SegmentValue */
@@ -157,22 +157,48 @@ export function searchableArticle(meta) {
 }
 
 /**
- * Whether a row's note is part of the answer to the search on screen
- * (D283), and so is shown under the row: the row matched because every
- * word of the query stands somewhere in its title, site or note - the
- * title and the site are already on the row, the note is the one part of
- * the answer the row cannot otherwise show. Shown when any word of the
- * query stands in it, the tokens `matchesFilter` matched by; never over an
- * empty box, where nothing was asked, and never for a row without a note.
- *
- * @param {{ note?: string }} entry
- * @param {string} query as typed
- * @returns {boolean}
+ * The most of a note's opening a folded row shows (D308): a sentence that
+ * runs on with no end is cut here, at a space - a row is one of fifty, and
+ * the whole note is one press away.
  */
-export function noteShown(entry, query) {
-  if (entry.note === undefined) return false;
-  const note = entry.note.toLowerCase();
-  return queryWords(query).some((word) => note.includes(word));
+export const NOTE_LEAD_LIMIT = 160;
+
+/**
+ * The sentence boundaries, made once: a list draws fifty rows at a time.
+ * The runtime's own locale - the boundary rules hardly differ by language,
+ * and they already know that "e.g. something" or "2024 r. o" does not end
+ * a sentence (Unicode's rule: no break before a lowercase word).
+ *
+ * @type {Intl.Segmenter | null}
+ */
+let sentences = null;
+
+/**
+ * What a row shows of the reader's note on the document while it stands
+ * folded (D308): the first sentence, whole. The settings page learned it
+ * first (D254): a line cut at the screen's edge ends in the middle of a
+ * word, and a chevron set by measuring promised more where there was none.
+ * A line break ends the opening too, where the reader broke the line
+ * before a sentence ended; only an opening longer than `NOTE_LEAD_LIMIT`
+ * is cut, at a space, with an ellipsis. `more` says the note holds
+ * anything past the opening - the one case with a chevron.
+ *
+ * @param {string} note
+ * @returns {{ lead: string, more: boolean }}
+ */
+export function noteLead(note) {
+  const whole = note.trim();
+  const line = (whole.split("\n", 1)[0] ?? "").trim();
+  sentences ??= new Intl.Segmenter(undefined, { granularity: "sentence" });
+  const first = sentences.segment(line)[Symbol.iterator]().next();
+  let lead = first.done === true ? line : first.value.segment.trim();
+  const characters = Array.from(lead);
+  if (characters.length > NOTE_LEAD_LIMIT) {
+    const cut = characters.slice(0, NOTE_LEAD_LIMIT).join("");
+    const space = cut.lastIndexOf(" ");
+    lead = `${(space > 0 ? cut.slice(0, space) : cut).trimEnd()}…`;
+  }
+  return { lead, more: lead !== whole };
 }
 
 /**

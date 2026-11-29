@@ -1059,6 +1059,7 @@
   },
   "reader_marks_empty_doc": { "message": "Aún no hay nada resaltado en este documento." },
   "reader_doc_note_add": { "message": "Añadir una nota sobre este documento" },
+  "reader_doc_note_whole": { "message": "Nota completa" },
   "reader_doc_note_edit": { "message": "Editar la nota sobre este documento" },
   "reader_doc_note_label": { "message": "Nota sobre este documento" },
   "reader_marks_no_match": {

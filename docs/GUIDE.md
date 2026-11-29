@@ -18,6 +18,8 @@ The reading list opens from the toolbar popup, from the reader's menu, and from 
 
 **Search across the list.** The search box searches titles, sites and your notes on documents, and, with **Search in the texts too** ticked, the stored texts, with snippets; clicking a snippet opens the document at that place. A row found by its note shows the note under the title. The cross at the end of the search box clears the search and shows the whole list again. Going back from a document returns to the search results it was opened from; opening the reading list from the reader's menu or with the name **re/read** in the bar shows the whole list, with the search box empty.
 
+**Notes in the list.** A row whose document has a note (see [A note on a whole document](#a-note-on-a-whole-document)) shows the note's first sentence under the title. When the note is longer, the arrow button beside it shows the whole note in the row, and a second press shows the first sentence again.
+
 **Select.** **Select** ticks articles or books, for a backup of only those (see [Backup and safety copies](#backup-and-safety-copies)) or for exporting each as a file of its own (see [Export a document](#export-a-document)).
 
 ### Pictures
@@ -141,7 +143,7 @@ Every saved document reopens where you stopped, with the same line at the top of
 
 ### A note on a whole document
 
-A note can also be written on a whole document, not only on a highlight. **Add a note to this document** in the reader's menu opens the same note window over the document's title, and the row reads **Edit this document's note** once one is written. The note is shown under the title in the reader, with a button beside it that opens it for editing, and on that document's Highlights page. It goes into the exported Markdown file under the document's title, is included in the backup with the highlights (a document that already has a note keeps it), and stays when the same page is saved again.
+A note can also be written on a whole document, not only on a highlight. **Add a note to this document** in the reader's menu opens the same note window over the document's title, and the row reads **Edit this document's note** once one is written. The note is shown under the title in the reader, with a button beside it that opens it for editing, under the document's row in the reading list (its first sentence, with the rest one press away), and on that document's Highlights page. It goes into the exported Markdown file under the document's title, is included in the backup with the highlights (a document that already has a note keeps it), and stays when the same page is saved again.
 
 ## Reading aloud
 
