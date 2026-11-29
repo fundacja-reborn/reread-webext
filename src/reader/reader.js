@@ -178,6 +178,7 @@ import {
   setReadAt,
   setWords,
 } from "../lib/store/articles.js";
+import { rowFacts } from "./row-facts.js";
 import { rowNote } from "./row-note.js";
 import { exportDocument } from "./export-doc.js";
 import { importMarkdown } from "./import-markdown.js";
@@ -294,6 +295,7 @@ import {
   libraryView,
   pickedState,
   searchButtonState,
+  searchOptionsShown,
   uncounted,
   withAllPicked,
 } from "./list-view.js";
@@ -487,6 +489,9 @@ const librarySearchToggle = /** @type {HTMLInputElement | null} */ (
 const librarySearchGo = /** @type {HTMLButtonElement | null} */ (
   document.getElementById("library-search-go")
 );
+// The line under the field with the box for the saved texts (D315): it
+// comes with the search (`showSearchOptions`).
+const librarySearchOptions = document.getElementById("library-search-options");
 const librarySearchSection = document.getElementById("library-search");
 const libraryPager = document.getElementById("library-pager");
 const libraryPageLabel = document.getElementById("library-page-label");
@@ -1025,6 +1030,15 @@ let segment = Segment.UNREAD;
  */
 let libraryQuery = "";
 let libraryPage = 1;
+
+/**
+ * Whether the search field was entered on this visit to the list (D315):
+ * from then on the line with the box for the saved texts stands under it,
+ * and it stays - a line that left again when the field lost the focus
+ * would go from under the pointer on its way to the box. A visit that
+ * opens the list from its top starts without it.
+ */
+let searchEntered = false;
 
 /**
  * The selection over the list (D152): whether the rows wear boxes, and the
@@ -6162,6 +6176,10 @@ function leaveDocView() {
 async function showLibrary(visit) {
   const place = visit?.keepPlace === true ? listPlace : 0;
   listPlace = 0;
+  // The line under the search field is this visit's (D315): a list opened
+  // from its top starts without it; a step back finds it as it was left,
+  // so the rows stand where the kept place says.
+  if (visit?.keepPlace !== true) searchEntered = false;
   leaveDocView();
   enterView("list");
   marksShown = null;
@@ -6174,6 +6192,7 @@ async function showLibrary(visit) {
   if (navSearch !== null) navSearch.hidden = true;
   if (library !== null) library.hidden = false;
   document.title = t("reader_title");
+  showSearchOptions();
   scrollTo(0, place);
   await refreshLibrary();
   void refreshBackupLine();
@@ -6662,6 +6681,23 @@ function updateSearchControls() {
   librarySearchGo.disabled = !enabled;
   if (stale) librarySearchGo.setAttribute("data-stale", "");
   else librarySearchGo.removeAttribute("data-stale");
+  showSearchOptions();
+}
+
+/**
+ * The line with the box for the saved texts, standing or not (D315; the
+ * rule is `searchOptionsShown` in list-view.js, under test). Called by
+ * everything that moves one of the rule's four hands: the field entered,
+ * its words, the box, the texts' results.
+ */
+function showSearchOptions() {
+  if (librarySearchOptions === null) return;
+  librarySearchOptions.hidden = !searchOptionsShown({
+    entered: searchEntered,
+    query: libraryFilter?.value ?? "",
+    texts: librarySearchToggle?.checked === true,
+    results: librarySearchShown(),
+  });
 }
 
 /**
@@ -6869,18 +6905,13 @@ function detailLine(entry) {
           length,
           pictures,
         ];
-  const said = facts.filter((part) => part.length > 0);
-  detail.textContent = said.join(DETAIL_JOIN);
-  // The place in the reading closes the line in the text's own ink
-  // (`.library-item-progress`): the one fact on the line that is about the
-  // reader and not about the document, and what the eye looks for when the
-  // question is where to go on.
-  if (percent.length > 0) {
-    const progress = document.createElement("span");
-    progress.className = "library-item-progress";
-    progress.textContent = percent;
-    detail.append(said.length > 0 ? DETAIL_JOIN : "", progress);
-  }
+  // Each fact a box of its own (`rowFacts`, D315), so a line too long for a
+  // narrow screen breaks between facts and never leaves the mark that
+  // parts them at a line's end. The place in the reading closes the line
+  // in the text's own ink (`.library-item-progress`): the one fact on it
+  // that is about the reader and not about the document, and what the eye
+  // looks for when the question is where to go on.
+  detail.append(rowFacts(facts, percent));
   return detail;
 }
 
@@ -10300,6 +10331,14 @@ libraryFilter?.addEventListener("input", () => {
   if (libraryFilter === null) return;
   if (libraryFilter.value.trim().length === 0 && forgetLibrarySearch()) void refreshLibrary();
   updateSearchControls();
+});
+
+// Entering the field brings the line with the box for the saved texts
+// (D315): the one moment it arrives - a deliberate press, with a phone's
+// keyboard already on its way up - so nothing moves once words are typed.
+libraryFilter?.addEventListener("focus", () => {
+  searchEntered = true;
+  showSearchOptions();
 });
 
 // Enter in the box is the button's press, whichever the scope - for hands

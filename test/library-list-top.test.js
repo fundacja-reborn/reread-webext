@@ -141,11 +141,10 @@ describe("a row of the reading list", () => {
   it("closes its line with the place in the reading, in the text's ink", () => {
     const from = script.indexOf("function detailLine(entry) {");
     const line = script.slice(from, script.indexOf("\n}\n", from));
-    assert.match(line, /detail\.textContent = said\.join\(DETAIL_JOIN\);/);
-    assert.match(
-      line,
-      /progress\.className = "library-item-progress";\s*progress\.textContent = percent;\s*detail\.append\(said\.length > 0 \? DETAIL_JOIN : "", progress\);/,
-    );
+    // The line is the facts and, last, the place in the reading (D315:
+    // each a box of its own, `row-facts.js`).
+    assert.match(line, /detail\.append\(rowFacts\(facts, percent\)\);/);
+    assert.match(file("src/reader/row-facts.js"), /fact\.className = "library-item-fact library-item-progress";\s*fact\.textContent = progress;/);
     assert.match(ruleOf(".library-item-progress"), /color: var\(--page-fg\)/);
   });
 

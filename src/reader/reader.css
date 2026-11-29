@@ -1895,6 +1895,11 @@ body.reader:has(#library:not([hidden])) {
   font-size: var(--reader-size, 18px);
   line-height: 1.45;
   overflow-wrap: anywhere;
+  /* A title of two lines is broken into two of a like length (D315), not
+     a full line with one word left under it - "... of Muscle in Our" over
+     "Lives" on an e-ink reader. Never a line more than before; a browser
+     that does not know the word breaks titles as it did. */
+  text-wrap: balance;
 }
 
 /* The whole text cell opens the article, not just the words of the title. */
@@ -1918,6 +1923,42 @@ body.reader:has(#library:not([hidden])) {
    line without becoming a second title. */
 .library-item-progress {
   color: var(--page-fg);
+}
+
+/* The facts of a row's line, each a box of its own (D315, `row-facts.js`):
+   a line too long for its row breaks between facts, and no line begins or
+   ends with the mark that parts them. As one run of text the line broke
+   after a mark - on an e-ink reader's width a row with pictures ended its
+   first line in a dot with nothing after it.
+
+   Every fact draws the mark in front of itself, in a box of a set width;
+   the facts are moved toward the line's start by that width, and the line
+   clips what stands before its edge - so the mark of whichever fact a line
+   begins with is the one mark not seen. A fact longer than the whole line -
+   a book with four authors - breaks inside itself like any text. `:has`,
+   because the search's results and the quotes' rows wear the same line as
+   plain text and are not clipped. */
+.library-item-detail:has(> .library-item-facts) {
+  overflow: hidden;
+}
+
+.library-item-facts {
+  --fact-mark: 0.9em;
+  display: block;
+  margin-inline-start: calc(-1 * var(--fact-mark));
+}
+
+.library-item-fact {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+}
+
+.library-item-fact::before {
+  content: "\00b7";
+  display: inline-block;
+  width: var(--fact-mark);
+  text-align: center;
 }
 
 /* The reader's note on the document under its row (D283, D308): its first
