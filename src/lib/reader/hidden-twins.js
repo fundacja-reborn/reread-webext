@@ -61,16 +61,17 @@ const TEXT_NODE = 3;
 /**
  * Elements that stand inside a line of text and never make a block of their
  * own. What is not listed is a block, which is the safe way to be wrong: an
- * unknown element then keeps its text to itself in both copies alike.
+ * unknown element then keeps its text to itself in both copies alike. Shared
+ * with `lost-figures.js`, which reads a page into the same blocks.
  */
-const INLINE = new Set([
+export const INLINE = new Set([
   "A", "ABBR", "B", "BDI", "BDO", "CITE", "CODE", "DATA", "DEL", "DFN", "EM", "FONT", "I", "INS",
   "KBD", "LABEL", "MARK", "Q", "RP", "RT", "RUBY", "S", "SAMP", "SMALL", "SPAN", "STRIKE",
   "STRONG", "SUB", "SUP", "TIME", "TT", "U", "VAR",
 ]);
 
 /** Elements whose text is not the page's text. */
-const NOT_TEXT = new Set(["NOSCRIPT", "SCRIPT", "STYLE", "TEMPLATE"]);
+export const NOT_TEXT = new Set(["NOSCRIPT", "SCRIPT", "STYLE", "TEMPLATE"]);
 
 /**
  * A hidden cell, row or column is never taken out: a table that hides a
