@@ -488,6 +488,7 @@
   "reader_panel_more": { "message": "Mehr anzeigen" },
   "reader_marker": { "message": "Textmarker" },
   "reader_underline": { "message": "Unterstreichung" },
+  "reader_underline_sample": { "message": "Abc" },
   "underline_fine": { "message": "Fein" },
   "underline_medium": { "message": "Mittel" },
   "underline_strong": { "message": "Kräftig" },

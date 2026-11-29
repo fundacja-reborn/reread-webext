@@ -289,6 +289,16 @@
         Written out here rather than built by script: what the reader can change
         about its own appearance is a short, fixed list, and a list is easier to
         read in the package than the code that would have produced it.
+
+        Each room of this page shows the rows that change something in it
+        (D314, `data-scope`, the stylesheet's rule): the reading list the
+        three marked "page" - the paper, the face and the size its titles
+        wear; the highlights page those and the three marked "quotes" - the
+        underline, the voice and the speed its rows answer to; an open
+        document all of them. Fourteen rows over a list of titles was a
+        panel half a screen tall, eleven of whose rows changed nothing on
+        the screen under it. The saved phrases page has kept its own short
+        panel on the same terms since it got one.
       -->
       <section
         id="display-panel"
@@ -297,7 +307,7 @@
         aria-label="Text and voice"
         data-i18n-aria-label="reader_display_title"
       >
-        <div class="reader-setting">
+        <div class="reader-setting" data-scope="page">
           <span class="reader-setting-name" data-i18n="reader_theme">Theme</span>
           <span class="reader-choices" id="theme-choices">
             <button type="button" data-theme="auto" data-i18n="reader_theme_auto">Auto</button>
@@ -333,7 +343,7 @@
              Hidden while no name is set (a choice of nothing), and wearing
              the name itself as its title. Choosing a preset keeps the name
              for the way back. -->
-        <div class="reader-setting">
+        <div class="reader-setting" data-scope="page">
           <span class="reader-setting-name" data-i18n="reader_font">Type</span>
           <span class="reader-choices" id="font-choices">
             <button type="button" data-font="serif" data-i18n="reader_font_serif">Serif</button>
@@ -342,7 +352,7 @@
           </span>
         </div>
 
-        <div class="reader-setting">
+        <div class="reader-setting" data-scope="page">
           <span class="reader-setting-name" data-i18n="reader_size">Size</span>
           <span class="reader-choices">
             <button type="button" data-size="-1" title="Smaller" data-i18n-title="reader_smaller">&minus;</button>
@@ -450,21 +460,22 @@
           not only by this one: the reason to reach for it is a screen (an
           e-ink panel rounds a thin faint rule back into the paper), and the
           screen is the same on both sides of the reader. Each swatch is the
-          line it stands for, so the choice previews itself. The row is not
+          line it stands for under a word (D314 - as a bare line the three
+          were hard to tell apart), so the choice previews itself. The row is not
           here at all with translation switched off (D120): nothing is
           underlined then.
         -->
-        <div class="reader-setting" id="underline-setting">
+        <div class="reader-setting" id="underline-setting" data-scope="quotes">
           <span class="reader-setting-name" data-i18n="reader_underline">Underline</span>
           <span class="reader-choices" id="underline-choices">
             <button type="button" data-underline="fine" aria-label="Fine" data-i18n-aria-label="underline_fine">
-              <span class="underline-swatch" data-swatch="fine" aria-hidden="true"></span>
+              <span class="underline-swatch" data-swatch="fine" aria-hidden="true" data-i18n="reader_underline_sample">Abc</span>
             </button>
             <button type="button" data-underline="medium" aria-label="Medium" data-i18n-aria-label="underline_medium">
-              <span class="underline-swatch" data-swatch="medium" aria-hidden="true"></span>
+              <span class="underline-swatch" data-swatch="medium" aria-hidden="true" data-i18n="reader_underline_sample">Abc</span>
             </button>
             <button type="button" data-underline="strong" aria-label="Strong" data-i18n-aria-label="underline_strong">
-              <span class="underline-swatch" data-swatch="strong" aria-hidden="true"></span>
+              <span class="underline-swatch" data-swatch="strong" aria-hidden="true" data-i18n="reader_underline_sample">Abc</span>
             </button>
           </span>
         </div>
@@ -478,14 +489,14 @@
           hidden outright on a device whose browser cannot speak - an empty voice
           select would be a promise nothing keeps.
         -->
-        <div class="reader-setting" id="voice-setting" hidden>
+        <div class="reader-setting" id="voice-setting" data-scope="quotes" hidden>
           <label class="reader-setting-name" for="voice-choice" data-i18n="reader_voice">Voice</label>
           <span class="reader-choices">
             <select id="voice-choice"></select>
           </span>
         </div>
 
-        <div class="reader-setting" id="rate-setting" hidden>
+        <div class="reader-setting" id="rate-setting" data-scope="quotes" hidden>
           <span class="reader-setting-name" data-i18n="reader_speed">Speed</span>
           <span class="reader-choices">
             <button type="button" data-rate="-10" title="Slower" data-i18n-title="reader_slower">&minus;</button>

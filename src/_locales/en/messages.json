@@ -679,6 +679,10 @@
   },
   "reader_marker": { "message": "Highlighter" },
   "reader_underline": { "message": "Underline" },
+  "reader_underline_sample": {
+    "message": "Abc",
+    "description": "The word each underline weight is drawn under in the Aa panel's Underline row: three letters of the language's own alphabet, never read aloud (the button's name is the weight)."
+  },
   "underline_fine": {
     "message": "Fine",
     "description": "How heavily a saved phrase is underlined (D130) - the accessible name of the lightest of three swatches in the reader's Aa panel. Each swatch draws the line it stands for."
