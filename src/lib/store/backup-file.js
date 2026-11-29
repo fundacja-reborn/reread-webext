@@ -42,8 +42,41 @@ import { VOCABULARY_ENTRY, toVocabularyFile } from "./vocabulary-file.js";
  * @typedef {import("./book.js").BookMeta} BookMeta
  */
 
-/** What the export is called. No date: a browser numbers a second download by itself. */
-export const BACKUP_FILENAME = "reread-backup.zip";
+/** What every backup's name begins with. */
+const BACKUP_BASENAME = "reread-backup";
+
+/**
+ * The day in the reader's own time zone, as `2026-11-29`: the day they
+ * pressed Export on, which near midnight is not the day UTC has, and a
+ * form that sorts a folder of backups by age.
+ *
+ * @param {number} now epoch milliseconds
+ * @returns {string}
+ */
+function localDay(now) {
+  const date = new Date(now);
+  /** @param {number} part */
+  const two = (part) => String(part).padStart(2, "0");
+  return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
+}
+
+/**
+ * What the export is called (D310): `reread-backup-2026-11-29.zip`, the
+ * day it was written in its name. It had no date while it was a file kept
+ * against a loss - a browser numbers a second download by itself - and it
+ * has one since the file also travels between a reader's own devices and
+ * stands in a folder beside the ones before it, where "(3)" says nothing
+ * about which is the newest. A second export on the same day is still the
+ * browser's to number. Nothing reads the name back: an import goes by the
+ * file's ending and then by its manifest (`import-kind.js`), so every file
+ * written under the old name imports as it did.
+ *
+ * @param {number} now epoch milliseconds
+ * @returns {string}
+ */
+export function backupFilename(now) {
+  return `${BACKUP_BASENAME}-${localDay(now)}.zip`;
+}
 
 /**
  * What the selection's export is called (D218): the same format cut to

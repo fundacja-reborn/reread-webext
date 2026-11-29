@@ -242,14 +242,15 @@ describe("the data section", () => {
   });
 
   it("promises of the export only what the export actually writes (D260)", async () => {
-    // The note names four things in reread-backup.zip and says models and
+    // The note names four things in the backup file and says models and
     // dictionaries are not in it. What writes that file is `backup-file.js`,
     // and this is the claim checked against it rather than against memory.
     const backup = await source("lib/store/backup-file.js");
     for (const entry of ["ARTICLES_ENTRY", "BOOKS_ENTRY", "SETTINGS_ENTRY", "VOCABULARY_ENTRY", "toMarksCopy"]) {
       assert.ok(backup.includes(entry), `the backup no longer writes ${entry}`);
     }
-    assert.match(backup, /BACKUP_FILENAME = "reread-backup\.zip"/, "the file is no longer called what the note says");
+    assert.match(backup, /BACKUP_BASENAME = "reread-backup"/, "the file is no longer called what the note says");
+    assert.match(backup, /`\$\{BACKUP_BASENAME\}-\$\{localDay\(now\)\}/, "the file's name no longer carries the day, which the note's example shows");
     assert.doesNotMatch(backup, /models|dictionar/i, "the backup grew models or dictionaries, which the note says it has not");
     // And the saved phrases' own export is the other format the note names.
     const vocab = await source("vocab/vocab.js");

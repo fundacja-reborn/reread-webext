@@ -228,9 +228,9 @@ import {
 } from "../lib/store/books-file.js";
 import {
   BACKUP_ENTRIES,
-  BACKUP_FILENAME,
   SELECTION_FILENAME,
   backupEntries,
+  backupFilename,
   fromManifest,
   isNewerBackup,
 } from "../lib/store/backup-file.js";
@@ -7319,7 +7319,10 @@ async function exportList() {
         books,
       }),
     );
-    const size = downloadFile(archive, BACKUP_FILENAME, "application/zip");
+    // Named for the day it is written on (D310): the file travels between a
+    // reader's devices and stands in a folder beside the ones before it.
+    const filename = backupFilename(Date.now());
+    const size = downloadFile(archive, filename, "application/zip");
     // What the file holds, said where the press was (D153): each count in
     // its own words and the settings as a word - a download is a quiet
     // thing, and this one is the whole of somebody's reading. The books
@@ -7344,7 +7347,7 @@ async function exportList() {
       plural(highlights, "reader_backup_highlights"),
       t("reader_backup_settings_word"),
     ];
-    transferStatus(t("reader_backup_done", [BACKUP_FILENAME, fileSize(size), parts.join(", ")]));
+    transferStatus(t("reader_backup_done", [filename, fileSize(size), parts.join(", ")]));
   } catch {
     transferStatus(describeError(ErrorCode.INTERNAL), "error");
   } finally {

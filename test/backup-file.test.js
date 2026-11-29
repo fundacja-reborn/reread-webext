@@ -5,10 +5,10 @@ import { DEFAULTS, withDefaults } from "../src/lib/config.js";
 import { markRecord } from "../src/lib/reader/marks.js";
 import {
   BACKUP_ENTRIES,
-  BACKUP_FILENAME,
   BACKUP_VERSION,
   SELECTION_FILENAME,
   backupEntries,
+  backupFilename,
   fromManifest,
   isNewerBackup,
   manifestOf,
@@ -92,8 +92,17 @@ function input() {
 const text = (data) => new TextDecoder().decode(data);
 
 describe("the backup of everything", () => {
-  it("is named for what it is, and says in its manifest what it holds", () => {
-    assert.equal(BACKUP_FILENAME, "reread-backup.zip");
+  it("is named for what it is and the day it was written on (D310)", () => {
+    // The reader's own day, on both sides of midnight: half past midnight is
+    // the day before in UTC east of Greenwich, and half past eleven at night
+    // the day after west of it.
+    assert.equal(backupFilename(new Date(2026, 10, 29, 0, 30).getTime()), "reread-backup-2026-11-29.zip");
+    assert.equal(backupFilename(new Date(2026, 10, 29, 23, 30).getTime()), "reread-backup-2026-11-29.zip");
+    // Month and day in two digits, so a folder of backups sorts by age.
+    assert.equal(backupFilename(new Date(2027, 0, 5, 12).getTime()), "reread-backup-2027-01-05.zip");
+  });
+
+  it("says in its manifest what it holds", () => {
     const manifest = manifestOf(input());
     assert.deepEqual(manifest, {
       format: "reread-backup",

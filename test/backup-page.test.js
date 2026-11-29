@@ -26,7 +26,8 @@ describe("the backup of everything on the reading list page", () => {
     assert.match(exporting, /if \(picking\) \{\s*await exportSelection\(\);\s*return;\s*\}/, "the selection's file is not the list's own any more");
     assert.match(exporting, /allArticles\(\),\s*allMarks\(\),\s*allPositions\(\),\s*allPhrases\(\),\s*marksDocs\(\(\) => true\),\s*readConfig\(\),/, "a part is not read fresh from its store");
     assert.match(exporting, /backupStream\(\{[\s\S]*highlights: docs\.map\(copyDocOf\),\s*settings: config,/, "the highlights or the settings do not reach the archive");
-    assert.match(exporting, /downloadFile\(archive, BACKUP_FILENAME, "application\/zip"\)/, "the backup is not written under its own name");
+    assert.match(exporting, /const filename = backupFilename\(Date\.now\(\)\);\s*const size = downloadFile\(archive, filename, "application\/zip"\)/, "the backup is not written under its own dated name (D310)");
+    assert.match(exporting, /t\("reader_backup_done", \[filename, fileSize\(size\), parts\.join\(", "\)\]\)/, "the line under the button names another file than the one written");
     // The button is never greyed for the backup: the settings are always there.
     assert.match(bodyOf(script, "renderExportControls"), /exportButton\.disabled = exportBusy !== null \|\| \(picking && picked\.size === 0\);/, "Export is greyed outside the selection");
   });
@@ -122,7 +123,7 @@ describe("the backup of everything on the reading list page", () => {
     const exporting = bodyOf(script, "exportList");
     assert.match(
       exporting,
-      /downloadFile\(archive, BACKUP_FILENAME, "application\/zip"\);[\s\S]*?if \(!inPrivateContext\(\)\) \{\s*await writeExportStamp\(\s*stampOf\(Date\.now\(\), \{ phrases: phrases\.length, articles: articles\.length, books: shelf\.length, highlights \}\),\s*\);\s*\}\s*void refreshBackupLine\(\);/,
+      /downloadFile\(archive, filename, "application\/zip"\);[\s\S]*?if \(!inPrivateContext\(\)\) \{\s*await writeExportStamp\(\s*stampOf\(Date\.now\(\), \{ phrases: phrases\.length, articles: articles\.length, books: shelf\.length, highlights \}\),\s*\);\s*\}\s*void refreshBackupLine\(\);/,
       "the stamp is not written after the file, from the counts the report speaks, outside a private window",
     );
     assert.equal(bodyOf(script, "exportSelection").includes("writeExportStamp("), false, "the selection's file stamps the backup of everything");

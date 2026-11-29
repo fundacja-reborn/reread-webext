@@ -723,7 +723,7 @@
   "reader_backup_done": {
     "message": "Sicherung geschrieben nach $FILE$ ($SIZE$): $PARTS$.",
     "placeholders": {
-      "file": { "content": "$1", "example": "reread-backup.zip" },
+      "file": { "content": "$1", "example": "reread-backup-2026-11-29.zip" },
       "size": { "content": "$2", "example": "2.3 MB" },
       "parts": { "content": "$3", "example": "12 articles, 856 saved phrases, 41 highlights, the settings" }
     }
@@ -734,7 +734,7 @@
   "reader_backup_summary": {
     "message": "$NAME$ ist eine re/read-Sicherung vom $DATE$ (re/read $APP$):",
     "placeholders": {
-      "name": { "content": "$1", "example": "reread-backup.zip" },
+      "name": { "content": "$1", "example": "reread-backup-2026-11-29.zip" },
       "date": { "content": "$2", "example": "13/09/2026" },
       "app": { "content": "$3", "example": "0.5.56" }
     }
@@ -742,7 +742,7 @@
   "reader_backup_summary_highlights": {
     "message": "$NAME$ enthält Markierungen:",
     "placeholders": {
-      "name": { "content": "$1", "example": "reread-backup.zip" }
+      "name": { "content": "$1", "example": "reread-backup-2026-11-29.zip" }
     }
   },
   "reader_backup_settings_restore": {
@@ -1729,7 +1729,7 @@
   },
 
   "options_copies_uninstall_rest": {
-    "message": " schreibt eine reread-backup.zip mit der Leseliste, Ihren Phrasen, Ihren Markierungen und den Einstellungen. Modelle und Wörterbücher sind nicht darin - sie lassen sich erneut herunterladen. Der Export auf der Seite der gespeicherten Phrasen ist eine andere Datei: nur die Phrasen, als TSV, für Anki oder das KOReader-Plugin.",
+    "message": " schreibt eine Datei mit der Leseliste, Ihren Phrasen, Ihren Markierungen und den Einstellungen. Der Dateiname enthält das Datum, zum Beispiel reread-backup-2026-11-29.zip. Modelle und Wörterbücher sind nicht darin - sie lassen sich erneut herunterladen. Der Export auf der Seite der gespeicherten Phrasen ist eine andere Datei: nur die Phrasen, als TSV, für Anki oder das KOReader-Plugin.",
     "description": "Closes options_copies_uninstall after the door, and says how the saved phrases' own export differs."
   },
 

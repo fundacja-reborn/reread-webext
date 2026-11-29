@@ -955,7 +955,7 @@
     "message": "Backup written to $FILE$ ($SIZE$): $PARTS$.",
     "description": "The reading list's report after writing the backup of everything (D213): the file, its size, and the parts as a list - each count in its own plural family, the settings as a word (reader_backup_settings_word).",
     "placeholders": {
-      "file": { "content": "$1", "example": "reread-backup.zip" },
+      "file": { "content": "$1", "example": "reread-backup-2026-11-29.zip" },
       "size": { "content": "$2", "example": "2.3 MB" },
       "parts": { "content": "$3", "example": "12 articles, 856 saved phrases, 41 highlights, the settings" }
     }
@@ -968,7 +968,7 @@
     "message": "$NAME$ is a re/read backup from $DATE$ (re/read $APP$):",
     "description": "The first line of the import offer for a backup of everything: the file's name, the day it was written and the re/read version that wrote it. What it holds follows, one line per part.",
     "placeholders": {
-      "name": { "content": "$1", "example": "reread-backup.zip" },
+      "name": { "content": "$1", "example": "reread-backup-2026-11-29.zip" },
       "date": { "content": "$2", "example": "13/09/2026" },
       "app": { "content": "$3", "example": "0.5.56" }
     }
@@ -977,7 +977,7 @@
     "message": "$NAME$ holds highlights:",
     "description": "The first line of the offer for the old highlights .json (D168), now read by the reading list's Import as a backup with one part.",
     "placeholders": {
-      "name": { "content": "$1", "example": "reread-backup.zip" }
+      "name": { "content": "$1", "example": "reread-backup-2026-11-29.zip" }
     }
   },
   "reader_backup_settings_restore": {
@@ -2166,7 +2166,7 @@
   },
 
   "options_copies_uninstall_rest": {
-    "message": " writes one reread-backup.zip with the reading list, your phrases, your highlights and the settings. Models and dictionaries are not in it - they can be downloaded again. The export on the saved phrases page is a different file: the phrases alone, as TSV, for Anki or the KOReader plugin.",
+    "message": " writes one file with the reading list, your phrases, your highlights and the settings. Its name carries the date, for example reread-backup-2026-11-29.zip. Models and dictionaries are not in it - they can be downloaded again. The export on the saved phrases page is a different file: the phrases alone, as TSV, for Anki or the KOReader plugin.",
     "description": "Closes options_copies_uninstall after the door, and says how the saved phrases' own export differs."
   },
 

@@ -134,7 +134,7 @@ describe("the settings page's language", () => {
       assert.match(copies, /storage\.local/, `${locale} does not name where the copies are`);
       const uninstall = catalogue["options_copies_uninstall"].message;
       assert.match(uninstall, /re\/read/, `${locale} does not say what uninstalling re/read costs`);
-      assert.match(catalogue["options_copies_uninstall_rest"].message, /reread-backup\.zip/, `${locale} does not name the file a copy is saved as`);
+      assert.match(catalogue["options_copies_uninstall_rest"].message, /reread-backup-2026-11-29\.zip/, `${locale} does not name the file a copy is saved as`);
       assert.match(catalogue["options_copies_uninstall_rest"].message, /TSV/, `${locale} does not say the saved phrases export a different file`);
     }
     // And both sentences stand in the open, one after the other (D289): the

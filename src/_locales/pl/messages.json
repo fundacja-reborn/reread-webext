@@ -1029,7 +1029,7 @@
   "reader_backup_done": {
     "message": "Kopia zapisana do $FILE$ ($SIZE$): $PARTS$.",
     "placeholders": {
-      "file": { "content": "$1", "example": "reread-backup.zip" },
+      "file": { "content": "$1", "example": "reread-backup-2026-11-29.zip" },
       "size": { "content": "$2", "example": "2.3 MB" },
       "parts": { "content": "$3", "example": "12 articles, 856 saved phrases, 41 highlights, the settings" }
     }
@@ -1040,7 +1040,7 @@
   "reader_backup_summary": {
     "message": "$NAME$ to kopia re/read z $DATE$ (re/read $APP$):",
     "placeholders": {
-      "name": { "content": "$1", "example": "reread-backup.zip" },
+      "name": { "content": "$1", "example": "reread-backup-2026-11-29.zip" },
       "date": { "content": "$2", "example": "13/09/2026" },
       "app": { "content": "$3", "example": "0.5.56" }
     }
@@ -1048,7 +1048,7 @@
   "reader_backup_summary_highlights": {
     "message": "$NAME$ zawiera zakreślenia:",
     "placeholders": {
-      "name": { "content": "$1", "example": "reread-backup.zip" }
+      "name": { "content": "$1", "example": "reread-backup-2026-11-29.zip" }
     }
   },
   "reader_backup_settings_restore": {
@@ -2433,7 +2433,7 @@
   },
 
   "options_copies_uninstall_rest": {
-    "message": " tworzy plik reread-backup.zip z czytelnią, frazami, zakreśleniami i ustawieniami. Modeli i słowników w nim nie ma – pobierzesz je ponownie. Eksport na stronie zapisanych fraz to inny plik: same frazy w formacie TSV, dla Anki albo wtyczki KOReadera.",
+    "message": " tworzy jeden plik z czytelnią, frazami, zakreśleniami i ustawieniami. W nazwie pliku jest data, na przykład reread-backup-2026-11-29.zip. Modeli i słowników w nim nie ma – pobierzesz je ponownie. Eksport na stronie zapisanych fraz to inny plik: same frazy w formacie TSV, dla Anki albo wtyczki KOReadera.",
     "description": "Closes options_copies_uninstall after the door, and says how the saved phrases' own export differs."
   },
 
