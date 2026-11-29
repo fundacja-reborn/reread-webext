@@ -112,15 +112,26 @@ describe("the backup of everything", () => {
     assert.equal(backupFilename(noon, " / . "), "reread-backup-2026-11-29.zip");
   });
 
-  it("turns the device's name into a piece of a file name: letters and digits of any script, one hyphen for the rest", () => {
+  it("turns the device's name into a piece of a file name in plain ASCII: accents off, one hyphen for the rest", () => {
     assert.equal(fileLabel("mac"), "mac");
     assert.equal(fileLabel("My Mac"), "My-Mac");
     assert.equal(fileLabel("Boox Page_2"), "Boox-Page_2");
-    // The reader's own letters stay: the name is theirs to read.
-    assert.equal(fileLabel("Mój Boox"), "Mój-Boox");
-    assert.equal(fileLabel("планшет"), "планшет");
+    // A letter with an accent loses it, and the letters that have none to
+    // lose are written out: the file crosses devices, and a name outside
+    // ASCII is the one that goes wrong on the way.
+    assert.equal(fileLabel("Mój Boox"), "Moj-Boox");
+    assert.equal(fileLabel("Łódź, żółw"), "Lodz-zolw");
+    assert.equal(fileLabel("Büro Straße"), "Buro-Strasse");
+    assert.equal(fileLabel("Cœur à côté"), "Coeur-a-cote");
+    assert.equal(fileLabel("Señor Ñandú"), "Senor-Nandu");
+    // Another script has no plain spelling here: its letters are hyphens,
+    // and a name of nothing else is no name.
+    assert.equal(fileLabel("планшет"), "");
+    assert.equal(fileLabel("мій mac"), "mac");
+    assert.match(fileLabel("Mój Mac / praca 2"), /^[A-Za-z0-9_-]+$/);
     // Composed and decomposed spellings of one letter make one name.
-    assert.equal(fileLabel("Mo" + String.fromCodePoint(0x0301) + "j"), fileLabel("M" + String.fromCodePoint(0x00f3) + "j"));
+    assert.equal(fileLabel("Mo" + String.fromCodePoint(0x0301) + "j"), "Moj");
+    assert.equal(fileLabel("M" + String.fromCodePoint(0x00f3) + "j"), "Moj");
     // Nothing typed can add a folder, climb out of one, or add an ending of
     // its own: every run of such characters is one hyphen, none at the ends.
     assert.equal(fileLabel("../../etc/passwd"), "etc-passwd");

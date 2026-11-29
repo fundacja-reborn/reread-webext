@@ -1815,7 +1815,7 @@
     "description": "Settings, Backups: the label of the field where the reader may name this device or browser profile (D310)."
   },
   "options_device_name_hint": {
-    "message": "Opcional. Un nombre corto para este dispositivo o perfil del navegador, por ejemplo mac. Se añade al nombre del archivo de copia, para distinguir los archivos escritos en dispositivos distintos. El nombre no forma parte de los ajustes de una copia, así que se queda en este dispositivo.",
+    "message": "Opcional. Un nombre corto para este dispositivo o perfil del navegador, por ejemplo mac. Se añade al nombre del archivo de copia, para distinguir los archivos escritos en dispositivos distintos. El nombre del archivo solo conserva las letras a-z, las cifras, el guion y el guion bajo. Letras como ñ o é se escriben n y e, y cualquier otro carácter se convierte en un guion. El nombre no forma parte de los ajustes de una copia, así que se queda en este dispositivo.",
     "description": "Under the device name field. 'mac' is an example of a name and stays as it is."
   },
   "options_device_name_file": {

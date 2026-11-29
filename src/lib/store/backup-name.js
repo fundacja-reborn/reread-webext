@@ -25,19 +25,50 @@ function localDay(now) {
 }
 
 /**
- * The device's name as a piece of a file name (D310): letters and digits
- * of any script, the hyphen and the underscore, and one hyphen for every
- * run of anything else - a space, a dot, a slash. So "My Mac" is `My-Mac`,
- * and nothing typed can add a folder or a second ending to the name. Empty
- * when nothing usable was typed; the file is then named without it.
+ * The Latin letters that carry no accent to take off: decomposing leaves
+ * them whole, so they are written out, or "Łódź" would be `-odz`.
+ *
+ * @type {Readonly<Record<string, string>>}
+ */
+const PLAIN_LETTERS = Object.freeze({
+  ł: "l",
+  Ł: "L",
+  ß: "ss",
+  œ: "oe",
+  Œ: "OE",
+  æ: "ae",
+  Æ: "AE",
+  ø: "o",
+  Ø: "O",
+  đ: "d",
+  Đ: "D",
+});
+
+/**
+ * The device's name as a piece of a file name (D310), in plain ASCII: the
+ * letters a-z in either case, digits, the hyphen and the underscore. A
+ * letter with an accent loses the accent (`ó` is `o`, `ł` is `l`), and
+ * every run of anything else - a space, a dot, a slash, a letter of another
+ * script - is one hyphen. So "Mój Mac" is `Moj-Mac`, and nothing typed can
+ * add a folder or a second ending to the name. Empty when nothing usable
+ * was typed; the file is then named without it.
+ *
+ * ASCII on purpose (Michał's call, 2026-11-29): this file's job is to
+ * cross devices, and the one place a name outside ASCII still goes wrong
+ * is on the way - macOS and the rest of the world spell an accented letter
+ * in two different ways, and tools that carry files between them trip over
+ * it. The name is a label to tell files apart; it loses nothing by being
+ * plain.
  *
  * @param {string} name as the settings keep it
  * @returns {string}
  */
 export function fileLabel(name) {
   return name
-    .normalize("NFC")
-    .replace(/[^\p{L}\p{M}\p{N}_-]+/gu, "-")
+    .normalize("NFD")
+    .replace(/\p{M}+/gu, "")
+    .replace(/[^A-Za-z0-9_-]/g, (letter) => PLAIN_LETTERS[letter] ?? " ")
+    .replace(/[^A-Za-z0-9_-]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }
 

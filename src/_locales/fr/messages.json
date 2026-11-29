@@ -1849,7 +1849,7 @@
     "description": "Settings, Backups: the label of the field where the reader may name this device or browser profile (D310)."
   },
   "options_device_name_hint": {
-    "message": "Facultatif. Un nom court pour cet appareil ou ce profil de navigateur, par exemple mac. Il est ajouté au nom du fichier de sauvegarde, pour distinguer les fichiers écrits sur des appareils différents. Le nom ne fait pas partie des paramètres d'une sauvegarde : il reste sur cet appareil.",
+    "message": "Facultatif. Un nom court pour cet appareil ou ce profil de navigateur, par exemple mac. Il est ajouté au nom du fichier de sauvegarde, pour distinguer les fichiers écrits sur des appareils différents. Le nom du fichier ne garde que les lettres a-z, les chiffres, le trait d'union et le tiret bas. Des lettres comme é ou œ sont écrites e et oe, et tout autre caractère devient un trait d'union. Le nom ne fait pas partie des paramètres d'une sauvegarde : il reste sur cet appareil.",
     "description": "Under the device name field. 'mac' is an example of a name and stays as it is."
   },
   "options_device_name_file": {

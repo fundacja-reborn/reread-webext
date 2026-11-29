@@ -1764,7 +1764,7 @@
     "description": "Settings, Backups: the label of the field where the reader may name this device or browser profile (D310)."
   },
   "options_device_name_hint": {
-    "message": "Optional. Ein kurzer Name für dieses Gerät oder Browserprofil, zum Beispiel mac. Er wird an den Namen der Sicherungsdatei angehängt, damit sich Dateien von verschiedenen Geräten unterscheiden lassen. Der Name gehört nicht zu den Einstellungen in einer Sicherung und bleibt deshalb auf diesem Gerät.",
+    "message": "Optional. Ein kurzer Name für dieses Gerät oder Browserprofil, zum Beispiel mac. Er wird an den Namen der Sicherungsdatei angehängt, damit sich Dateien von verschiedenen Geräten unterscheiden lassen. Im Dateinamen bleiben nur die Buchstaben a-z, Ziffern, Bindestrich und Unterstrich. Buchstaben wie ö oder ß werden als o und ss geschrieben, jedes andere Zeichen als Bindestrich. Der Name gehört nicht zu den Einstellungen in einer Sicherung und bleibt deshalb auf diesem Gerät.",
     "description": "Under the device name field. 'mac' is an example of a name and stays as it is."
   },
   "options_device_name_file": {

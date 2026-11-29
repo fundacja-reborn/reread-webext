@@ -2468,7 +2468,7 @@
     "description": "Settings, Backups: the label of the field where the reader may name this device or browser profile (D310)."
   },
   "options_device_name_hint": {
-    "message": "Pole opcjonalne. Krótka nazwa tego urządzenia albo profilu przeglądarki, na przykład mac. Jest dodawana do nazwy pliku kopii, żeby dało się odróżnić pliki zapisane na różnych urządzeniach. Nazwa nie wchodzi do ustawień w kopii, więc zostaje na tym urządzeniu.",
+    "message": "Pole opcjonalne. Krótka nazwa tego urządzenia albo profilu przeglądarki, na przykład mac. Jest dodawana do nazwy pliku kopii, żeby dało się odróżnić pliki zapisane na różnych urządzeniach. W nazwie pliku zostają tylko litery a-z, cyfry, dywiz i podkreślenie. Litery takie jak ó albo ł są zapisywane jako o i l, a każdy inny znak jako dywiz. Nazwa nie wchodzi do ustawień w kopii, więc zostaje na tym urządzeniu.",
     "description": "Under the device name field. 'mac' is an example of a name and stays as it is."
   },
   "options_device_name_file": {

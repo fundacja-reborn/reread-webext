@@ -306,7 +306,7 @@ For English-Polish, WikDict is the recommended start: 66,609 entries plus 51,721
 
 How much the extension stores, the table of the safety copies with the date of the last backup file, and **Back up the reading list**: see [Backup and safety copies](#backup-and-safety-copies).
 
-**Name of this device** is an optional short name for this device or browser profile, for example `mac`. It is added to the backup file's name after the date, as in `reread-backup-2026-11-29-mac.zip`, so that backups written on different devices can be told apart. Letters and digits are kept as you type them; a space and any other character becomes a hyphen, and the line under the field shows the name a backup written today would have. The name is used for nothing else. It is the one setting a backup does not carry: importing a backup with **Restore the settings too** ticked does not change this device's name.
+**Name of this device** is an optional short name for this device or browser profile, for example `mac`. It is added to the backup file's name after the date, as in `reread-backup-2026-11-29-mac.zip`, so that backups written on different devices can be told apart. The file's name keeps only the letters a-z, digits, the hyphen and the underscore: a letter such as `ó` or `ł` is written as `o` or `l`, and a space or any other character becomes a hyphen. The line under the field shows the name a backup written today would have. The name is used for nothing else. It is the one setting a backup does not carry: importing a backup with **Restore the settings too** ticked does not change this device's name.
 
 ### Switched-off sites
 
