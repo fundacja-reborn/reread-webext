@@ -74,6 +74,7 @@ import { ErrorCode, Message, asPage, asPageRequest, asResult, ok } from "../lib/
 import { NO_BASE, buildArticle } from "../lib/reader/article.js";
 import { bookFrame } from "../lib/reader/book-frame.js";
 import { dropParts, hiddenTwins, keepsAll, saidTwice } from "../lib/reader/hidden-twins.js";
+import { bringsBack, freeFigures, lostFigures, pageFigures } from "../lib/reader/lost-figures.js";
 import { MAX_DOWNLOAD_BYTES, pictureSources, picturesState, picturesSummary } from "../lib/reader/pictures.js";
 import { shownHost, sourceOf, webAddress } from "../lib/reader/source.js";
 import { bodyBoxes, lostParts, mendBody, partsHeld } from "../lib/reader/split-body.js";
@@ -1872,6 +1873,29 @@ function wholeArticle(parsed, read) {
 }
 
 /**
+ * One reading of a page: the whole article (`wholeArticle`), what the page
+ * holds for figures (`lib/reader/lost-figures.js`), and how to parse the same
+ * page afresh - what a later mending of that page starts from.
+ *
+ * @typedef {{
+ *   found: ReadabilityArticle | null,
+ *   figures: import("../lib/reader/lost-figures.js").PageFigures | null,
+ *   read: () => Document,
+ * }} Reading
+ */
+
+/**
+ * @param {Document} parsed the page's first parse, which Readability rewrites
+ * @param {() => Document} read the same page parsed afresh, on every call
+ * @returns {Reading}
+ */
+function readingOf(parsed, read) {
+  // Read before Readability is at the document: it rewrites what it is given.
+  const figures = pageFigures(parsed);
+  return { found: wholeArticle(parsed, read), figures, read };
+}
+
+/**
  * The whole article (`wholeArticle`), said once (D316). A page that changes
  * with the width of the window may hold its text twice - one copy for a
  * narrow window, one for a wide one - and display one of them; Readability
@@ -1888,32 +1912,93 @@ function wholeArticle(parsed, read) {
  *
  * @param {import("../lib/protocol.js").Page} page
  * @param {Document} parsed the page's first parse, which Readability rewrites
- * @returns {ReadabilityArticle | null}
+ * @returns {Reading} the reading that stands: of the page as it came, or of
+ *   the page without the parts
  */
 function articleSaidOnce(page, parsed) {
   // Read before Readability is at the document: it rewrites what it is given.
   const twins = hiddenTwins(parsed);
-  const found = wholeArticle(parsed, () => parsePage(page));
-  if (twins === null || found === null || typeof found.textContent !== "string") return found;
+  const first = readingOf(parsed, () => parsePage(page));
+  const found = first.found;
+  if (twins === null || found === null || typeof found.textContent !== "string") return first;
   const twice = saidTwice(twins, found.textContent);
-  if (twice.length === 0) return found;
+  if (twice.length === 0) return first;
 
   const shown = () => {
     const doc = parsePage(page);
     dropParts(doc, twice);
     return doc;
   };
-  const second = wholeArticle(shown(), shown);
-  if (second === null || typeof second.textContent !== "string") return found;
-  return keepsAll(twins, twice, found.textContent, second.textContent) ? second : found;
+  const second = readingOf(shown(), shown);
+  if (second.found === null || typeof second.found.textContent !== "string") return first;
+  return keepsAll(twins, twice, found.textContent, second.found.textContent) ? second : first;
 }
 
 /**
- * The article on the page (`articleSaidOnce`), with its title checked against
- * the page (D309): metadata left over from the page a site's own navigation
- * came from gives way to the page's one heading, where the tab's title
- * vouches for it (`lib/reader/page-title.js`). The heading is read off the
- * first parse before Readability rewrites it.
+ * An answer of Readability as two answers are compared for figures: its
+ * text, and how many pictures its markup holds.
+ *
+ * @param {ReadabilityArticle} found
+ * @param {string} text the answer's text, which the caller has checked is one
+ * @returns {import("../lib/reader/lost-figures.js").Answer}
+ */
+function answerOf(found, text) {
+  const content = typeof found.content === "string" ? found.content : "";
+  const pictures = new DOMParser().parseFromString(content, "text/html").querySelectorAll("img").length;
+  return { text, pictures };
+}
+
+/**
+ * The article said once (`articleSaidOnce`), with the figures it lost between
+ * texts it kept (D317). Readability takes a `<div>` out of an article by
+ * counting what it holds, and the `<div>`s a layout wraps a figure in hold
+ * nothing to count but the figure: two pictures and no paragraph where the
+ * caption opens with an ornament, a third of the text in links where the
+ * caption has one. The text of the article then comes out whole and its
+ * photographs and their captions do not. When the article lacks a captioned
+ * figure that the page has between two texts the article kept, the page is
+ * read again with every wrapper of nothing but such figures out of the way
+ * (`lib/reader/lost-figures.js`).
+ *
+ * This comes last, over the reading that stands, so that a page read without
+ * its hidden copies is mended as that page - and so that the question of the
+ * copies is settled between two answers neither of which has the figures. The
+ * second answer replaces the first only when it is the first with figures
+ * brought back and nothing else; a page whose figures all came through, or
+ * that has none with a caption, is read as before.
+ *
+ * @param {import("../lib/protocol.js").Page} page
+ * @param {Document} parsed the page's first parse, which Readability rewrites
+ * @returns {ReadabilityArticle | null}
+ */
+function articleWithFigures(page, parsed) {
+  const { found, figures, read } = articleSaidOnce(page, parsed);
+  if (figures === null || found === null || typeof found.textContent !== "string") return found;
+  const lost = lostFigures(figures, found.textContent);
+  if (lost.length === 0) return found;
+
+  const freed = () => {
+    const doc = read();
+    freeFigures(doc, lost);
+    return doc;
+  };
+  const mended = read();
+  // A figure that stands beside the text already went for another reason,
+  // and the same page read again would give the same answer.
+  if (freeFigures(mended, lost) === 0) return found;
+  const second = wholeArticle(mended, freed);
+  if (second === null || typeof second.textContent !== "string") return found;
+  return bringsBack(figures, lost, answerOf(found, found.textContent), answerOf(second, second.textContent))
+    ? second
+    : found;
+}
+
+/**
+ * The article on the page (`articleWithFigures`), with its title checked
+ * against the page (D309): metadata left over from the page a site's own
+ * navigation came from gives way to the page's one heading, where the tab's
+ * title vouches for it (`lib/reader/page-title.js`). The heading is read off
+ * the first parse before Readability rewrites it.
  *
  * @param {import("../lib/protocol.js").Page} page
  * @returns {ReadabilityArticle | null}
@@ -1921,7 +2006,7 @@ function articleSaidOnce(page, parsed) {
 function extractArticle(page) {
   const parsed = parsePage(page);
   const headings = pageHeadings(parsed);
-  const found = articleSaidOnce(page, parsed);
+  const found = articleWithFigures(page, parsed);
   if (found !== null && typeof found.title === "string" && found.title !== "") {
     found.title = freshTitle({ found: found.title, tabTitle: page.title, headings });
     // The site's own name at the title's end goes where the title is first

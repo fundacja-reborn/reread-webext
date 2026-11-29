@@ -526,16 +526,18 @@ describe("the copy check in the reader (D316)", () => {
     const script = await readFile(new URL("../src/reader/reader.js", import.meta.url), "utf8");
     const saying = bodyOf(script, "articleSaidOnce");
     const twins = saying.indexOf("const twins = hiddenTwins(parsed);");
-    const first = saying.indexOf("const found = wholeArticle(parsed, () => parsePage(page));");
+    const first = saying.indexOf("const first = readingOf(parsed, () => parsePage(page));");
     assert.ok(twins !== -1 && first > twins, "the hidden parts are not read before the extractor runs");
-    // No mark, no article or nothing said twice: the first answer, untouched.
-    assert.match(saying, /if \(twins === null \|\| found === null \|\| typeof found\.textContent !== "string"\) return found;/);
-    assert.match(saying, /const twice = saidTwice\(twins, found\.textContent\);\n\s+if \(twice\.length === 0\) return found;/);
+    // No mark, no article or nothing said twice: the first reading, untouched.
+    assert.match(saying, /if \(twins === null \|\| found === null \|\| typeof found\.textContent !== "string"\) return first;/);
+    assert.match(saying, /const twice = saidTwice\(twins, found\.textContent\);\n\s+if \(twice\.length === 0\) return first;/);
     // Every parse of the second reading has the same parts taken out.
     assert.match(saying, /const doc = parsePage\(page\);\n\s+dropParts\(doc, twice\);\n\s+return doc;/);
-    assert.match(saying, /const second = wholeArticle\(shown\(\), shown\);/);
+    assert.match(saying, /const second = readingOf\(shown\(\), shown\);/);
     // And its answer stands only when nothing the first held is gone.
-    assert.match(saying, /return keepsAll\(twins, twice, found\.textContent, second\.textContent\) \? second : found;/);
+    assert.match(saying, /return keepsAll\(twins, twice, found\.textContent, second\.found\.textContent\) \? second : first;/);
+    // A reading is the whole article over the page it was given, and how to parse that page again.
+    assert.match(bodyOf(script, "readingOf"), /return \{ found: wholeArticle\(parsed, read\), figures, read \};/);
   });
 
   it("gives the body's mending a fresh parse of whichever page it is reading", async () => {

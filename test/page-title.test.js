@@ -180,7 +180,7 @@ describe("the title check in the reader (D309)", () => {
     const extracting = bodyOf(script, "extractArticle");
     const parse = extracting.indexOf("const parsed = parsePage(page);");
     const read = extracting.indexOf("const headings = pageHeadings(parsed);");
-    const whole = extracting.indexOf("const found = articleSaidOnce(page, parsed);");
+    const whole = extracting.indexOf("const found = articleWithFigures(page, parsed);");
     assert.ok(parse !== -1 && read > parse && whole > read, "the heading is not read before the extractor runs");
     assert.match(extracting, /found\.title = freshTitle\(\{ found: found\.title, tabTitle: page\.title, headings \}\);/);
     // The site's name comes off the checked title, not off the extractor's raw one.
