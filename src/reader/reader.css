@@ -2630,6 +2630,20 @@ a.marks-act {
   color: var(--page-accent);
 }
 
+/* An anchor in this dress is as muted as a button in it. The pages' own
+   rule for links (`a[href]`, page.css) outweighs a single class, so an
+   anchor wore the accent at rest - and on the reading list's line that
+   made the way to the transfer section the loudest thing over the titles
+   (found in Chrome with the branch's own sheet, 2026-11-29). */
+a.quiet-link[href] {
+  color: var(--page-muted);
+}
+
+a.quiet-link[href]:hover,
+a.quiet-link[href]:focus-visible {
+  color: var(--page-accent);
+}
+
 /* The glyph beside its word, and the right end of the line whether or not
    the count stands on the left. */
 .pick-toggle {

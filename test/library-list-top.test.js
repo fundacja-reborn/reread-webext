@@ -105,6 +105,10 @@ describe("the lines over the reading list's rows", () => {
       "the count is not said in the saved phrases page's words",
     );
     assert.match(ruleOf("#library-transfer-link"), /margin-inline-start: 0/);
+    // Quiet at rest: the pages' rule for links would dress an anchor in the
+    // accent, over the titles it leads past.
+    assert.match(ruleOf("a.quiet-link[href]"), /color: var\(--page-muted\)/);
+    assert.match(ruleOf("a.quiet-link[href]:hover"), /color: var\(--page-accent\)/);
   });
 
   it("offer the saved texts where the titles answered nothing", () => {
