@@ -122,6 +122,19 @@ summary {
   inset: -0.35rem min(0px, calc((100% - 44px) / 2));
 }
 
+/* Under a phone's width the names' column gives way, the reader's panel's
+   own rule (reader.css, where the measurements behind it are). */
+@media (max-width: 30rem) {
+  .page-panel {
+    grid-template-columns: fit-content(5rem) minmax(0, 1fr);
+    column-gap: 0.5rem;
+  }
+
+  .page-setting-name {
+    white-space: normal;
+  }
+}
+
 /* The one that is on, said the way the reader's panel says it
    (`.reader-choices`, reader.css): the bar's quarter-accent wash under the
    word in the accent frame, the word in the page's own ink - the accent

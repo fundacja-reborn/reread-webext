@@ -106,6 +106,8 @@ The **Aa** button in the reader's bar opens the appearance panel:
 - **Underline**: three thicknesses for the dotted underline of saved phrases.
 - **Voice** and its speed, for reading aloud.
 
+The panel shows the rows that change the page you are on. Over a document it shows all of them. On the reading list it shows **Theme**, **Type** and **Size**; on the Highlights page it also shows **Underline**, **Voice** and its speed.
+
 A small tab at the edge of the reader's bar hides the bar; the tab stays at the window's edge, and pressing it again brings the bar back.
 
 ### Pages and scroll
