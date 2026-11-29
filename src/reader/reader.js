@@ -8196,25 +8196,26 @@ async function offerParts(name, parts) {
   // (D311): only a backup of everything is somebody's own other device - a
   // selection is a file from anybody, and where they stopped is not where
   // this reader did. The books' from their own entry, or off the index of
-  // a backup written before the entry existed. Counted now, for the offer;
-  // the press makes the plan again.
+  // a backup written before the entry existed. Counted now, for the offer -
+  // only what the press could really write, so an article whose text here
+  // is another one is not counted: a box offered for a place that cannot
+  // be taken would be offered again at every import. The press makes the
+  // plan again.
   const bookProgress = parts.progress?.books ?? progressOfIndex(filed);
-  const progress =
-    parts.manifest?.scope === "everything" && (articles.length > 0 || bookProgress.length > 0)
-      ? {
-          books: bookProgress,
-          documents: plannedDocuments(
-            progressPlan(
-              { articles, books: bookProgress },
-              {
-                articles: articles.length === 0 ? [] : metas,
-                books: bookProgress.length === 0 ? [] : await listBooks(),
-                positions: await allPositions(),
-              },
-            ),
-          ),
-        }
-      : null;
+  /** @type {{ books: typeof bookProgress, documents: number } | null} */
+  let progress = null;
+  if (parts.manifest?.scope === "everything" && (articles.length > 0 || bookProgress.length > 0)) {
+    const plan = progressPlan(
+      { articles, books: bookProgress },
+      {
+        articles: articles.length === 0 ? [] : metas,
+        books: bookProgress.length === 0 ? [] : await listBooks(),
+        positions: await allPositions(),
+      },
+    );
+    const { same } = await placesInSameText(plan.articlePlaces);
+    progress = { books: bookProgress, documents: plannedDocuments({ ...plan, articlePlaces: same }) };
+  }
   pendingImport = null;
   pendingBackup = {
     name,
@@ -8470,14 +8471,37 @@ async function runBackup() {
 }
 
 /**
+ * The planned places for articles, told apart by the one thing the plan
+ * cannot see: whether the text stored here is the file's. A place counts
+ * paragraphs, and in another text - the same address saved on each device
+ * on its own - the same number is another paragraph; such a place stays in
+ * the file. Each article is read whole for the comparison, one at a time,
+ * and only those the plan named: the ones where the file's place is the
+ * later.
+ *
+ * @param {import("../lib/store/progress-file.js").ProgressPlan["articlePlaces"]} places
+ * @returns {Promise<{ same: import("../lib/store/progress-file.js").ProgressPlan["articlePlaces"], differing: number }>}
+ */
+async function placesInSameText(places) {
+  /** @type {import("../lib/store/progress-file.js").ProgressPlan["articlePlaces"]} */
+  const same = [];
+  let differing = 0;
+  for (const place of places) {
+    const here = await getArticle(place.url);
+    if (here !== null && here.content === place.content) same.push(place);
+    else differing += 1;
+  }
+  return { same, differing };
+}
+
+/**
  * The file's reading progress written into the documents already here
  * (D311): the plan made against the library as it stands at the press
  * (`progressPlan`), then each part through the writer it always had - a
  * place through `putPosition`, a read mark through the list's own toggles -
  * so the list's copy follows as it follows any reading. An article's place
- * is written only where the file's text is the text stored here: the place
- * counts paragraphs, and in another text the same number is another
- * paragraph. A document counts once however much of it moved.
+ * is written only where the file's text is the text stored here
+ * (`placesInSameText`). A document counts once however much of it moved.
  *
  * @param {import("../lib/store/articles-file.js").FileArticle[]} articles the file's
  * @param {import("../lib/store/progress-file.js").BookProgress[]} books the file's
@@ -8488,13 +8512,9 @@ async function takeProgress(articles, books) {
   const [metas, shelf, positions] = await Promise.all([listArticles(), listBooks(), allPositions()]);
   const plan = progressPlan({ articles, books }, { articles: metas, books: shelf, positions });
   const moved = new Set();
-  let kept = plan.recut;
-  for (const { url, position, content } of plan.articlePlaces) {
-    const here = await getArticle(url);
-    if (here === null || here.content !== content) {
-      kept += 1;
-      continue;
-    }
+  const { same, differing } = await placesInSameText(plan.articlePlaces);
+  const kept = plan.recut + differing;
+  for (const { url, position } of same) {
     await putPosition(position);
     moved.add(url);
   }

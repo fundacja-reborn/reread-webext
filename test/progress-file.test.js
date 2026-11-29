@@ -313,6 +313,10 @@ describe("the progress box on the reading list page (D311)", () => {
     const script = await source("reader/reader.js");
     const offering = bodyOf(script, "offerParts");
     assert.match(offering, /parts\.manifest\?\.scope === "everything" && \(articles\.length > 0 \|\| bookProgress\.length > 0\)/, "a selection, or a file with no manifest, is offered the box");
+    // The offer counts only what the press could write: an article whose
+    // text here is another one would otherwise bring the box back at every
+    // import, for a place that cannot be taken.
+    assert.match(offering, /const \{ same \} = await placesInSameText\(plan\.articlePlaces\);\s*progress = \{ books: bookProgress, documents: plannedDocuments\(\{ \.\.\.plan, articlePlaces: same \}\) \};/, "the offer counts places it cannot take");
     assert.match(offering, /const bookProgress = parts\.progress\?\.books \?\? progressOfIndex\(filed\);/, "an older backup's books say nothing of their progress");
     const rendering = bodyOf(script, "renderBackupOffer");
     assert.match(rendering, /importReadingProgressRow\.hidden = offer\.progress === null \|\| offer\.progress\.documents === 0;/, "the box stands with nothing to take");
@@ -336,7 +340,8 @@ describe("the progress box on the reading list page (D311)", () => {
     assert.match(taking, /const plan = progressPlan\(\{ articles, books \}, \{ articles: metas, books: shelf, positions \}\);/, "the plan is not made against the library as it stands at the press");
     // An article's place counts paragraphs: it is written only where the
     // text stored here is the file's.
-    assert.match(taking, /if \(here === null \|\| here\.content !== content\) \{\s*kept \+= 1;\s*continue;\s*\}\s*await putPosition\(position\);/, "a place is written into another text");
+    assert.match(taking, /const \{ same, differing \} = await placesInSameText\(plan\.articlePlaces\);\s*const kept = plan\.recut \+ differing;\s*for \(const \{ url, position \} of same\) \{\s*await putPosition\(position\);/, "a place is written into another text");
+    assert.match(bodyOf(script, "placesInSameText"), /if \(here !== null && here\.content === place\.content\) same\.push\(place\);\s*else differing \+= 1;/, "the texts are not compared");
     assert.match(taking, /await setReadAt\(url, readAt\)/, "an article's read mark does not go through the list's own writer");
     assert.match(taking, /await setBookReadAt\(id, readAt\)/, "a book's read mark does not go through the list's own writer");
   });
