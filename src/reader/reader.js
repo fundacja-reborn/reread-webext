@@ -2966,6 +2966,10 @@ function paged() {
  *   the page the window is on while nothing has moved it, and the one it
  *   goes back to when something has - the bubble's ride, the text
  *   re-wrapped under a re-cut. Null for a table nobody has turned in yet.
+ * @property {boolean} shortHead whether the table was cut from a page
+ *   further on than the first (D238): the first page is then what was left
+ *   above the pages cut back from it, and may be a line or two over an
+ *   empty page (`showPageOf` cuts it again when it is shown)
  */
 
 /** @type {PageTable | null} */
@@ -3454,6 +3458,8 @@ function pagesNow() {
     band.top,
     anchor,
   );
+  // The page the cut was made from, when it was made from one (D238).
+  const from = anchor === undefined ? null : pageAt(tops, anchor);
   pageTable = {
     tops,
     height,
@@ -3461,7 +3467,8 @@ function pagesNow() {
     epoch,
     blocks,
     boxes,
-    anchor: anchor === undefined ? null : (tops[pageAt(tops, anchor)] ?? null),
+    anchor: from === null ? null : (tops[from] ?? null),
+    shortHead: from !== null && from > 0,
   };
   return pageTable;
 }
@@ -3500,6 +3507,22 @@ function pageShown(pages) {
  *   every caller but a turn is
  */
 function showPageOf(pages, page, reason = "jump") {
+  // The first page of a table cut from a page further on is what was left
+  // above the pages cut back (D238) - by the cut's own word it "may come up
+  // short", and after a change that took room out of the text it came up
+  // nearly empty: pictures hidden over a page that had opened under a
+  // picture's caption left the title, that caption and a blank sheet
+  // (Michał's screenshot, 2026-11-30), and the place remembered on the
+  // page after it (D303) brought the same sheet back at every opening.
+  // Shown, the first page is cut again from the head - nothing kept, so
+  // the cut begins where the text does. Its top is the head's either way,
+  // so nothing moves: the page gains the lines it could have held, and the
+  // pages after it follow from its foot.
+  if (page === 0 && pages.shortHead) {
+    pageAnchor = null;
+    pagesStale = true;
+    pages = pagesNow() ?? pages;
+  }
   const top = pages.tops[page];
   if (top === undefined) return;
   const motion = turnMotion({

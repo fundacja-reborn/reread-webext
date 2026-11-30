@@ -197,6 +197,20 @@ describe("pageTops", () => {
       }
     }
 
+    it("leaves the first page what stood above the pages cut back - the short page the reader cuts again when it is shown", () => {
+      // Cut from the second paragraph's first line (420), one page fits
+      // between it and the head: the first page is the head's 60 to 240 in
+      // the cut from the head, and only as much as was left in this one.
+      const anchored = pageTops(blocks, linesOf, 200, 60, 420);
+      assert.ok(anchored.includes(420));
+      const first = anchored[1] ?? 0;
+      const natural = canonical[1] ?? 0;
+      assert.ok(first < natural, `the first page of the anchored cut (${first}) is as long as the head's own (${natural})`);
+      // And the cut the reader makes instead - nothing kept - is the head's.
+      assert.deepEqual(pageTops(blocks, linesOf, 200, 60, undefined), canonical);
+      whole(anchored, 200);
+    });
+
     it("keeps the anchored page's first line and cuts on from it as from the head", () => {
       // The seventh line of the first paragraph (280) opened a page while
       // the band was 220px tall; the band shrinks to 200 (a bar stood up).
