@@ -160,6 +160,7 @@ import {
   pageFootCount,
   pagePercent,
   pageTops,
+  pictureOpening,
   reopenedPage,
   revealTarget,
   swipeIntent,
@@ -3215,11 +3216,13 @@ function lineBoxes(block) {
  * and the line's coordinate holds; the bar folded away, a picture arrived
  * or the type resized re-wrap the text, and the line is found again where
  * its words went. Nothing for a page opening on a block's own top edge but
- * the block, and nothing when the line cannot be pinned to a character (a
- * page cut inside a picture): then the next cut runs from the head, as
- * every cut did before the anchor existed.
+ * the block; for a page opening on a picture's line, the picture itself -
+ * the line has no character, and the first one under it is the next line's
+ * (`pictureOpening`, `lib/reader/pages.js`). Nothing when the line cannot
+ * be pinned to either (a page cut inside a picture): then the next cut runs
+ * from the head, as every cut did before the anchor existed.
  *
- * @type {{ block: Element, node: Text | null, offset: number } | null}
+ * @type {{ block: Element, node: Text | null, offset: number, picture?: Element } | null}
  */
 let pageAnchor = null;
 
@@ -3262,7 +3265,48 @@ function keepPageAnchor(pages, page) {
     return;
   }
   const found = lineStartIn(block, top);
-  if (found !== null) pageAnchor = { block, node: found.node, offset: found.offset };
+  const picture = pictureOn(block, top, found);
+  if (picture !== null) pageAnchor = { block, node: null, offset: 0, picture };
+  else if (found !== null) pageAnchor = { block, node: found.node, offset: found.offset };
+}
+
+/**
+ * The picture standing alone on the line at `top` - a page's first line -
+ * or null when that line is a line of words (`pictureOpening`, where the
+ * rule is). Asked at every turn, and cheap: one box for each picture of the
+ * block and one for the character `lineStartIn` has just found.
+ *
+ * @param {Element} block
+ * @param {number} top the line's top, document coordinates
+ * @param {{ node: Text, offset: number } | null} found the first character
+ *   at or under the line
+ * @returns {Element | null}
+ */
+function pictureOn(block, top, found) {
+  const scrolled = window.scrollY;
+  /** @type {Element[]} */
+  const pictures = [];
+  for (const picture of block.querySelectorAll("img, svg, video, canvas")) {
+    // The glyph drawn in a button is no line of the text (D245).
+    if (!withinControl(picture, block)) pictures.push(picture);
+  }
+  let text;
+  if (found !== null) {
+    const range = document.createRange();
+    range.setStart(found.node, found.offset);
+    range.setEnd(found.node, found.offset + 1);
+    const rect = range.getClientRects()[0];
+    if (rect !== undefined) text = rect.top + scrolled;
+  }
+  const at = pictureOpening(
+    top,
+    pictures.map((picture) => {
+      const rect = picture.getBoundingClientRect();
+      return { top: rect.top + scrolled, bottom: rect.bottom + scrolled };
+    }),
+    text,
+  );
+  return at === null ? null : (pictures[at] ?? null);
 }
 
 /**
@@ -3321,6 +3365,12 @@ function lineStartIn(block, top) {
 function anchorY(kept = pageAnchor) {
   if (kept === null || !kept.block.isConnected) return undefined;
   const scrolled = window.scrollY;
+  if (kept.picture !== undefined) {
+    // A picture taken out of the layout since - the pictures hidden (D318) -
+    // keeps no place, and the cut runs from the head.
+    const rect = kept.picture.getBoundingClientRect();
+    return kept.picture.isConnected && rect.height > 0 ? rect.top + scrolled : undefined;
+  }
   if (kept.node === null) return kept.block.getBoundingClientRect().top + scrolled;
   if (!kept.node.isConnected || kept.offset >= kept.node.length) return undefined;
   const range = document.createRange();

@@ -322,6 +322,42 @@ export function pageOpeningOn(tops, from, top) {
 }
 
 /**
+ * The picture a page opens on, when the page's first line is a picture's
+ * own - or null when the line has a character to be kept by, as every other
+ * line has (`pageTops`, the anchor).
+ *
+ * A page's first line is kept as a place in the text, so that the pages cut
+ * again for another band open the same page on it (D238). A character names
+ * a line of words; a picture's line has none, and the first character at or
+ * under it is the NEXT line's - the caption's, or the paragraph's after the
+ * picture. Kept by that one, the page opened on the caption after the next
+ * cut and its picture stood a page back: fold the bar away over a page that
+ * opens with a picture, and the picture was gone (found 2026-11-30, behind
+ * the notice that offers the way back from a picture's place, D319 -
+ * closing it cut the pages again and took the picture off the screen).
+ *
+ * The picture is the one whose box begins on the page's top, with that
+ * first character standing under it. A picture set in a line of words has
+ * the character beside it, not under it, and the line is kept by the
+ * character - words are found again after a re-wrap wherever they went.
+ *
+ * @param {number} top the page's top, document coordinates
+ * @param {Box[]} pictures the boxes of the pictures in the block the page
+ *   opens in, in the document's order; a box without height is a picture
+ *   out of the layout
+ * @param {number} [text] the top of the first character at or under the
+ *   page's top; nothing when no character stands there
+ * @returns {number | null} which of `pictures`
+ */
+export function pictureOpening(top, pictures, text) {
+  for (const [index, box] of pictures.entries()) {
+    if (box.bottom - box.top <= 0 || Math.abs(box.top - top) > EPS) continue;
+    return text === undefined || text >= box.bottom - EPS ? index : null;
+  }
+  return null;
+}
+
+/**
  * The page a turn lands on, or null when there is no page that way - which
  * is the caller's cue to turn the part of a book instead. `first` and `last`
  * are the ends of the table, and always land.
