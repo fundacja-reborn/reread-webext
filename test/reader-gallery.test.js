@@ -492,8 +492,28 @@ describe("the act a caption carries while its picture is hidden", () => {
     assert.match(dress, /const kept = hidden \? Array\.from\(root\.querySelectorAll\(KEPT\)\) : \[\];/);
     assert.match(dress, /const wanted = new Set\(captionActs\(kept\.map\(captionOver\)\)\.keys\(\)\);/);
     assert.match(dress, /if \(caption !== null && wanted\.has\(caption\)\) wanted\.delete\(caption\);\s*else old\.remove\(\);/, "an act that stands right is taken out and put back");
-    assert.match(dress, /for \(const caption of wanted\) caption\.prepend\(act\(\)\);/, "the act stands after the caption's words");
+    assert.match(dress, /const caption = old\.closest\("figcaption"\);/, "an act put inside a caption's paragraph is not found again, and a second one joins it");
+    assert.match(dress, /for \(const caption of wanted\) headOf\(caption\)\.prepend\(act\(\)\);/, "the act stands after the caption's words, or outside its first line");
     assert.match(bodyOf(module, "captionOver"), /return picture\.closest\("figure"\)\?\.querySelector\("figcaption"\) \?\? null;/);
+  });
+
+  it("stands in the caption's first line of words, wherever in the caption that line is laid out", async () => {
+    // A caption's words often stand in a paragraph of their own inside it;
+    // the act put before that paragraph was a line by itself over the words
+    // (Michał's screenshot of a real article, 2026-11-30).
+    const module = await source("src/reader/caption-acts.js");
+    const head = bodyOf(module, "headOf");
+    assert.match(head, /const first = firstLaidOut\(box\);\s*if \(first === null \|\| first\.display === null\) return box;/, "a caption that begins with words is walked into");
+    assert.match(head, /if \(first\.display\.startsWith\("inline"\) \|\| first\.display === "contents"\) return box;/, "the act is put inside a word's own element");
+    assert.match(head, /if \(first\.node\.matches\(NOT_A_LINE\)\) return box;\s*box = first\.node;/);
+    assert.match(module, /const NOT_A_LINE = "a, button, summary, ul, ol, dl, table, pre";/);
+    const first = bodyOf(module, "firstLaidOut");
+    // Space between tags is no line, a box not shown is no box, and an act
+    // already standing there is not what the caption begins with.
+    assert.match(first, /if \(node\.data\.trim\(\)\.length > 0\) return \{ node, display: null \};/);
+    assert.match(first, /node instanceof Element && !node\.classList\.contains\(CAPTION_ACT\)/);
+    assert.match(first, /if \(display !== "none"\) return \{ node, display \};/);
+    assert.match(bodyOf(module, "captionActPicture"), /const caption = pressed === null \? null : pressed\.closest\("figcaption"\);/, "an act inside a caption's paragraph shows nothing");
   });
 
   it("is a button with a name and a drawn glyph, and no text of its own", async () => {

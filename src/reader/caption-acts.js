@@ -48,6 +48,56 @@ function captionOver(picture) {
 }
 
 /**
+ * What a caption's own flow begins with: its first child that is laid out -
+ * an element shown, or text that is more than space - and never an act of
+ * this file's making.
+ *
+ * @param {Element} box
+ * @returns {{ node: Element, display: string } | { node: Text, display: null } | null}
+ */
+function firstLaidOut(box) {
+  for (const node of box.childNodes) {
+    if (node instanceof Text) {
+      if (node.data.trim().length > 0) return { node, display: null };
+    } else if (node instanceof Element && !node.classList.contains(CAPTION_ACT)) {
+      const display = getComputedStyle(node).display;
+      if (display !== "none") return { node, display };
+    }
+  }
+  return null;
+}
+
+/**
+ * What an act is never put inside, block or not: a control or a link (a
+ * button in a button answers nobody), and the boxes whose first line is not
+ * a line of words - a list's marker, a table's cell, a block of code.
+ */
+const NOT_A_LINE = "a, button, summary, ul, ol, dl, table, pre";
+
+/**
+ * Where in a caption the act goes: the box its first line of words is laid
+ * out in. Often the caption itself - but a caption's words as often stand
+ * in a paragraph of their own inside it (`<figcaption><p>`), and an act put
+ * before that paragraph is a line by itself over the words, a line taken
+ * from the text for a glyph (Michał's screenshot of a real article,
+ * 2026-11-30). So the way in is followed through every box that begins the
+ * one before it as a block, down to the one that begins with words.
+ *
+ * @param {Element} caption
+ * @returns {Element}
+ */
+function headOf(caption) {
+  let box = caption;
+  for (;;) {
+    const first = firstLaidOut(box);
+    if (first === null || first.display === null) return box;
+    if (first.display.startsWith("inline") || first.display === "contents") return box;
+    if (first.node.matches(NOT_A_LINE)) return box;
+    box = first.node;
+  }
+}
+
+/**
  * The picture glyph - a frame, a hill and a sun - drawn by the same DOM
  * calls as the page's other glyphs, never a character of a font: what a
  * font draws for a picture depends on the device it is read on.
@@ -102,7 +152,8 @@ function act() {
 /**
  * Dresses the captions of a text for how its pictures stand: hidden, an
  * act at the head of every caption with a kept picture over it
- * (`captionActs`); shown, none. Only what differs is touched - this is
+ * (`captionActs`), in the caption's first line of words (`headOf`);
+ * shown, none. Only what differs is touched - this is
  * asked at every change of the pictures row, and a caption that already
  * stands right must not be laid out again.
  *
@@ -113,11 +164,11 @@ export function dressCaptions(root, hidden) {
   const kept = hidden ? Array.from(root.querySelectorAll(KEPT)) : [];
   const wanted = new Set(captionActs(kept.map(captionOver)).keys());
   for (const old of root.querySelectorAll(`.${CAPTION_ACT}`)) {
-    const caption = old.parentElement;
+    const caption = old.closest("figcaption");
     if (caption !== null && wanted.has(caption)) wanted.delete(caption);
     else old.remove();
   }
-  for (const caption of wanted) caption.prepend(act());
+  for (const caption of wanted) headOf(caption).prepend(act());
 }
 
 /**
@@ -130,7 +181,7 @@ export function dressCaptions(root, hidden) {
  */
 export function captionActPicture(target) {
   const pressed = target instanceof Element ? target.closest(`.${CAPTION_ACT}`) : null;
-  const caption = pressed === null ? null : pressed.parentElement;
+  const caption = pressed === null ? null : pressed.closest("figcaption");
   if (caption === null) return null;
   for (const picture of caption.closest("figure")?.querySelectorAll(KEPT) ?? []) {
     if (picture instanceof HTMLImageElement && captionOver(picture) === caption) return picture;
