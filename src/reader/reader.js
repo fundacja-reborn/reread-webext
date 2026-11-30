@@ -55,6 +55,7 @@ import {
   TTS_RATE,
   chosenPair,
   effectiveLayout,
+  effectivePictures,
   effectiveTouchTurn,
   isAlign,
   isFont,
@@ -1341,16 +1342,36 @@ const SAMPLE_TITLES = 3;
 let noticeMark = null;
 
 /**
- * What the notice's button offers when it is not a mark's removal: the way
+ * What the notice stands for when it is not a mark's removal: the way
  * back to scrolling under the word about pages (D279), the way back to
- * the reading under the word about a picture's place (D319), or nothing.
+ * the reading under the word about a picture's place (D319), the word
+ * about pictures (D321) - which has no button, only its close - or nothing.
  *
- * @type {"layout" | "place" | null}
+ * @type {"layout" | "place" | "pictures" | null}
  */
 let noticeOffer = null;
 
 /** Whether the stored settings have arrived - before that, `settings` is the defaults and says nothing about this profile. */
 let settingsAdopted = false;
+
+/**
+ * Whether the text on screen has had a word of the reader's own said over
+ * it - the word about pages (D279) or the word about pictures (D321). One a
+ * text: a profile that has answered neither hears them over two texts,
+ * never one after the other over the same lines, and a word that a sentence
+ * about something gone wrong took the place of waits for the next text
+ * instead of coming back in the middle of this one. Cleared as a text
+ * stands up.
+ */
+let wordSaid = false;
+
+/**
+ * How many pictures of its own the document on screen shows - the number
+ * the menu's "Pictures (N)" row wears (D319), kept from the row's last
+ * drawing (`refreshPicturesRow`) for the word about pictures, which names
+ * that row as it stands.
+ */
+let picturesLooked = 0;
 
 /**
  * @param {string} text
@@ -1403,6 +1424,7 @@ function offerScrollLayout() {
   noticeAct.textContent = label;
   noticeAct.setAttribute("aria-label", label);
   noticeAct.hidden = false;
+  wordSaid = true;
   notice.hidden = false;
 }
 
@@ -1418,6 +1440,55 @@ async function answerLayout(layout) {
     adoptConfig(await writeConfig({ reader: { layout } }));
   } catch {
     // Nothing to say: the layout in force is still the one on screen.
+  }
+}
+
+/**
+ * The word about pictures (D321), said once over a text that shows pictures
+ * of its own while nobody has chosen how pictures stand: the Aa panel's
+ * Pictures row (D318) and the menu's look through a document's pictures
+ * (D319) sit where a reader who set the page up once never goes again, and
+ * a text that turns a page for every picture is the place to say they
+ * exist. The word about pages' manner throughout (`offerScrollLayout`): the
+ * setting itself says the word is owed - `null`, nobody's choice - closing
+ * it stores the pictures as they stand, a press on the row here or in
+ * another tab is an answer too (`adoptConfig`), and nothing else is stored.
+ *
+ * It has no button: nothing changed on the screen that a press could take
+ * back, and a press that made the pictures small would choose one of two
+ * rows for the reader. The sentence names the panel's row and the menu's
+ * by the catalogue's own words, the menu's with the count it wears.
+ *
+ * Only over a document the menu offers that look for - the same count, so
+ * the row the sentence names is there - only once the question about pages
+ * has its answer, and never over a text that has had a word already
+ * (`wordSaid`). Asked as the document's rows are drawn (`refreshActions`),
+ * which an opening does before it lands on the reading position: the
+ * notice is part of the chrome the landing measures.
+ */
+function offerPicturesWord() {
+  if (notice === null || noticeText === null || noticeAct === null) return;
+  if (!settingsAdopted || settings.reader.pictures !== null || settings.reader.layout === null) return;
+  if (wordSaid || article === null || article.hidden || !notice.hidden) return;
+  if (picturesRowOf === null || picturesRowOf.target !== shown || picturesLooked === 0) return;
+  noticeText.textContent = t("reader_pictures_notice", picturesLooked.toLocaleString());
+  offerMarkRemoval(null);
+  noticeOffer = "pictures";
+  wordSaid = true;
+  notice.hidden = false;
+}
+
+/**
+ * The answer a close gives the word about pictures: the pictures as they
+ * stand, stored as the hand's own choice - the way closing the word about
+ * pages stores the pages. A write that fails leaves the word owed, and it
+ * comes back with the next text that shows pictures.
+ */
+async function answerPictures() {
+  try {
+    adoptConfig(await writeConfig({ reader: { pictures: effectivePictures(settings.reader) } }));
+  } catch {
+    // Nothing to say: the pictures stand as they stood.
   }
 }
 
@@ -1788,7 +1859,7 @@ function renderArticle(piece) {
   }
   updateTocButtons();
   applyLinkStops(settings.reader.links);
-  applyPictureStops(settings.reader.pictures);
+  applyPictureStops(effectivePictures(settings.reader));
   // The footnote marks of the text that just stood up - and whatever note
   // was open belonged to the text that just left.
   hideNotePopover();
@@ -1797,6 +1868,9 @@ function renderArticle(piece) {
   if (marksSection !== null) marksSection.hidden = true;
   marksShown = null;
   article.hidden = false;
+  // A text that stands up may be given one word of the reader's own - the
+  // one about pages here, the one about pictures once its rows are drawn.
+  wordSaid = false;
   hideNotice();
   // The word about pages, while it is owed an answer (D279).
   offerScrollLayout();
@@ -9462,6 +9536,10 @@ async function refreshActions() {
   dressDocNote();
 
   refreshPicturesRow(target, row);
+  // The word about pictures, while it is owed an answer (D321): said here,
+  // where the count of the document's pictures has just been drawn - and
+  // before an opening lands on the reading position.
+  offerPicturesWord();
   refreshExportRows(target, row);
 }
 
@@ -9759,11 +9837,14 @@ let picturesLineLooks = false;
  */
 function refreshPicturesRow(target, row) {
   picturesRowOf = { target, row };
+  picturesLooked = 0;
+  // How the pictures stand - "Large" while nobody has chosen (D321).
+  const standing = effectivePictures(settings.reader);
   // The captions of hidden pictures carry the press that shows them
   // (`caption-acts.js`). Dressed here because the same facts say it, at
   // the same moments: a text rendered, its pictures downloaded or removed,
   // the Pictures setting changed.
-  if (contentElement !== null) dressCaptions(contentElement, settings.reader.pictures === "hidden");
+  if (contentElement !== null) dressCaptions(contentElement, standing === "hidden");
   if (navPictures === null || navPicturesLabel === null || navPicturesHint === null) return;
   const book = target.origin === "book";
   const root = contentRoot();
@@ -9781,8 +9862,7 @@ function refreshPicturesRow(target, row) {
   // downloaded, and with pictures set to hidden (D318) that is not "shown
   // in the article" - under the offer or under the removal alike. A book's
   // hint says where its pictures came from and promises nothing about them.
-  const downloadHint =
-    settings.reader.pictures === "hidden" ? t("reader_pictures_hint_hidden") : t("reader_pictures_hint");
+  const downloadHint = standing === "hidden" ? t("reader_pictures_hint_hidden") : t("reader_pictures_hint");
 
   navPictures.hidden = state.kind === "hidden";
   navPicturesHint.hidden = state.kind === "hidden";
@@ -9795,6 +9875,9 @@ function refreshPicturesRow(target, row) {
   if (navGallery !== null) {
     navGallery.hidden = looked === 0;
     navGallery.textContent = t("reader_gallery", looked.toLocaleString());
+    // The count the word about pictures names this row by (D321) - kept
+    // only while the row is there to be named.
+    picturesLooked = looked;
   }
   if (state.kind === "saving") {
     navPicturesLabel.textContent = task?.label ?? "";
@@ -9817,7 +9900,7 @@ function refreshPicturesRow(target, row) {
   // time (D319) - and the offer's press stops promising to show them
   // (`picturesLine`).
   if (picturesOffer === null || picturesOfferText === null || picturesOfferButton === null) return;
-  const line = picturesLine(state, settings.reader.pictures);
+  const line = picturesLine(state, standing);
   if (line.kind === "saving") {
     picturesOfferText.textContent = task?.label ?? "";
     picturesOfferButton.textContent = t("reader_pictures_offer_stop");
@@ -10138,7 +10221,9 @@ function applyAppearance(reader) {
   root.dataset["readerParagraphs"] = reader.paragraphs;
   // How the pictures stand in the text (D318), a name with its rule too:
   // `large` matches none and is the picture as it has always been drawn.
-  root.dataset["readerPictures"] = reader.pictures;
+  // The way in force, that is - large while nobody has chosen (D321).
+  const pictures = effectivePictures(reader);
+  root.dataset["readerPictures"] = pictures;
   // The layout (D233), stamped the same way: the stylesheet takes the
   // finger's scroll away under it, and the page table below answers to it.
   // The layout in force, that is - pages while nobody has chosen (D279).
@@ -10183,7 +10268,7 @@ function applyAppearance(reader) {
   // from the menu as well, under any setting. The line under the header
   // and the menu's hint say how the pictures stand, so they are drawn
   // again from what they were last drawn from.
-  applyPictureStops(reader.pictures);
+  applyPictureStops(pictures);
   if (picturesRowOf !== null && picturesRowOf.target === shown) refreshPicturesRow(picturesRowOf.target, picturesRowOf.row);
 
   // The rows of named choices, each button's attribute against the name
@@ -10196,7 +10281,7 @@ function applyAppearance(reader) {
     ["data-align", reader.align],
     ["data-hyphens", reader.hyphens],
     ["data-paragraphs", reader.paragraphs],
-    ["data-pictures", reader.pictures],
+    ["data-pictures", pictures],
     ["data-layout", layout],
     ["data-links", reader.links],
     ["data-marker-color", reader.markerColor],
@@ -10266,7 +10351,8 @@ function applyLinkStops(links) {
  * downloaded takes no room and answers nothing - and a live page, the one
  * text whose markup is ever read back to be stored, has no other kind.
  *
- * @param {import("../lib/config.js").ReaderConfig["pictures"]} pictures
+ * @param {"large" | "small" | "hidden"} pictures the way in force
+ *   (`effectivePictures`)
  */
 function applyPictureStops(pictures) {
   if (contentElement === null) return;
@@ -10767,7 +10853,7 @@ async function returnToReading() {
  * @param {Event} event
  */
 function onPicturePress(event) {
-  if (settings.reader.pictures !== "small") return;
+  if (effectivePictures(settings.reader) !== "small") return;
   const picture = event.target;
   if (!(picture instanceof HTMLImageElement) || !picture.hasAttribute("src")) return;
   if (event instanceof KeyboardEvent) {
@@ -10925,6 +11011,11 @@ function adoptConfig(config) {
   settingsAdopted = true;
   if (noticeOffer === "layout" && config.reader.layout !== null) hideNotice();
   else offerScrollLayout();
+  // The word about pictures (D321) on the same terms: gone the moment a
+  // choice stands in the Pictures row, wherever it was made, and said now
+  // if the document's rows were drawn before the stored settings arrived.
+  if (noticeOffer === "pictures" && config.reader.pictures !== null) hideNotice();
+  else offerPicturesWord();
   dressPage(config.customCss);
   applyUnderline(config);
   applySpeech();
@@ -11477,11 +11568,14 @@ marksTransferLink?.addEventListener("click", (event) => {
 });
 
 // Closing the word about pages answers it (D279): the pages stay, by choice
-// from here on, and the word is not said again.
+// from here on, and the word is not said again. Closing the word about
+// pictures answers that one the same way (D321): the pictures stay as they
+// stand.
 noticeClose?.addEventListener("click", () => {
-  const answered = noticeOffer === "layout";
+  const answered = noticeOffer;
   hideNotice();
-  if (answered) void answerLayout("paged");
+  if (answered === "layout") void answerLayout("paged");
+  else if (answered === "pictures") void answerPictures();
 });
 
 noticeAct?.addEventListener("click", () => {

@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { describe, it } from "node:test";
 import { bodyOf } from "./openings.js";
 
-import { READER_DEFAULTS, isPictures } from "../src/lib/config.js";
+import { DEFAULT_PICTURES, isPictures } from "../src/lib/config.js";
 
 /**
  * The Pictures row of the Aa panel (D318): pictures large, small or hidden,
@@ -72,9 +72,13 @@ describe("the Pictures row (D318) - the panel", () => {
 describe("the Pictures row (D318) - the reader page", () => {
   it("stamps the name on the root, lights the pressed button and dresses the pictures from the same name", async () => {
     const apply = bodyOf(await source("src/reader/reader.js"), "applyAppearance");
-    assert.match(apply, /root\.dataset\["readerPictures"\] = reader\.pictures;/, "how pictures stand is not stamped");
-    assert.match(apply, /\["data-pictures", reader\.pictures\]/, "the row's buttons never light");
-    assert.match(apply, /applyPictureStops\(reader\.pictures\);/, "a setting that moved leaves the pictures dressed for the last one");
+    // The way in force - large while nobody has chosen (D321): a stored null
+    // is no name, and the stylesheet, the row and the pictures' own press
+    // would all be handed it.
+    assert.match(apply, /const pictures = effectivePictures\(reader\);\s*root\.dataset\["readerPictures"\] = pictures;/, "how pictures stand is not stamped, or stamped as stored");
+    assert.match(apply, /\["data-pictures", pictures\]/, "the row's buttons never light, or none is lit while nobody has chosen");
+    assert.match(apply, /applyPictureStops\(pictures\);/, "a setting that moved leaves the pictures dressed for the last one");
+    assert.doesNotMatch(apply, /reader\.pictures/, "the stored setting is read past the one rule");
     // The dialog a picture is shown in is opened from the menu too (D319),
     // under any setting: a setting written somewhere must not close it.
     assert.doesNotMatch(apply, /closePicture\(\)/, "a setting that moved closes the shown picture");
@@ -95,7 +99,7 @@ describe("the Pictures row (D318) - the reader page", () => {
 
   it("dresses the pictures of every text that stands up, and only the ones that are shown", async () => {
     const reader = await source("src/reader/reader.js");
-    assert.match(reader, /applyLinkStops\(settings\.reader\.links\);\s*applyPictureStops\(settings\.reader\.pictures\);/, "a text standing up leaves its pictures undressed");
+    assert.match(reader, /applyLinkStops\(settings\.reader\.links\);\s*applyPictureStops\(effectivePictures\(settings\.reader\)\);/, "a text standing up leaves its pictures undressed");
     const walk = bodyOf(reader, "applyPictureStops");
     // A picture nobody downloaded has no `src`: it takes no room and answers
     // nothing - and a live page, the one text read back to be stored, has
@@ -111,14 +115,15 @@ describe("the Pictures row (D318) - the reader page", () => {
 
   it("says in the menu's hint and on the line's press what a download comes to while pictures are hidden", async () => {
     const row = bodyOf(await source("src/reader/reader.js"), "refreshPicturesRow");
-    assert.match(row, /const downloadHint =\s*settings\.reader\.pictures === "hidden" \? t\("reader_pictures_hint_hidden"\) : t\("reader_pictures_hint"\);/);
+    assert.match(row, /const standing = effectivePictures\(settings\.reader\);/, "the row reads the stored setting, null and all");
+    assert.match(row, /const downloadHint = standing === "hidden" \? t\("reader_pictures_hint_hidden"\) : t\("reader_pictures_hint"\);/);
     // Under the offer and under the removal alike: "shown in the article"
     // stood under Remove pictures while the pictures were hidden (found in
     // Chrome before the first review). A book's hint promises nothing.
     assert.match(row, /navPicturesHint\.textContent = note \?\? \(book \? t\("reader_pictures_book_hint"\) : downloadHint\);/);
     assert.match(row, /navPicturesHint\.textContent = note \?\? downloadHint;/);
     assert.equal(row.match(/t\("reader_pictures_hint"\)/g)?.length, 1, "a hint about shown pictures is said past the one rule");
-    assert.match(row, /const line = picturesLine\(state, settings\.reader\.pictures\);/);
+    assert.match(row, /const line = picturesLine\(state, standing\);/);
     assert.match(row, /line\.shows\s*\? t\("reader_pictures_offer_button"\)\s*: t\("reader_pictures_offer_button_hidden"\)/, "the press promises to show pictures that will stay hidden");
     // The count of hidden pictures has a press of its own since D319: the
     // look through them, which the click reads off the flag set here.
@@ -131,7 +136,7 @@ describe("the Pictures row (D318) - the reader page", () => {
 describe("the Pictures row (D318) - the stylesheet", () => {
   it("has a rule under every name but the default, and none under the default", async () => {
     const css = await source("src/reader/reader.css");
-    assert.equal(READER_DEFAULTS.pictures, "large");
+    assert.equal(DEFAULT_PICTURES, "large");
     // The default is the picture as it was drawn before the row existed.
     assert.ok(!css.includes(':root[data-reader-pictures="large"]'), "a rule stands under the default");
     for (const name of ["small", "hidden"]) {
@@ -198,7 +203,7 @@ describe("a small picture shown over the window (D318)", () => {
     const reader = await source("src/reader/reader.js");
     assert.match(reader, /contentElement\?\.addEventListener\("click", onPicturePress\);\s*contentElement\?\.addEventListener\("keydown", onPicturePress\);/);
     const press = bodyOf(reader, "onPicturePress");
-    assert.match(press, /^\{\s*if \(settings\.reader\.pictures !== "small"\) return;/, "a picture answers a press while large or hidden");
+    assert.match(press, /^\{\s*if \(effectivePictures\(settings\.reader\) !== "small"\) return;/, "a picture answers a press while large or hidden");
     assert.match(press, /if \(!\(picture instanceof HTMLImageElement\) \|\| !picture\.hasAttribute\("src"\)\) return;/);
     assert.match(press, /if \(markerOn \|\| \(event\.key !== "Enter" && event\.key !== " "\)\) return;/);
     // Space would otherwise turn the page under the picture just opened.

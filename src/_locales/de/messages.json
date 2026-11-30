@@ -489,6 +489,10 @@
   "reader_pictures_large": { "message": "Groß" },
   "reader_pictures_small": { "message": "Klein" },
   "reader_pictures_hidden": { "message": "Ausgeblendet" },
+  "reader_pictures_notice": {
+    "message": "Dieser Text enthält Bilder. Im Aa-Fenster in der Zeile „Bilder“ können Sie sie verkleinern oder ausblenden. Um sie einzeln anzusehen, wählen Sie im Menü „Bilder ($COUNT$)“.",
+    "placeholders": { "count": { "content": "$1", "example": "9" } }
+  },
   "reader_links": { "message": "Links" },
   "reader_links_plain": { "message": "Nur Text" },
   "reader_links_active": { "message": "Aktiv" },

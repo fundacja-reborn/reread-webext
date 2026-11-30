@@ -520,6 +520,10 @@
   "reader_pictures_large": { "message": "Grandes" },
   "reader_pictures_small": { "message": "Pequeñas" },
   "reader_pictures_hidden": { "message": "Ocultas" },
+  "reader_pictures_notice": {
+    "message": "Este texto tiene imágenes. Puedes hacerlas pequeñas u ocultarlas en el panel Aa, en la fila «Imágenes». Para verlas de una en una, elige «Imágenes ($COUNT$)» en el menú.",
+    "placeholders": { "count": { "content": "$1", "example": "9" } }
+  },
   "reader_links": { "message": "Enlaces" },
   "reader_links_plain": { "message": "Texto simple" },
   "reader_links_active": { "message": "Activos" },

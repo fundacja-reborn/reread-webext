@@ -532,7 +532,7 @@ describe("the act a caption carries while its picture is hidden", () => {
     const reader = await source("src/reader/reader.js");
     assert.match(
       bodyOf(reader, "refreshPicturesRow"),
-      /picturesRowOf = \{ target, row \};[\s\S]*?if \(contentElement !== null\) dressCaptions\(contentElement, settings\.reader\.pictures === "hidden"\);/,
+      /picturesRowOf = \{ target, row \};[\s\S]*?const standing = effectivePictures\(settings\.reader\);[\s\S]*?if \(contentElement !== null\) dressCaptions\(contentElement, standing === "hidden"\);/,
     );
     assert.match(reader, /contentElement\?\.addEventListener\("click", onCaptionPress\);/);
     const press = bodyOf(reader, "onCaptionPress");

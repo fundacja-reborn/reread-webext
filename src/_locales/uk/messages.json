@@ -679,6 +679,10 @@
   "reader_pictures_large": { "message": "Великі" },
   "reader_pictures_small": { "message": "Малі" },
   "reader_pictures_hidden": { "message": "Приховані" },
+  "reader_pictures_notice": {
+    "message": "У цьому тексті є зображення. Їх можна зменшити або приховати в панелі Aa, у рядку «Зображення». Щоб переглянути їх по одному, виберіть у меню «Зображення ($COUNT$)».",
+    "placeholders": { "count": { "content": "$1", "example": "9" } }
+  },
   "reader_links": { "message": "Посилання" },
   "reader_links_plain": { "message": "Звичайний текст" },
   "reader_links_active": { "message": "Активні" },
