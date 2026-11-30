@@ -276,8 +276,15 @@ describe("the settings page's side of an update", () => {
 
   it("says an update as an update, under the name the dictionary keeps", () => {
     const run = body(script, "async function runImport(");
-    assert.match(run, /dictionary\.replaces === undefined\n?\s*\? t\("options_added_dictionary"/);
-    assert.match(run, /t\("options_updated_dictionary", \[shownName\(ready\), /);
+    assert.match(run, /\(replacing\n\s*\? t\("options_updated_dictionary", \[shownName\(ready\), /);
+    assert.match(run, /: t\("options_added_dictionary", \[ready\.name, /);
+    // "Updated" only where a dictionary was there to be replaced: one deleted
+    // while its update was on the way leaves the new build added, and said so.
+    // Asked before `finishImport`, which is what takes the old one away.
+    assert.match(
+      run,
+      /const replacing =\n\s*dictionary\.replaces !== undefined && \(await listDictionaries\(\)\)\.some\(\(one\) => one\.id === dictionary\.replaces\);\n\n\s*const ready = await finishImport\(/,
+    );
   });
 
   it("is promised in the user guide", () => {

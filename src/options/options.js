@@ -3591,6 +3591,13 @@ async function runImport(opened, dictionary, { say, progress, signal }) {
     return false;
   }
 
+  // Asked before the last word is written, because that is what takes the
+  // old dictionary away: whether there still is one to take the place of.
+  // One deleted while its update was on the way leaves the new build simply
+  // added, and the line below says which of the two happened.
+  const replacing =
+    dictionary.replaces !== undefined && (await listDictionaries()).some((one) => one.id === dictionary.replaces);
+
   const ready = await finishImport(dictionary.id, {
     entryCount: summary.entryCount,
     aliasCount: summary.aliasCount,
@@ -3602,9 +3609,9 @@ async function runImport(opened, dictionary, { say, progress, signal }) {
   // (`finishImport` has just handed it the old one's); a new dictionary is
   // still known only by what its file calls it.
   say(
-    (dictionary.replaces === undefined
-      ? t("options_added_dictionary", [ready.name, words(ready.entryCount), megabytes(ready.bytes)])
-      : t("options_updated_dictionary", [shownName(ready), words(ready.entryCount), megabytes(ready.bytes)])) + unreadable,
+    (replacing
+      ? t("options_updated_dictionary", [shownName(ready), words(ready.entryCount), megabytes(ready.bytes)])
+      : t("options_added_dictionary", [ready.name, words(ready.entryCount), megabytes(ready.bytes)])) + unreadable,
   );
   await adoptDictionaryPair(ready.langFrom, ready.langTo);
   // A new book may vouch for forms the shelf did not before (D208).
