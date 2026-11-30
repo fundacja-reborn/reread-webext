@@ -218,15 +218,20 @@ summary {
    away, and the paper under the box that runs edge to edge over an
    article's margin pins. */
 
-/* The page's notice, in the chrome under the bar (D151) - and under an open
-   panel, which stands in flow above it. `page.css` gives a note a heading's
-   breathing room above; here the bar's own rule is the room. At the
-   panels' own size (`.reader-panel`), not the article's: set in the
-   reading face at the reading size it read as a paragraph of the text it
-   stood over, until a scroll showed it stuck (Michał's smoke,
-   2026-08-29) - the reason the chrome now wears the interface as a whole. */
+/* The page's notice, in the chrome under the bar (D151). `page.css` gives
+   a note a heading's breathing room above; here it has none, and hangs on
+   the bar's own rule: its frame's top line is drawn over the rule, so the
+   notice is the header's lower part rather than a box afloat under it. It
+   stood 0.75rem off the rule until Michał's look at the way back from a
+   picture's place (D319, 2026-11-30) - a strip of bare paper between the
+   header's line and the frame, which read as a gap, and read by pages was
+   most of a line taken from the text for nothing. At the panels' own size
+   (`.reader-panel`), not the article's: set in the reading face at the
+   reading size it read as a paragraph of the text it stood over, until a
+   scroll showed it stuck (Michał's smoke, 2026-08-29) - the reason the
+   chrome now wears the interface as a whole. */
 .reader-chrome .note {
-  margin: 0.75rem 0 0;
+  margin: -1px 0 0;
   font-size: 0.85rem;
   line-height: 1.5;
 }
@@ -275,6 +280,42 @@ summary {
   padding: 0.35rem 0.8rem;
   font: inherit;
   white-space: nowrap;
+}
+
+/* A notice with no sentence is its act alone - the way back to the reading
+   after a look at a picture's place (D319), whose own words say all there
+   is to say. The act then stands where the sentence would, as a word of the
+   line, in the dress of the pictures line's press (`.reader-pictures
+   button`): the page's text colour, an underline to say it acts, the frame
+   under the pointer or the keyboard. The negative block margin keeps the
+   44px target and the notice the height of one line of text - under a
+   sentence in a frame of its own the same offer stood 101px tall, a fifth
+   of the band a page's lines stand in on a 6-inch e-ink screen, and the
+   pages are cut for what is left. The negative inline margin is the
+   padding's width, so the words begin where a sentence would. They may
+   wrap: the longest of the catalogues' is wider than a phone's notice.
+   Under a sentence the act keeps its frame, as it must (D150: a quiet
+   button under a paragraph read as its third line). */
+.notice p:empty {
+  display: none;
+}
+
+.notice p:empty + .notice-act {
+  margin-block: -0.6rem;
+  margin-inline-start: -0.6rem;
+  padding: 0.35rem 0.6rem;
+  border-color: transparent;
+  color: var(--page-fg);
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  white-space: normal;
+}
+
+.notice p:empty + .notice-act:hover,
+.notice p:empty + .notice-act:focus-visible {
+  border-color: var(--page-border);
+  background: color-mix(in srgb, var(--page-fg) 6%, transparent);
 }
 
 /* The box is stuck in every view since D219 (`.page-chrome`, page.css).
@@ -359,7 +400,14 @@ summary {
    rule here zeroed it while folded.) Not quite zero in full screen: what
    is left is the screen's own inset (D269), 0px on a screen with nothing
    to avoid, so the ribbon hangs below a phone's lens rather than behind
-   it - the box is what the ribbon hangs from (`.chrome-tab`, `top: 100%`). */
+   it - the box is what the ribbon hangs from (`.chrome-tab`, `top: 100%`).
+
+   The notice stays, when one stands (2026-11-30): a sentence about a write
+   that failed, or the way back from a picture's place (D319), is said
+   where the reader is whether the bar is out or folded away. Until then
+   the folded bar took the notice with it - the way back was offered on a
+   line nobody could see. The ribbon hangs under the notice, as it hangs
+   under the bar. */
 :root[data-reader-chrome="hidden"] body.reader:has(#article:not([hidden])) .reader-chrome {
   padding-top: var(--safe-top);
 }
@@ -377,7 +425,7 @@ summary {
   padding-top: 2rem;
 }
 
-:root[data-reader-chrome="hidden"] body.reader:has(#article:not([hidden])) .reader-chrome > :not(.chrome-tab) {
+:root[data-reader-chrome="hidden"] body.reader:has(#article:not([hidden])) .reader-chrome > :not(.chrome-tab, .notice) {
   display: none;
 }
 

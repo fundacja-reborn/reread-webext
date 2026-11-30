@@ -140,10 +140,11 @@ describe("the bar stuck to the top of every page", () => {
     assert.doesNotMatch(styles, /\n\.reader-chrome \{/, "the reader dresses its box twice");
     assert.doesNotMatch(styles, /\n\.reader-bar \{/, "the reader dresses its bar twice");
     // The ribbon folds the bar only over an article: a list keeps its whole
-    // chrome, and the shared rule must not fold it.
+    // chrome, and the shared rule must not fold it. A notice that stands
+    // stays out with the ribbon (`reader-gallery.test.js`).
     assert.match(
       styles,
-      /:root\[data-reader-chrome="hidden"\] body\.reader:has\(#article:not\(\[hidden\]\)\) \.reader-chrome > :not\(\.chrome-tab\) \{\s*display: none;/,
+      /:root\[data-reader-chrome="hidden"\] body\.reader:has\(#article:not\(\[hidden\]\)\) \.reader-chrome > :not\(\.chrome-tab, \.notice\) \{\s*display: none;/,
       "the bar folds away outside the article view",
     );
     for (const page of ["vocab/vocab.html", "options/options.html"]) {

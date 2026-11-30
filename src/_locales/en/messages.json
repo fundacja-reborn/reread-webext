@@ -630,13 +630,9 @@
     "message": "View",
     "description": "Button after the line \"Hidden pictures: 9\" under a document's header (reader_pictures_hidden_count): shows the document's pictures one at a time over the whole window. One word."
   },
-  "reader_picture_in_text_notice": {
-    "message": "This is the picture's place in the text.",
-    "description": "The reader's notice after \"Show in the text\" (reader_picture_in_text) moved the text to a picture's place. The button under it wears reader_picture_return."
-  },
   "reader_picture_return": {
     "message": "Go back to where you were reading",
-    "description": "Button under reader_picture_in_text_notice: moves the text back to where it stood before the picture's place was shown."
+    "description": "The one press of the reader's notice after \"Show in the text\" (reader_picture_in_text) moved the text to a picture's place: moves the text back to where it stood before. It stands alone in the notice, with no sentence over it, so it must say by itself what it does."
   },
   "reader_fullscreen": {
     "message": "Full screen",

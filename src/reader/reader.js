@@ -10668,16 +10668,19 @@ async function showPictureInText(place) {
 }
 
 /**
- * The notice over a text that was moved to a picture's place (D319): one
- * sentence saying where the text stands, and the press that takes the
- * reading back to where it was. It leaves with the first text that
- * replaces this one, with its own cross, and with the press.
+ * The notice over a text that was moved to a picture's place (D319): the
+ * press that takes the reading back to where it was, and nothing else. No
+ * sentence over it - the picture asked for stands on the screen, and the
+ * press's own words say what it does; with one, the notice was two rows
+ * tall, and read by pages its height is taken from the text (the stylesheet
+ * lays a notice without a sentence out as one line). It leaves with the
+ * first text that replaces this one, with its own cross, and with the press.
  *
  * @param {NonNullable<typeof readingBefore>} before
  */
 function offerReading(before) {
   if (notice === null || noticeText === null || noticeAct === null) return;
-  noticeText.textContent = t("reader_picture_in_text_notice");
+  noticeText.textContent = "";
   offerMarkRemoval(null);
   noticeOffer = "place";
   readingBefore = before;

@@ -609,7 +609,6 @@
   "reader_picture_next": { "message": "Наступне зображення" },
   "reader_picture_in_text": { "message": "Показати в тексті" },
   "reader_pictures_view": { "message": "Переглянути" },
-  "reader_picture_in_text_notice": { "message": "Це місце зображення в тексті." },
   "reader_picture_return": { "message": "Повернутися до місця читання" },
   "reader_fullscreen": { "message": "На весь екран" },
   "reader_fullscreen_exit": { "message": "Вийти з повноекранного режиму" },

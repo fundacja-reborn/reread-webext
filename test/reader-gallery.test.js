@@ -353,7 +353,9 @@ describe("a look through a document's pictures (D319) - the reader page", () => 
     assert.match(land, /if \(picture\.getAttribute\(SOURCE_ATTRIBUTE\) !== place\.src\) continue;\s*const box = pictureBox\(picture\);\s*if \(box !== null\) return scrollToRect\(box\);/);
     assert.match(land, /return scrollToBlock\(place\.block\);/);
     const offer = bodyOf(reader, "offerReading");
-    assert.match(offer, /noticeText\.textContent = t\("reader_picture_in_text_notice"\);/);
+    // No sentence over the press: the notice is one line, the press alone.
+    assert.match(offer, /noticeText\.textContent = "";\s*offerMarkRemoval\(null\);/);
+    assert.doesNotMatch(reader, /reader_picture_in_text_notice/);
     assert.match(offer, /noticeOffer = "place";\s*readingBefore = before;\s*const label = t\("reader_picture_return"\);/);
   });
 
@@ -388,7 +390,6 @@ describe("a look through a document's pictures (D319) - the words and the promis
     "reader_picture_next",
     "reader_picture_in_text",
     "reader_pictures_view",
-    "reader_picture_in_text_notice",
     "reader_picture_return",
   ];
 
@@ -424,5 +425,38 @@ describe("a look through a document's pictures (D319) - the words and the promis
     assert.ok(guide.includes(`**${en["reader_picture_return"].message}**`));
     assert.ok(guide.includes(`**${en["reader_pictures_view"].message}** button`));
     assert.equal(String(en["reader_gallery"].message).replace("$COUNT$", "9"), "Pictures (9)");
+  });
+});
+
+// The notice the way back stands in (Michał's look at it, 2026-11-30: "the
+// gap between its top edge and the header's bottom edge"). It stood 0.75rem
+// under the bar's rule, two rows tall - a sentence and a framed button - and
+// was gone with a folded bar.
+describe("the notice with the way back (D319) - its place and its shape", () => {
+  it("hangs on the bar's own rule, with no room between the two", async () => {
+    const css = bare(await source("src/reader/reader.css"));
+    assert.match(css, /\.reader-chrome \.note \{\s*margin: -1px 0 0;/, "a strip of bare paper stands between the header's line and the notice");
+  });
+
+  it("is one line when it has no sentence: the act a word of the line, on a finger-sized target", async () => {
+    const css = bare(await source("src/reader/reader.css"));
+    assert.match(css, /\.notice p:empty \{\s*display: none;\s*\}/);
+    const act = css.match(/\.notice p:empty \+ \.notice-act \{([^}]*)\}/)?.[1] ?? "";
+    assert.match(act, /margin-block: -0\.6rem;/, "the act's 44px make the notice taller than its line");
+    assert.match(act, /border-color: transparent;/);
+    assert.match(act, /text-decoration: underline;/, "nothing says the words act");
+    assert.match(act, /white-space: normal;/, "the longest catalogue's words run out of a phone's notice");
+    assert.match(css, /\.notice-act \{[^}]*min-height: 44px;/);
+    // Under the pointer and the keyboard, the frame of every act over the text.
+    assert.match(css, /\.notice p:empty \+ \.notice-act:hover,\s*\.notice p:empty \+ \.notice-act:focus-visible \{\s*border-color: var\(--page-border\);/);
+  });
+
+  it("stays over a folded bar, where the way back was offered on a line nobody could see", async () => {
+    const css = bare(await source("src/reader/reader.css"));
+    assert.match(
+      css,
+      /:root\[data-reader-chrome="hidden"\] body\.reader:has\(#article:not\(\[hidden\]\)\) \.reader-chrome > :not\(\.chrome-tab, \.notice\) \{\s*display: none;\s*\}/,
+    );
+    assert.doesNotMatch(css, /\.reader-chrome > :not\(\.chrome-tab\) \{/);
   });
 });

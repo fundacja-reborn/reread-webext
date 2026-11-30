@@ -609,7 +609,6 @@
   "reader_picture_next": { "message": "Następny obrazek" },
   "reader_picture_in_text": { "message": "Pokaż w tekście" },
   "reader_pictures_view": { "message": "Zobacz" },
-  "reader_picture_in_text_notice": { "message": "To miejsce obrazka w tekście." },
   "reader_picture_return": { "message": "Wróć do miejsca czytania" },
   "reader_fullscreen": { "message": "Pełny ekran" },
   "reader_fullscreen_exit": { "message": "Wyjdź z pełnego ekranu" },

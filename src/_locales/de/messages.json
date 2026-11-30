@@ -433,7 +433,6 @@
   "reader_picture_next": { "message": "Nächstes Bild" },
   "reader_picture_in_text": { "message": "Im Text zeigen" },
   "reader_pictures_view": { "message": "Ansehen" },
-  "reader_picture_in_text_notice": { "message": "Dies ist die Stelle des Bildes im Text." },
   "reader_picture_return": { "message": "Zurück zur Lesestelle" },
   "reader_fullscreen": { "message": "Vollbild" },
   "reader_fullscreen_exit": { "message": "Vollbild beenden" },
