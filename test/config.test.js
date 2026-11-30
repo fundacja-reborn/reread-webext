@@ -5,6 +5,7 @@ import {
   BUBBLE_SCALE,
   DEFAULTS,
   DEFAULT_LAYOUT,
+  DEFAULT_PICTURES,
   DEVICE_NAME_LIMIT,
   MEASURE,
   READER_DEFAULTS,
@@ -16,6 +17,7 @@ import {
   cleanDeviceName,
   effectiveLayout,
   effectiveLibraryCopy,
+  effectivePictures,
   effectiveReaderOnly,
   effectiveTouchTurn,
   isPictures,
@@ -974,23 +976,51 @@ describe("the reader's appearance", () => {
     );
   });
 
-  it("shows a profile from before the Pictures row its pictures as it always did (D318)", () => {
-    assert.equal(READER_DEFAULTS.pictures, "large");
-    assert.equal(withDefaults(undefined).reader.pictures, "large");
-    assert.equal(withDefaults({ reader: { theme: "dark", fontSize: 22 } }).reader.pictures, "large");
+  it("shows a profile from before the Pictures row its pictures as it always did (D318), as nobody's choice (D321)", () => {
+    // No key is nobody having chosen - a state of its own, like the
+    // layout's - and what stands in the text then is the picture as it has
+    // always been drawn.
+    assert.equal(READER_DEFAULTS.pictures, null);
+    assert.equal(DEFAULT_PICTURES, "large");
+    for (const stored of [undefined, { reader: { theme: "dark", fontSize: 22 } }]) {
+      const { reader } = withDefaults(stored);
+      assert.equal(reader.pictures, null);
+      assert.equal(effectivePictures(reader), "large");
+    }
   });
 
-  it("keeps a choice about pictures, and heals a name it does not know", () => {
+  it("keeps a choice about pictures, and reads a name it does not know as nobody having chosen", () => {
     const reader = (/** @type {object} */ value) => withDefaults({ reader: value }).reader;
-    for (const pictures of ["large", "small", "hidden"]) {
+    for (const pictures of /** @type {const} */ (["large", "small", "hidden"])) {
       assert.ok(isPictures(pictures));
       assert.equal(reader({ pictures }).pictures, pictures);
+      // A chosen "large" is a choice: it stays what was chosen.
+      assert.equal(effectivePictures({ pictures }), pictures);
     }
     // A name the stylesheet has no rule under would dress nothing.
     for (const pictures of ["whole", "none", "thumbnails", 0.25, true, null, {}]) {
       assert.ok(!isPictures(pictures));
-      assert.equal(reader({ pictures }).pictures, "large");
+      assert.equal(reader({ pictures }).pictures, null);
+      assert.equal(effectivePictures(reader({ pictures })), "large");
     }
+  });
+
+  it("writes nobody's choice about pictures back as nobody's choice, so the word about them stays owed (D321)", async () => {
+    // Every write stores the whole config: a default written out as a name
+    // would answer, at the first write of anything, a question nobody was
+    // asked.
+    const stored = withDefaults(withDefaults({ reader: { theme: "dark" } }));
+    assert.equal(stored.reader.pictures, null);
+    assert.equal(withDefaults(JSON.parse(JSON.stringify(stored))).reader.pictures, null);
+
+    const store = installFakeBrowser();
+    const written = await writeConfig({ reader: { fontSize: 20 } });
+    assert.equal(written.reader.pictures, null);
+    assert.equal(/** @type {any} */ (store["config"]).reader.pictures, null);
+    // The answer a close gives is a name, and it stays.
+    await writeConfig({ reader: { pictures: effectivePictures(written.reader) } });
+    const after = await writeConfig({ reader: { fontSize: 21 } });
+    assert.equal(after.reader.pictures, "large");
   });
 
   it("changes how pictures stand without resetting another row", async () => {

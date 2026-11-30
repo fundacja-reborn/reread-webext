@@ -40,7 +40,10 @@ describe("pages while nobody has chosen a layout (D279)", () => {
     assert.match(dress, /\["data-layout", layout\],/, "the Aa panel's row shows nothing pressed while nobody has chosen");
     // Nowhere else: a stored null read as a name would be a bug of the
     // quiet kind - the text scrolling under a row that says Pages.
-    assert.equal((reader.match(/reader\.layout\b/g) ?? []).length, 2, "somebody reads the stored layout besides the word about pages");
+    // ... but for the word about pictures (D321), which waits until the
+    // question about pages has its answer and asks the stored layout that.
+    assert.match(bodyOf(reader, "offerPicturesWord"), /settings\.reader\.layout === null\) return;/);
+    assert.equal((reader.match(/reader\.layout\b/g) ?? []).length, 3, "somebody reads the stored layout besides the two words of the notice");
   });
 
   it("says the word about pages over a text, once the stored settings are in, and never over another sentence", async () => {
@@ -55,7 +58,7 @@ describe("pages while nobody has chosen a layout (D279)", () => {
 
   it("takes either answer, stores it the way the Aa panel stores a layout, and says nothing after", async () => {
     const reader = await source("reader/reader.js");
-    assert.match(reader, /noticeClose\?\.addEventListener\("click", \(\) => \{\s*const answered = noticeOffer === "layout";\s*hideNotice\(\);\s*if \(answered\) void answerLayout\("paged"\);/, "closing the word does not keep the pages by choice");
+    assert.match(reader, /noticeClose\?\.addEventListener\("click", \(\) => \{\s*const answered = noticeOffer;\s*hideNotice\(\);\s*if \(answered === "layout"\) void answerLayout\("paged"\);/, "closing the word does not keep the pages by choice");
     assert.match(reader, /if \(noticeOffer === "layout"\) \{\s*hideNotice\(\);\s*void answerLayout\("scroll"\);\s*return;/, "the button does not go back to scrolling, or arms itself like a Delete");
     assert.match(bodyOf(reader, "answerLayout"), /adoptConfig\(await writeConfig\(\{ reader: \{ layout \} \}\)\);/);
     // A layout chosen in the Aa panel, or in another tab, is an answer too.

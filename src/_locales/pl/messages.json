@@ -679,6 +679,10 @@
   "reader_pictures_large": { "message": "Duże" },
   "reader_pictures_small": { "message": "Małe" },
   "reader_pictures_hidden": { "message": "Ukryte" },
+  "reader_pictures_notice": {
+    "message": "Ten tekst ma obrazki. Możesz je zmniejszyć albo ukryć w panelu Aa, w wierszu „Obrazki”. Żeby obejrzeć je po jednym, wybierz w menu „Obrazki ($COUNT$)”.",
+    "placeholders": { "count": { "content": "$1", "example": "9" } }
+  },
   "reader_links": { "message": "Linki" },
   "reader_links_plain": { "message": "Zwykły tekst" },
   "reader_links_active": { "message": "Aktywne" },

@@ -133,10 +133,16 @@ export const CONFIG_KEY = "config";
  *   in the current one. A name, never a value: the stylesheet holds a wash
  *   for each name in each theme. Marks already made keep the colour they
  *   were drawn in; this only says what the next stroke wears.
- * @property {"large" | "small" | "hidden"} pictures How the pictures a
- *   document keeps stand in its text (D318). `large` is the picture as it
+ * @property {"large" | "small" | "hidden" | null} pictures How the pictures
+ *   a document keeps stand in its text (D318). `large` is the picture as it
  *   has always been drawn - the column's width, up to a page's height - and
- *   the default, so a profile from before the row reads unchanged. `small`
+ *   what a profile from before the row reads as (`effectivePictures`).
+ *   `null` is nobody having chosen (D321), for `layout`'s reason and in its
+ *   manner: the row sits in the Aa panel, which few readers open twice, so
+ *   a text with pictures says once that the row and the menu's look through
+ *   the pictures exist - and "nobody has chosen" is what says the word is
+ *   still owed, with no second record beside the setting. Closing the word
+ *   stores `large`; a press on the row stores what was pressed. `small`
  *   holds every picture to a quarter of the page's height and makes it a
  *   press that shows it over the whole window; `hidden` takes the pictures
  *   out of the text and leaves their captions. Asked for from an e-ink
@@ -413,11 +419,34 @@ export function isParagraphs(value) {
 }
 
 /**
+ * How pictures stand, by name. Null - nobody having chosen (D321) - is not
+ * a name and never comes back from here; the reader asks
+ * `effectivePictures` what to do then.
+ *
  * @param {unknown} value
- * @returns {value is ReaderConfig["pictures"]}
+ * @returns {value is "large" | "small" | "hidden"}
  */
 export function isPictures(value) {
   return typeof value === "string" && PICTURES.includes(value);
+}
+
+/**
+ * How pictures stand while nobody has chosen (D321): as they always have.
+ */
+export const DEFAULT_PICTURES = "large";
+
+/**
+ * How the pictures stand in the text: the hand's choice, and with none the
+ * default. Asked wherever the setting is read - the stylesheet's attribute,
+ * the pictures' own press, the Aa panel's row, the line under the header -
+ * so that a stored null stays what it says, a choice not made yet, however
+ * often the config is written around it.
+ *
+ * @param {Pick<ReaderConfig, "pictures">} reader
+ * @returns {"large" | "small" | "hidden"}
+ */
+export function effectivePictures(reader) {
+  return reader.pictures ?? DEFAULT_PICTURES;
 }
 
 /**
@@ -563,7 +592,7 @@ export const READER_DEFAULTS = Object.freeze({
   turnEffect: "smooth",
   links: "plain",
   markerColor: DEFAULT_MARK_COLOR,
-  pictures: "large",
+  pictures: null,
 });
 
 /** @type {Readonly<Config>} */
@@ -703,9 +732,12 @@ function readerWithDefaults(stored) {
     turnEffect: isTurnEffect(raw["turnEffect"]) ? raw["turnEffect"] : READER_DEFAULTS.turnEffect,
     links: isLinks(raw["links"]) ? raw["links"] : READER_DEFAULTS.links,
     markerColor: isMarkColor(raw["markerColor"]) ? raw["markerColor"] : READER_DEFAULTS.markerColor,
-    // The default is the picture as it was drawn before the row existed
-    // (D318), so a profile without the key shows its pictures as it did.
-    pictures: isPictures(raw["pictures"]) ? raw["pictures"] : READER_DEFAULTS.pictures,
+    // Not a name means nobody has chosen (D321), the way `layout`'s null
+    // does: written back as null by every write around it. A profile
+    // without the key shows its pictures as it always did (D318) - that is
+    // what `effectivePictures` answers for a null - and is still owed the
+    // word about the row.
+    pictures: isPictures(raw["pictures"]) ? raw["pictures"] : null,
   };
 }
 

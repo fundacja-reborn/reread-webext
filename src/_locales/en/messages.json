@@ -714,6 +714,11 @@
     "message": "Hidden",
     "description": "Choice in the Pictures row of the Aa panel: pictures are not shown in the text; their captions stay, and the pictures stay stored with the document."
   },
+  "reader_pictures_notice": {
+    "message": "This text has pictures. You can make them small or hide them in the Aa panel, in the \"Pictures\" row. To look through them one at a time, choose \"Pictures ($COUNT$)\" in the menu.",
+    "description": "Shown once in the reader's notice, over a text that shows pictures of its own, while nobody has chosen in the Pictures row of the Aa panel yet (D321). It has no button; closing the notice keeps the pictures as they are. Name the Aa panel's row exactly as reader_pictures does and the menu's row exactly as reader_gallery does, with its $COUNT$ - the number of pictures the document has.",
+    "placeholders": { "count": { "content": "$1", "example": "9" } }
+  },
   "reader_links": { "message": "Links" },
   "reader_links_plain": { "message": "Plain text" },
   "reader_links_active": { "message": "Active" },
