@@ -303,7 +303,7 @@ describe("the two blocks a catalogue is read in", () => {
     );
     assert.match(
       store,
-      /async function storeDictionary\(files, \{ base, langFrom, langTo, say, signal \}\)/,
+      /async function storeDictionary\(files, \{ base, langFrom, langTo, say, signal, source, replaces \}\)/,
       "the import cannot be told to stop",
     );
     assert.match(
@@ -311,6 +311,10 @@ describe("the two blocks a catalogue is read in", () => {
       /if \(signal\?\.aborted\) \{\n      await deleteDictionary\(dictionary\.id\);/,
       "a press during the staging leaves the staged files behind",
     );
+    // Cancelling an update is the same promise (D320): what goes is the new
+    // build's half-written record, never the dictionary it was to replace -
+    // that one is only ever touched by `finishImport`, once every row is in.
+    assert.doesNotMatch(store, /deleteDictionary\(replaces\)/, "a cancelled update takes the old dictionary with it");
     assert.match(
       store,
       /runImport\(opened\.value, dictionary, \{ say, progress: null, signal \}\)/,

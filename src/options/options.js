@@ -48,6 +48,7 @@ import { describeHostProblem, parseHostname } from "../lib/host.js";
 import { sameSite } from "../lib/site.js";
 import { dictionarySourcesLink, storeReviewLink } from "../lib/sources.js";
 import { readLiveDictionaries, refreshLiveDictionaries } from "../lib/dict/live.js";
+import { sourceOf, updateFor } from "../lib/dict/updates.js";
 import {
   aliasesOf,
   classifyDictionaryFiles,
@@ -1427,6 +1428,51 @@ function keepRow(row, id) {
 }
 
 /**
+ * The line a journey was said in, moved into the row a redraw built in the
+ * place of the one it was said in.
+ *
+ * An update is pressed in a row that stays what it was - a model, a
+ * dictionary, on this device before the press and after it. So the redraw
+ * that follows builds that row whole again, with its size and its buttons,
+ * and the one thing worth keeping of the row the press was in is what it
+ * said. (A first download is the other case: its row stops being an offer,
+ * and `keepRow` keeps the spent row itself.)
+ *
+ * With no row to move it into - the list changed under it - the sentence
+ * goes to the block's own line rather than nowhere.
+ *
+ * @param {HTMLElement | null} spent the row the journey was said in
+ * @param {string} id the id of the row that stands for it now
+ * @param {(text: string, tone?: "idle" | "busy" | "error") => void} fallback
+ */
+function carryLine(spent, id, fallback) {
+  const line = spent?.querySelector(":scope > .status") ?? null;
+  if (!(line instanceof HTMLElement) || line.textContent === "") return;
+  const row = document.getElementById(id);
+  if (row === null || row === spent) {
+    if (row === null) fallback(line.textContent ?? "", line.dataset["tone"] === "error" ? "error" : "idle");
+    return;
+  }
+  row.append(line);
+}
+
+/**
+ * What a model weighs, as far as its list entry can say: what crosses the
+ * wire where the entry knows it (the packaged registry does), else what
+ * unpacks out of it (all the live index states, and only for the model
+ * file), else zero - nothing known. One rule for the number beside Download
+ * and the number in the line that follows the press, so the two cannot say
+ * different things - or, as the line did for every entry off the live index,
+ * "0.0 MB".
+ *
+ * @param {import("../lib/models/registry.js").RegistryModel} model
+ * @returns {number}
+ */
+function offeredBytes(model) {
+  return model.downloadBytes > 0 ? model.downloadBytes : model.bytes;
+}
+
+/**
  * One row of the model list, always the same three cells - name, sizes,
  * actions - so the stylesheet can lay a phone and a desktop out from the one
  * DOM: one line on a desktop, the name over a right-aligned second line on a
@@ -1456,6 +1502,7 @@ function renderRow(row) {
     if (fresher !== null && updateAvailable(row.installed, fresher)) {
       const update = document.createElement("button");
       update.type = "button";
+      update.className = "model-update";
       update.textContent = t("action_update");
       update.disabled = running !== null;
       update.addEventListener("click", () => void download(row, fresher));
@@ -1481,7 +1528,7 @@ function renderRow(row) {
   // The size alone: the button beside it already says what pressing it does,
   // and "to download" was the first thing to overflow a phone-wide row. An
   // entry off the live index knows only what unpacks, and sometimes nothing.
-  const size = available.downloadBytes > 0 ? available.downloadBytes : available.bytes;
+  const size = offeredBytes(available);
   if (size > 0) meta.append(element("span", "", megabytes(size)));
 
   const start = document.createElement("button");
@@ -1610,7 +1657,13 @@ async function download(row, model) {
   const container = document.getElementById(`model-${row.pair}`);
   const onProgress = container === null ? undefined : renderDownloading(container, model, controller);
   const say = saysIn(container === null ? null : rowLine(container), status);
-  say(t("options_downloading_model", [pairLabel(model.from, model.to), megabytes(model.downloadBytes)]), "busy");
+  const size = offeredBytes(model);
+  say(
+    size > 0
+      ? t("options_downloading_model", [pairLabel(model.from, model.to), megabytes(size)])
+      : t("options_downloading_model_unsized", pairLabel(model.from, model.to)),
+    "busy",
+  );
 
   /**
    * The row stays where the press was, saying what came of it.
@@ -1618,6 +1671,15 @@ async function download(row, model) {
    * @param {boolean} stored whether the model is on the device now
    */
   const settle = async (stored) => {
+    // An update was pressed in the model's own row, which the redraw builds
+    // again whole - the size, Delete, and Update once more where the update
+    // did not go through. Kept as a spent row instead, it stood in that
+    // row's place with neither, until the page was opened again.
+    if (row.installed !== null) {
+      await renderModels();
+      carryLine(container, `model-${row.pair}`, status);
+      return;
+    }
     if (container !== null) rowFinished(container, stored ? null : () => void download(row, model));
     const putBack = keepRow(container, `model-${row.pair}`);
     await renderModels();
@@ -2451,10 +2513,13 @@ function fillDictionaryMeta(meta, dictionary) {
  * @param {import("../lib/dict/store.js").Dictionary} dictionary
  * @param {{ at: number, total: number }} place among the dictionaries of its
  *   own language, which is what the arrows move it within
+ * @param {import("../lib/dict/store.js").Dictionary[]} stored every dictionary
+ *   here - an update already on its way stands among them
  * @returns {HTMLElement}
  */
-function renderDictionary(dictionary, place) {
+function renderDictionary(dictionary, place, stored) {
   const row = element("li", "dictionary-row");
+  row.id = dictionaryRowId(dictionary.id);
   const head = element("div", "dictionary-head");
   const shown = shownName(dictionary);
   head.append(element("p", "dictionary-name", shown));
@@ -2474,6 +2539,22 @@ function renderDictionary(dictionary, place) {
 
   /** @type {HTMLElement[]} */
   const buttons = [];
+  // The list names a newer build of this very archive than the one here
+  // (`updateFor`): one press fetches it and puts it in this one's place - its
+  // place in the order, the name it was given. Nothing is offered for a
+  // dictionary the catalogue does not hold, or whose build the list cannot
+  // date: about those there is no claim to make.
+  const newer = updateFor(dictionary, availableDictionaries(), stored);
+  if (newer !== null) {
+    const update = document.createElement("button");
+    update.type = "button";
+    update.className = "model-update";
+    update.textContent = t("action_update");
+    update.setAttribute("aria-label", t("options_update_dictionary_aria", shown));
+    update.disabled = running !== null || importing;
+    update.addEventListener("click", () => void downloadDictionary(newer, dictionary));
+    buttons.push(update);
+  }
   // Only where there is something to arrange: one dictionary of a language
   // answers first whatever the arrows say, and two dead buttons on its row
   // would be a control that does nothing standing next to one that deletes.
@@ -2567,6 +2648,9 @@ function refreshRowName(row, dictionary) {
   // The door to the details says which book's details it opens.
   const more = row.querySelector("button.dictionary-more");
   if (more instanceof HTMLButtonElement) more.setAttribute("aria-label", t("options_dictionary_details_aria", shown));
+
+  const update = row.querySelector("button.model-update");
+  if (update instanceof HTMLButtonElement) update.setAttribute("aria-label", t("options_update_dictionary_aria", shown));
 
   const remove = row.querySelector("button.model-delete");
   if (remove instanceof HTMLButtonElement) {
@@ -2856,6 +2940,17 @@ function catalogRowId(entry) {
 }
 
 /**
+ * The id of a stored dictionary's own row - what an update finds the row by,
+ * before the redraw and after it.
+ *
+ * @param {string} id the dictionary's
+ * @returns {string}
+ */
+function dictionaryRowId(id) {
+  return `dictionary-row-${id}`;
+}
+
+/**
  * @param {import("../lib/dict/catalog.js").CatalogDictionary} entry
  * @returns {HTMLElement}
  */
@@ -2974,7 +3069,7 @@ function renderDictionaryList(stored) {
     if (groups.length > 1) list.append(dictionaryGroupHeading(group));
     const rows = element("ul", "models");
     group.dictionaries.forEach((dictionary, at) => {
-      const row = renderDictionary(dictionary, { at, total: group.dictionaries.length });
+      const row = renderDictionary(dictionary, { at, total: group.dictionaries.length }, stored);
       row.dataset["search"] = dictionarySearchText(dictionary);
       rows.append(row);
     });
@@ -3046,15 +3141,23 @@ async function renderCatalog() {
  * there may be no total to promise - the catalogue carries no sizes, so until
  * the server names one the bar runs without an end.
  *
+ * An update keeps the name its row already wore: the dictionary is on this
+ * device and has one, where a catalogue row has only its pair to go by.
+ *
  * @param {HTMLElement} container
  * @param {import("../lib/dict/catalog.js").CatalogDictionary} entry
  * @param {AbortController} controller
+ * @param {string | null} [name] the stored dictionary's own name, for an update
  * @returns {(progress: import("../lib/dict/download.js").DictDownloadProgress) => void}
  */
-function renderFetching(container, entry, controller) {
+function renderFetching(container, entry, controller, name = null) {
   container.replaceChildren();
   const head = element("div", "dictionary-head");
-  head.append(element("span", "dictionary-pair", pairLabel(entry.from, entry.to)));
+  head.append(
+    name === null
+      ? element("span", "dictionary-pair", pairLabel(entry.from, entry.to))
+      : element("p", "dictionary-name", name),
+  );
 
   const cancel = document.createElement("button");
   cancel.type = "button";
@@ -3092,9 +3195,21 @@ function renderFetching(container, entry, controller) {
 }
 
 /**
+ * A dictionary from the catalogue: the first of its pair, or - with
+ * `replacing` - a newer build of one that is already here.
+ *
+ * An update is the same journey with a different end. The new build is
+ * downloaded and written beside the old one, which goes on answering until
+ * the last row of the new one is in; only then do the two change places, in
+ * one transaction (`finishImport`). So a download that fails, a press on
+ * Cancel or a browser killed halfway all leave the dictionary that was here
+ * exactly as it was.
+ *
  * @param {import("../lib/dict/catalog.js").CatalogDictionary} entry
+ * @param {import("../lib/dict/store.js").Dictionary | null} [replacing] the
+ *   stored dictionary this is an update of
  */
-async function downloadDictionary(entry) {
+async function downloadDictionary(entry, replacing = null) {
   if (running !== null || importing) return;
 
   // One flag for the whole journey - download, unzip, parse, store - because
@@ -3108,13 +3223,18 @@ async function downloadDictionary(entry) {
   // buttons of the frame; then this one row becomes a progress bar, and the
   // line under it is where the whole journey is said (`rowLine`).
   await renderCatalog();
-  const container = document.getElementById(catalogRowId(entry));
-  const onProgress = container === null ? undefined : renderFetching(container, entry, controller);
+  // An update is said in the row of the dictionary it updates, under the
+  // name that row wears; a first download in the catalogue row that was
+  // pressed, which has only its pair.
+  const container = document.getElementById(replacing === null ? catalogRowId(entry) : dictionaryRowId(replacing.id));
+  const name = replacing === null ? null : shownName(replacing);
+  const onProgress = container === null ? undefined : renderFetching(container, entry, controller, name);
   const say = saysIn(container === null ? null : rowLine(container), dictionaryStatus);
-  const label = pairLabel(entry.from, entry.to);
+  const label = name ?? pairLabel(entry.from, entry.to);
   say(t("options_downloading_dictionary", label), "busy");
 
-  let added = false;
+  /** @type {{ id: string | null }} the dictionary this journey stored, once it has */
+  const added = { id: null };
   try {
     const fetched = await fetchDictionaryFiles(entry.url, controller.signal, onProgress);
     if (!fetched.ok) {
@@ -3134,24 +3254,38 @@ async function downloadDictionary(entry) {
     // The language sides come from the catalogue row, not from a select: a
     // WikDict archive is one direction, and its name already said which.
     const ran = await withImportLock(async () => {
-      added = await storeDictionary(fetched.value.files, {
+      added.id = await storeDictionary(fetched.value.files, {
         base: fetched.value.base,
         langFrom: entry.from,
         langTo: entry.to,
         say,
         signal: controller.signal,
+        // Which archive this is and which build of it (`updates.js`): what
+        // the next list is compared with. Written for every download from
+        // the catalogue, a first one as much as an update.
+        source: sourceOf(entry, fetched.value.modified),
+        ...(replacing === null ? {} : { replaces: replacing.id }),
       });
     });
     if (!ran) say(t("options_import_elsewhere"), "error");
   } finally {
     letGo();
     importing = false;
-    // The row stays where the press was, saying what came of it; a journey
-    // that failed keeps a way to try again in the same place.
-    if (container !== null) rowFinished(container, added ? null : () => void downloadDictionary(entry));
-    const putBack = keepRow(container, catalogRowId(entry));
-    await renderCatalog();
-    putBack();
+    if (replacing !== null) {
+      // The row an update was pressed in is a dictionary's own, and the
+      // redraw builds it again whole: the new build's row where the old one
+      // stood, or the old one's with Update on it still, where the update
+      // did not go through. What came of it moves in under it.
+      await renderCatalog();
+      carryLine(container, dictionaryRowId(added.id ?? replacing.id), dictionaryStatus);
+    } else {
+      // The row stays where the press was, saying what came of it; a journey
+      // that failed keeps a way to try again in the same place.
+      if (container !== null) rowFinished(container, added.id !== null ? null : () => void downloadDictionary(entry));
+      const putBack = keepRow(container, catalogRowId(entry));
+      await renderCatalog();
+      putBack();
+    }
   }
 }
 
@@ -3168,8 +3302,9 @@ async function downloadDictionary(entry) {
  * @param {AbortSignal} signal
  * @param {((progress: import("../lib/dict/download.js").DictDownloadProgress) => void) | undefined} onProgress
  * @param {{ anyHost?: boolean }} [options] `anyHost` for an address the reader pasted (D187): followed wherever its host sends it
- * @returns {Promise<{ ok: true, value: { base: string, files: import("../lib/dict/import.js").DictionaryFiles, host: string } } | { ok: false, text: string, tone: "idle" | "error" }>}
- *   `host` is the one that answered - the one asked, unless the address led elsewhere
+ * @returns {Promise<{ ok: true, value: { base: string, files: import("../lib/dict/import.js").DictionaryFiles, host: string, modified: number | null } } | { ok: false, text: string, tone: "idle" | "error" }>}
+ *   `host` is the one that answered - the one asked, unless the address led elsewhere;
+ *   `modified` is when it says the archive was last written, or null when it does not say
  */
 async function fetchDictionaryFiles(url, signal, onProgress, { anyHost = false } = {}) {
   const result = await downloadArchive(url, { signal, onProgress, anyHost });
@@ -3191,7 +3326,7 @@ async function fetchDictionaryFiles(url, signal, onProgress, { anyHost = false }
     return { ok: false, text: describeImportProblem(sorted.problem, sorted.detail), tone: "error" };
   }
 
-  return { ok: true, value: { ...sorted.value, host: result.host } };
+  return { ok: true, value: { ...sorted.value, host: result.host, modified: result.modified } };
 }
 
 /**
@@ -3267,16 +3402,30 @@ function blobOf(source) {
  * exists from this moment as well, unready and with a provisional name - its
  * real one arrives with the first batch.
  *
+ * A download from the catalogue says two more things, and both go on the
+ * dictionary's record before its first row: where its archive came from
+ * (`source`), and - for an update - which dictionary it takes the place of
+ * (`replaces`). On the record, because an import picked up after the page
+ * was killed (D137) is finished by a page that never saw the press.
+ *
  * @param {import("../lib/dict/import.js").DictionaryFiles} files
- * @param {{ base: string, langFrom: string, langTo: string, say: (text: string, tone?: "idle" | "busy" | "error") => void, signal?: AbortSignal }} job
- * @returns {Promise<boolean>} whether a dictionary is now stored
+ * @param {{ base: string, langFrom: string, langTo: string, say: (text: string, tone?: "idle" | "busy" | "error") => void, signal?: AbortSignal,
+ *   source?: { sourceUrl: string, sourceModified?: number }, replaces?: string }} job
+ * @returns {Promise<string | null>} the id of the dictionary now stored, or null when none is
  */
-async function storeDictionary(files, { base, langFrom, langTo, say, signal }) {
+async function storeDictionary(files, { base, langFrom, langTo, say, signal, source, replaces }) {
   /** @type {import("../lib/dict/store.js").Dictionary | null} */
   let dictionary = null;
   try {
     say(t("options_reading_file", base), "busy");
-    dictionary = await beginImport({ name: base, langFrom, langTo, credit: null });
+    dictionary = await beginImport({
+      name: base,
+      langFrom,
+      langTo,
+      credit: null,
+      ...(source === undefined ? {} : { source }),
+      ...(replaces === undefined ? {} : { replaces }),
+    });
     await stageSources(dictionary.id, {
       ifo: blobOf(files.ifo),
       idx: blobOf(files.idx),
@@ -3290,24 +3439,24 @@ async function storeDictionary(files, { base, langFrom, langTo, say, signal }) {
     if (signal?.aborted) {
       await deleteDictionary(dictionary.id);
       say(t("download_cancelled"));
-      return false;
+      return null;
     }
 
     const opened = await openDictionary(files, { fallbackName: base });
     if (!opened.ok) {
       await deleteDictionary(dictionary.id);
       say(describeImportProblem(opened.problem, opened.detail), "error");
-      return false;
+      return null;
     }
 
-    return await runImport(opened.value, dictionary, { say, progress: null, signal });
+    return (await runImport(opened.value, dictionary, { say, progress: null, signal })) ? dictionary.id : null;
   } catch (error) {
     // Whatever went wrong, the half-written dictionary is invisible and now
     // also gone, files and all: an import that failed with a sentence is not
     // one to offer going on with.
     if (dictionary !== null) await deleteDictionary(dictionary.id).catch(() => undefined);
     say(t("options_add_dictionary_failed", message(error)), "error");
-    return false;
+    return null;
   }
 }
 
@@ -3449,7 +3598,14 @@ async function runImport(opened, dictionary, { say, progress, signal }) {
   });
 
   const unreadable = summary.skipped === 0 ? "" : ` ${plural(summary.skipped, "options_skipped_entries")}`;
-  say(t("options_added_dictionary", [ready.name, words(ready.entryCount), megabytes(ready.bytes)]) + unreadable);
+  // An update says so, under the name the dictionary goes on being shown by
+  // (`finishImport` has just handed it the old one's); a new dictionary is
+  // still known only by what its file calls it.
+  say(
+    (dictionary.replaces === undefined
+      ? t("options_added_dictionary", [ready.name, words(ready.entryCount), megabytes(ready.bytes)])
+      : t("options_updated_dictionary", [shownName(ready), words(ready.entryCount), megabytes(ready.bytes)])) + unreadable,
+  );
   await adoptDictionaryPair(ready.langFrom, ready.langTo);
   // A new book may vouch for forms the shelf did not before (D208).
   refreshForms();
@@ -3527,7 +3683,7 @@ async function addSelectedDictionary() {
 
     let stored = false;
     const ran = await withImportLock(async () => {
-      stored = await storeDictionary(files, { base, langFrom, langTo, say: dictionaryFileStatus });
+      stored = (await storeDictionary(files, { base, langFrom, langTo, say: dictionaryFileStatus })) !== null;
     });
     if (!ran) dictionaryFileStatus(t("options_import_elsewhere"), "error");
     if (stored && input !== null) input.value = "";
@@ -3606,13 +3762,14 @@ async function downloadFromLink() {
 
     let stored = false;
     const ran = await withImportLock(async () => {
-      stored = await storeDictionary(fetched.value.files, {
-        base: fetched.value.base,
-        langFrom,
-        langTo,
-        say,
-        signal: controller.signal,
-      });
+      stored =
+        (await storeDictionary(fetched.value.files, {
+          base: fetched.value.base,
+          langFrom,
+          langTo,
+          say,
+          signal: controller.signal,
+        })) !== null;
     });
     if (!ran) dictionaryLinkStatus(t("options_import_elsewhere"), "error");
     if (stored && input !== null) input.value = "";

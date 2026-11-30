@@ -2802,7 +2802,7 @@
     "description": "First half of the note around the host, which stands between the parts as a page element. Each part must read on from the last across a plain space - no part starts or ends with whitespace."
   },
   "options_model_note_rest": {
-    "message": "- where Mozilla publishes them. The extension connects to this public server on two presses and no others: the one that updates the list of models, and Download for a model you have chosen."
+    "message": "- where Mozilla publishes them. The extension connects to this public server on these presses and no others: the one that updates the list of models, and Download or Update for a model you have chosen."
   },
   "options_add_model_heading": { "message": "Add a model from files" },
   "options_add_model_summary": {
@@ -2829,7 +2829,7 @@
     "description": "First half of the note around the host, which stands between the parts as a page element. Each part must read on from the last across a plain space - no part starts or ends with whitespace."
   },
   "options_dictionary_note_rest": {
-    "message": "- where WikDict publishes the dictionaries it builds from Wiktionary (CC BY-SA). The extension connects to this public server on two presses and no others: the one that updates the list of dictionaries, and Download for a dictionary you have chosen."
+    "message": "- where WikDict publishes the dictionaries it builds from Wiktionary (CC BY-SA). The extension connects to this public server on these presses and no others: the one that updates the list of dictionaries, and Download or Update for a dictionary you have chosen."
   },
   "options_add_dictionary_heading": { "message": "Add a dictionary from files" },
   "options_add_dictionary_summary": {
@@ -2959,6 +2959,11 @@
     "message": "Delete the dictionary $NAME$",
     "placeholders": { "name": { "content": "$1", "example": "WikDict en-pl" } }
   },
+  "options_update_dictionary_aria": {
+    "message": "Update the dictionary $NAME$",
+    "description": "Accessible name of the Update button on a stored dictionary's row, shown when the catalogue lists a newer build of it.",
+    "placeholders": { "name": { "content": "$1", "example": "WikDict en-pl" } }
+  },
 
   "options_dictionary_details_aria": {
     "message": "Details of $NAME$",
@@ -2993,6 +2998,11 @@
       "pair": { "content": "$1" },
       "size": { "content": "$2", "example": "40.2 MB" }
     }
+  },
+  "options_downloading_model_unsized": {
+    "message": "Downloading the $PAIR$ model...",
+    "description": "The line under a model's row while it downloads, when the list entry does not say how large the model is - an entry off the live index may not.",
+    "placeholders": { "pair": { "content": "$1", "example": "English to Polish" } }
   },
   "options_checking_model": {
     "message": "Checking the $PAIR$ model in the engine...",
@@ -3150,6 +3160,15 @@
   },
   "options_added_dictionary": {
     "message": "Added $NAME$: $WORDS$, $SIZE$.",
+    "placeholders": {
+      "name": { "content": "$1" },
+      "words": { "content": "$2", "example": "52,401 words" },
+      "size": { "content": "$3", "example": "11.9 MB" }
+    }
+  },
+  "options_updated_dictionary": {
+    "message": "Updated $NAME$: $WORDS$, $SIZE$.",
+    "description": "Said in a dictionary's row once a newer build from the catalogue has taken the place of the one that was there.",
     "placeholders": {
       "name": { "content": "$1" },
       "words": { "content": "$2", "example": "52,401 words" },

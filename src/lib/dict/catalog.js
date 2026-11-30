@@ -20,6 +20,11 @@ import catalogData from "./catalog.json" with { type: "json" };
  * @property {string} from language of the headwords, the one being read
  * @property {string} to language the meanings are written in
  * @property {string} url the archive, https
+ * @property {number} [modified] when the listing says the archive was last
+ *   written, epoch milliseconds to the minute - what tells a newer build from
+ *   the one a device holds (`updates.js`). Only an entry off the live listing
+ *   carries it: the packaged file is a list of addresses, and a date frozen
+ *   into a release would claim an update on the day it was installed.
  */
 
 /**
@@ -41,7 +46,7 @@ function isLanguageCode(code) {
 function parseEntry(raw, index) {
   const where = `dictionary ${index}`;
   if (typeof raw !== "object" || raw === null) return { ok: false, problem: `${where}: not an object` };
-  const { from, to, url } = /** @type {Record<string, unknown>} */ (raw);
+  const { from, to, url, modified } = /** @type {Record<string, unknown>} */ (raw);
 
   if (typeof from !== "string" || typeof to !== "string" || !isLanguageCode(from) || !isLanguageCode(to)) {
     return { ok: false, problem: `${where}: from and to must be language codes like en` };
@@ -53,7 +58,10 @@ function parseEntry(raw, index) {
     return { ok: false, problem: `${where}: url is not https` };
   }
 
-  return { ok: true, value: { from, to, url } };
+  // A date that makes no sense is no date - the entry is still an archive
+  // that can be downloaded, it only stops saying how new it is.
+  const dated = typeof modified === "number" && Number.isSafeInteger(modified) && modified > 0;
+  return { ok: true, value: dated ? { from, to, url, modified } : { from, to, url } };
 }
 
 /**

@@ -23,6 +23,18 @@ describe("parseCatalog", () => {
     assert.deepEqual(dictionaries, [entry()]);
   });
 
+  it("keeps the date an entry off the live listing carries, and drops one that is not a date (D320)", () => {
+    const modified = Date.UTC(2026, 10, 26, 10, 18);
+    assert.deepEqual(parseCatalog({ dictionaries: [entry({ modified })] }).dictionaries, [entry({ modified })]);
+    // The entry is still an archive that can be downloaded - it only stops
+    // saying how new it is, so no update is ever claimed off it.
+    for (const broken of ["26-Nov-2026 10:18", 0, -1, 1.5, Number.NaN, null]) {
+      const { dictionaries, problems } = parseCatalog({ dictionaries: [entry({ modified: broken })] });
+      assert.deepEqual(dictionaries, [entry()], String(broken));
+      assert.deepEqual(problems, []);
+    }
+  });
+
   it("sorts by the pair, whatever order the file has", () => {
     const { dictionaries } = parseCatalog({
       dictionaries: [entry({ from: "pl", to: "en" }), entry(), entry({ to: "de" })],
@@ -86,6 +98,10 @@ describe("the catalogue that ships in the package", () => {
     const pairs = new Set(catalogDictionaries().map((one) => `${one.from}-${one.to}`));
     assert.ok(pairs.has("en-pl"), "no en-pl dictionary listed");
     assert.ok(pairs.has("pl-en"), "no pl-en dictionary listed");
+  });
+
+  it("carries no dates: a date frozen into a release would offer an update on the day it was installed", async () => {
+    assert.ok(catalogDictionaries().every((one) => one.modified === undefined));
   });
 
   it("says where its addresses came from", () => {

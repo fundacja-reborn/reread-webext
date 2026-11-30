@@ -25,6 +25,7 @@
 import { cleanDisplayName, shownName } from "./display-name.js";
 import { formsIn, formsStamp } from "./forms.js";
 import { answerOrder, inChosenOrder, nextRank } from "./order.js";
+import { inPlaceOf } from "./updates.js";
 import { mergeSenses, utf8Length } from "./rows.js";
 import { TEXT_REVISION, catchUp } from "./text.js";
 
@@ -75,6 +76,18 @@ const SOURCES = "sources";
  *   rows were written under (`TEXT_REVISION`, since 0.5.56); absent on a
  *   dictionary imported before that, whose senses `shownSenses` brings up to
  *   date as they are read
+ * @property {string} [sourceUrl] the catalogue address its archive was
+ *   downloaded from - which archive this is a build of, for the update check
+ *   (`updates.js`). Only a download from the catalogue writes it: a
+ *   dictionary added from files has no address, and one from a pasted address
+ *   keeps that address to itself (D187).
+ * @property {number} [sourceModified] when that archive was last written,
+ *   epoch milliseconds - which build this is. WikDict rebuilds its archives
+ *   in place, so the address alone never changes.
+ * @property {string} [replaces] while unready: the id of the dictionary this
+ *   one is an update of. It rides the record rather than the page's memory so
+ *   that an update picked up after the browser was killed (D137) still takes
+ *   the old one's place instead of standing beside it; gone once it has.
  */
 
 /**
@@ -465,10 +478,16 @@ export async function renameDictionary(id, displayName) {
  * The name may be provisional: the files have not been opened yet when this
  * is called, and what the .ifo calls the book arrives with the first batch.
  *
- * @param {{ name: string, langFrom: string, langTo: string, credit: string | null }} about
+ * Where the archive came from, and which dictionary it is an update of, are
+ * written now rather than at the end: an import can be killed and picked up
+ * by a page that knows nothing of the press that started it, and both have to
+ * be on the record by then.
+ *
+ * @param {{ name: string, langFrom: string, langTo: string, credit: string | null,
+ *   source?: { sourceUrl: string, sourceModified?: number }, replaces?: string }} about
  * @returns {Promise<Dictionary>}
  */
-export async function beginImport({ name, langFrom, langTo, credit }) {
+export async function beginImport({ name, langFrom, langTo, credit, source, replaces }) {
   return await withStores([META], "readwrite", async (transaction) => {
     const store = transaction.objectStore(META);
     const stored = /** @type {Dictionary[]} */ (await promisify(store.getAll()));
@@ -487,6 +506,8 @@ export async function beginImport({ name, langFrom, langTo, credit }) {
       ready: false,
       credit,
       textRevision: TEXT_REVISION,
+      ...(source === undefined ? {} : source),
+      ...(replaces === undefined ? {} : { replaces }),
     };
 
     await promisify(store.put(dictionary));
@@ -648,19 +669,37 @@ export async function openWriter(id) {
  * The last word on an import: the counts, `ready`, and nothing left to go on
  * from - the files staged for it are dropped in the same transaction.
  *
+ * An update ends here too. The dictionary it replaces goes in this very
+ * transaction - its rows, its record - and the new one takes its place in the
+ * answering order and the name the reader gave it (`inPlaceOf`). One
+ * transaction, so a lookup never finds both builds answering, or neither: it
+ * sees the old dictionary until the commit and the new one after it. A
+ * replaced dictionary that is no longer there - deleted while its update was
+ * on the way - leaves nothing to take over, and the new one is simply added.
+ *
  * @param {string} id
  * @param {{ entryCount: number, aliasCount: number, bytes: number }} counts
  * @returns {Promise<Dictionary>}
  */
 export async function finishImport(id, counts) {
-  return await withStores([META, SOURCES], "readwrite", async (transaction) => {
+  return await withStores([META, SOURCES, ENTRIES], "readwrite", async (transaction) => {
     const store = transaction.objectStore(META);
     const existing = /** @type {Dictionary | undefined} */ (await promisify(store.get(id)));
     if (existing === undefined) throw new Error("The dictionary was removed while it was being added");
 
-    const { progress: _, ...rest } = existing;
+    const { progress: _, replaces, ...rest } = existing;
     /** @type {Dictionary} */
-    const ready = { ...rest, ...counts, ready: true };
+    let ready = { ...rest, ...counts, ready: true };
+
+    const replaced =
+      replaces === undefined ? undefined : /** @type {Dictionary | undefined} */ (await promisify(store.get(replaces)));
+    if (replaced !== undefined) {
+      ready = inPlaceOf(ready, replaced);
+      transaction.objectStore(ENTRIES).delete(rowsOf(replaced.id));
+      transaction.objectStore(SOURCES).delete(replaced.id);
+      store.delete(replaced.id);
+    }
+
     await promisify(store.put(ready));
     transaction.objectStore(SOURCES).delete(id);
     return ready;

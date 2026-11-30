@@ -2300,7 +2300,7 @@
   "options_show_fewer": { "message": "Mostrar menos" },
   "options_model_note_from": { "message": "Los modelos se descargan de" },
   "options_model_note_rest": {
-    "message": "- ahí los publica Mozilla. La extensión se conecta a este servidor público solo con dos pulsaciones: la que actualiza la lista de modelos y Descargar en un modelo que has elegido."
+    "message": "- ahí los publica Mozilla. La extensión se conecta a este servidor público solo con estas pulsaciones: la que actualiza la lista de modelos, y Descargar o Actualizar en un modelo que has elegido."
   },
   "options_add_model_heading": { "message": "Añadir un modelo desde archivos" },
   "options_add_model_summary": {
@@ -2322,7 +2322,7 @@
   },
   "options_dictionary_note_from": { "message": "Los diccionarios se descargan de" },
   "options_dictionary_note_rest": {
-    "message": "- ahí publica WikDict los diccionarios que construye a partir de Wiktionary (CC BY-SA). La extensión se conecta a este servidor público solo con dos pulsaciones: la que actualiza la lista de diccionarios y Descargar en un diccionario que has elegido."
+    "message": "- ahí publica WikDict los diccionarios que construye a partir de Wiktionary (CC BY-SA). La extensión se conecta a este servidor público solo con estas pulsaciones: la que actualiza la lista de diccionarios, y Descargar o Actualizar en un diccionario que has elegido."
   },
   "options_add_dictionary_heading": { "message": "Añadir un diccionario desde archivos" },
   "options_add_dictionary_summary": {
@@ -2443,6 +2443,10 @@
     "message": "Eliminar el diccionario $NAME$",
     "placeholders": { "name": { "content": "$1" } }
   },
+  "options_update_dictionary_aria": {
+    "message": "Actualizar el diccionario $NAME$",
+    "placeholders": { "name": { "content": "$1" } }
+  },
 
   "options_dictionary_details_aria": {
     "message": "Detalles de $NAME$",
@@ -2493,6 +2497,10 @@
       "pair": { "content": "$1" },
       "size": { "content": "$2" }
     }
+  },
+  "options_downloading_model_unsized": {
+    "message": "Descargando el modelo $PAIR$...",
+    "placeholders": { "pair": { "content": "$1" } }
   },
   "options_downloaded_model": {
     "message": "Modelo $PAIR$ descargado, $SIZE$ en este dispositivo.",
@@ -2618,6 +2626,14 @@
   },
   "options_added_dictionary": {
     "message": "$NAME$ añadido: $WORDS$, $SIZE$.",
+    "placeholders": {
+      "name": { "content": "$1" },
+      "words": { "content": "$2" },
+      "size": { "content": "$3" }
+    }
+  },
+  "options_updated_dictionary": {
+    "message": "$NAME$ actualizado: $WORDS$, $SIZE$.",
     "placeholders": {
       "name": { "content": "$1" },
       "words": { "content": "$2" },
