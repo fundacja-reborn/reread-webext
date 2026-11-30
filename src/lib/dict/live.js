@@ -16,6 +16,12 @@
  * packaged source and the matched name, so nothing a listing says can point a
  * download anywhere else.
  *
+ * The one other thing read off a row is the date the listing writes beside
+ * the name: when the archive was last written. WikDict rebuilds its archives
+ * in place, so that date is the only thing that tells a newer build from the
+ * one a device holds (`updates.js`) - and it comes with the listing, at no
+ * request of its own.
+ *
  * Failure is survivable by design: no network, a refused request, a listing
  * that matches nothing - the cached list (or the packaged catalogue) simply
  * remains what the page shows, dated. The one thing failure must never do is
@@ -27,6 +33,7 @@ import { webext } from "../browser.js";
 import { underPrefix } from "../models/upstream.js";
 import { answeredByHost } from "../same-host.js";
 import { catalogSource, parseCatalog } from "./catalog.js";
+import { listingDate } from "./updates.js";
 
 /** The one key this module owns in `storage.local`. */
 export const LIVE_DICTIONARIES_KEY = "dictionariesIndex";
@@ -45,6 +52,10 @@ export const LIVE_DICTIONARIES_KEY = "dictionariesIndex";
  * and the name is two matched language codes and a fixed frame - which is the
  * guard, structurally: there is no way to build an address outside the source.
  *
+ * The date is whatever stands right after the row's link, when it reads as
+ * one (`listingDate`). A row without a readable date is still an archive that
+ * can be downloaded - it only says nothing about how new it is.
+ *
  * @param {string} html the autoindex page
  * @param {string} source the packaged catalogue's listing URL, ending in `/`
  * @returns {import("./catalog.js").CatalogDictionary[]}
@@ -60,7 +71,16 @@ export function convertListing(html, source) {
     if (name === undefined || from === undefined || to === undefined) continue;
     if (from === to || seen.has(name)) continue;
     seen.add(name);
-    entries.push({ from, to, url: `${source}${name}` });
+
+    // The rest of the row, to the end of its line: the link's own text, then
+    // `26-Nov-2026 10:18    4M` - the date, and a size rounded to a letter,
+    // which says too little to be worth keeping.
+    const after = match.index + match[0].length;
+    const end = html.indexOf("\n", after);
+    const rest = html.slice(after, end < 0 ? html.length : end);
+    const written = /<\/a>\s*(\d{1,2}-[A-Za-z]{3}-\d{4} \d{2}:\d{2})(?!\d)/.exec(rest);
+    const modified = written === null ? null : listingDate(written[1] ?? "");
+    entries.push(modified === null ? { from, to, url: `${source}${name}` } : { from, to, url: `${source}${name}`, modified });
   }
 
   entries.sort((a, b) => a.from.localeCompare(b.from) || a.to.localeCompare(b.to));

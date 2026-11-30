@@ -41,6 +41,9 @@ afterEach(() => {
   globalThis.browser = undefined;
 });
 
+/** The date every row of the stand-in listing below is written with. */
+const LISTED = Date.UTC(2026, 7, 12, 3, 14);
+
 /**
  * A slice of the nginx autoindex the listing really is: anchors for the
  * archives, plus the family of neighbours the pattern must leave alone.
@@ -80,9 +83,45 @@ describe("convertListing", () => {
   it("reads the archives out of the listing and builds every address itself", () => {
     const entries = convertListing(listing(["wikdict-en-pl.zip", "wikdict-de-en.zip"]), SOURCE);
     assert.deepEqual(entries, [
-      { from: "de", to: "en", url: `${SOURCE}wikdict-de-en.zip` },
-      { from: "en", to: "pl", url: `${SOURCE}wikdict-en-pl.zip` },
+      { from: "de", to: "en", url: `${SOURCE}wikdict-de-en.zip`, modified: LISTED },
+      { from: "en", to: "pl", url: `${SOURCE}wikdict-en-pl.zip`, modified: LISTED },
     ]);
+  });
+
+  it("reads each row's own date, in the shape the real listing writes it (D320)", () => {
+    // Copied from download.wikdict.com as it answered on 2026-11-30: the name
+    // padded out with spaces, the date, and a size rounded to a letter.
+    const html = [
+      '<html><body><h1>Index of /dictionaries/stardict/</h1><hr><pre><a href="../">../</a>',
+      '<a href="wikdict-bg-en.zip">wikdict-bg-en.zip</a>                                  26-Nov-2026 10:12    125K',
+      '<a href="wikdict-en-pl.zip">wikdict-en-pl.zip</a>                                  26-Nov-2026 10:18      4M',
+      "</pre><hr></body></html>",
+    ].join("\n");
+    assert.deepEqual(convertListing(html, SOURCE), [
+      { from: "bg", to: "en", url: `${SOURCE}wikdict-bg-en.zip`, modified: Date.UTC(2026, 10, 26, 10, 12) },
+      { from: "en", to: "pl", url: `${SOURCE}wikdict-en-pl.zip`, modified: Date.UTC(2026, 10, 26, 10, 18) },
+    ]);
+  });
+
+  it("keeps an archive whose row says no date it can read - undated, not dropped", () => {
+    const html = [
+      '<a href="wikdict-en-pl.zip">wikdict-en-pl.zip</a>',
+      '<a href="wikdict-de-en.zip">wikdict-de-en.zip</a> 2026-11-26 10:18 4M',
+      '<a href="wikdict-fr-en.zip">wikdict-fr-en.zip</a> 31-Nov-2026 10:18 4M',
+      // The date of the row below is not this row's.
+      '<a href="wikdict-es-en.zip">wikdict-es-en.zip</a>',
+      '<a href="wikdict-it-en.zip">wikdict-it-en.zip</a> 26-Nov-2026 10:18 4M',
+    ].join("\n");
+    assert.deepEqual(
+      convertListing(html, SOURCE).map((one) => [`${one.from}-${one.to}`, one.modified]),
+      [
+        ["de-en", undefined],
+        ["en-pl", undefined],
+        ["es-en", undefined],
+        ["fr-en", undefined],
+        ["it-en", Date.UTC(2026, 10, 26, 10, 18)],
+      ],
+    );
   });
 
   it("leaves everything that is not a dictionary archive where it is", () => {
@@ -117,7 +156,28 @@ describe("refreshLiveDictionaries", () => {
 
     const read = await readLiveDictionaries();
     assert.equal(read?.fetchedAt, "2026-08-13");
-    assert.deepEqual(read?.dictionaries, [{ from: "en", to: "pl", url: `${SOURCE}wikdict-en-pl.zip` }]);
+    // The date rides the cache: it is what an update is told by, on a page
+    // opened long after the press that fetched the listing.
+    assert.deepEqual(read?.dictionaries, [{ from: "en", to: "pl", url: `${SOURCE}wikdict-en-pl.zip`, modified: LISTED }]);
+  });
+
+  it("reads a cache written before dates were kept as a list that says none", async () => {
+    installFakeBrowser({
+      [LIVE_DICTIONARIES_KEY]: {
+        fetchedAt: "2026-09-18",
+        etag: null,
+        dictionaries: [
+          { from: "en", to: "pl", url: `${SOURCE}wikdict-en-pl.zip` },
+          { from: "pl", to: "en", url: `${SOURCE}wikdict-pl-en.zip`, modified: "26-Nov-2026 10:18" },
+        ],
+      },
+    });
+    const read = await readLiveDictionaries();
+    assert.deepEqual(read?.dictionaries, [
+      { from: "en", to: "pl", url: `${SOURCE}wikdict-en-pl.zip` },
+      // A date of the wrong kind is no date; the archive is still on offer.
+      { from: "pl", to: "en", url: `${SOURCE}wikdict-pl-en.zip` },
+    ]);
   });
 
   it("sends the stored etag back and treats 304 as a confirmed, re-dated list", async () => {

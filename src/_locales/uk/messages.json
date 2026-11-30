@@ -3037,7 +3037,7 @@
   "options_show_fewer": { "message": "Показати менше" },
   "options_model_note_from": { "message": "Моделі завантажуються з" },
   "options_model_note_rest": {
-    "message": "- саме там їх публікує Mozilla. Розширення з'єднується з цим публічним сервером лише при двох натисканнях: тому, що оновлює список моделей, і Завантажити для вибраної моделі."
+    "message": "- саме там їх публікує Mozilla. Розширення з'єднується з цим публічним сервером лише при таких натисканнях: тому, що оновлює список моделей, і Завантажити або Оновити для вибраної моделі."
   },
   "options_add_model_heading": { "message": "Додати модель із файлів" },
   "options_add_model_summary": {
@@ -3059,7 +3059,7 @@
   },
   "options_dictionary_note_from": { "message": "Словники завантажуються з" },
   "options_dictionary_note_rest": {
-    "message": "- саме там WikDict публікує словники, які будує з Вікісловника (CC BY-SA). Розширення з'єднується з цим публічним сервером лише при двох натисканнях: тому, що оновлює список словників, і Завантажити для вибраного словника."
+    "message": "- саме там WikDict публікує словники, які будує з Вікісловника (CC BY-SA). Розширення з'єднується з цим публічним сервером лише при таких натисканнях: тому, що оновлює список словників, і Завантажити або Оновити для вибраного словника."
   },
   "options_add_dictionary_heading": { "message": "Додати словник із файлів" },
   "options_add_dictionary_summary": {
@@ -3180,6 +3180,10 @@
     "message": "Видалити словник $NAME$",
     "placeholders": { "name": { "content": "$1" } }
   },
+  "options_update_dictionary_aria": {
+    "message": "Оновити словник $NAME$",
+    "placeholders": { "name": { "content": "$1" } }
+  },
 
   "options_dictionary_details_aria": {
     "message": "Подробиці: $NAME$",
@@ -3230,6 +3234,10 @@
       "pair": { "content": "$1" },
       "size": { "content": "$2" }
     }
+  },
+  "options_downloading_model_unsized": {
+    "message": "Завантаження моделі $PAIR$...",
+    "placeholders": { "pair": { "content": "$1" } }
   },
   "options_downloaded_model": {
     "message": "Модель $PAIR$ завантажено, $SIZE$ на пристрої.",
@@ -3355,6 +3363,14 @@
   },
   "options_added_dictionary": {
     "message": "Додано $NAME$: $WORDS$, $SIZE$.",
+    "placeholders": {
+      "name": { "content": "$1" },
+      "words": { "content": "$2" },
+      "size": { "content": "$3" }
+    }
+  },
+  "options_updated_dictionary": {
+    "message": "Оновлено $NAME$: $WORDS$, $SIZE$.",
     "placeholders": {
       "name": { "content": "$1" },
       "words": { "content": "$2" },

@@ -36,6 +36,26 @@ describe("downloadArchive", () => {
     assert.deepEqual(seen.at(-1), { received: 5, total: 5 });
   });
 
+  it("hands back when the host says the archive was last written - its version (D320)", async () => {
+    // WikDict rebuilds an archive at the address it always had, so this date
+    // is all that tells one build from the next. It rides the answer that is
+    // already here: no second request is made to learn it.
+    const dated = await downloadArchive(URL_UNDER_TEST, {
+      fetch: fetchOf([new Uint8Array([1])], { "last-modified": "Thu, 26 Nov 2026 10:18:57 GMT" }),
+    });
+    assert.ok(dated.ok);
+    assert.equal(dated.modified, Date.UTC(2026, 10, 26, 10, 18, 57));
+
+    // A host that says nothing, or nothing that reads as a date, is not guessed for.
+    /** @type {Record<string, string>[]} */
+    const silent = [{}, { "last-modified": "recently" }];
+    for (const headers of silent) {
+      const undated = await downloadArchive(URL_UNDER_TEST, { fetch: fetchOf([new Uint8Array([1])], headers) });
+      assert.ok(undated.ok);
+      assert.equal(undated.modified, null);
+    }
+  });
+
   it("reports a total of zero when the server names none, rather than inventing one", async () => {
     /** @type {{ received: number, total: number }[]} */
     const seen = [];

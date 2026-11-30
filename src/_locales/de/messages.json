@@ -2233,7 +2233,7 @@
   "options_show_fewer": { "message": "Weniger zeigen" },
   "options_model_note_from": { "message": "Modelle kommen von" },
   "options_model_note_rest": {
-    "message": "- dort veröffentlicht Mozilla sie. Die Erweiterung verbindet sich mit diesem öffentlichen Server nur bei zwei Klicks: dem Klick, der die Liste der Modelle aktualisiert, und Herunterladen bei einem ausgewählten Modell."
+    "message": "- dort veröffentlicht Mozilla sie. Die Erweiterung verbindet sich mit diesem öffentlichen Server nur bei diesen Klicks: dem Klick, der die Liste der Modelle aktualisiert, und Herunterladen oder Aktualisieren bei einem ausgewählten Modell."
   },
   "options_add_model_heading": { "message": "Modell aus Dateien hinzufügen" },
   "options_add_model_summary": {
@@ -2255,7 +2255,7 @@
   },
   "options_dictionary_note_from": { "message": "Wörterbücher kommen von" },
   "options_dictionary_note_rest": {
-    "message": "- dort veröffentlicht WikDict die Wörterbücher, die es aus dem Wiktionary (CC BY-SA) baut. Die Erweiterung verbindet sich mit diesem öffentlichen Server nur bei zwei Klicks: dem Klick, der die Liste der Wörterbücher aktualisiert, und Herunterladen bei einem ausgewählten Wörterbuch."
+    "message": "- dort veröffentlicht WikDict die Wörterbücher, die es aus dem Wiktionary (CC BY-SA) baut. Die Erweiterung verbindet sich mit diesem öffentlichen Server nur bei diesen Klicks: dem Klick, der die Liste der Wörterbücher aktualisiert, und Herunterladen oder Aktualisieren bei einem ausgewählten Wörterbuch."
   },
   "options_add_dictionary_heading": { "message": "Wörterbuch aus Dateien hinzufügen" },
   "options_add_dictionary_summary": {
@@ -2376,6 +2376,10 @@
     "message": "Das Wörterbuch $NAME$ löschen",
     "placeholders": { "name": { "content": "$1" } }
   },
+  "options_update_dictionary_aria": {
+    "message": "Das Wörterbuch $NAME$ aktualisieren",
+    "placeholders": { "name": { "content": "$1" } }
+  },
 
   "options_dictionary_details_aria": {
     "message": "Details zu $NAME$",
@@ -2426,6 +2430,10 @@
       "pair": { "content": "$1" },
       "size": { "content": "$2" }
     }
+  },
+  "options_downloading_model_unsized": {
+    "message": "Das Modell $PAIR$ wird heruntergeladen...",
+    "placeholders": { "pair": { "content": "$1" } }
   },
   "options_downloaded_model": {
     "message": "Das Modell $PAIR$ wurde heruntergeladen, $SIZE$ auf diesem Gerät.",
@@ -2551,6 +2559,14 @@
   },
   "options_added_dictionary": {
     "message": "$NAME$ hinzugefügt: $WORDS$, $SIZE$.",
+    "placeholders": {
+      "name": { "content": "$1" },
+      "words": { "content": "$2" },
+      "size": { "content": "$3" }
+    }
+  },
+  "options_updated_dictionary": {
+    "message": "$NAME$ aktualisiert: $WORDS$, $SIZE$.",
     "placeholders": {
       "name": { "content": "$1" },
       "words": { "content": "$2" },

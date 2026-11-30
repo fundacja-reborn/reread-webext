@@ -19,6 +19,7 @@
 
 import { aside, t } from "../i18n.js";
 import { answeredByHost } from "../same-host.js";
+import { httpDate } from "./updates.js";
 
 /**
  * @typedef {"network" | "http" | "too_big" | "cancelled"} DictDownloadProblem
@@ -40,7 +41,10 @@ import { answeredByHost } from "../same-host.js";
  */
 
 /**
- * @typedef {{ ok: true, value: ArrayBuffer, host: string } | { ok: false, problem: DictDownloadProblem, detail?: string }} DictDownloadResult
+ * @typedef {{ ok: true, value: ArrayBuffer, host: string, modified: number | null } | { ok: false, problem: DictDownloadProblem, detail?: string }} DictDownloadResult
+ *   `modified` is when the host says the archive was last written (its
+ *   `Last-Modified`, epoch milliseconds) - the archive's version, for a host
+ *   that rebuilds its files in place (`updates.js`); null when it does not say
  */
 
 /**
@@ -115,6 +119,8 @@ export async function downloadArchive(url, options = {}) {
   if (total > MAX_ARCHIVE_BYTES) {
     return { ok: false, problem: "too_big", detail: `${fileName(url)}: ${total} bytes` };
   }
+  // Read off the answer that is already here - no second request learns it.
+  const modified = httpDate(response.headers.get("last-modified"));
 
   const body = response.body;
   if (body === null) {
@@ -125,7 +131,7 @@ export async function downloadArchive(url, options = {}) {
       return { ok: false, problem: "too_big", detail: `${fileName(url)}: ${whole.byteLength} bytes` };
     }
     onProgress?.({ received: whole.byteLength, total });
-    return { ok: true, value: whole, host };
+    return { ok: true, value: whole, host, modified };
   }
 
   const reader = body.getReader();
@@ -176,7 +182,7 @@ export async function downloadArchive(url, options = {}) {
 
   // Exact when the header was right, which is the usual case; a body shorter
   // than announced, or one with no announcement, is cut to what arrived.
-  return { ok: true, value: received === all.byteLength ? all.buffer : all.buffer.slice(0, received), host };
+  return { ok: true, value: received === all.byteLength ? all.buffer : all.buffer.slice(0, received), host, modified };
 }
 
 /**

@@ -3037,7 +3037,7 @@
   "options_show_fewer": { "message": "Pokaż mniej" },
   "options_model_note_from": { "message": "Modele pobierane są z" },
   "options_model_note_rest": {
-    "message": "– to tam publikuje je Mozilla. Rozszerzenie łączy się z tym publicznym serwerem tylko wtedy, gdy klikniesz opcję aktualizacji listy modeli albo naciśniesz Pobierz dla wybranego modelu."
+    "message": "– to tam publikuje je Mozilla. Rozszerzenie łączy się z tym publicznym serwerem tylko wtedy, gdy klikniesz opcję aktualizacji listy modeli albo naciśniesz Pobierz lub Aktualizuj dla wybranego modelu."
   },
   "options_add_model_heading": { "message": "Dodaj model z plików" },
   "options_add_model_summary": {
@@ -3059,7 +3059,7 @@
   },
   "options_dictionary_note_from": { "message": "Słowniki pobierane są z" },
   "options_dictionary_note_rest": {
-    "message": "– to tam WikDict publikuje słowniki, które buduje z Wikisłownika (CC BY-SA). Rozszerzenie łączy się z tym publicznym serwerem tylko wtedy, gdy klikniesz opcję aktualizacji listy słowników albo naciśniesz Pobierz dla wybranego słownika."
+    "message": "– to tam WikDict publikuje słowniki, które buduje z Wikisłownika (CC BY-SA). Rozszerzenie łączy się z tym publicznym serwerem tylko wtedy, gdy klikniesz opcję aktualizacji listy słowników albo naciśniesz Pobierz lub Aktualizuj dla wybranego słownika."
   },
   "options_add_dictionary_heading": { "message": "Dodaj słownik z plików" },
   "options_add_dictionary_summary": {
@@ -3180,6 +3180,10 @@
     "message": "Usuń słownik $NAME$",
     "placeholders": { "name": { "content": "$1" } }
   },
+  "options_update_dictionary_aria": {
+    "message": "Aktualizuj słownik $NAME$",
+    "placeholders": { "name": { "content": "$1" } }
+  },
 
   "options_dictionary_details_aria": {
     "message": "Szczegóły: $NAME$",
@@ -3230,6 +3234,10 @@
       "pair": { "content": "$1" },
       "size": { "content": "$2" }
     }
+  },
+  "options_downloading_model_unsized": {
+    "message": "Pobieranie modelu $PAIR$...",
+    "placeholders": { "pair": { "content": "$1" } }
   },
   "options_downloaded_model": {
     "message": "Pobrano model $PAIR$, $SIZE$ na urządzeniu.",
@@ -3355,6 +3363,14 @@
   },
   "options_added_dictionary": {
     "message": "Dodano $NAME$: $WORDS$, $SIZE$.",
+    "placeholders": {
+      "name": { "content": "$1" },
+      "words": { "content": "$2" },
+      "size": { "content": "$3" }
+    }
+  },
+  "options_updated_dictionary": {
+    "message": "Zaktualizowano $NAME$: $WORDS$, $SIZE$.",
     "placeholders": {
       "name": { "content": "$1" },
       "words": { "content": "$2" },
