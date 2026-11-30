@@ -204,3 +204,30 @@ export function rememberedPicture(last, url, place, count) {
     (last.place.offset ?? null) === (place.offset ?? null);
   return same ? last.at : null;
 }
+
+/**
+ * Which captions carry an act while the pictures are hidden (D318), and
+ * which picture each act shows: a caption once, with the first of the kept
+ * pictures it stands under. The act is the one mark a hidden picture leaves
+ * in the text - a small picture glyph at the head of its caption, pressed
+ * to see the picture over the window (D319) - so a picture without a
+ * caption leaves none, and no line is added to the text for it: the look
+ * through the document's pictures opens on the one nearest the reading all
+ * the same. A figure of several pictures under one caption has one act,
+ * for its first picture; the steps under the shown picture lead on from
+ * there.
+ *
+ * @template C
+ * @param {(C | null)[]} captions for each kept picture, in the text's
+ *   order, the caption of its figure - null where it has none
+ * @returns {Map<C, number>} the captions that carry an act, in the text's
+ *   order, each with the index of its picture
+ */
+export function captionActs(captions) {
+  /** @type {Map<C, number>} */
+  const acts = new Map();
+  for (const [index, caption] of captions.entries()) {
+    if (caption !== null && !acts.has(caption)) acts.set(caption, index);
+  }
+  return acts;
+}

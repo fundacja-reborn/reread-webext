@@ -1502,6 +1502,44 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
   font-size: 0.9em;
 }
 
+/* The act at the head of a caption whose picture is hidden (D318, D319;
+   `caption-acts.js`): a picture glyph in the caption's own muted voice,
+   pressed to see the picture over the window. Information in quiet text
+   and the door a glyph beside it, the way the site's line under a title
+   stands (D232) - with the frame every act over the text wears under the
+   pointer or the keyboard.
+
+   The target is the 44px of every act here, and takes nothing from the
+   text for it. Down the page: the block margins are negative by half of
+   what the target stands taller than the line, and the box hangs from the
+   line's top, so its margin box is exactly one line and the caption's
+   first line is the height of its others - read by pages a taller line
+   moves every line under it. Along the line: the glyph (`.reader-icon`,
+   1.15em) stands in the middle of the target, the leading margin pulls it
+   out flush with the column's edge, where the caption's words began, and
+   the trailing one leaves 0.45em before the first word. */
+#content figcaption .caption-act {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-block: calc((1lh - 44px) / 2);
+  margin-inline: calc((1.15em - 44px) / 2) calc((1.15em - 44px) / 2 + 0.45em);
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  color: inherit;
+  font: inherit;
+  vertical-align: top;
+}
+
+#content figcaption .caption-act:hover,
+#content figcaption .caption-act:focus-visible {
+  border-color: var(--page-border);
+  background: color-mix(in srgb, var(--page-fg) 6%, transparent);
+}
+
 #content hr {
   height: 0;
   margin: 2rem 0;

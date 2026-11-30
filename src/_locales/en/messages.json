@@ -630,6 +630,10 @@
     "message": "View",
     "description": "Button after the line \"Hidden pictures: 9\" under a document's header (reader_pictures_hidden_count): shows the document's pictures one at a time over the whole window. One word."
   },
+  "reader_caption_picture": {
+    "message": "Show the picture",
+    "description": "Name (tooltip and accessible name) of the small picture icon in front of a caption in the reader's text, shown while the Pictures setting hides pictures: a press shows that picture over the whole window."
+  },
   "reader_picture_return": {
     "message": "Go back to where you were reading",
     "description": "The one press of the reader's notice after \"Show in the text\" (reader_picture_in_text) moved the text to a picture's place: moves the text back to where it stood before. It stands alone in the notice, with no sentence over it, so it must say by itself what it does."

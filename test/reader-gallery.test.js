@@ -5,6 +5,7 @@ import { bodyOf } from "./openings.js";
 
 import {
   boxSide,
+  captionActs,
   firstSegments,
   galleryTurn,
   openingPicture,
@@ -390,6 +391,7 @@ describe("a look through a document's pictures (D319) - the words and the promis
     "reader_picture_next",
     "reader_picture_in_text",
     "reader_pictures_view",
+    "reader_caption_picture",
     "reader_picture_return",
   ];
 
@@ -458,5 +460,89 @@ describe("the notice with the way back (D319) - its place and its shape", () => 
       /:root\[data-reader-chrome="hidden"\] body\.reader:has\(#article:not\(\[hidden\]\)\) \.reader-chrome > :not\(\.chrome-tab, \.notice\) \{\s*display: none;\s*\}/,
     );
     assert.doesNotMatch(css, /\.reader-chrome > :not\(\.chrome-tab\) \{/);
+  });
+});
+
+// The mark a hidden picture leaves in the text (Michał, 2026-11-30: with
+// pictures hidden, two captions in a row read as grey paragraphs that
+// belonged to nothing - "a small icon in the caption's line?"). A picture
+// glyph at the head of the caption, pressed to see the picture.
+describe("the act a caption carries while its picture is hidden", () => {
+  it("is one for a caption, for the first kept picture under it", () => {
+    const first = { name: "first" };
+    const second = { name: "second" };
+    assert.deepEqual([...captionActs([first, second])], [[first, 0], [second, 1]]);
+    // A figure of three pictures under one caption: one act, its first picture's.
+    assert.deepEqual([...captionActs([first, first, first, second])], [[first, 0], [second, 3]]);
+  });
+
+  it("is none for a picture without a caption - no line is added to the text for it", () => {
+    const caption = { name: "caption" };
+    assert.deepEqual([...captionActs([null, caption, null])], [[caption, 1]]);
+    assert.equal(captionActs([null, null]).size, 0);
+    assert.equal(captionActs([]).size, 0);
+  });
+
+  it("is put at the head of the captions that want one, and only what differs is touched", async () => {
+    const module = await source("src/reader/caption-acts.js");
+    const dress = bodyOf(module, "dressCaptions");
+    // Kept pictures only - one nobody downloaded cannot be shown - and none
+    // at all unless the pictures are hidden.
+    assert.match(module, /const KEPT = "img\[src\]";/);
+    assert.match(dress, /const kept = hidden \? Array\.from\(root\.querySelectorAll\(KEPT\)\) : \[\];/);
+    assert.match(dress, /const wanted = new Set\(captionActs\(kept\.map\(captionOver\)\)\.keys\(\)\);/);
+    assert.match(dress, /if \(caption !== null && wanted\.has\(caption\)\) wanted\.delete\(caption\);\s*else old\.remove\(\);/, "an act that stands right is taken out and put back");
+    assert.match(dress, /for \(const caption of wanted\) caption\.prepend\(act\(\)\);/, "the act stands after the caption's words");
+    assert.match(bodyOf(module, "captionOver"), /return picture\.closest\("figure"\)\?\.querySelector\("figcaption"\) \?\? null;/);
+  });
+
+  it("is a button with a name and a drawn glyph, and no text of its own", async () => {
+    const module = await source("src/reader/caption-acts.js");
+    const act = bodyOf(module, "act");
+    assert.match(act, /button\.type = "button";\s*button\.className = CAPTION_ACT;/);
+    assert.match(act, /const label = t\("reader_caption_picture"\);\s*button\.title = label;\s*button\.setAttribute\("aria-label", label\);/);
+    // A text node in it would move every highlight and reading position
+    // counted in the caption's prose.
+    assert.doesNotMatch(act, /textContent|createTextNode|innerHTML|append\("/);
+    assert.match(bodyOf(module, "glyph"), /svg\.setAttribute\("aria-hidden", "true"\);/);
+    assert.match(module, /export const CAPTION_ACT = "caption-act";/);
+  });
+
+  it("is dressed with the pictures row, and its press shows its own picture", async () => {
+    const reader = await source("src/reader/reader.js");
+    assert.match(
+      bodyOf(reader, "refreshPicturesRow"),
+      /picturesRowOf = \{ target, row \};[\s\S]*?if \(contentElement !== null\) dressCaptions\(contentElement, settings\.reader\.pictures === "hidden"\);/,
+    );
+    assert.match(reader, /contentElement\?\.addEventListener\("click", onCaptionPress\);/);
+    const press = bodyOf(reader, "onCaptionPress");
+    assert.match(press, /const picture = captionActPicture\(event\.target\);\s*if \(picture === null\) return;/);
+    // With the pen in the hand the press is the marker's, as on a small picture.
+    assert.match(press, /if \(event\.detail === 0 \? markerOn : pressWithPen\) return;\s*void openGallery\(picture\);/);
+    const picture = bodyOf(await source("src/reader/caption-acts.js"), "captionActPicture");
+    assert.match(picture, /if \(picture instanceof HTMLImageElement && captionOver\(picture\) === caption\) return picture;/, "the act shows a picture another caption stands under");
+    // A button never turns the page it stands on - by the tap or by the swipe.
+    assert.match(reader, /const TURN_STOPS =\s*"button, /);
+  });
+
+  it("is a finger-sized target that takes no room from the text, down the page or along the line", async () => {
+    const css = bare(await source("src/reader/reader.css"));
+    const act = css.match(/#content figcaption \.caption-act \{([^}]*)\}/)?.[1] ?? "";
+    assert.match(act, /width: 44px;\s*height: 44px;/);
+    // One line tall to the line it stands in: read by pages, a taller first
+    // line of a caption moves every line under it.
+    assert.match(act, /margin-block: calc\(\(1lh - 44px\) \/ 2\);/, "the caption's first line is taller than its others");
+    assert.match(act, /vertical-align: top;/);
+    assert.match(act, /font: inherit;/, "the line the margin counts in is the button's, not the caption's");
+    // The glyph flush with the column's edge, 0.45em before the first word.
+    assert.match(act, /margin-inline: calc\(\(1\.15em - 44px\) \/ 2\) calc\(\(1\.15em - 44px\) \/ 2 \+ 0\.45em\);/);
+    assert.match(css, /\.reader-icon \{\s*width: 1\.15em;\s*height: 1\.15em;/, "the glyph is not the width the margins count on");
+    assert.match(act, /border-color: transparent;[\s\S]*color: inherit;/, "the act is louder than the caption it stands in");
+    assert.match(css, /#content figcaption \.caption-act:hover,\s*#content figcaption \.caption-act:focus-visible \{\s*border-color: var\(--page-border\);/);
+  });
+
+  it("is promised in the user guide", async () => {
+    const guide = await source("docs/GUIDE.md");
+    assert.match(guide, /A caption of a hidden picture has a small picture icon in front of it: press the icon to see that picture over the whole window\./);
   });
 });

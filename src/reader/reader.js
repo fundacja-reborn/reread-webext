@@ -207,6 +207,7 @@ import {
   setReadAt,
   setWords,
 } from "../lib/store/articles.js";
+import { captionActPicture, dressCaptions } from "./caption-acts.js";
 import { rowFacts } from "./row-facts.js";
 import { rowNote } from "./row-note.js";
 import { exportDocument } from "./export-doc.js";
@@ -9735,6 +9736,11 @@ let picturesLineLooks = false;
  */
 function refreshPicturesRow(target, row) {
   picturesRowOf = { target, row };
+  // The captions of hidden pictures carry the press that shows them
+  // (`caption-acts.js`). Dressed here because the same facts say it, at
+  // the same moments: a text rendered, its pictures downloaded or removed,
+  // the Pictures setting changed.
+  if (contentElement !== null) dressCaptions(contentElement, settings.reader.pictures === "hidden");
   if (navPictures === null || navPicturesLabel === null || navPicturesHint === null) return;
   const book = target.origin === "book";
   const root = contentRoot();
@@ -10750,6 +10756,24 @@ function onPicturePress(event) {
     if (event.button !== 0) return;
     if (event.detail === 0 ? markerOn : pressWithPen) return;
   }
+  void openGallery(picture);
+}
+
+/**
+ * A press on the act a caption carries while its picture is hidden
+ * (`caption-acts.js`): the picture over the whole window, in the look
+ * through the document's pictures - which opens on it, and steps on from
+ * it. A click is all there is to hear: the act is a button, and a key on
+ * it clicks. With the pen in the hand the press is the marker's, on a
+ * small picture's own terms (`onPicturePress`).
+ *
+ * @param {Event} event
+ */
+function onCaptionPress(event) {
+  if (!(event instanceof MouseEvent) || event.button !== 0) return;
+  const picture = captionActPicture(event.target);
+  if (picture === null) return;
+  if (event.detail === 0 ? markerOn : pressWithPen) return;
   void openGallery(picture);
 }
 
@@ -12774,6 +12798,7 @@ contentElement?.addEventListener("click", onArticleLink);
 contentElement?.addEventListener("auxclick", onArticleLink);
 contentElement?.addEventListener("click", onPicturePress);
 contentElement?.addEventListener("keydown", onPicturePress);
+contentElement?.addEventListener("click", onCaptionPress);
 
 // The same reading side as on any other page, on whichever ground the view
 // stands: the article in the document views, the quote rows on the
