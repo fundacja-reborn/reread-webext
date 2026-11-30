@@ -75,8 +75,11 @@ describe("pages while nobody has chosen a layout (D279)", () => {
     // The boxes that scroll sideways within the text keep that and hand the
     // drag up and down over like the text around them.
     assert.match(styles, /\n:root\[data-reader-layout="paged"\] #content :is\(pre, table\) \{\s*touch-action: pan-x pinch-zoom;/, "a drag upward that begins over a table is the browser's, and turns nothing");
-    // The scroll layout keeps the finger's scroll: nothing of this outside the paged layout.
-    assert.equal((styles.match(/touch-action:/g) ?? []).length, 2, "the finger's drag is taken away somewhere else too");
+    // The scroll layout keeps the finger's scroll: nothing of this outside
+    // the paged layout - but for the dialog a picture is shown in (D319),
+    // which covers the window in either layout and steps by the same drag.
+    assert.match(styles, /\n\.picture-dialog \{[^}]*touch-action: pinch-zoom;/, "a drag over the shown picture is the browser's to pan");
+    assert.equal((styles.match(/touch-action:/g) ?? []).length, 3, "the finger's drag is taken away somewhere else too");
   });
 
   it("names the button, the panel's row and the layouts the way each catalogue does", async () => {

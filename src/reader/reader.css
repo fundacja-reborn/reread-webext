@@ -218,15 +218,20 @@ summary {
    away, and the paper under the box that runs edge to edge over an
    article's margin pins. */
 
-/* The page's notice, in the chrome under the bar (D151) - and under an open
-   panel, which stands in flow above it. `page.css` gives a note a heading's
-   breathing room above; here the bar's own rule is the room. At the
-   panels' own size (`.reader-panel`), not the article's: set in the
-   reading face at the reading size it read as a paragraph of the text it
-   stood over, until a scroll showed it stuck (Michał's smoke,
-   2026-08-29) - the reason the chrome now wears the interface as a whole. */
+/* The page's notice, in the chrome under the bar (D151). `page.css` gives
+   a note a heading's breathing room above; here it has none, and hangs on
+   the bar's own rule: its frame's top line is drawn over the rule, so the
+   notice is the header's lower part rather than a box afloat under it. It
+   stood 0.75rem off the rule until Michał's look at the way back from a
+   picture's place (D319, 2026-11-30) - a strip of bare paper between the
+   header's line and the frame, which read as a gap, and read by pages was
+   most of a line taken from the text for nothing. At the panels' own size
+   (`.reader-panel`), not the article's: set in the reading face at the
+   reading size it read as a paragraph of the text it stood over, until a
+   scroll showed it stuck (Michał's smoke, 2026-08-29) - the reason the
+   chrome now wears the interface as a whole. */
 .reader-chrome .note {
-  margin: 0.75rem 0 0;
+  margin: -1px 0 0;
   font-size: 0.85rem;
   line-height: 1.5;
 }
@@ -275,6 +280,42 @@ summary {
   padding: 0.35rem 0.8rem;
   font: inherit;
   white-space: nowrap;
+}
+
+/* A notice with no sentence is its act alone - the way back to the reading
+   after a look at a picture's place (D319), whose own words say all there
+   is to say. The act then stands where the sentence would, as a word of the
+   line, in the dress of the pictures line's press (`.reader-pictures
+   button`): the page's text colour, an underline to say it acts, the frame
+   under the pointer or the keyboard. The negative block margin keeps the
+   44px target and the notice the height of one line of text - under a
+   sentence in a frame of its own the same offer stood 101px tall, a fifth
+   of the band a page's lines stand in on a 6-inch e-ink screen, and the
+   pages are cut for what is left. The negative inline margin is the
+   padding's width, so the words begin where a sentence would. They may
+   wrap: the longest of the catalogues' is wider than a phone's notice.
+   Under a sentence the act keeps its frame, as it must (D150: a quiet
+   button under a paragraph read as its third line). */
+.notice p:empty {
+  display: none;
+}
+
+.notice p:empty + .notice-act {
+  margin-block: -0.6rem;
+  margin-inline-start: -0.6rem;
+  padding: 0.35rem 0.6rem;
+  border-color: transparent;
+  color: var(--page-fg);
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  white-space: normal;
+}
+
+.notice p:empty + .notice-act:hover,
+.notice p:empty + .notice-act:focus-visible {
+  border-color: var(--page-border);
+  background: color-mix(in srgb, var(--page-fg) 6%, transparent);
 }
 
 /* The box is stuck in every view since D219 (`.page-chrome`, page.css).
@@ -359,7 +400,14 @@ summary {
    rule here zeroed it while folded.) Not quite zero in full screen: what
    is left is the screen's own inset (D269), 0px on a screen with nothing
    to avoid, so the ribbon hangs below a phone's lens rather than behind
-   it - the box is what the ribbon hangs from (`.chrome-tab`, `top: 100%`). */
+   it - the box is what the ribbon hangs from (`.chrome-tab`, `top: 100%`).
+
+   The notice stays, when one stands (2026-11-30): a sentence about a write
+   that failed, or the way back from a picture's place (D319), is said
+   where the reader is whether the bar is out or folded away. Until then
+   the folded bar took the notice with it - the way back was offered on a
+   line nobody could see. The ribbon hangs under the notice, as it hangs
+   under the bar. */
 :root[data-reader-chrome="hidden"] body.reader:has(#article:not([hidden])) .reader-chrome {
   padding-top: var(--safe-top);
 }
@@ -377,7 +425,7 @@ summary {
   padding-top: 2rem;
 }
 
-:root[data-reader-chrome="hidden"] body.reader:has(#article:not([hidden])) .reader-chrome > :not(.chrome-tab) {
+:root[data-reader-chrome="hidden"] body.reader:has(#article:not([hidden])) .reader-chrome > :not(.chrome-tab, .notice) {
   display: none;
 }
 
@@ -1452,6 +1500,44 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
   margin-top: 0.4rem;
   color: var(--page-muted);
   font-size: 0.9em;
+}
+
+/* The act at the head of a caption whose picture is hidden (D318, D319;
+   `caption-acts.js`): a picture glyph in the caption's own muted voice,
+   pressed to see the picture over the window. Information in quiet text
+   and the door a glyph beside it, the way the site's line under a title
+   stands (D232) - with the frame every act over the text wears under the
+   pointer or the keyboard.
+
+   The target is the 44px of every act here, and takes nothing from the
+   text for it. Down the page: the block margins are negative by half of
+   what the target stands taller than the line, and the box hangs from the
+   line's top, so its margin box is exactly one line and the caption's
+   first line is the height of its others - read by pages a taller line
+   moves every line under it. Along the line: the glyph (`.reader-icon`,
+   1.15em) stands in the middle of the target, the leading margin pulls it
+   out flush with the column's edge, where the caption's words began, and
+   the trailing one leaves 0.45em before the first word. */
+#content figcaption .caption-act {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-block: calc((1lh - 44px) / 2);
+  margin-inline: calc((1.15em - 44px) / 2) calc((1.15em - 44px) / 2 + 0.45em);
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  color: inherit;
+  font: inherit;
+  vertical-align: top;
+}
+
+#content figcaption .caption-act:hover,
+#content figcaption .caption-act:focus-visible {
+  border-color: var(--page-border);
+  background: color-mix(in srgb, var(--page-fg) 6%, transparent);
 }
 
 #content hr {
@@ -3675,11 +3761,13 @@ body.reader:has(#mark-bar:not([hidden])) {
    picture opens. The page's own paper edge to edge, not a veil over the
    text - a veil is a grey an e-ink panel dithers, and the picture is what
    is looked at here - with the picture as large as the window lets it
-   stand and never larger than it is. A press anywhere closes it, which the
-   cursor says; the cross stands in the corner on the paper's colour, so it
-   reads over a picture of any tone. Where it stands is the engine's doing:
-   a dialog shown as a modal is fixed to the window already, and only its
-   size is said here. */
+   stand and never larger than it is. A press on the picture or the paper
+   closes it, which the cursor says; the cross stands in the corner on the
+   paper's colour, so it reads over a picture of any tone. Where it stands
+   is the engine's doing: a dialog shown as a modal is fixed to the window
+   already, and only its size is said here. A finger that travels over it
+   steps through the document's pictures (D319) and is not the browser's
+   to pan, in either layout of the text; two fingers still zoom the page. */
 .picture-dialog {
   width: 100%;
   height: 100%;
@@ -3692,16 +3780,28 @@ body.reader:has(#mark-bar:not([hidden])) {
   color: var(--page-fg);
   overflow: hidden;
   cursor: zoom-out;
+  touch-action: pinch-zoom;
 }
 
 .picture-dialog[open] {
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
 }
 
 .picture-dialog::backdrop {
   background: transparent;
+}
+
+/* The picture's own room: everything the foot below leaves, with the
+   picture in the middle of it. A room of its own rather than the dialog
+   itself, so that the foot stands at the window's edge whatever the
+   picture's shape - a step pressed again lands on the same button (D319). */
+.picture-stage {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 #picture-shown {
@@ -3710,6 +3810,116 @@ body.reader:has(#mark-bar:not([hidden])) {
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
+}
+
+/* The foot of the look through a document's pictures (D319): the caption,
+   a book's chapter and the bar, on the paper's colour behind a hairline.
+   The one part of the dialog a press does not close, which the cursor
+   says. Clear of a phone's gesture bar, as the page's own foot is. */
+.picture-foot {
+  flex: none;
+  padding: 0.4rem 0.75rem calc(0.4rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--page-line);
+  background: var(--page-bg);
+  cursor: auto;
+}
+
+.picture-foot[hidden] {
+  display: none;
+}
+
+/* The caption is the text's own words, so it wears the reading face; three
+   lines of it at most - the whole of it stands in the text, one press
+   away. */
+.picture-caption {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  margin: 0 0 0.3rem;
+  font-family: var(--reader-font-lead, var(--reader-font-stack));
+  font-size: 0.95em;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.picture-chapter {
+  overflow: hidden;
+  margin: 0 0 0.3rem;
+  color: var(--page-muted);
+  font-size: 0.85em;
+  line-height: 1.4;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.picture-caption[hidden],
+.picture-chapter[hidden] {
+  display: none;
+}
+
+/* Three columns, the steps in the middle one: the two buttons stand where
+   they stood for the last picture whether or not the way into the text is
+   offered beside them. */
+.picture-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  column-gap: 0.5rem;
+}
+
+.picture-steps {
+  grid-column: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.picture-steps[hidden] {
+  display: none;
+}
+
+.picture-step,
+.picture-in-text {
+  min-height: 44px;
+  border: 1px solid var(--page-line);
+  border-radius: 6px;
+  background: var(--page-bg);
+  color: var(--page-fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.picture-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  padding: 0.35rem 0.5rem;
+}
+
+/* A step with nowhere to go stays in its place and in the tab order, so the
+   focus does not fall off it at the last picture; it is only dimmed, and
+   answers nothing. */
+.picture-step[aria-disabled="true"] {
+  color: var(--page-muted);
+  border-style: dashed;
+  cursor: default;
+}
+
+.picture-count {
+  min-width: 4.5em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.picture-in-text {
+  grid-column: 3;
+  justify-self: end;
+  padding: 0.35rem 0.7rem;
+  line-height: 1.25;
 }
 
 .picture-close {

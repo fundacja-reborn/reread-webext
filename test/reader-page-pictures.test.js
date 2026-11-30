@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { pageTops } from "../src/lib/reader/pages.js";
+import { pageTops, pictureOpening } from "../src/lib/reader/pages.js";
 
 // A picture on a page of its own (D276). Read by pages, a book's cover came
 // out cut in two at every window's height - its first lines at the foot of
@@ -214,5 +214,95 @@ describe("the reader's page holds a picture to the band it measures", () => {
   it("changes nothing about a scrolled document", () => {
     assert.match(fn("pagesNow", "pageShown"), /if \(!paged\(\)\) return null;/);
     assert.doesNotMatch(css, /\n#content img \{[^}]*--page-band-h/);
+  });
+});
+
+// A page that opens with a picture keeps it through a re-cut (found
+// 2026-11-30, behind D319's way back from a picture's place). The page's
+// first line is kept as a place in the text, so that the pages cut again
+// for another band open the same page (D238) - and the place was always a
+// character: the whole text is one block of the flow, so a page that opens
+// on a figure opens inside a block, and the first character at or under its
+// top is the caption's. After any re-cut - the bar folded away, a notice
+// closed, the voice's bar standing up - the page opened on the caption and
+// its picture stood a page back.
+describe("the picture a page opens on", () => {
+  // A figure 300 tall at 1000, its caption under it, a paragraph after.
+  const figure = { top: 1000, bottom: 1300 };
+  const caption = 1310;
+
+  it("is the picture whose box begins on the page's top, over the first character under it", () => {
+    assert.equal(pictureOpening(1000, [figure], caption), 0);
+    // Rects come back fractional.
+    assert.equal(pictureOpening(1000.4, [figure], caption), 0);
+    assert.equal(pictureOpening(999.2, [figure], 1299.6), 0);
+  });
+
+  it("is the picture when no character stands under the page's top at all", () => {
+    assert.equal(pictureOpening(1000, [figure]), 0);
+    assert.equal(pictureOpening(1000, [figure], undefined), 0);
+  });
+
+  it("is named among the block's other pictures", () => {
+    const pictures = [{ top: 200, bottom: 500 }, figure, { top: 2400, bottom: 2600 }];
+    assert.equal(pictureOpening(1000, pictures, caption), 1);
+    assert.equal(pictureOpening(2400, pictures, 2610), 2);
+  });
+
+  it("is nothing on a page that opens on a line of words", () => {
+    assert.equal(pictureOpening(1310, [figure], 1310), null);
+    assert.equal(pictureOpening(640, [figure], 640), null);
+    assert.equal(pictureOpening(640, [], 640), null);
+  });
+
+  it("is nothing for a picture set in a line of words - the line has a character, and is kept by it", () => {
+    // An inline picture 40 tall on a line whose words stand beside it.
+    assert.equal(pictureOpening(1000, [{ top: 1000, bottom: 1040 }], 1012), null);
+    assert.equal(pictureOpening(1000, [{ top: 1000, bottom: 1040 }], 1000), null);
+  });
+
+  it("is nothing on a page cut inside a picture, and nothing for a picture out of the layout", () => {
+    // Taller than the band: the second page opens 500 into it.
+    assert.equal(pictureOpening(1500, [{ top: 1000, bottom: 2200 }], 2210), null);
+    // Hidden pictures measure as nothing (D318).
+    assert.equal(pictureOpening(0, [{ top: 0, bottom: 0 }], 30), null);
+  });
+});
+
+describe("the reader keeps a page that opens with a picture by its picture", () => {
+  const reader = read("src/reader/reader.js");
+  /** @param {string} name @param {string} next */
+  const fn = (name, next) => {
+    const from = reader.indexOf(`function ${name}(`);
+    const to = reader.indexOf(`function ${next}(`, from + 1);
+    assert.ok(from >= 0 && to > from, `${name} is not where the test looks for it`);
+    return reader.slice(from, to);
+  };
+
+  it("asks for the picture before it settles for the first character under the top", () => {
+    const keep = fn("keepPageAnchor", "pictureOn");
+    assert.match(
+      keep,
+      /const found = lineStartIn\(block, top\);\s*const picture = pictureOn\(block, top, found\);\s*if \(picture !== null\) pageAnchor = \{ block, node: null, offset: 0, picture \};\s*else if \(found !== null\) pageAnchor = \{ block, node: found\.node, offset: found\.offset \};/,
+    );
+    // A page opening on a block's own top edge is kept by the block, as it was.
+    assert.match(keep, /if \(box\.top >= top - 1\) \{\s*pageAnchor = \{ block, node: null, offset: 0 \};\s*return;\s*\}/);
+  });
+
+  it("measures the pictures of the text and the found character, and leaves the rule to the pure half", () => {
+    const on = fn("pictureOn", "lineStartIn");
+    assert.match(on, /for \(const picture of block\.querySelectorAll\("img, svg, video, canvas"\)\) \{[\s\S]*?if \(!withinControl\(picture, block\)\) pictures\.push\(picture\);/, "the glyph drawn in a button is a picture a page opens on");
+    assert.match(on, /range\.setStart\(found\.node, found\.offset\);\s*range\.setEnd\(found\.node, found\.offset \+ 1\);/);
+    assert.match(on, /const at = pictureOpening\(\s*top,/);
+    assert.match(on, /return at === null \? null : \(pictures\[at\] \?\? null\);/);
+  });
+
+  it("finds the kept picture again where it stands, and keeps no place for one out of the layout", () => {
+    const y = fn("anchorY", "pagesNow");
+    assert.match(
+      y,
+      /if \(kept\.picture !== undefined\) \{[\s\S]*?const rect = kept\.picture\.getBoundingClientRect\(\);\s*return kept\.picture\.isConnected && rect\.height > 0 \? rect\.top \+ scrolled : undefined;\s*\}/,
+    );
+    assert.ok(y.indexOf("kept.picture !== undefined") < y.indexOf("kept.node === null"), "the block's top is asked before the picture");
   });
 });

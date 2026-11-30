@@ -601,6 +601,15 @@
         <button id="nav-search" type="button" data-i18n="reader_search_title" hidden>
           Search in text
         </button>
+        <!-- The document's pictures, looked through one at a time (D319):
+             the dialog a small picture opens (D318), on the picture nearest
+             the reading. With the contents and the search, the rows about
+             what the text holds; the highlights and the note after it are
+             the reader's own words on it. Over a document that shows
+             pictures of its own - an article with pictures downloaded, a
+             book that kept its file's - and hidden over every other. The
+             words carry the count and are set by script. -->
+        <button id="nav-gallery" type="button" hidden>Pictures</button>
         <!-- The highlights page (D108). Over a document the row opens that
              document's own quotes; over the list, everybody's. Like the
              list row it hides in the room it names. -->
@@ -1861,10 +1870,21 @@
         Esc, the focus trap and the way back to the picture come from the
         engine - laid over everything rather than grown in the text: grown
         in place, the picture would cut the pages again under the reader and
-        could move to the next one. Any press inside closes it, the cross
-        included; so does a step back, through an entry of its own
-        (`pictureState`). The picture is the one already in the text,
-        behind the same address - nothing is read or decoded twice.
+        could move to the next one. A press on the picture or on the paper
+        around it closes it, the cross included; so does a step back,
+        through an entry of its own (`pictureState`). A picture of the
+        text on screen is the one already there, behind the same address -
+        nothing is read or decoded twice.
+
+        And the document's pictures looked through one at a time (D319),
+        from the menu's row or from the picture pressed: the foot under the
+        picture holds its caption where the text gives it one, a book's
+        chapter, and the bar - one step back, "3 / 9", one step on, and the
+        way to the picture's place in the text. The foot is the one part of
+        the dialog a press does not close, and it stands only where it has
+        something to say: a document with one picture, pressed in its text,
+        is shown as before. The words are set by script
+        (`picture-gallery.js`).
       -->
       <dialog id="picture-dialog" class="picture-dialog" aria-label="Picture" data-i18n-aria-label="reader_picture_view">
         <button
@@ -1886,7 +1906,61 @@
             />
           </svg>
         </button>
-        <img id="picture-shown" alt="" />
+        <div id="picture-stage" class="picture-stage">
+          <img id="picture-shown" alt="" />
+        </div>
+        <div id="picture-foot" class="picture-foot" hidden>
+          <p id="picture-caption" class="picture-caption" dir="auto" hidden></p>
+          <p id="picture-chapter" class="picture-chapter" dir="auto" hidden></p>
+          <div id="picture-bar" class="picture-bar">
+            <span id="picture-steps" class="picture-steps" hidden>
+              <button
+                type="button"
+                id="picture-prev"
+                class="picture-step"
+                title="Previous picture"
+                data-i18n-title="reader_picture_previous"
+                aria-label="Previous picture"
+                data-i18n-aria-label="reader_picture_previous"
+              >
+                <svg class="reader-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                  <path
+                    d="M10.1 3.8 5.9 8l4.2 4.2"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+              <span id="picture-count" class="picture-count" role="status"></span>
+              <button
+                type="button"
+                id="picture-next"
+                class="picture-step"
+                title="Next picture"
+                data-i18n-title="reader_picture_next"
+                aria-label="Next picture"
+                data-i18n-aria-label="reader_picture_next"
+              >
+                <svg class="reader-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                  <path
+                    d="M5.9 3.8 10.1 8l-4.2 4.2"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+            </span>
+            <button type="button" id="picture-in-text" class="picture-in-text" data-i18n="reader_picture_in_text" hidden>
+              Show in the text
+            </button>
+          </div>
+        </div>
       </dialog>
 
       <!--

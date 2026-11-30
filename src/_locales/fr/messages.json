@@ -449,6 +449,23 @@
   "reader_pictures_hint_hidden": { "message": "Téléchargées une fois depuis les serveurs de l'article, sans cookies, et conservées avec l'article sur cet appareil. Elles ne sont pas affichées dans l'article tant que « Masquées » est choisi dans le panneau Aa, à la ligne « Images »." },
   "reader_picture_open": { "message": "Afficher cette image en plus grand" },
   "reader_picture_view": { "message": "Image" },
+  "reader_gallery": {
+    "message": "Images ($COUNT$)",
+    "placeholders": { "count": { "content": "$1", "example": "9" } }
+  },
+  "reader_picture_of": {
+    "message": "Image $AT$ sur $OF$",
+    "placeholders": {
+      "at": { "content": "$1", "example": "3" },
+      "of": { "content": "$2", "example": "9" }
+    }
+  },
+  "reader_picture_previous": { "message": "Image précédente" },
+  "reader_picture_next": { "message": "Image suivante" },
+  "reader_picture_in_text": { "message": "Afficher dans le texte" },
+  "reader_pictures_view": { "message": "Voir" },
+  "reader_caption_picture": { "message": "Afficher l'image" },
+  "reader_picture_return": { "message": "Revenir à l'endroit où vous lisiez" },
   "reader_fullscreen": { "message": "Plein écran" },
   "reader_fullscreen_exit": { "message": "Quitter le plein écran" },
   "library_pictures_one": {

@@ -594,6 +594,23 @@
   "reader_pictures_hint_hidden": { "message": "Pobierane raz z serwerów artykułu, bez ciasteczek, i zapisywane razem z artykułem na tym urządzeniu. Nie są wyświetlane w artykule, dopóki w panelu Aa, w wierszu „Obrazki”, wybrane jest „Ukryte”." },
   "reader_picture_open": { "message": "Pokaż ten obrazek w większym rozmiarze" },
   "reader_picture_view": { "message": "Obrazek" },
+  "reader_gallery": {
+    "message": "Obrazki ($COUNT$)",
+    "placeholders": { "count": { "content": "$1", "example": "9" } }
+  },
+  "reader_picture_of": {
+    "message": "Obrazek $AT$ z $OF$",
+    "placeholders": {
+      "at": { "content": "$1", "example": "3" },
+      "of": { "content": "$2", "example": "9" }
+    }
+  },
+  "reader_picture_previous": { "message": "Poprzedni obrazek" },
+  "reader_picture_next": { "message": "Następny obrazek" },
+  "reader_picture_in_text": { "message": "Pokaż w tekście" },
+  "reader_pictures_view": { "message": "Zobacz" },
+  "reader_caption_picture": { "message": "Pokaż obrazek" },
+  "reader_picture_return": { "message": "Wróć do miejsca czytania" },
   "reader_fullscreen": { "message": "Pełny ekran" },
   "reader_fullscreen_exit": { "message": "Wyjdź z pełnego ekranu" },
   "library_pictures_one": {

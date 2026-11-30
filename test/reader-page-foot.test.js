@@ -62,6 +62,28 @@ describe("the page's foot (D238)", () => {
     assert.match(bodyOf(reader, "settlePage"), /if \(pointerHeld\) \{\s*settleWanted = true;\s*return;/, "the page settles under a finger");
   });
 
+  it("cuts the first page again from the head when it is shown, after a cut made from a page further on", async () => {
+    // What was left above the pages cut back is the first page (the cutter's
+    // named artefact), and after pictures were hidden it was a title, one
+    // caption and an empty sheet - at every opening, because the place
+    // remembered on the page after it cuts the pages from that page again
+    // (D303). Found 2026-11-30.
+    const reader = await source("reader/reader.js");
+    const cut = bodyOf(reader, "pagesNow");
+    assert.match(cut, /const from = anchor === undefined \? null : pageAt\(tops, anchor\);/);
+    assert.match(cut, /anchor: from === null \? null : \(tops\[from\] \?\? null\),\s*shortHead: from !== null && from > 0,/, "the table does not say it was cut from a page further on");
+    const show = bodyOf(reader, "showPageOf");
+    assert.match(
+      show,
+      /if \(page === 0 && pages\.shortHead\) \{\s*pageAnchor = null;\s*pagesStale = true;\s*pages = pagesNow\(\) \?\? pages;\s*\}\s*const top = pages\.tops\[page\];/,
+      "the first page is shown as the cut from another page left it",
+    );
+    // Nothing kept, so the cut begins where the text does - and only a
+    // table cut from another page is cut again, not every one whose first
+    // page is turned to.
+    assert.ok(show.indexOf("pages.shortHead") < show.indexOf("scrollTo("), "the window is moved before the table it moves by is the one in force");
+  });
+
   it("says the count at the foot only with the setting, in the bar while the foot keeps none, and to a screen reader always", async () => {
     const markup = await source("reader/reader.html");
     // The strip holds a control since D278, so it is the count inside it

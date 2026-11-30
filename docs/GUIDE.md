@@ -28,7 +28,11 @@ The reading list opens from the toolbar popup, from the reader's menu, and from 
 
 Pictures are not saved by default; a saved article contains only text until you ask for them. **Download pictures** in the reader's menu, or **Download and show in the text** on the line under the article's title, stores an article's pictures with it, on one press, scaled down to screen size where that saves space. The pictures are downloaded from the addresses the article's pictures point at, once, without cookies or referrer (see [PRIVACY.md](../PRIVACY.md)). Once they are stored, the line under the title disappears and the menu row changes to **Remove pictures**, which deletes them again. The reading list shows how many pictures an article or a book keeps and how much space they take.
 
-**Large, small or hidden.** The **Pictures** row of the Aa panel sets how stored pictures are shown in the text of every article and book on this device: **Large** (as wide as the text column, the default), **Small** or **Hidden**. With **Small**, no picture is taller than a quarter of the page; press a picture to see it over the whole window, and press anywhere, press `Esc` or go back to close it. With **Hidden**, pictures are not shown in the text and their captions stay; the line under the title then shows how many pictures are hidden, and its button for an article whose pictures are not downloaded yet reads **Download without showing**. The setting does not change what is stored: the pictures stay with the document in the reading list, in an exported file and in a backup.
+**Large, small or hidden.** The **Pictures** row of the Aa panel sets how stored pictures are shown in the text of every article and book on this device: **Large** (as wide as the text column, the default), **Small** or **Hidden**. With **Small**, no picture is taller than a quarter of the page; press a picture to see it over the whole window, and press the picture, press `Esc` or go back to close it. With **Hidden**, pictures are not shown in the text and their captions stay; the line under the title then shows how many pictures are hidden, with a **View** button that shows them one at a time (see below), and its button for an article whose pictures are not downloaded yet reads **Download without showing**. A caption of a hidden picture has a small picture icon in front of it: press the icon to see that picture over the whole window. The setting does not change what is stored: the pictures stay with the document in the reading list, in an exported file and in a backup.
+
+**All pictures of a document.** **Pictures (9)** in the reader's menu shows the pictures of the open article or book one at a time over the whole window, so you can look through them without turning the pages of the text. The number is how many pictures the document keeps; a picture the text shows more than once is counted once. The view opens on a picture of the page you are reading, or, when that page has none, on the last picture before it. Under the picture are its caption, the chapter it is in (in a book with a table of contents), the count (**3 / 9**) and two buttons for the previous and the next picture. `PgDn` / `PgUp`, the arrow keys and `Space` also change the picture, and so does sliding a finger across it. **Show in the text** closes the view and moves the text to the place where the picture is; a notice then offers **Go back to where you were reading**. Pressing the picture, the ✕, `Esc` or going back closes the view, and the text is where you left it. With **Small**, pressing a picture in the text opens the same view on that picture. The view works with every setting of the **Pictures** row, **Hidden** included.
+
+A caption is shown only where the article or book marks a text as the picture's caption. Many books do not: the words under a picture are then an ordinary paragraph, and **Show in the text** is the way to read them. In a book the pictures are read from the device one at a time, so the view needs the memory of one picture however many the book has.
 
 ### Private tabs in Firefox
 
@@ -72,6 +76,7 @@ The ⋮ button in the reader's bar opens the menu:
 
 - **Contents**: the table of contents (an article's headings, a book's chapters). It is a panel at the left side of the window, as tall as the window, so a long table of contents is easy to scroll; on a wide window the text stays visible next to it.
 - **Search in text**: search inside the open document (see [Search](#search)).
+- **Pictures (9)**, for a document that keeps pictures: its pictures one at a time over the whole window (see [Pictures](#pictures)).
 - **Highlights**: the highlights of this document (see [Highlights and notes](#highlights-and-notes)).
 - **Mark as read** and **Delete from the reading list**, for a document that is in the reading list: the same two buttons that are next to the title and under the last line, so they are available anywhere in a long article or book. After the first press **Delete from the reading list** changes to **Sure?**, and the second press deletes the document.
 - **Download pictures**, which changes to **Remove pictures** once the pictures are stored (see [Pictures](#pictures)).
@@ -357,8 +362,10 @@ The reader's menu (the ⋮ button in the reader's own bar) has a **Full screen**
 | `↓` `↑` | reader, Pages layout | next / previous page |
 | `→` `←` | reader, Pages layout, voice off | next / previous page |
 | `Home` / `End` | reader, Pages layout | first / last page of the text (in a long book: of the text around the page shown) |
+| `PgDn` / `PgUp`, `→` `←`, `↓` `↑`, `Space` / `Shift`+`Space` | reader, a picture shown over the window | next / previous picture of the document |
+| `Home` / `End` | reader, a picture shown over the window | first / last picture of the document |
 | `Space` | reader, during read-aloud | pause / resume |
 | `←` `→` | reader, during read-aloud | previous / next sentence |
 | `<` `>` | reader, during read-aloud | slower / faster |
 
-The read-aloud keys work only while the voice is reading; with the voice off, Space turns the page like `PgDn`. Keys pressed inside text fields, in open dialogs or on focused buttons are left alone.
+The read-aloud keys work only while the voice is reading; with the voice off, Space turns the page like `PgDn`. Keys pressed inside text fields, in open dialogs or on focused buttons are left alone; the one dialog with keys of its own is the picture shown over the window.

@@ -418,6 +418,23 @@
   "reader_pictures_hint_hidden": { "message": "Werden einmal von den Servern des Artikels geladen, ohne Cookies, und zusammen mit dem Artikel auf diesem Gerät gespeichert. Sie werden im Artikel nicht angezeigt, solange im Aa-Fenster in der Zeile „Bilder“ der Eintrag „Ausgeblendet“ gewählt ist." },
   "reader_picture_open": { "message": "Dieses Bild größer anzeigen" },
   "reader_picture_view": { "message": "Bild" },
+  "reader_gallery": {
+    "message": "Bilder ($COUNT$)",
+    "placeholders": { "count": { "content": "$1", "example": "9" } }
+  },
+  "reader_picture_of": {
+    "message": "Bild $AT$ von $OF$",
+    "placeholders": {
+      "at": { "content": "$1", "example": "3" },
+      "of": { "content": "$2", "example": "9" }
+    }
+  },
+  "reader_picture_previous": { "message": "Vorheriges Bild" },
+  "reader_picture_next": { "message": "Nächstes Bild" },
+  "reader_picture_in_text": { "message": "Im Text zeigen" },
+  "reader_pictures_view": { "message": "Ansehen" },
+  "reader_caption_picture": { "message": "Bild anzeigen" },
+  "reader_picture_return": { "message": "Zurück zur Lesestelle" },
   "reader_fullscreen": { "message": "Vollbild" },
   "reader_fullscreen_exit": { "message": "Vollbild beenden" },
   "library_pictures_one": {

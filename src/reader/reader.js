@@ -78,12 +78,20 @@ import { dropParts, hiddenTwins, keepsAll, saidTwice } from "../lib/reader/hidde
 import { bringsBack, freeFigures, lostFigures, pageFigures } from "../lib/reader/lost-figures.js";
 import {
   MAX_DOWNLOAD_BYTES,
+  SOURCE_ATTRIBUTE,
   pictureRatio,
   pictureSources,
   picturesLine,
   picturesState,
   picturesSummary,
 } from "../lib/reader/pictures.js";
+import {
+  boxSide,
+  firstSegments,
+  openingPicture,
+  rememberedPicture,
+  segmentSide,
+} from "../lib/reader/gallery.js";
 import { shownHost, sourceOf, webAddress } from "../lib/reader/source.js";
 import { bodyBoxes, lostParts, mendBody, partsHeld } from "../lib/reader/split-body.js";
 import { freshTitle, pageHeadings, withoutSiteName } from "../lib/reader/page-title.js";
@@ -152,6 +160,7 @@ import {
   pageFootCount,
   pagePercent,
   pageTops,
+  pictureOpening,
   reopenedPage,
   revealTarget,
   swipeIntent,
@@ -172,7 +181,7 @@ import {
   positionRecord,
   restoredIndex,
 } from "../lib/reader/position.js";
-import { hitsInText, isSearchableQuery } from "../lib/reader/search.js";
+import { chapterOf, hitsInText, isSearchableQuery } from "../lib/reader/search.js";
 import { isUnderlineWeight } from "../lib/underline.js";
 import { BACK_ROAD_KEY, READER_SOURCE_KEY, readReaderSource, writeReaderTab } from "../lib/session.js";
 import {
@@ -198,10 +207,21 @@ import {
   setReadAt,
   setWords,
 } from "../lib/store/articles.js";
+import { captionActPicture, dressCaptions } from "./caption-acts.js";
 import { rowFacts } from "./row-facts.js";
 import { rowNote } from "./row-note.js";
 import { exportDocument } from "./export-doc.js";
 import { importMarkdown } from "./import-markdown.js";
+import {
+  captionOf,
+  closeGallery,
+  configureGallery,
+  galleryOpen,
+  pictureReady,
+  showGallery,
+  stepGallery,
+  storedPicturePlace,
+} from "./picture-gallery.js";
 import { savePictures } from "./pictures.js";
 import { entryReader, listEntries, packArchive } from "./zip.js";
 
@@ -220,9 +240,12 @@ import {
 import {
   allBookPictures,
   allBookSegments,
+  bookPictureIndexes,
+  bookPictureSegments,
   deleteBook,
   deleteBookPictures,
   getBook,
+  getBookPicture,
   getBookPictures,
   getBookSegment,
   listBooks,
@@ -406,6 +429,7 @@ const docNoteEdit = document.getElementById("doc-note-edit");
 const navVocabulary = document.getElementById("nav-vocabulary");
 const navSettings = document.getElementById("nav-settings");
 const navPictures = document.getElementById("nav-pictures");
+const navGallery = document.getElementById("nav-gallery");
 // The acts on the document itself, in the menu as well (D272): the read mark
 // and Delete of the rows around the article, where a long text keeps them in
 // reach - a book wears those rows only at its beginning and its end (D270).
@@ -676,14 +700,6 @@ const tocDialog = /** @type {HTMLDialogElement | null} */ (
 );
 const tocRows = document.getElementById("toc-rows");
 const tocCloseButton = document.getElementById("toc-close");
-// One picture over the whole window (D318): the dialog a press on a small
-// picture opens.
-const pictureDialog = /** @type {HTMLDialogElement | null} */ (
-  document.getElementById("picture-dialog")
-);
-const pictureShown = /** @type {HTMLImageElement | null} */ (
-  document.getElementById("picture-shown")
-);
 const actions = document.getElementById("actions");
 const toLibraryButton = document.getElementById("to-library");
 const keepButton = document.getElementById("keep");
@@ -845,6 +861,59 @@ let exportNote = null;
  * @type {string[]}
  */
 let shownPictures = [];
+
+/**
+ * Which of a book's pictures the stretch on screen shows (D319): the
+ * address each is asked for by in the text, to its row's index - what
+ * tells a picture of the text on screen from one that has to be read from
+ * the database. Empty over an article, whose pictures all stand in its
+ * text.
+ *
+ * @type {Map<string, number>}
+ */
+let shownBookRows = new Map();
+
+/**
+ * Where each picture of the book on screen is first shown (D319,
+ * `firstSegments`), read once for the book - at the first look that needs
+ * it - and kept while the book stays on screen. Null until then, and again
+ * once another document stands here or the book's pictures are removed.
+ *
+ * @type {{ url: string, segments: Map<number, number> } | null}
+ */
+let bookPicturePlaces = null;
+
+/**
+ * The picture that was shown when the last look through a document's
+ * pictures was closed, and where the text stood under it (D319,
+ * `rememberedPicture`).
+ *
+ * @type {{ url: string, at: number, place: import("../lib/reader/gallery.js").ReadingPlace | null } | null}
+ */
+let lastPicture = null;
+
+/** Whether a look through the pictures is being opened - its first picture
+ *  still being read - so a second press does not open a second one. */
+let galleryOpening = false;
+
+/**
+ * Where the reading stood before the text was moved to a picture's place
+ * (D319): what the notice's press goes back to. Null whenever that notice
+ * does not stand. The place is the row a save would have written; beside
+ * it, for a text read by scrolling, the render it was measured over and
+ * how far that one was scrolled - while the same render stands, the way
+ * back is to that very line of the window, the title over an article's
+ * first paragraph included, which a place counted in blocks cannot name.
+ *
+ * @type {{
+ *   url: string,
+ *   position: import("../lib/reader/position.js").ReadingPosition,
+ *   view: { origin: "live" | "saved", url: string }
+ *     | { origin: "book", url: string, segmentIndex: number, segmentCount: number },
+ *   scrolled: number,
+ * } | null}
+ */
+let readingBefore = null;
 
 /**
  * The two facts the header line says about the text on screen (D226): how
@@ -1273,9 +1342,10 @@ let noticeMark = null;
 
 /**
  * What the notice's button offers when it is not a mark's removal: the way
- * back to scrolling under the word about pages (D279), or nothing.
+ * back to scrolling under the word about pages (D279), the way back to
+ * the reading under the word about a picture's place (D319), or nothing.
  *
- * @type {"layout" | null}
+ * @type {"layout" | "place" | null}
  */
 let noticeOffer = null;
 
@@ -1293,6 +1363,7 @@ function showNotice(text) {
   // write matters more than the word about pages, which comes back with the
   // next text while it is still owed an answer.
   noticeOffer = null;
+  readingBefore = null;
   notice.hidden = false;
 }
 
@@ -1300,6 +1371,7 @@ function hideNotice() {
   if (notice === null) return;
   notice.hidden = true;
   noticeOffer = null;
+  readingBefore = null;
   offerMarkRemoval(null);
 }
 
@@ -1651,6 +1723,10 @@ function renderArticle(piece) {
   if (picturesTask !== null && picturesTask.url !== piece.url) picturesTask.controller.abort();
   for (const address of shownPictures) URL.revokeObjectURL(address);
   shownPictures = [];
+  // Which rows the text on screen shows is the opener's to say again
+  // (`openBook`), and where a book's pictures stand is that book's alone.
+  shownBookRows = new Map();
+  if (bookPicturePlaces !== null && bookPicturePlaces.url !== piece.url) bookPicturePlaces = null;
 
   const rebuilt = buildArticle(piece.source, document, {
     // A book came from no address (D230): a link its text kept - a Markdown
@@ -2310,6 +2386,35 @@ function topLineOffset(root, at, line) {
 }
 
 /**
+ * Where the reading stands, as the row a save writes - or null where there
+ * is no row to write. Measured, never remembered: the one answer the save
+ * below writes, a look through the pictures compares its last close with,
+ * and the way back from a picture's place returns to (D319).
+ *
+ * @returns {import("../lib/reader/position.js").ReadingPosition | null}
+ */
+function positionNow() {
+  const target = shown;
+  // Only documents the database holds: a live page has no row for the
+  // position to belong to. A book's place is its segment and the block in it.
+  if (target === null || target.origin === "live") return null;
+  const root = contentRoot();
+  const pages = pagesNow();
+  const line = placeLine(pages);
+  const at = topBlockIndex(line);
+  if (root === null || at === null) return null;
+  const segment = target.origin === "book" ? target.segmentIndex : 0;
+  // Read by pages, "read" is the page on screen out of the part's pages
+  // (D233): the window's edge would count the screen of padding the
+  // layout keeps under the last line.
+  const percent =
+    pages === null
+      ? measuredPercent(window.scrollY, window.innerHeight, document.documentElement.scrollHeight)
+      : pagePercent(pageShown(pages), pages.tops.length);
+  return positionRecord(target.url, segment, at, Date.now(), percent, topLineOffset(root, at, line));
+}
+
+/**
  * Writes where the reading stands, now. Quiet on every failure: a position
  * is a convenience, and nothing about keeping one may interrupt the reading
  * it is about.
@@ -2319,24 +2424,7 @@ function savePositionNow() {
     clearTimeout(positionTimer);
     positionTimer = null;
   }
-  const target = shown;
-  // Only documents the database holds: a live page has no row for the
-  // position to belong to. A book's place is its segment and the block in it.
-  if (target === null || target.origin === "live") return;
-  const root = contentRoot();
-  const pages = pagesNow();
-  const line = placeLine(pages);
-  const at = topBlockIndex(line);
-  if (root === null || at === null) return;
-  const segment = target.origin === "book" ? target.segmentIndex : 0;
-  // Read by pages, "read" is the page on screen out of the part's pages
-  // (D233): the window's edge would count the screen of padding the
-  // layout keeps under the last line.
-  const percent =
-    pages === null
-      ? measuredPercent(window.scrollY, window.innerHeight, document.documentElement.scrollHeight)
-      : pagePercent(pageShown(pages), pages.tops.length);
-  const record = positionRecord(target.url, segment, at, Date.now(), percent, topLineOffset(root, at, line));
+  const record = positionNow();
   if (record !== null) void putPosition(record).catch(() => undefined);
 }
 
@@ -2878,6 +2966,10 @@ function paged() {
  *   the page the window is on while nothing has moved it, and the one it
  *   goes back to when something has - the bubble's ride, the text
  *   re-wrapped under a re-cut. Null for a table nobody has turned in yet.
+ * @property {boolean} shortHead whether the table was cut from a page
+ *   further on than the first (D238): the first page is then what was left
+ *   above the pages cut back from it, and may be a line or two over an
+ *   empty page (`showPageOf` cuts it again when it is shown)
  */
 
 /** @type {PageTable | null} */
@@ -3129,11 +3221,13 @@ function lineBoxes(block) {
  * and the line's coordinate holds; the bar folded away, a picture arrived
  * or the type resized re-wrap the text, and the line is found again where
  * its words went. Nothing for a page opening on a block's own top edge but
- * the block, and nothing when the line cannot be pinned to a character (a
- * page cut inside a picture): then the next cut runs from the head, as
- * every cut did before the anchor existed.
+ * the block; for a page opening on a picture's line, the picture itself -
+ * the line has no character, and the first one under it is the next line's
+ * (`pictureOpening`, `lib/reader/pages.js`). Nothing when the line cannot
+ * be pinned to either (a page cut inside a picture): then the next cut runs
+ * from the head, as every cut did before the anchor existed.
  *
- * @type {{ block: Element, node: Text | null, offset: number } | null}
+ * @type {{ block: Element, node: Text | null, offset: number, picture?: Element } | null}
  */
 let pageAnchor = null;
 
@@ -3176,7 +3270,48 @@ function keepPageAnchor(pages, page) {
     return;
   }
   const found = lineStartIn(block, top);
-  if (found !== null) pageAnchor = { block, node: found.node, offset: found.offset };
+  const picture = pictureOn(block, top, found);
+  if (picture !== null) pageAnchor = { block, node: null, offset: 0, picture };
+  else if (found !== null) pageAnchor = { block, node: found.node, offset: found.offset };
+}
+
+/**
+ * The picture standing alone on the line at `top` - a page's first line -
+ * or null when that line is a line of words (`pictureOpening`, where the
+ * rule is). Asked at every turn, and cheap: one box for each picture of the
+ * block and one for the character `lineStartIn` has just found.
+ *
+ * @param {Element} block
+ * @param {number} top the line's top, document coordinates
+ * @param {{ node: Text, offset: number } | null} found the first character
+ *   at or under the line
+ * @returns {Element | null}
+ */
+function pictureOn(block, top, found) {
+  const scrolled = window.scrollY;
+  /** @type {Element[]} */
+  const pictures = [];
+  for (const picture of block.querySelectorAll("img, svg, video, canvas")) {
+    // The glyph drawn in a button is no line of the text (D245).
+    if (!withinControl(picture, block)) pictures.push(picture);
+  }
+  let text;
+  if (found !== null) {
+    const range = document.createRange();
+    range.setStart(found.node, found.offset);
+    range.setEnd(found.node, found.offset + 1);
+    const rect = range.getClientRects()[0];
+    if (rect !== undefined) text = rect.top + scrolled;
+  }
+  const at = pictureOpening(
+    top,
+    pictures.map((picture) => {
+      const rect = picture.getBoundingClientRect();
+      return { top: rect.top + scrolled, bottom: rect.bottom + scrolled };
+    }),
+    text,
+  );
+  return at === null ? null : (pictures[at] ?? null);
 }
 
 /**
@@ -3235,6 +3370,12 @@ function lineStartIn(block, top) {
 function anchorY(kept = pageAnchor) {
   if (kept === null || !kept.block.isConnected) return undefined;
   const scrolled = window.scrollY;
+  if (kept.picture !== undefined) {
+    // A picture taken out of the layout since - the pictures hidden (D318) -
+    // keeps no place, and the cut runs from the head.
+    const rect = kept.picture.getBoundingClientRect();
+    return kept.picture.isConnected && rect.height > 0 ? rect.top + scrolled : undefined;
+  }
   if (kept.node === null) return kept.block.getBoundingClientRect().top + scrolled;
   if (!kept.node.isConnected || kept.offset >= kept.node.length) return undefined;
   const range = document.createRange();
@@ -3317,6 +3458,8 @@ function pagesNow() {
     band.top,
     anchor,
   );
+  // The page the cut was made from, when it was made from one (D238).
+  const from = anchor === undefined ? null : pageAt(tops, anchor);
   pageTable = {
     tops,
     height,
@@ -3324,7 +3467,8 @@ function pagesNow() {
     epoch,
     blocks,
     boxes,
-    anchor: anchor === undefined ? null : (tops[pageAt(tops, anchor)] ?? null),
+    anchor: from === null ? null : (tops[from] ?? null),
+    shortHead: from !== null && from > 0,
   };
   return pageTable;
 }
@@ -3363,6 +3507,22 @@ function pageShown(pages) {
  *   every caller but a turn is
  */
 function showPageOf(pages, page, reason = "jump") {
+  // The first page of a table cut from a page further on is what was left
+  // above the pages cut back (D238) - by the cut's own word it "may come up
+  // short", and after a change that took room out of the text it came up
+  // nearly empty: pictures hidden over a page that had opened under a
+  // picture's caption left the title, that caption and a blank sheet
+  // (Michał's screenshot, 2026-11-30), and the place remembered on the
+  // page after it (D303) brought the same sheet back at every opening.
+  // Shown, the first page is cut again from the head - nothing kept, so
+  // the cut begins where the text does. Its top is the head's either way,
+  // so nothing moves: the page gains the lines it could have held, and the
+  // pages after it follow from its foot.
+  if (page === 0 && pages.shortHead) {
+    pageAnchor = null;
+    pagesStale = true;
+    pages = pagesNow() ?? pages;
+  }
   const top = pages.tops[page];
   if (top === undefined) return;
   const motion = turnMotion({
@@ -3928,6 +4088,16 @@ document.addEventListener(
     // waits for `reading.js` to say the press had nothing to put away. The
     // drag up and down - a hand's scrolling habit - turns pages in both
     // touch settings, the slide sideways in the swipe's own (D279).
+    // Over a picture shown over the window (D319) a finger that travels
+    // steps through the document's pictures - whatever the setting says
+    // about pages: nothing here can be selected or scrolled, so the slide
+    // means one thing. Not from the foot, whose buttons are pressed.
+    if (galleryOpen()) {
+      const turn = swipeIntent(liftedTap, true);
+      const onFoot = down.target instanceof Element && down.target.closest(".picture-foot") !== null;
+      if (turn !== null && !onFoot) void stepGallery(turn === "down" ? "next" : "previous");
+      return;
+    }
     const gesture = touchTurnNow();
     if (gesture !== "off") swipeTurn(liftedTap, down.target, gesture === "swipe");
   },
@@ -5884,12 +6054,12 @@ async function fillLengths(entries) {
  *
  * @param {string} id
  * @param {number} [wanted] a specific segment - the neighbour rows' press
- * @param {MarkTarget | BlockTarget | SearchTarget | EndTarget} [target] a spot
+ * @param {MarkTarget | BlockTarget | SearchTarget | EndTarget | import("./picture-gallery.js").PicturePlace} [target] a spot
  *   to land on instead of the reading position: a mark for the highlights
  *   page's press (D108), a block for a table-of-contents row (D116), a
  *   found phrase for a search row's (D119), the last page for a page turned
- *   back past a part's first (D233) - each asking for its own segment
- *   through `wanted` as well
+ *   back past a part's first (D233), a picture's place for the press under
+ *   it (D319) - each asking for its own segment through `wanted` as well
  */
 async function openBook(id, wanted, target) {
   const turn = ++epoch;
@@ -5943,6 +6113,7 @@ async function openBook(id, wanted, target) {
     pictures: shownSet.resolve,
   });
   shownPictures = shownSet.addresses;
+  shownBookRows = new Map(pictures.map((row) => [row.src, row.index]));
   const frame = bookFrame({ index, count: book.segmentCount });
   showSegmentNav({ index, count: book.segmentCount });
   showBookNote(frame.head ? book : null);
@@ -5970,7 +6141,9 @@ async function openBook(id, wanted, target) {
           ? scrollToTargetMark(target)
           : "end" in target
             ? landOnLastPage() || landAtEnd()
-            : scrollToBlock(target.block);
+            : "src" in target
+              ? landOnPicture(target)
+              : scrollToBlock(target.block);
   if (!landed) restorePosition(position, index);
   // Same reason as `openSaved`: the open winds the position row's clock. For
   // a book this also writes which part is on screen, so a part reached with
@@ -6312,6 +6485,7 @@ function leaveDocView() {
   // list, count and all).
   if (navPictures !== null) navPictures.hidden = true;
   if (navPicturesHint !== null) navPicturesHint.hidden = true;
+  if (navGallery !== null) navGallery.hidden = true;
   // The export rows (D229) are the document's too, and stand outside the
   // action rows for the same reason.
   if (navExportEpub !== null) navExportEpub.hidden = true;
@@ -9178,6 +9352,7 @@ async function refreshActions() {
     if (toLibraryButton !== null) toLibraryButton.hidden = true;
     if (navPictures !== null) navPictures.hidden = true;
     if (navPicturesHint !== null) navPicturesHint.hidden = true;
+    if (navGallery !== null) navGallery.hidden = true;
     if (picturesOffer !== null) picturesOffer.hidden = true;
     if (navExportEpub !== null) navExportEpub.hidden = true;
     if (navExportMarkdown !== null) navExportMarkdown.hidden = true;
@@ -9563,6 +9738,13 @@ async function onExportPress(format) {
 let picturesRowOf = null;
 
 /**
+ * What the press on the line under the header does (D319): the look
+ * through the document's pictures while the line counts the hidden ones,
+ * the pictures row's own act - the offer, the stop - otherwise.
+ */
+let picturesLineLooks = false;
+
+/**
  * The pictures row of the menu (D145), over the document on screen. Three
  * states, told apart by the database's light row and the save under way:
  * the offer, with how many pictures the text asks for; the save, with its
@@ -9577,6 +9759,11 @@ let picturesRowOf = null;
  */
 function refreshPicturesRow(target, row) {
   picturesRowOf = { target, row };
+  // The captions of hidden pictures carry the press that shows them
+  // (`caption-acts.js`). Dressed here because the same facts say it, at
+  // the same moments: a text rendered, its pictures downloaded or removed,
+  // the Pictures setting changed.
+  if (contentElement !== null) dressCaptions(contentElement, settings.reader.pictures === "hidden");
   if (navPictures === null || navPicturesLabel === null || navPicturesHint === null) return;
   const book = target.origin === "book";
   const root = contentRoot();
@@ -9599,6 +9786,16 @@ function refreshPicturesRow(target, row) {
 
   navPictures.hidden = state.kind === "hidden";
   navPicturesHint.hidden = state.kind === "hidden";
+
+  // The look through the document's pictures (D319), over a document that
+  // shows any of its own: a book by its row's count - the whole book's, not
+  // the stretch's on screen - an article by the pictures standing in its
+  // text, each counted once.
+  const looked = book ? (row?.pictures?.count ?? 0) : row === null ? 0 : shownPictureElements().length;
+  if (navGallery !== null) {
+    navGallery.hidden = looked === 0;
+    navGallery.textContent = t("reader_gallery", looked.toLocaleString());
+  }
   if (state.kind === "saving") {
     navPicturesLabel.textContent = task?.label ?? "";
     navPicturesHint.textContent = t("reader_pictures_stop");
@@ -9616,8 +9813,9 @@ function refreshPicturesRow(target, row) {
   // could be downloaded, pictures removed - takes the sentence's place,
   // with the press beside it to try again. Pictures set to hidden (D318)
   // announce nothing, so the line stays over the ones a document keeps and
-  // says how many are not shown - a sentence alone, with no press - and the
-  // offer's press stops promising to show them (`picturesLine`).
+  // says how many are not shown - with the press that shows them one at a
+  // time (D319) - and the offer's press stops promising to show them
+  // (`picturesLine`).
   if (picturesOffer === null || picturesOfferText === null || picturesOfferButton === null) return;
   const line = picturesLine(state, settings.reader.pictures);
   if (line.kind === "saving") {
@@ -9630,11 +9828,9 @@ function refreshPicturesRow(target, row) {
       : t("reader_pictures_offer_button_hidden");
   } else if (line.kind === "kept-hidden") {
     picturesOfferText.textContent = t("reader_pictures_hidden_count", line.count.toLocaleString());
+    picturesOfferButton.textContent = t("reader_pictures_view");
   }
-  const pressed = line.kind === "saving" || line.kind === "offer";
-  picturesOfferButton.hidden = !pressed;
-  const dot = picturesOffer.querySelector(".reader-pictures-sep");
-  if (dot instanceof HTMLElement) dot.hidden = !pressed;
+  picturesLineLooks = line.kind === "kept-hidden";
   picturesOffer.hidden = line.kind === "none";
 }
 
@@ -9655,6 +9851,7 @@ async function onPicturesPress() {
     if (shown !== target || book === null || book.pictures === undefined) return;
     try {
       await deleteBookPictures(target.url);
+      bookPicturePlaces = null;
       picturesNote = { url: target.url, text: t("reader_pictures_removed") };
     } catch {
       picturesNote = { url: target.url, text: t("reader_pictures_failed") };
@@ -9981,13 +10178,12 @@ function applyAppearance(reader) {
   // full-screen tool cannot see for itself.
   refreshFullscreenTool();
   applyLinkStops(reader.links);
-  // The pictures answer a press only while they are small (D318), and the
-  // one shown over the window was opened from a small one: a setting that
-  // moved - here, or in another tab - puts it away. The line under the
-  // header and the menu's hint say how the pictures stand, so they are
-  // drawn again from what they were last drawn from.
+  // The pictures answer a press only while they are small (D318). The
+  // dialog a picture is shown in stays as it is: since D319 it is opened
+  // from the menu as well, under any setting. The line under the header
+  // and the menu's hint say how the pictures stand, so they are drawn
+  // again from what they were last drawn from.
   applyPictureStops(reader.pictures);
-  if (reader.pictures !== "small") closePicture();
   if (picturesRowOf !== null && picturesRowOf.target === shown) refreshPicturesRow(picturesRowOf.target, picturesRowOf.row);
 
   // The rows of named choices, each button's attribute against the name
@@ -10098,33 +10294,459 @@ function applyPictureStops(pictures) {
 let pictureStep = false;
 
 /**
- * A small picture, shown over the whole window (D318): the same picture
- * behind the same address, in a dialog of the page's own paper, with an
- * entry in the history so that the step back every platform offers closes
- * the picture instead of leaving the document under it.
+ * The pictures the text on screen shows, each address once, in the text's
+ * order (D319): an article's pictures whole, or the ones of the stretch of
+ * a book on screen. A picture nobody downloaded has no address of this
+ * page's making and is not among them; one hidden by the Pictures row
+ * (D318) is - hidden is how it stands in the text, not whether it is kept.
+ *
+ * @returns {HTMLImageElement[]}
+ */
+function shownPictureElements() {
+  if (contentElement === null) return [];
+  /** @type {Set<string>} */
+  const seen = new Set();
+  /** @type {HTMLImageElement[]} */
+  const found = [];
+  for (const picture of contentElement.querySelectorAll("img[src]")) {
+    if (!(picture instanceof HTMLImageElement)) continue;
+    const address = picture.getAttribute("src") ?? "";
+    if (address.length === 0 || seen.has(address)) continue;
+    seen.add(address);
+    found.push(picture);
+  }
+  return found;
+}
+
+/**
+ * The top-level block of the text an element stands in, by its index - the
+ * numbering the reading position and the highlights count in - or null for
+ * an element that is not in the text.
+ *
+ * @param {Element} element
+ * @returns {number | null}
+ */
+function blockIndexOf(element) {
+  const root = contentRoot();
+  if (root === null) return null;
+  for (let node = /** @type {Element | null} */ (element); node !== null && node !== root; node = node.parentElement) {
+    if (node.parentElement === root) return Array.prototype.indexOf.call(root.children, node);
+  }
+  return null;
+}
+
+/**
+ * The box a picture of the text on screen stands in, window coordinates:
+ * its own, or - for a picture the Pictures row hides (D318), which has
+ * none - the box of what stands where it would: its figure with the
+ * caption still in it, the block around it, or the next block of the text
+ * when the picture was a block by itself. Null when nothing around it has a
+ * box either.
+ *
+ * @param {Element} picture
+ * @returns {DOMRect | null}
+ */
+function pictureBox(picture) {
+  const root = contentRoot();
+  for (let node = /** @type {Element | null} */ (picture); node !== null && node !== root; node = node.parentElement) {
+    if (node.getClientRects().length > 0) return node.getBoundingClientRect();
+    if (node.parentElement !== root) continue;
+    for (let next = node.nextElementSibling; next !== null; next = next.nextElementSibling) {
+      if (next.getClientRects().length > 0) return next.getBoundingClientRect();
+    }
+    for (let earlier = node.previousElementSibling; earlier !== null; earlier = earlier.previousElementSibling) {
+      if (earlier.getClientRects().length > 0) return earlier.getBoundingClientRect();
+    }
+  }
+  return null;
+}
+
+/**
+ * The band of the window the text is read in right now: the page's band
+ * read by pages, the strip under the stuck chrome scrolled.
+ *
+ * @returns {{ top: number, bottom: number }}
+ */
+function readingBand() {
+  return paged() ? pageBand() : readableBand();
+}
+
+/**
+ * Where a picture of the text on screen stands as seen from the reading
+ * (`boxSide`). One with no box anywhere near it is put after everything.
+ *
+ * @param {Element} picture
+ * @returns {import("../lib/reader/gallery.js").PictureSide}
+ */
+function sideOf(picture) {
+  const box = pictureBox(picture);
+  return box === null ? "after" : boxSide(box, readingBand());
+}
+
+/**
+ * A picture of the text on screen as the dialog shows it (D318, D319): the
+ * one already standing in the text, behind the same address - nothing is
+ * read or decoded twice. The way into the text is offered only for a
+ * picture that is not on the page under the dialog already.
+ *
+ * @param {HTMLImageElement} picture
+ * @param {number} segmentIndex the stretch on screen - an article's is zero
+ * @param {string | null} chapter the chapter's title, for a book that has one there
+ * @returns {import("./picture-gallery.js").PictureView}
+ */
+function shownPictureView(picture, segmentIndex, chapter) {
+  const block = blockIndexOf(picture);
+  return {
+    address: picture.getAttribute("src") ?? "",
+    alt: picture.alt,
+    caption: captionOf(picture),
+    chapter,
+    place:
+      block === null || sideOf(picture) === "here"
+        ? null
+        : { segmentIndex, block, src: picture.getAttribute(SOURCE_ATTRIBUTE) ?? "" },
+    owned: false,
+  };
+}
+
+/**
+ * What the reader page knows about a document's pictures on top of what
+ * the dialog asks for (`PictureSource`): where each stands as seen from
+ * the reading, and which of them a picture pressed in the text is.
+ *
+ * @typedef {import("./picture-gallery.js").PictureSource & {
+ *   sides: () => Promise<import("../lib/reader/gallery.js").PictureSide[]>,
+ *   find: (picture: HTMLImageElement) => number | null,
+ * }} DocPictures
+ */
+
+/**
+ * The pictures of the article on screen (D319): the ones standing in its
+ * text. The whole article is rendered, so nothing is read from anywhere.
+ *
+ * @returns {DocPictures}
+ */
+function articlePictures() {
+  const pictures = shownPictureElements();
+  return {
+    count: pictures.length,
+    view: async (at) => {
+      const picture = pictures[at];
+      return picture === undefined || !picture.isConnected ? null : shownPictureView(picture, 0, null);
+    },
+    sides: async () => pictures.map(sideOf),
+    find: (pressed) => {
+      const at = pictures.findIndex((picture) => picture.getAttribute("src") === pressed.getAttribute("src"));
+      return at === -1 ? null : at;
+    },
+  };
+}
+
+/**
+ * One picture pressed in the text, by itself: what a press on a small
+ * picture shows (D318) wherever the document's pictures could not be read
+ * as a whole. The press must never come to nothing.
+ *
+ * @param {HTMLImageElement} picture
+ * @returns {DocPictures}
+ */
+function lonePicture(picture) {
+  return {
+    count: 1,
+    view: async () => ({ ...shownPictureView(picture, 0, null), place: null }),
+    sides: async () => ["here"],
+    find: () => 0,
+  };
+}
+
+/**
+ * The pictures of the book on screen (D319): its rows in the pictures
+ * store, counted by their keys and read one at a time - a book of three
+ * hundred plates never has two of them in memory for this. A picture of
+ * the stretch on screen is taken from the text, where it already stands.
+ * For any other, its row is read, and the stretch it is first shown in for
+ * its place, its caption and its chapter - which stretch that is, is read
+ * once for the book, on demand (`bookPictureSegments`): nothing about it
+ * is stored, so every book has it, the ones from before this among them.
+ *
+ * Null for a book that is gone, or keeps no pictures.
+ *
+ * @param {Extract<NonNullable<typeof shown>, { origin: "book" }>} target
+ * @returns {Promise<DocPictures | null>}
+ */
+async function bookPictures(target) {
+  const book = await getBook(target.url);
+  if (book === null) return null;
+  const indexes = await bookPictureIndexes(book);
+  if (indexes.length === 0) return null;
+  // Chapters only (D271): a place is a stretch named by its first words.
+  const toc = (book.toc ?? []).filter((entry) => !isPlace(entry));
+  /** @param {number} segmentIndex @param {number} block */
+  const chapter = (segmentIndex, block) => chapterOf(toc, segmentIndex, block)?.title ?? null;
+
+  /** The rows the stretch on screen shows, each to its element in the text. */
+  const onScreen = () => {
+    /** @type {Map<number, HTMLImageElement>} */
+    const found = new Map();
+    if (shown !== target) return found;
+    for (const picture of shownPictureElements()) {
+      const index = shownBookRows.get(picture.getAttribute(SOURCE_ATTRIBUTE) ?? "");
+      if (index !== undefined && !found.has(index)) found.set(index, picture);
+    }
+    return found;
+  };
+
+  const places = async () => {
+    if (bookPicturePlaces === null || bookPicturePlaces.url !== book.id) {
+      bookPicturePlaces = { url: book.id, segments: firstSegments(await bookPictureSegments(book)) };
+    }
+    return bookPicturePlaces.segments;
+  };
+
+  return {
+    count: indexes.length,
+    view: async (at) => {
+      const index = indexes[at];
+      if (index === undefined) return null;
+      const here = onScreen().get(index);
+      if (here !== undefined) {
+        const block = blockIndexOf(here);
+        return shownPictureView(here, target.segmentIndex, block === null ? null : chapter(target.segmentIndex, block));
+      }
+      try {
+        const segmentIndex = (await places()).get(index);
+        const [row, segment] = await Promise.all([
+          getBookPicture(book.id, index),
+          segmentIndex === undefined ? null : getBookSegment(book.id, segmentIndex),
+        ]);
+        if (row === null) return null;
+        const found =
+          segment === null || segmentIndex === undefined ? null : storedPicturePlace(segment.blocks, row.src);
+        return {
+          address: URL.createObjectURL(new Blob([row.data], { type: row.mime })),
+          alt: found?.alt ?? "",
+          caption: found?.caption ?? null,
+          chapter: found === null || segmentIndex === undefined ? null : chapter(segmentIndex, found.block),
+          place:
+            found === null || segmentIndex === undefined ? null : { segmentIndex, block: found.block, src: row.src },
+          owned: true,
+        };
+      } catch {
+        // A database that will not answer: the picture is not there to show.
+        return null;
+      }
+    },
+    sides: async () => {
+      const local = onScreen();
+      const elsewhere = await places().catch(() => /** @type {Map<number, number>} */ (new Map()));
+      return indexes.map((index) => {
+        const here = local.get(index);
+        return here === undefined ? segmentSide(elsewhere.get(index), target.segmentIndex) : sideOf(here);
+      });
+    },
+    find: (pressed) => {
+      const index = shownBookRows.get(pressed.getAttribute(SOURCE_ATTRIBUTE) ?? "");
+      const at = index === undefined ? -1 : indexes.indexOf(index);
+      return at === -1 ? null : at;
+    },
+  };
+}
+
+/**
+ * Where the reading stands, in the words the look through the pictures
+ * remembers it by (`rememberedPicture`).
+ *
+ * @returns {import("../lib/reader/gallery.js").ReadingPlace | null}
+ */
+function placeNow() {
+  const position = positionNow();
+  return position === null
+    ? null
+    : { segmentIndex: position.segmentIndex, block: position.blockIndex, offset: position.offset ?? null };
+}
+
+/**
+ * The first picture that reads, looking from one onward and then back from
+ * it: a row that will not read must not keep the whole look shut.
+ *
+ * @param {DocPictures} source
+ * @param {number} from
+ * @returns {Promise<{ at: number, view: import("./picture-gallery.js").PictureView } | null>}
+ */
+async function firstReadable(source, from) {
+  for (let at = from; at < source.count; at += 1) {
+    const view = await source.view(at);
+    if (view !== null) return { at, view };
+  }
+  for (let at = from - 1; at >= 0; at -= 1) {
+    const view = await source.view(at);
+    if (view !== null) return { at, view };
+  }
+  return null;
+}
+
+/**
+ * Opens the look through the pictures of the document on screen (D319) -
+ * the dialog a small picture is shown in (D318), on the page's own paper,
+ * with an entry in the history so that the step back every platform offers
+ * closes it instead of leaving the document under it.
+ *
+ * From a picture pressed in the text, on that picture. From the menu's row
+ * and the line under the title, on the picture the last look was closed on
+ * while the text has not moved since (`rememberedPicture`), and otherwise
+ * on the one nearest the reading (`openingPicture`): on the page being
+ * read, else the last one passed, else the first.
  *
  * Whatever else stood open is put away first - a panel, the pen, a bubble:
  * the dialog covers them, and a bubble left under it would wait for a
- * press that cannot reach it.
+ * press that cannot reach it. The entry is written and the dialog shown
+ * only once the first picture has been read and decoded, so the dialog
+ * opens whole, in one repaint.
  *
- * @param {HTMLImageElement} picture
+ * @param {HTMLImageElement} [pressed] the picture pressed in the text
  */
-function openPicture(picture) {
-  if (pictureDialog === null || pictureShown === null || pictureDialog.open) return;
-  const address = picture.getAttribute("src");
-  if (address === null) return;
-  closePanels();
-  dismiss();
-  pictureShown.src = address;
-  pictureShown.alt = picture.alt;
-  history.pushState(pictureState(history.state), "");
-  pictureDialog.showModal();
+async function openGallery(pressed) {
+  const target = shown;
+  if (target === null || galleryOpening || galleryOpen()) return;
+  galleryOpening = true;
+  try {
+    closePanels();
+    dismiss();
+    /** @type {DocPictures | null} */
+    let source = null;
+    try {
+      source = target.origin === "book" ? await bookPictures(target) : articlePictures();
+    } catch {
+      // A book whose rows cannot be read: a pressed picture is still shown.
+    }
+    if (shown !== target) return;
+    let from = source === null || pressed === undefined ? null : source.find(pressed);
+    if (pressed !== undefined && from === null) {
+      source = lonePicture(pressed);
+      from = 0;
+    }
+    if (source === null || source.count === 0) return;
+    from ??=
+      rememberedPicture(lastPicture, target.url, placeNow(), source.count) ?? openingPicture(await source.sides());
+    if (from === null || shown !== target) return;
+    const first = await firstReadable(source, from);
+    if (first === null) return;
+    await pictureReady(first.view.address);
+    if (shown !== target || galleryOpen()) {
+      if (first.view.owned) URL.revokeObjectURL(first.view.address);
+      return;
+    }
+    history.pushState(pictureState(history.state), "");
+    showGallery(source, first.at, first.view);
+  } finally {
+    galleryOpening = false;
+  }
 }
 
 /** Puts the shown picture away, wherever the closing came from - a press,
  *  the cross, Esc, a step back, or the text changing under it. */
 function closePicture() {
-  if (pictureDialog !== null && pictureDialog.open) pictureDialog.close();
+  closeGallery();
+}
+
+/**
+ * Lands the text on a picture's place (D319): on the picture's own box
+ * where the text on screen shows it - or, hidden (D318), on what stands
+ * where it would - and on its block otherwise.
+ *
+ * @param {import("./picture-gallery.js").PicturePlace} place
+ * @returns {boolean} whether there was a spot to land on
+ */
+function landOnPicture(place) {
+  for (const picture of contentElement?.querySelectorAll("img") ?? []) {
+    if (picture.getAttribute(SOURCE_ATTRIBUTE) !== place.src) continue;
+    const box = pictureBox(picture);
+    if (box !== null) return scrollToRect(box);
+    break;
+  }
+  return scrollToBlock(place.block);
+}
+
+/**
+ * The foot's "Show in the text" (D319): the dialog closes and the text
+ * stands at the picture's place - in the stretch on screen by a landing
+ * alone, in another stretch of a book through `openBook`, the road a row
+ * of the contents takes. Where the reading stood is kept, and offered back
+ * in the notice (`offerReading`): the picture was looked up, and the
+ * reading goes on where it was. The notice stands first and the landing
+ * after it, because the notice is part of the chrome the landing measures.
+ *
+ * @param {import("./picture-gallery.js").PicturePlace} place
+ */
+async function showPictureInText(place) {
+  const target = shown;
+  if (target === null) return;
+  const before = positionNow();
+  const scrolled = window.scrollY;
+  closePicture();
+  if (target.origin === "book" && place.segmentIndex !== target.segmentIndex) {
+    await openBook(target.url, place.segmentIndex, place);
+  }
+  // Whatever stands here now must be the text the place is in: an opening
+  // that was overtaken leaves another one on screen.
+  const standing = shown;
+  if (standing === null || standing.url !== target.url) return;
+  if (standing.origin === "book" && standing.segmentIndex !== place.segmentIndex) return;
+  if (before !== null) offerReading({ url: target.url, position: before, view: target, scrolled });
+  if (landOnPicture(place)) savePositionNow();
+}
+
+/**
+ * The notice over a text that was moved to a picture's place (D319): the
+ * press that takes the reading back to where it was, and nothing else. No
+ * sentence over it - the picture asked for stands on the screen, and the
+ * press's own words say what it does; with one, the notice was two rows
+ * tall, and read by pages its height is taken from the text (the stylesheet
+ * lays a notice without a sentence out as one line). It leaves with the
+ * first text that replaces this one, with its own cross, and with the press.
+ *
+ * @param {NonNullable<typeof readingBefore>} before
+ */
+function offerReading(before) {
+  if (notice === null || noticeText === null || noticeAct === null) return;
+  noticeText.textContent = "";
+  offerMarkRemoval(null);
+  noticeOffer = "place";
+  readingBefore = before;
+  const label = t("reader_picture_return");
+  noticeAct.removeAttribute("data-label");
+  noticeAct.removeAttribute("data-title");
+  noticeAct.style.removeProperty("min-width");
+  noticeAct.textContent = label;
+  noticeAct.setAttribute("aria-label", label);
+  noticeAct.hidden = false;
+  notice.hidden = false;
+}
+
+/**
+ * The notice's press after a look at a picture's place (D319): the text
+ * back where the reading stood. Scrolled, over the render the place was
+ * measured in, the window goes back to the very line it stood at. Read by
+ * pages - where the notice standing and leaving cuts the pages again - the
+ * place is restored as an opening restores it, by its line (D303). In
+ * another stretch of the book the row is written first, and the book
+ * opened at it: the opening restores from the row.
+ */
+async function returnToReading() {
+  const before = readingBefore;
+  const target = shown;
+  // The notice first: it is part of the chrome the restore measures.
+  hideNotice();
+  if (before === null || target === null || target.url !== before.url) return;
+  const { position } = before;
+  if (target.origin === "book" && position.segmentIndex !== target.segmentIndex) {
+    await putPosition(position).catch(() => undefined);
+    if (shown === target) await openBook(target.url, position.segmentIndex);
+    return;
+  }
+  if (!paged() && before.view === target) scrollTo(0, before.scrolled);
+  else restorePosition(position, target.origin === "book" ? target.segmentIndex : 0);
+  savePositionNow();
 }
 
 /**
@@ -10157,7 +10779,25 @@ function onPicturePress(event) {
     if (event.button !== 0) return;
     if (event.detail === 0 ? markerOn : pressWithPen) return;
   }
-  openPicture(picture);
+  void openGallery(picture);
+}
+
+/**
+ * A press on the act a caption carries while its picture is hidden
+ * (`caption-acts.js`): the picture over the whole window, in the look
+ * through the document's pictures - which opens on it, and steps on from
+ * it. A click is all there is to hear: the act is a button, and a key on
+ * it clicks. With the pen in the hand the press is the marker's, on a
+ * small picture's own terms (`onPicturePress`).
+ *
+ * @param {Event} event
+ */
+function onCaptionPress(event) {
+  if (!(event instanceof MouseEvent) || event.button !== 0) return;
+  const picture = captionActPicture(event.target);
+  if (picture === null) return;
+  if (event.detail === 0 ? markerOn : pressWithPen) return;
+  void openGallery(picture);
 }
 
 /**
@@ -10853,6 +11493,11 @@ noticeAct?.addEventListener("click", () => {
     void answerLayout("scroll");
     return;
   }
+  // The way back to the reading after a look at a picture's place (D319).
+  if (noticeOffer === "place") {
+    void returnToReading();
+    return;
+  }
   if (noticeAct.hasAttribute("data-armed")) void removeNoticeMark();
   else {
     // The width held for "Sure?", the document-wide act's way: the question
@@ -11098,19 +11743,22 @@ tocRows?.addEventListener("click", (event) => {
   jumpToTocEntry(entry);
 });
 
-// A press anywhere in the shown picture's dialog closes it (D318) - the
-// picture, the paper around it, the cross - and so does Esc, which the
-// engine answers by closing. Whichever it was, the entry the opening wrote
-// is stepped off here, where every close arrives: a close that came from a
-// step back finds the entry already left, and steps nowhere.
-pictureDialog?.addEventListener("click", () => closePicture());
-pictureDialog?.addEventListener("close", () => {
-  // The address is given back with the document's others, not here: the
-  // picture in the text still stands behind it.
-  pictureShown?.removeAttribute("src");
-  if (asPictureState(history.state) === null) return;
-  pictureStep = true;
-  history.back();
+// The dialog a picture is shown in (D318, D319) is `picture-gallery.js`'s;
+// this page says what its foot's button does and what follows a close. A
+// press on the picture or the paper closes it, the cross too, and so does
+// Esc, which the engine answers by closing. Whichever it was, the entry the
+// opening wrote is stepped off here, where every close arrives: a close
+// that came from a step back finds the entry already left, and steps
+// nowhere. The picture shown last is remembered with where the text stands,
+// for a look opened again before the text has moved.
+configureGallery({
+  onInText: (place) => void showPictureInText(place),
+  onClosed: (at) => {
+    if (shown !== null) lastPicture = { url: shown.url, at, place: placeNow() };
+    if (asPictureState(history.state) === null) return;
+    pictureStep = true;
+    history.back();
+  },
 });
 
 bookNoteSettings?.addEventListener("click", () => goToSettings());
@@ -11214,7 +11862,7 @@ window.addEventListener("popstate", (event) => {
     pictureStep = false;
     return;
   }
-  if (pictureDialog !== null && pictureDialog.open) {
+  if (galleryOpen()) {
     closePicture();
     return;
   }
@@ -11685,9 +12333,18 @@ navPictures?.addEventListener("click", () => {
   void onPicturesPress();
 });
 // The line under the header (D231) presses the same act as the menu's row:
-// one handler, one state, two places to meet it.
+// one handler, one state, two places to meet it - except over pictures
+// that are kept and hidden (D318), where the line counts them and its press
+// shows them (D319).
 picturesOfferButton?.addEventListener("click", () => {
-  void onPicturesPress();
+  if (picturesLineLooks) void openGallery();
+  else void onPicturesPress();
+});
+
+// The pictures of the document, looked through one at a time (D319).
+navGallery?.addEventListener("click", () => {
+  setPanel(menuButton, menuPanel, false);
+  void openGallery();
 });
 
 // The export rows (D229) keep the panel open like the pictures row: the
@@ -12164,6 +12821,7 @@ contentElement?.addEventListener("click", onArticleLink);
 contentElement?.addEventListener("auxclick", onArticleLink);
 contentElement?.addEventListener("click", onPicturePress);
 contentElement?.addEventListener("keydown", onPicturePress);
+contentElement?.addEventListener("click", onCaptionPress);
 
 // The same reading side as on any other page, on whichever ground the view
 // stands: the article in the document views, the quote rows on the

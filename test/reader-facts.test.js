@@ -68,7 +68,9 @@ describe("the pictures line (D231) - the page", () => {
 
   it("presses the row's own act, and is the reader's to press rather than the text's to select", async () => {
     const reader = await source("src/reader/reader.js");
-    assert.match(reader, /picturesOfferButton\?\.addEventListener\("click", \(\) => \{\s*void onPicturesPress\(\);/, "the press is not the row's act");
+    // The row's act - and, over pictures kept and hidden, the look through
+    // them instead (D319): the line counts them there, and shows them.
+    assert.match(reader, /picturesOfferButton\?\.addEventListener\("click", \(\) => \{\s*if \(picturesLineLooks\) void openGallery\(\);\s*else void onPicturesPress\(\);/, "the press is not the row's act");
     assert.match(reader, /picturesOffer\?\.contains\(target\) === true/, "a hold on the press would select a word");
     assert.match(reader, /picturesState\(\{/, "the line does not read the row's state");
   });
