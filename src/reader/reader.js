@@ -6036,15 +6036,18 @@ function choosePair(pair) {
 /**
  * A fetch of a pair under way (D326), or null: what was offered, the way to
  * stop it, and the promise the bubble waits on - whether a model answers,
- * settled as soon as the model is stored, while the dictionary may still be
- * on its way. `line` is what the fetch last said, wherever it was shown;
- * `watcher` is the bubble that waits for the model and shows the lines
- * itself (it answers false once it is gone); `told` says that bubble was
- * given the sentence the model's road ended on. `quiet` says the reader
- * closed the progress themselves, so nothing is said under the bar again
- * until there is an outcome.
+ * settled when the whole fetch has ended, the dictionary's part included:
+ * the bubble's first answer then has the dictionary's lines in it. `line`
+ * is what the fetch last said, wherever it was shown; `watcher` is the
+ * bubble that waits and shows the lines itself (it answers false once it is
+ * gone). `modelIn` says the model is stored; `told` says the waiting bubble
+ * was given the sentence the model's road ended on; `owed` says the fetch
+ * ended on something the reader must be told under the bar whatever the
+ * bubble showed - the model is there and the dictionary is not. `quiet`
+ * says the reader closed the progress themselves, so nothing is said under
+ * the bar again until there is an outcome.
  *
- * @type {{ offer: import("../lib/reader/pair-install.js").PairToInstall, controller: AbortController, ready: Promise<boolean>, quiet: boolean, line: string, watcher: ((line: string) => boolean) | null, told: boolean } | null}
+ * @type {{ offer: import("../lib/reader/pair-install.js").PairToInstall, controller: AbortController, ready: Promise<boolean>, quiet: boolean, line: string, watcher: ((line: string) => boolean) | null, modelIn: boolean, told: boolean, owed: boolean } | null}
  */
 let installing = null;
 
@@ -6181,7 +6184,7 @@ async function pairOffer() {
  * long as it stands - nothing moves under it that way.
  *
  * @param {((line: string) => boolean) | null} [watcher]
- * @returns {Promise<boolean>} whether a model answers once the fetch has got that far
+ * @returns {Promise<boolean>} whether a model answers once the fetch has ended
  */
 function installPair(watcher = null) {
   if (installing !== null) {
@@ -6197,17 +6200,24 @@ function installPair(watcher = null) {
   const ready = new Promise((resolve) => {
     modelSettled = resolve;
   });
-  const run = { offer, controller, ready, quiet: false, line: "", watcher, told: false };
+  const run = { offer, controller, ready, quiet: false, line: "", watcher, modelIn: false, told: false, owed: false };
   installing = run;
   installSaid = null;
-  void fetchPair(run, modelSettled)
-    .catch((error) => String(error instanceof Error ? error.message : error))
+  void fetchPair(run)
+    .catch((error) => {
+      run.owed = true;
+      return String(error instanceof Error ? error.message : error);
+    })
     .then((outcome) => {
+      // A bubble that showed the whole fetch and now gets its answer has
+      // seen the outcome: the translation is it. Asked before the bubble is
+      // released, with the line it already shows.
+      const shown = run.modelIn && !run.owed && run.watcher !== null && run.watcher(run.line);
       // Whatever happened, the bubble is not left waiting and the fetch
       // ends on an outcome - also over a reader who closed the progress.
-      modelSettled(false);
+      modelSettled(run.modelIn);
       installing = null;
-      endInstalling(outcome, run.told);
+      endInstalling(outcome, run.told || shown);
     });
   return ready;
 }
@@ -6231,7 +6241,9 @@ function cancelPair() {
  * The sentence a fetch ended on. Where the progress stands under the bar it
  * takes that place - nothing moves. A failure the waiting bubble was given
  * is said there, beside the offer to try again, and not a second time.
- * Otherwise it waits for a calm moment, as the progress does.
+ * So is a fetch that went well under a bubble that showed all of it: the
+ * translation in that bubble is the outcome. Otherwise it waits for a calm
+ * moment, as the progress does.
  *
  * @param {string} text
  * @param {boolean} told
@@ -6251,7 +6263,7 @@ function endInstalling(text, told) {
 }
 
 /**
- * What a fetch has to say now. The bubble that waits for the model shows it
+ * What a fetch has to say now. The bubble that waits for the pair shows it
  * itself, where the reader is looking; under the bar it is said when no
  * bubble shows it (`showInstalling`).
  *
@@ -6304,15 +6316,16 @@ function showInstalling(run) {
  * The fetch itself: the model by the one road a model takes onto a device
  * (`installModel` - downloaded, checked, tried in the engine, stored), the
  * pair it brings where none was chosen, and then the dictionary by the road
- * the settings page takes (`lib/dict/install.js`). The bubble is answered
- * the moment the model is in; the dictionary is a longer write and must not
- * hold a translation back.
+ * the settings page takes (`lib/dict/install.js`). The bubble that waits is
+ * answered when both are in (Michał, 2026-12-11): a word's first answer
+ * then comes with the dictionary's lines, which is what the pair was
+ * fetched for. A dictionary that fails or is cancelled never unsays the
+ * model - the bubble is answered all the same.
  *
  * @param {NonNullable<typeof installing>} run
- * @param {(ready: boolean) => void} modelSettled
- * @returns {Promise<string>} the sentence the notice ends on
+ * @returns {Promise<string>} the sentence the fetch ends on
  */
-async function fetchPair(run, modelSettled) {
+async function fetchPair(run) {
   const { offer, controller } = run;
   const pair = pairLabel(offer.from, offer.to);
   const size = offer.model.downloadBytes > 0 ? offer.model.downloadBytes : offer.model.bytes;
@@ -6343,10 +6356,7 @@ async function fetchPair(run, modelSettled) {
     adoptConfig(await writeConfig({ sourceLang: offer.from, targetLang: offer.to }));
   }
   void renderPairChoice();
-  // The bubble that waited gets its answer now; the dictionary's lines are
-  // not its to show.
-  run.watcher = null;
-  modelSettled(true);
+  run.modelIn = true;
   if (offer.dictionary === null) return t("reader_install_ready", pair);
 
   /** What the dictionary's road last said, for the outcome when it ends without one. */
@@ -6395,7 +6405,9 @@ async function fetchPair(run, modelSettled) {
 
   if (stored === null) {
     // Cancelled, the model stays and nothing more is owed a sentence; failed,
-    // the reason is said as the road said it.
+    // the reason is said as the road said it - under the bar, whatever a
+    // bubble showed, because its translation does not say it.
+    run.owed = !cancelled;
     return cancelled ? t("reader_install_ready", pair) : t("reader_install_dictionary_failed", [pair, last]);
   }
   // A new book may vouch for forms the shelf did not before (D208) - the

@@ -186,12 +186,7 @@ describe("the bubble that found no model (D326)", () => {
     assert.match(reading, /if \(running !== null\) \{\n\s+awaitModel\(offer\.text, \(watch\) => \{\n\s+watchPair\?\.\(watch\);\n\s+return running;/);
     // The model in, the same question is asked again in the same bubble; a
     // fetch that came to nothing brings the offer back, under its last sentence.
-    assert.match(reading, /if \(!ready\) \{\n\s+withoutModel\(said\);\n\s+return;\n\s+\}\n\s+tooltip\.setBody\(t\("bubble_translating"\), "pending"\);\n\s+tooltip\.setActions\(\[\]\);\n\s+translateNow\(true\);/);
-    // That first answer comes before the dictionary is stored, so it does not
-    // say the language has none; every other answer says it as before.
-    assert.match(reading, /const hint = arriving && verdict === "no-dictionary" \? null : verdict;/);
-    assert.match(reading, /const translateNow = \(arriving = false\) =>/);
-    assert.match(reading, /\n  translateNow\(\);\n\}/, "the first asking is not marked as an arrival");
+    assert.match(reading, /if \(!ready\) \{\n\s+withoutModel\(said\);\n\s+return;\n\s+\}\n\s+tooltip\.setBody\(t\("bubble_translating"\), "pending"\);\n\s+tooltip\.setActions\(\[\]\);\n\s+translateNow\(\);/);
     // The press reaches only the bubble that offered it.
     assert.match(reading, /if \(action === "install"\) \{\n[^}]*pressInstall\?\.\(\);\n\s+return;/);
     assert.match(bodyOf(reading, "stop"), /pairOffer = null;\n\s+installPair = null;\n\s+watchPair = null;\n\s+cancelPair = null;\n\s+bubbleClosed = null;\n\s+pressInstall = null;/);
@@ -248,21 +243,26 @@ describe("the reader fetching a pair (D326)", () => {
     assert.match(language, /return heard !== undefined \? heard : await hearLanguage\(pairWordText\);/);
   });
 
-  it("fetches what the bubble named, once, and answers the bubble as soon as the model is in", async () => {
+  it("fetches what the bubble named, once, and answers the bubble when the model and the dictionary are in", async () => {
     const script = await readFile(new URL("../src/reader/reader.js", import.meta.url), "utf8");
     const press = bodyOf(script, "installPair");
     assert.match(press, /if \(installing !== null\) \{\n\s+watchPair\(watcher\);\n\s+return installing\.ready;\n\s+\}\n\s+const offer = installOffered;/);
     // Whatever happens the bubble is released and the fetch ends on an outcome.
-    assert.match(press, /modelSettled\(false\);\n\s+installing = null;\n\s+endInstalling\(outcome, run\.told\);/);
+    assert.match(press, /modelSettled\(run\.modelIn\);\n\s+installing = null;\n\s+endInstalling\(outcome, run\.told \|\| shown\);/);
+    // A bubble that showed all of a fetch that went well is not told again under the bar.
+    assert.match(press, /const shown = run\.modelIn && !run\.owed && run\.watcher !== null && run\.watcher\(run\.line\);/);
     const fetch = bodyOf(script, "fetchPair");
-    const order = ["await installModel(offer.model", "modelSettled(true);", "await fetchDictionaryFiles(", "await withImportLock(", "storeDictionary("];
+    const order = ["await installModel(offer.model", "run.modelIn = true;", "await fetchDictionaryFiles(", "await withImportLock(", "storeDictionary("];
     const at = order.map((step) => fetch.indexOf(step));
     assert.ok(at.every((index) => index >= 0), `a step is missing: ${at}`);
-    assert.deepEqual([...at].sort((a, b) => a - b), at, "the dictionary holds the translation back");
+    assert.deepEqual([...at].sort((a, b) => a - b), at, "the model is not stored before its dictionary is fetched");
+    // The bubble waits for the dictionary too (Michał, 2026-12-11): nothing
+    // inside the road releases it, only the end of the road does.
+    assert.doesNotMatch(fetch, /modelSettled/);
+    // A dictionary that failed is said under the bar whatever the bubble showed.
+    assert.match(fetch, /run\.owed = !cancelled;/);
     // A model that failed: the waiting bubble is given the reason before it hears "no".
     assert.match(fetch, /if \(!model\.ok\) \{\n(?:\s+\/\/[^\n]*\n)*\s+run\.told = run\.watcher !== null && run\.watcher\(model\.text\);\n\s+return model\.text;\n\s+\}/);
-    // The model in, the dictionary's lines are no longer the bubble's.
-    assert.match(fetch, /run\.watcher = null;\n\s+modelSettled\(true\);/);
     // The dictionary is written down as a catalogue download, so the settings page can update it.
     assert.match(fetch, /source: dictionarySource\(entry, fetched\.value\.modified\),/);
     // Its failure never unsays the model.
@@ -332,6 +332,7 @@ describe("the reader fetching a pair (D326)", () => {
     const guide = await readFile(new URL("../docs/GUIDE.md", import.meta.url), "utf8");
     assert.match(guide, /the bubble shows one language pair and the size of its model, with a \*\*Download\*\* button beside \*\*Open settings\*\*\./);
     assert.match(guide, /With no language pair chosen, the pair is from the language of the text into the first of your browser's languages that a model exists for\./);
+    assert.match(guide, /When the model is stored, the pair is chosen if none was\. When the dictionary is stored too, a bubble left open shows the translation with the dictionary's entries\./);
     assert.match(guide, /The progress is shown in the bubble, with \*\*Cancel\*\* above it\. When you close the bubble, the progress moves to a note under the reader's bar, with a \*\*Cancel\*\* button, and you can go on reading\./);
     assert.match(guide, /Nothing is offered for a text in your browser's first language, for a text whose language is not known, or when no model exists for the pair/);
     const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");

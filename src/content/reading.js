@@ -1859,15 +1859,12 @@ function present(selection, { deliberate, touch, chain = false }) {
 
   /**
    * The engine asked, and asked again once a model it lacked has arrived
-   * (D326) - the same question, so a function. `arriving` marks that second
-   * asking: the pair's dictionary may still be on its way then.
-   *
-   * @param {boolean} [arriving]
+   * (D326) - the same question, so a function.
    */
-  const translateNow = (arriving = false) => {
+  const translateNow = () => {
     /** @type {Promise<import("../lib/protocol.js").Result<import("../lib/protocol.js").Translation>>} */
     const answer = ask(translateRequest(text, selection.context, selection.lang));
-    void answer.then((result) => land(result, arriving));
+    void answer.then(land);
   };
 
   /**
@@ -1922,10 +1919,11 @@ function present(selection, { deliberate, touch, chain = false }) {
   };
 
   /**
-   * The wait for a model on its way, shown where the press was made: every
-   * line the page says about the fetch stands in this bubble, with Cancel
-   * over it, and then the answer the bubble was opened for - or, when the
-   * fetch came to nothing, its last sentence and the offer again.
+   * The wait for a pair on its way, shown where the press was made: every
+   * line the page says about the fetch - the model's, then the
+   * dictionary's - stands in this bubble, with Cancel over it, and then the
+   * answer the bubble was opened for, the dictionary's lines in it. When
+   * the fetch brought no model, its last sentence and the offer again.
    *
    * @param {string} line what to say until the page says more
    * @param {(watch: PairWatch) => Promise<boolean>} begin starts the fetch, or joins the one under way
@@ -1954,15 +1952,12 @@ function present(selection, { deliberate, touch, chain = false }) {
       }
       tooltip.setBody(t("bubble_translating"), "pending");
       tooltip.setActions([]);
-      translateNow(true);
+      translateNow();
     });
   };
 
-  /**
-   * @param {import("../lib/protocol.js").Result<import("../lib/protocol.js").Translation>} result
-   * @param {boolean} arriving the answer to a model that has just been fetched
-   */
-  const land = (result, arriving) => {
+  /** @param {import("../lib/protocol.js").Result<import("../lib/protocol.js").Translation>} result */
+  const land = (result) => {
     if (mine !== generation || !tooltip.isOpen()) return;
 
     if (!result.ok) {
@@ -2035,12 +2030,7 @@ function present(selection, { deliberate, touch, chain = false }) {
     // engine translated alone, with no dictionary line under it, the hint
     // says the answer is a guess and which dictionary would have known -
     // decided by the count the translation carries, said nothing without it.
-    const verdict = dictionaryHint({ words, entries: (entries ?? []).length, dictionaries, findable: selection.findable });
-    // The model the reader has just fetched answers before its dictionary is
-    // stored (D326): "no dictionary for this language, add one in the
-    // settings" would be said about a dictionary that is on its way. Left
-    // out of this one answer; the next selection says what is true by then.
-    const hint = arriving && verdict === "no-dictionary" ? null : verdict;
+    const hint = dictionaryHint({ words, entries: (entries ?? []).length, dictionaries, findable: selection.findable });
     tooltip.setHint(hint === null ? null : translatingHint(hint, ttsLang, words));
     secondLayer =
       (sentence !== null && sentence.length > 0) || groups.length > 0 || hint !== null ? ["more"] : [];
