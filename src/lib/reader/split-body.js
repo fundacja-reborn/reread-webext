@@ -27,18 +27,27 @@
  * Nothing here decides what the article is - Readability does, twice when it
  * has to. This module remembers the boxes of a page (`bodyBoxes`), tells what
  * an extracted article holds a part of and not the rest (`lostParts`), and
- * mends a fresh parse of the page for a second run (`mendBody`): the boxes of
- * one shape moved into the first of them, the `<div>` paragraphs of the boxes
- * concerned made the `<p>` they were. A page whose article came out whole gets
- * no second run and no change at all, and the second answer replaces the
- * first only when it holds more of the paragraphs in question (`partsHeld`) -
- * the caller's rule, counted here.
+ * mends a fresh parse of the page for a second run (`mendBody`): the boxes
+ * Readability left behind emptied into the boxes of their shape that it took,
+ * the `<div>` paragraphs of the boxes concerned made the `<p>` they were. A
+ * page whose article came out whole gets no second run and no change at all,
+ * and the second answer replaces the first only when it holds more of the
+ * paragraphs in question (`partsHeld`) - the caller's rule, counted here.
+ *
+ * A box Readability took is never moved. What stands between two such boxes
+ * is the article's as much as they are - a body in twelve columns with a
+ * photograph and its caption between every two (The New York Times, 2026) -
+ * and Readability, having taken the columns, took the photographs with them.
+ * Until 2026-12 a mending moved every box of a torn group into the first one,
+ * the taken ones too; on that page a thirteenth column Readability had left
+ * out tore the group, the second answer was the twelve columns' text in one
+ * box, and every picture of the article stayed behind in the emptied rows.
  *
  * The DOM is touched through a handful of members - `querySelectorAll`,
  * `parentNode`, `childNodes`, `firstChild`, `textContent`, `getAttribute`,
- * `appendChild`, and for a paragraph `ownerDocument.createElement`,
- * `attributes`, `setAttributeNode` and `replaceChild` - so that a test can
- * hand it a small fake one. The real pages this was written for are
+ * `appendChild`, `insertBefore`, and for a paragraph
+ * `ownerDocument.createElement`, `attributes`, `setAttributeNode` and
+ * `replaceChild` - so that a test can hand it a small fake one. The real pages this was written for are
  * reproduced with a real parser in `tmp/split-body-probe/` (jsdom, outside
  * the gate).
  */
@@ -89,12 +98,20 @@ const BLOCKS = new Set(["BLOCKQUOTE", "DL", "DIV", "IMG", "OL", "P", "PRE", "TAB
  */
 
 /**
+ * The boxes of one shape of which an extracted article holds some and not
+ * the others, by their places: all of them in document order, and the ones
+ * it holds a paragraph of.
+ *
+ * @typedef {{ places: number[], held: number[] }} TornGroup
+ */
+
+/**
  * What an extracted article holds a part of and not the rest, by the places
  * of the boxes: `torn` are the groups of one shape of which it holds some
  * boxes and not the others, `thinned` the boxes of `<div>` paragraphs of
  * which it holds some paragraphs and not the others.
  *
- * @typedef {{ torn: number[][], thinned: number[] }} Loss
+ * @typedef {{ torn: TornGroup[], thinned: number[] }} Loss
  */
 
 /**
@@ -266,14 +283,14 @@ export function lostParts(boxes, text) {
     else places.push(place);
   });
 
-  /** @type {number[][]} */
+  /** @type {TornGroup[]} */
   const torn = [];
   /** @type {Set<number>} */
   const joined = new Set();
   for (const places of shapes.values()) {
-    const some = places.filter((place) => (held[place] ?? 0) > 0).length;
-    if (some === 0 || some === places.length) continue;
-    torn.push(places);
+    const some = places.filter((place) => (held[place] ?? 0) > 0);
+    if (some.length === 0 || some.length === places.length) continue;
+    torn.push({ places, held: some });
     for (const place of places) joined.add(place);
   }
 
@@ -294,7 +311,7 @@ export function lostParts(boxes, text) {
  * @param {Loss} loss
  */
 function placesOf(loss) {
-  return [...loss.torn.flat(), ...loss.thinned];
+  return [...loss.torn.flatMap((group) => group.places), ...loss.thinned];
 }
 
 /**
@@ -340,8 +357,13 @@ function asParagraph(paragraph) {
 /**
  * Mends the page for a second run. In every box the loss is about, the long
  * `<div>` paragraphs become `<p>`, which Readability keeps whatever their
- * links; and the contents of every later box of a torn group move into the
- * first, in document order, leaving the later boxes empty where they stand.
+ * links; and the contents of every box of a torn group that the first answer
+ * held nothing of move into a box of the group that it did hold: the nearest
+ * one before it, or - for a box standing before all of them - the first one,
+ * ahead of what that box had. The order of the text is the page's either
+ * way, the emptied boxes stay empty where they stand, and the boxes the
+ * first answer held stay where Readability found them, with everything the
+ * page has between them (see the header).
  * Runs over the boxes of a fresh parse: Readability has rewritten the
  * document the loss was read from.
  *
@@ -360,13 +382,25 @@ export function mendBody(boxes, loss) {
   }
 
   let joined = 0;
-  for (const places of loss.torn) {
-    const [head, ...rest] = places.map((place) => boxes[place]);
-    if (head === undefined) continue;
-    for (const later of rest) {
-      if (later === undefined) continue;
-      for (let child = later.box.firstChild; child !== null; child = later.box.firstChild) {
-        head.box.appendChild(child);
+  for (const group of loss.torn) {
+    const held = new Set(group.held);
+    const first = group.places.map((place) => (held.has(place) ? boxes[place] : undefined)).find((box) => box !== undefined);
+    if (first === undefined) continue;
+    // What the first held box had before anything joined it: the boxes
+    // standing before it are emptied ahead of this, one after another.
+    const front = first.box.firstChild;
+    /** @type {BodyBox | null} */
+    let nearest = null;
+    for (const place of group.places) {
+      const box = boxes[place];
+      if (box === undefined) continue;
+      if (held.has(place)) {
+        nearest = box;
+        continue;
+      }
+      for (let child = box.box.firstChild; child !== null; child = box.box.firstChild) {
+        if (nearest === null) first.box.insertBefore(child, front);
+        else nearest.box.appendChild(child);
       }
     }
     joined += 1;

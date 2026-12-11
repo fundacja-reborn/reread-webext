@@ -5,9 +5,9 @@ import { bodyBoxes, lostParts, mendBody, partsHeld } from "../src/lib/reader/spl
 
 /**
  * A page in as much of a DOM as the module reads: node type, tag name,
- * attributes, parents and children, text summed up the tree, `appendChild`
- * and `replaceChild` that move a node the way a browser's do, and a document
- * that makes an element. Nothing here parses - `node --test` has no DOM - so
+ * attributes, parents and children, text summed up the tree, `appendChild`,
+ * `insertBefore` and `replaceChild` that move a node the way a browser's do,
+ * and a document that makes an element. Nothing here parses - `node --test` has no DOM - so
  * what the test can pin down is the rule: which boxes are of one shape, what
  * a paragraph is, when an article holds a part and not the rest, and what a
  * mending moves where. The pages this was written for (Ars Technica, three
@@ -29,6 +29,7 @@ import { bodyBoxes, lostParts, mendBody, partsHeld } from "../src/lib/reader/spl
  *   getAttribute: (name: string) => string | null,
  *   setAttributeNode: (attribute: FakeAttr) => void,
  *   appendChild: (child: FakeNode) => FakeNode,
+ *   insertBefore: (child: FakeNode, before: FakeNode | null) => FakeNode,
  *   replaceChild: (next: FakeNode, old: FakeNode) => FakeNode,
  * }} FakeNode
  */
@@ -84,6 +85,14 @@ function el(tagName, attributes = {}, children = []) {
       node.childNodes.push(child);
       return child;
     },
+    insertBefore: (child, before) => {
+      if (before === null) return node.appendChild(child);
+      detach(node, child);
+      const at = node.childNodes.indexOf(before);
+      assert.notEqual(at, -1);
+      node.childNodes.splice(at, 0, child);
+      return child;
+    },
     replaceChild: (next, old) => {
       const at = node.childNodes.indexOf(old);
       assert.notEqual(at, -1);
@@ -114,6 +123,7 @@ function text(data) {
     getAttribute: () => null,
     setAttributeNode: () => undefined,
     appendChild: (child) => child,
+    insertBefore: (child) => child,
     replaceChild: (_next, old) => old,
   };
 }
@@ -413,7 +423,7 @@ describe("lostParts and partsHeld", () => {
   it("is torn when the text holds paragraphs of some boxes of a shape and none of the others", () => {
     const middle = `A title\n${prose("two-a")}\n${prose("two-quote")}\n${prose("two-b")}`;
     const loss = lostParts(boxes, middle);
-    assert.deepEqual(loss, { torn: [[0, 1, 3]], thinned: [] });
+    assert.deepEqual(loss, { torn: [{ places: [0, 1, 3], held: [1] }], thinned: [] });
     assert.ok(loss);
     assert.equal(partsHeld(boxes, loss, middle), 2);
   });
@@ -438,7 +448,7 @@ describe("lostParts and partsHeld", () => {
       ]);
     const two = bodyBoxes(page(build()));
     assert.equal(lostParts(two, `${prose("short-a")}\n${prose("short-b")}`), null);
-    assert.deepEqual(lostParts(two, prose("short-a")), { torn: [[0, 1]], thinned: [] });
+    assert.deepEqual(lostParts(two, prose("short-a")), { torn: [{ places: [0, 1], held: [0] }], thinned: [] });
   });
 
   it("leaves alone a box with no shape to share, and a shape of one box", () => {
@@ -464,7 +474,13 @@ describe("lostParts and partsHeld", () => {
         el("div", { class: "review-text" }, [p("review-2")]),
       ]);
     const loss = lostParts(bodyBoxes(page(build())), prose("article-a"));
-    assert.deepEqual(loss, { torn: [[0, 1]], thinned: [] });
+    assert.deepEqual(loss, { torn: [{ places: [0, 1], held: [0] }], thinned: [] });
+  });
+
+  it("names the boxes of a torn group that the text holds, in document order", () => {
+    const build = () => el("body", {}, ["a", "b", "c", "d"].map((seed) => el("div", { class: "column" }, [p(seed)])));
+    const loss = lostParts(bodyBoxes(page(build())), `${prose("d")}\n${prose("b")}`);
+    assert.deepEqual(loss, { torn: [{ places: [0, 1, 2, 3], held: [1, 3] }], thinned: [] });
   });
 
   it("is thinned when a box of <div> paragraphs is held in part, and a box of <p> never is", () => {
@@ -488,21 +504,21 @@ describe("lostParts and partsHeld", () => {
     // body's style and not its parent, and nothing of them is held.
     const first = `A title\n${prose("one-a")}\n${prose("one-b")}`;
     const loss = lostParts(archive, first);
-    assert.deepEqual(loss, { torn: [[0, 1]], thinned: [] });
+    assert.deepEqual(loss, { torn: [{ places: [0, 1], held: [0] }], thinned: [] });
     assert.ok(loss);
     assert.equal(partsHeld(archive, loss, first), 2);
 
     // A box of a torn group that lost a paragraph of its own is mended with
     // the group, not named twice.
     const partly = lostParts(archive, `${prose("two-a")}\n${prose("two-b")}`);
-    assert.deepEqual(partly, { torn: [[0, 1]], thinned: [] });
+    assert.deepEqual(partly, { torn: [{ places: [0, 1], held: [1] }], thinned: [] });
   });
 });
 
 describe("mendBody", () => {
-  it("moves the later boxes' contents into the first, in order, and leaves them empty", () => {
+  it("moves the contents of the boxes left behind into the box that was held, in the page's order, and leaves them empty", () => {
     const loss = lostParts(bodyBoxes(page(arsLike().body)), prose("two-a"));
-    assert.deepEqual(loss, { torn: [[0, 1, 3]], thinned: [] });
+    assert.deepEqual(loss, { torn: [{ places: [0, 1, 3], held: [1] }], thinned: [] });
     assert.ok(loss);
 
     // The document being mended is a fresh parse: its own boxes, found by place.
@@ -510,14 +526,81 @@ describe("mendBody", () => {
     const boxes = bodyBoxes(page(fresh.body));
     assert.deepEqual(mendBody(boxes, loss), { joined: 1, written: 0 });
 
+    // The box before the held one goes ahead of what that box had, the box after it behind.
+    assert.deepEqual(
+      [boxes[0], boxes[1], boxes[3]].map((box) => contentsOf(box?.box)),
+      [[], [prose("one-a"), prose("one-b"), prose("two-a"), "BLOCKQUOTE", prose("two-b"), prose("three-a")], []],
+    );
+    // Every moved node knows its new parent, and the rows still stand where they were.
+    const held = /** @type {FakeNode} */ (/** @type {unknown} */ (boxes[1]?.box));
+    for (const child of held.childNodes) assert.equal(child.parentNode, held);
+    assert.equal(fresh.body.childNodes[0]?.childNodes.length, 6);
+  });
+
+  it("joins a held first box exactly as a later one: everything behind what it had", () => {
+    const loss = lostParts(bodyBoxes(page(arsLike().body)), prose("one-b"));
+    assert.ok(loss);
+    const boxes = bodyBoxes(page(arsLike().body));
+    mendBody(boxes, loss);
     assert.deepEqual(
       [boxes[0], boxes[1], boxes[3]].map((box) => contentsOf(box?.box)),
       [[prose("one-a"), prose("one-b"), prose("two-a"), "BLOCKQUOTE", prose("two-b"), prose("three-a")], [], []],
     );
-    // Every moved node knows its new parent, and the rows still stand where they were.
-    const first = /** @type {FakeNode} */ (/** @type {unknown} */ (boxes[0]?.box));
-    for (const child of first.childNodes) assert.equal(child.parentNode, first);
-    assert.equal(fresh.body.childNodes[0]?.childNodes.length, 6);
+  });
+
+  it("leaves every held box where it stands, with what the page has between them", () => {
+    // A body in columns with a photograph between every two, and a last
+    // column the first answer left out (The New York Times, 2026).
+    const column = (/** @type {FakeNode[]} */ children) => el("div", { class: "companion" }, [el("div", { class: "column" }, children)]);
+    const photograph = (/** @type {string} */ seed) =>
+      el("div", { class: "image-block" }, [el("figure", {}, [el("img", { src: `${seed}.jpg` }), el("figcaption", {}, [text(seed)])])]);
+    const build = () =>
+      el("body", {}, [
+        el("section", {}, [
+          column([p("lead-in")]),
+          column([p("one-a"), p("one-b")]),
+          photograph("first"),
+          column([p("two-a")]),
+          column([p("left-out")]),
+          photograph("second"),
+          column([p("three-a")]),
+          el("div", { class: "more-links" }, [el("ul")]),
+          column([p("a note-a"), p("a note-b")]),
+        ]),
+      ]);
+    const held = [prose("one-a"), prose("one-b"), prose("two-a"), prose("three-a")].join("\n");
+    const loss = lostParts(bodyBoxes(page(build())), held);
+    assert.deepEqual(loss, { torn: [{ places: [0, 1, 2, 3, 4, 5], held: [1, 2, 4] }], thinned: [] });
+    assert.ok(loss);
+
+    const fresh = build();
+    const boxes = bodyBoxes(page(fresh));
+    assert.deepEqual(mendBody(boxes, loss), { joined: 1, written: 0 });
+    assert.deepEqual(
+      boxes.map((box) => contentsOf(box.box)),
+      [
+        [],
+        // What stood before every held box, ahead of the first of them.
+        [prose("lead-in"), prose("one-a"), prose("one-b")],
+        // What stood after a held box, behind the nearest one before it.
+        [prose("two-a"), prose("left-out")],
+        [],
+        [prose("three-a"), prose("a note-a"), prose("a note-b")],
+        [],
+      ],
+    );
+    // The rows of the body are the page's still: the columns and, between
+    // them, the photographs - which is what the second answer keeps them by.
+    const section = fresh.childNodes[0];
+    assert.ok(section);
+    assert.deepEqual(
+      section.childNodes.map((row) => row.getAttribute("class")),
+      ["companion", "companion", "image-block", "companion", "companion", "image-block", "companion", "more-links", "companion"],
+    );
+    assert.deepEqual(
+      section.childNodes.filter((row) => row.getAttribute("class") === "image-block").map((row) => row.childNodes[0]?.tagName),
+      ["FIGURE", "FIGURE"],
+    );
   });
 
   it("joins only the torn groups", () => {
@@ -541,7 +624,7 @@ describe("mendBody", () => {
 
   it("makes <p> of the long <div> paragraphs of a torn group, and joins them", () => {
     const loss = lostParts(bodyBoxes(page(archiveLike().body)), prose("one-a"));
-    assert.deepEqual(loss, { torn: [[0, 1]], thinned: [] });
+    assert.deepEqual(loss, { torn: [{ places: [0, 1], held: [0] }], thinned: [] });
     assert.ok(loss);
 
     const fresh = archiveLike();
@@ -610,7 +693,7 @@ describe("mendBody", () => {
   it("does nothing for a place the page does not have", () => {
     const fresh = arsLike();
     const boxes = bodyBoxes(page(fresh.body));
-    assert.deepEqual(mendBody(boxes, { torn: [[7, 9]], thinned: [11] }), { joined: 0, written: 0 });
+    assert.deepEqual(mendBody(boxes, { torn: [{ places: [7, 9], held: [9] }], thinned: [11] }), { joined: 0, written: 0 });
     assert.deepEqual(contentsOf(boxes[0]?.box), [prose("one-a"), prose("one-b")]);
   });
 });
