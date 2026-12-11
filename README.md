@@ -79,6 +79,8 @@ The [user guide](docs/GUIDE.md) describes every screen, button and setting.
 
 ## Reading without translation
 
+A new installation translates nothing: until you choose a language pair (the first model or dictionary you install chooses one), selecting text on a web page only offers to open the page in the reader or to go to the reading list. So the reading list and the reader need no setup.
+
 re/read also works without machine translation. If you read in your own language, or with dictionaries instead of a translation model, one switch in the settings - **Use without a translation model** - turns the model off. The reader, the offline reading list, the highlighter, reading aloud and search all keep working, and so do dictionaries and saved phrases: selecting a word shows its dictionary meanings, ticking one saves the phrase, and saved phrases stay underlined wherever you read. Nothing is deleted; the model comes back as soon as you switch it on again.
 
 A sub-option, **Do not show the bubble when selecting text**, is for people who select text to keep their place while reading: nothing appears on ordinary pages, and in the reader a selection only highlights the text. Details: [Reading without a translation model](docs/GUIDE.md#reading-without-a-translation-model) in the user guide.

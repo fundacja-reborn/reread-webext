@@ -177,6 +177,8 @@ The **Reading aloud** section of the settings has a voice for each language (**V
 
 Select a word or phrase on a web page, or in the reader, and a bubble under the selection shows its translation. The translation engine (Bergamot, the technology behind Firefox's built-in page translation) is included in the extension and runs on your device, so translation works with no network, in airplane mode too. `Esc` closes the bubble.
 
+**Before a language pair is chosen.** A new installation has no translation model and no dictionary, and it translates nothing. Until a language pair is chosen, selecting text on a web page shows a bubble with two buttons: one opens the page in the reader, the other opens the offline reading list. The bubble says nothing about models or dictionaries; what translation needs is said in the reader, when you select a word there. The first model or the first dictionary you install chooses the pair, and from then on web pages show the translation bubble and the underlines (on a phone they stay in reader-only mode, see [Firefox on Android](#firefox-on-android)). If you only want the reading list and the reader, there is nothing to set up.
+
 Translation models are downloaded once, in the **Languages** section of the settings page, or added from your own files, and stored on the device. About a hundred language pairs are available. An installed pair shows an **Update** button when Mozilla publishes a new build.
 
 The bubble has buttons to save the phrase, hear it, copy it, edit its meaning and mark it **Learned**, and a page icon that opens the page you are reading in the reader. The setting **Show the action buttons in the translation bubble only after a click** keeps the bubble to the translation until you click it.

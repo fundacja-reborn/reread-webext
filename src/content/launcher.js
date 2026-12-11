@@ -188,10 +188,11 @@ function settle() {
   tooltip.show({
     anchor: rect,
     variant: "launcher",
-    // With no model to translate with, the offer says so here rather than at
-    // the end of the road in the reader's bubble - the same sentence, the
-    // same tone and the same way out (the settings door) that bubble uses,
-    // so the first selection after a fresh install meets the answer once.
+    // With a pair chosen and no model for it, the offer says so here rather
+    // than at the end of the road in the reader's bubble - the same sentence,
+    // the same tone and the same way out (the settings door) that bubble
+    // uses. Not before a pair is chosen (D325, `needsModelHint`): then the
+    // offer is the two doors alone.
     body: modelHint ? t("error_model_missing") : "",
     tone: modelHint ? "error" : "normal",
     // With the hint on, the sentence above points at the settings - so the

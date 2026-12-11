@@ -2734,7 +2734,7 @@
   },
   "options_reader_only": { "message": "Pokazuj podkreślenia i dymek tylko w widoku czytania" },
   "options_reader_only_hint": {
-    "message": "Na zwykłej stronie po zaznaczeniu tekstu zamiast dymka tłumaczenia pojawi się dymek z przyciskami do otwarcia strony w widoku czytania i do czytelni."
+    "message": "Na zwykłej stronie po zaznaczeniu tekstu zamiast dymka tłumaczenia pojawi się dymek z przyciskami do otwarcia strony w widoku czytania i do czytelni. Dopóki nie wybierzesz pary językowej, tak działa każda strona."
   },
 
 

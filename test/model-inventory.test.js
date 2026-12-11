@@ -71,11 +71,12 @@ describe("needsModelHint", () => {
     assert.equal(needsModelHint(config(), null), false);
   });
 
-  it("speaks with no pair chosen - the fresh install this hint exists for", () => {
-    assert.equal(needsModelHint(DEFAULTS, { pairs: [] }), true);
+  it("stays quiet with no pair chosen - nobody has asked for a translation yet (D325)", () => {
+    // The fresh install: the offer is the two doors, and what translating
+    // takes is said in the reader's own bubble.
+    assert.equal(needsModelHint(DEFAULTS, { pairs: [] }), false);
     // Even with models installed: none of them is chosen to read with.
-    assert.equal(needsModelHint(DEFAULTS, { pairs: ["enpl"] }), true);
-    // But never on an unwritten inventory, and never with translation off.
+    assert.equal(needsModelHint(DEFAULTS, { pairs: ["enpl"] }), false);
     assert.equal(needsModelHint(DEFAULTS, null), false);
     assert.equal(needsModelHint({ ...DEFAULTS, translationOff: true }, { pairs: [] }), false);
   });

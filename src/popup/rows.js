@@ -54,9 +54,10 @@ export function popupRows({ translationOff, bubbleOff, fresh, pair }) {
     // settings page keeps it.
     // Reader-only keeps its say under the trim now (D162): with a pair the
     // ordinary pages read again, and this is the switch that decides. It
-    // still goes when every page is a launcher (no pair) or left alone
-    // entirely (the no-bubble sub-option).
-    readerOnly: !translationOff || (pair && !bubbleOff),
+    // goes when every page is a launcher - no pair, with translation on or
+    // off (D325) - or left alone entirely (the no-bubble sub-option): a
+    // switch over pages that are launchers either way chooses nothing.
+    readerOnly: pair && !(translationOff && bubbleOff),
     // Always, and it is the one switch that stays: it is the way back, and a
     // mode with no way out of it in the surface that turned it on would be a
     // trap. The row it sits in is the last before the settings, where the
