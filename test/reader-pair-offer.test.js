@@ -155,10 +155,16 @@ describe("the pair in the reader (D324)", () => {
     const choose = bodyOf(script, "choosePair");
     assert.match(choose, /const choice = pairsKnown\.find\(\(one\) => one\.pair === pair\);\n\s+if \(choice === undefined\) return;/);
     assert.match(choose, /void writeConfig\(\{ sourceLang: choice\.from, targetLang: choice\.to \}\)\.then\(adoptConfig\);/);
-    // Both doors go through it, and nothing else writes the pair on this page.
+    // Both doors go through it. One more write of the pair stands on this
+    // page since D326 - the pair a fetched model brings where none was chosen
+    // (`test/reader-pair-install.test.js`) - and nothing else writes it.
     assert.match(script, /bookNoteSwitch\?\.addEventListener\("click", \(\) => choosePair\(bookNoteSwitch\.dataset\["pair"\] \?\? ""\)\);/);
     assert.match(script, /pairChoice\?\.addEventListener\("change", \(\) => choosePair\(pairChoice\.value\)\);/);
-    assert.equal(script.match(/sourceLang: /g)?.length, 1);
+    assert.equal(script.match(/sourceLang: /g)?.length, 2);
+    assert.match(
+      bodyOf(script, "fetchPair"),
+      /if \(chosenPair\(settings\) === null\) \{\n\s+adoptConfig\(await writeConfig\(\{ sourceLang: offer\.from, targetLang: offer\.to \}\)\);/,
+    );
   });
 
   it("shows the row only with something to choose, and never paints an older read over a newer one", async () => {
@@ -213,13 +219,16 @@ describe("the pair in the reader (D324)", () => {
     // The declaration first; then what was heard; the detector only where an offer could follow.
     assert.match(language, /if \(declared !== ""\) return declared;\n\s+const heard = pairWordHeard\.get\(pairWordText\);\n\s+if \(heard !== undefined\) return heard;/);
     assert.match(language, /if \(worthHearing\(chosenPair\(settings\), declared, pairsKnown\)\) void hearText\(pairWordText\);/);
-    const hear = bodyOf(script, "hearText");
+    // The asking itself is a function of its own since D326, which asks from
+    // one more place (the offer to fetch a pair); the word about the pair is
+    // said again from the answer as before.
+    assert.match(bodyOf(script, "hearText"), /const heard = await hearLanguage\(text\);\n\s+if \(heard !== "" && pairWordText === text\) offerPairWord\(\);/);
+    const hear = bodyOf(script, "hearLanguage");
     // Asked once per text: the name is taken before the answer is awaited.
     assert.ok(hear.indexOf('pairWordHeard.set(text, "");') < hear.indexOf("await detectLanguage("));
     // One paragraph, through the module that cuts what the detector gets.
     assert.match(hear, /const sample = sampleOf\(paragraphs\.length > 0 \? paragraphs : \[article\.textContent \?\? ""\]\);/);
     assert.match(hear, /const heard = textLanguage\(await detectLanguage\(sample\)\);/);
-    assert.match(hear, /if \(pairWordText === text\) offerPairWord\(\);/);
     // Never for a text whose word was closed, a page without settings or a pair: the word asks first.
     const word = bodyOf(script, "offerPairWord");
     assert.ok(word.indexOf("!pairWordClosed.has(pairWordText)") < word.indexOf("pairWordLanguage()"));

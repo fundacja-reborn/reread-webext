@@ -3435,5 +3435,56 @@
   "options_continue_import_aria": {
     "message": "Kontynuuj dodawanie $NAME$",
     "placeholders": { "name": { "content": "$1" } }
+  },
+  "bubble_install": { "message": "Pobierz" },
+  "bubble_install_pair": {
+    "message": "Aby tłumaczyć ten tekst, pobierz parę $PAIR$: model tłumaczenia ($SIZE$) i słownik.",
+    "placeholders": {
+      "pair": {
+        "content": "$1"
+      },
+      "size": {
+        "content": "$2"
+      }
+    }
+  },
+  "bubble_install_model": {
+    "message": "Aby tłumaczyć ten tekst, pobierz parę $PAIR$: model tłumaczenia ($SIZE$).",
+    "placeholders": {
+      "pair": {
+        "content": "$1"
+      },
+      "size": {
+        "content": "$2"
+      }
+    }
+  },
+  "bubble_installing": { "message": "Pobieranie. Tłumaczenie pokaże się tutaj, gdy model będzie gotowy." },
+  "reader_install_ready": {
+    "message": "$PAIR$: model tłumaczenia jest na tym urządzeniu. Zaznacz słowo lub frazę, aby zobaczyć tłumaczenie.",
+    "placeholders": {
+      "pair": {
+        "content": "$1"
+      }
+    }
+  },
+  "reader_install_ready_dictionary": {
+    "message": "$PAIR$: model tłumaczenia i słownik są na tym urządzeniu. Zaznacz słowo lub frazę, aby zobaczyć tłumaczenie.",
+    "placeholders": {
+      "pair": {
+        "content": "$1"
+      }
+    }
+  },
+  "reader_install_dictionary_failed": {
+    "message": "$PAIR$: model tłumaczenia jest na tym urządzeniu. Słownika nie dodano. $DETAIL$",
+    "placeholders": {
+      "pair": {
+        "content": "$1"
+      },
+      "detail": {
+        "content": "$2"
+      }
+    }
   }
 }

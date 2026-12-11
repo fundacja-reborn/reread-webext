@@ -3232,5 +3232,74 @@
   "options_continue_import_aria": {
     "message": "Continue adding $NAME$",
     "placeholders": { "name": { "content": "$1" } }
+  },
+  "bubble_install": {
+    "message": "Download",
+    "description": "The filled button of the reader's bubble that found no translation model and can fetch one (D326). Beside it stands bubble_settings."
+  },
+  "bubble_install_pair": {
+    "message": "To translate this text, download $PAIR$: the translation model ($SIZE$) and a dictionary.",
+    "description": "The body of the reader's bubble over a selection when no translation model answers and the lists have one for this text, with a dictionary for the same pair (D326). PAIR is the pair as it is written everywhere (pair_label) and stands before a colon, so it is never bent grammatically; SIZE is the model's download size. The dictionary's size is not known. The button under it wears bubble_install.",
+    "placeholders": {
+      "pair": {
+        "content": "$1",
+        "example": "English to Polish"
+      },
+      "size": {
+        "content": "$2",
+        "example": "23.7 MB"
+      }
+    }
+  },
+  "bubble_install_model": {
+    "message": "To translate this text, download $PAIR$: the translation model ($SIZE$).",
+    "description": "As bubble_install_pair, where no dictionary comes with the model: the catalogue has none for the pair, or the device already has one.",
+    "placeholders": {
+      "pair": {
+        "content": "$1",
+        "example": "English to Polish"
+      },
+      "size": {
+        "content": "$2",
+        "example": "23.7 MB"
+      }
+    }
+  },
+  "bubble_installing": {
+    "message": "Downloading. The translation will show here when the model is ready.",
+    "description": "The body of the same bubble after Download was pressed, and of any bubble opened while that download runs. The progress is said in the notice under the reader's bar."
+  },
+  "reader_install_ready": {
+    "message": "$PAIR$: the translation model is on this device. Select a word or a phrase to see its translation.",
+    "description": "The reader's notice once the translation model is stored and no dictionary came with it, or the dictionary's download was cancelled (D326).",
+    "placeholders": {
+      "pair": {
+        "content": "$1",
+        "example": "English to Polish"
+      }
+    }
+  },
+  "reader_install_ready_dictionary": {
+    "message": "$PAIR$: the translation model and the dictionary are on this device. Select a word or a phrase to see its translation.",
+    "description": "The reader's notice once both the translation model and the dictionary are stored (D326).",
+    "placeholders": {
+      "pair": {
+        "content": "$1",
+        "example": "English to Polish"
+      }
+    }
+  },
+  "reader_install_dictionary_failed": {
+    "message": "$PAIR$: the translation model is on this device. The dictionary was not added. $DETAIL$",
+    "description": "The reader's notice once the translation model is stored and the dictionary could not be added (D326). DETAIL is the whole sentence that says why, as the settings page says it.",
+    "placeholders": {
+      "pair": {
+        "content": "$1",
+        "example": "English to Polish"
+      },
+      "detail": {
+        "content": "$2"
+      }
+    }
   }
 }

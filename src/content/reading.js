@@ -805,6 +805,35 @@ let coveredAbove = () => 0;
 let openSettings = null;
 
 /**
+ * The pair a text calls for, fetched where the text is read (D326): the
+ * reader page's two hands into the bubble that found no model to answer.
+ * `pairOffer` says what could be fetched for the text on screen - a
+ * sentence naming the pair and its cost - or, while a fetch is under way,
+ * the promise of it; `installPair` is the press. Both resolve to whether a
+ * model now answers, which is when the bubble asks the engine again by
+ * itself. Null on somebody else's page: a content script has neither the
+ * lists nor the database in reach, and its bubble keeps the one door it
+ * had - the settings.
+ *
+ * @typedef {{ text: string, running: Promise<boolean> | null }} PairOffer
+ */
+
+/** @type {(() => Promise<PairOffer | null>) | null} */
+let pairOffer = null;
+
+/** @type {(() => Promise<boolean>) | null} */
+let installPair = null;
+
+/**
+ * The press on the bubble's Download, as the bubble that offered it left it:
+ * each offer writes its own, so a press can only ever fetch what the bubble
+ * on screen named. Null while no offer stands.
+ *
+ * @type {(() => void) | null}
+ */
+let pressInstall = null;
+
+/**
  * What else counts as ours besides the bubble - the reader's delete bubble
  * for a highlighter mark, mostly (D106). Presses on it must read the way
  * presses on the tooltip read: not the page's, so no dismissal, no recall
@@ -1216,6 +1245,11 @@ async function onAction(action, meanings) {
     if (openSettings !== null) openSettings();
     else void ask({ kind: Message.OPEN_SETTINGS });
     tooltip.hide();
+    return;
+  }
+  if (action === "install") {
+    // The bubble stays: the fetch is said in it, and the answer lands in it.
+    pressInstall?.();
     return;
   }
   if (action === "dictionaries") {
@@ -1794,15 +1828,93 @@ function present(selection, { deliberate, touch, chain = false }) {
     scheme: bubbleScheme?.() ?? null,
   });
 
-  /** @type {Promise<import("../lib/protocol.js").Result<import("../lib/protocol.js").Translation>>} */
-  const answer = ask(translateRequest(text, selection.context, selection.lang));
+  /**
+   * The engine asked, and asked again once a model it lacked has arrived
+   * (D326) - the same question, so a function.
+   */
+  const translateNow = () => {
+    /** @type {Promise<import("../lib/protocol.js").Result<import("../lib/protocol.js").Translation>>} */
+    const answer = ask(translateRequest(text, selection.context, selection.lang));
+    void answer.then(land);
+  };
 
-  void answer.then((result) => {
+  /**
+   * No model answers. Said as before, with the settings for a door - unless
+   * the page can fetch the pair this text calls for (D326, the reader): then
+   * the bubble names that pair and what it costs, Download fetches it, and
+   * the settings stay beside it for everything else.
+   */
+  const withoutModel = () => {
+    const plain = () => {
+      if (mine !== generation || !tooltip.isOpen()) return;
+      tooltip.setBody(describeError(ErrorCode.MODEL_MISSING), "error");
+      tooltip.setActions(["settings"]);
+      // A chain's bubble opens with the row folded, and an error's one real
+      // button must not be behind a fold nobody knows is there.
+      tooltip.reveal();
+    };
+    if (pairOffer === null || installPair === null) {
+      plain();
+      return;
+    }
+    const install = installPair;
+    // Asked before anything is said: the offer is read from storage, and a
+    // sentence about the settings shown for that moment would be a sentence
+    // replaced under the reader's eyes.
+    void pairOffer().then((offer) => {
+      if (mine !== generation || !tooltip.isOpen()) return;
+      if (offer === null) {
+        plain();
+        return;
+      }
+      if (offer.running !== null) {
+        awaitModel(offer.text, offer.running);
+        return;
+      }
+      tooltip.setBody(offer.text, "normal");
+      tooltip.setActions(["install", "settings"]);
+      tooltip.reveal();
+      pressInstall = () => {
+        if (mine !== generation || !tooltip.isOpen()) return;
+        awaitModel(t("bubble_installing"), install());
+      };
+    }, plain);
+  };
+
+  /**
+   * The wait for a model on its way: one line saying so - the progress is
+   * the page's to show, it outlives a bubble - and then the answer the
+   * bubble was opened for, or the offer again when the fetch came to nothing.
+   *
+   * @param {string} line
+   * @param {Promise<boolean>} running
+   */
+  const awaitModel = (line, running) => {
+    pressInstall = null;
+    tooltip.setBody(line, "pending");
+    tooltip.setActions([]);
+    void running.then((ready) => {
+      if (mine !== generation || !tooltip.isOpen()) return;
+      if (!ready) {
+        withoutModel();
+        return;
+      }
+      tooltip.setBody(t("bubble_translating"), "pending");
+      translateNow();
+    });
+  };
+
+  /** @param {import("../lib/protocol.js").Result<import("../lib/protocol.js").Translation>} result */
+  const land = (result) => {
     if (mine !== generation || !tooltip.isOpen()) return;
 
     if (!result.ok) {
+      if (result.code === ErrorCode.MODEL_MISSING) {
+        withoutModel();
+        return;
+      }
       tooltip.setBody(describeError(result.code), "error");
-      tooltip.setActions(result.code === ErrorCode.MODEL_MISSING ? ["settings"] : []);
+      tooltip.setActions([]);
       // A chain's bubble opens with the row folded, and an error's one real
       // button must not be behind a fold nobody knows is there.
       tooltip.reveal();
@@ -1889,7 +2001,9 @@ function present(selection, { deliberate, touch, chain = false }) {
       if (chain) autoKept = { text, normalized };
       void keep([gloss], kept());
     }
-  });
+  };
+
+  translateNow();
 }
 
 /**
@@ -2144,7 +2258,7 @@ function onStorageChanged(changes, area) {
 }
 
 /**
- * @param {{ root?: Element | null, observe?: boolean, stored?: Record<string, unknown>, ownSelection?: boolean, anchored?: boolean, covered?: () => number, openSettings?: (section?: import("../lib/protocol.js").SettingsSection) => void, plainLinks?: () => boolean, alsoOwns?: (target: EventTarget | null) => boolean, marking?: () => boolean, markRoot?: () => Element | null, onMarked?: (range: Range) => void, onMarkStart?: () => void, onMarkTap?: (x: number, y: number, word?: Range) => void, markHandleAt?: (x: number, y: number) => { edge: "start" | "end", range: Range } | null, onMarkResizeStart?: () => void, onMarkStretch?: (range: Range) => void, onMarkResized?: (range: Range) => void, onStretch?: (x: number, y: number) => void, onStretchEnd?: () => void, stretchPoint?: (x: number, y: number) => { x: number, y: number }, quietLookup?: (text: string) => Promise<import("../lib/protocol.js").LookUp | null>, quietVoice?: () => { lang: string, voiceURI: string | undefined } | null, scheme?: () => "light" | "sepia" | "dark" | "eink" | null, onPainted?: (found: number | null) => void, onBareTap?: (x: number, y: number, target: EventTarget | null) => void }} [where]
+ * @param {{ root?: Element | null, observe?: boolean, stored?: Record<string, unknown>, ownSelection?: boolean, anchored?: boolean, covered?: () => number, openSettings?: (section?: import("../lib/protocol.js").SettingsSection) => void, plainLinks?: () => boolean, alsoOwns?: (target: EventTarget | null) => boolean, marking?: () => boolean, markRoot?: () => Element | null, onMarked?: (range: Range) => void, onMarkStart?: () => void, onMarkTap?: (x: number, y: number, word?: Range) => void, markHandleAt?: (x: number, y: number) => { edge: "start" | "end", range: Range } | null, onMarkResizeStart?: () => void, onMarkStretch?: (range: Range) => void, onMarkResized?: (range: Range) => void, onStretch?: (x: number, y: number) => void, onStretchEnd?: () => void, stretchPoint?: (x: number, y: number) => { x: number, y: number }, quietLookup?: (text: string) => Promise<import("../lib/protocol.js").LookUp | null>, quietVoice?: () => { lang: string, voiceURI: string | undefined } | null, scheme?: () => "light" | "sepia" | "dark" | "eink" | null, onPainted?: (found: number | null) => void, onBareTap?: (x: number, y: number, target: EventTarget | null) => void, pairOffer?: () => Promise<PairOffer | null>, installPair?: () => Promise<boolean> }} [where]
  *   what to underline inside, whether it can change on its own, the startup
  *   read of `storage.local` when the caller already made one, whether the
  *   page selects through our own gesture rather than the browser's - every
@@ -2183,6 +2297,10 @@ function onStorageChanged(changes, area) {
  *   bubble open, no selection standing, no underline under it - which is
  *   what the reader page turns a page on (D233); a reader flag, because a
  *   press on somebody else's page means whatever their page says.
+ *   `pairOffer` and `installPair` are the reader page's hands into the
+ *   bubble that found no model (D326): which pair this text calls for, and
+ *   the press that fetches it - reader flags, because only an extension
+ *   page has the lists and the database in reach.
  */
 export function start(where = {}) {
   root = where.root ?? null;
@@ -2196,6 +2314,8 @@ export function start(where = {}) {
   bubbleScheme = where.scheme ?? null;
   onPainted = where.onPainted ?? null;
   onBareTap = where.onBareTap ?? null;
+  pairOffer = where.pairOffer ?? null;
+  installPair = where.installPair ?? null;
   // The page that took the native selection away answers the copy chord
   // itself (D110) - and only that page. The same flag tells the reader's own
   // page from everybody else's, which is where the door into the reader
@@ -2299,6 +2419,9 @@ export function stop() {
   quietVoice = null;
   bridgeCopy = false;
   onPainted = null;
+  pairOffer = null;
+  installPair = null;
+  pressInstall = null;
   // Whatever waited for the quiet moment goes now: the side is leaving the
   // page, and a count is not worth losing to that.
   if (reportScheduled) sendReport();

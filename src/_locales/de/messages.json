@@ -2623,5 +2623,56 @@
   "options_continue_import_aria": {
     "message": "$NAME$ weiter hinzufügen",
     "placeholders": { "name": { "content": "$1" } }
+  },
+  "bubble_install": { "message": "Herunterladen" },
+  "bubble_install_pair": {
+    "message": "Um diesen Text zu übersetzen, laden Sie das Sprachpaar $PAIR$ herunter: das Übersetzungsmodell ($SIZE$) und ein Wörterbuch.",
+    "placeholders": {
+      "pair": {
+        "content": "$1"
+      },
+      "size": {
+        "content": "$2"
+      }
+    }
+  },
+  "bubble_install_model": {
+    "message": "Um diesen Text zu übersetzen, laden Sie das Sprachpaar $PAIR$ herunter: das Übersetzungsmodell ($SIZE$).",
+    "placeholders": {
+      "pair": {
+        "content": "$1"
+      },
+      "size": {
+        "content": "$2"
+      }
+    }
+  },
+  "bubble_installing": { "message": "Wird heruntergeladen. Die Übersetzung erscheint hier, sobald das Modell bereit ist." },
+  "reader_install_ready": {
+    "message": "$PAIR$: Das Übersetzungsmodell ist auf diesem Gerät. Markieren Sie ein Wort oder eine Phrase, um die Übersetzung zu sehen.",
+    "placeholders": {
+      "pair": {
+        "content": "$1"
+      }
+    }
+  },
+  "reader_install_ready_dictionary": {
+    "message": "$PAIR$: Das Übersetzungsmodell und das Wörterbuch sind auf diesem Gerät. Markieren Sie ein Wort oder eine Phrase, um die Übersetzung zu sehen.",
+    "placeholders": {
+      "pair": {
+        "content": "$1"
+      }
+    }
+  },
+  "reader_install_dictionary_failed": {
+    "message": "$PAIR$: Das Übersetzungsmodell ist auf diesem Gerät. Das Wörterbuch wurde nicht hinzugefügt. $DETAIL$",
+    "placeholders": {
+      "pair": {
+        "content": "$1"
+      },
+      "detail": {
+        "content": "$2"
+      }
+    }
   }
 }

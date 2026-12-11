@@ -3435,5 +3435,56 @@
   "options_continue_import_aria": {
     "message": "Продовжити додавання $NAME$",
     "placeholders": { "name": { "content": "$1" } }
+  },
+  "bubble_install": { "message": "Завантажити" },
+  "bubble_install_pair": {
+    "message": "Щоб перекладати цей текст, завантажте пару $PAIR$: модель перекладу ($SIZE$) і словник.",
+    "placeholders": {
+      "pair": {
+        "content": "$1"
+      },
+      "size": {
+        "content": "$2"
+      }
+    }
+  },
+  "bubble_install_model": {
+    "message": "Щоб перекладати цей текст, завантажте пару $PAIR$: модель перекладу ($SIZE$).",
+    "placeholders": {
+      "pair": {
+        "content": "$1"
+      },
+      "size": {
+        "content": "$2"
+      }
+    }
+  },
+  "bubble_installing": { "message": "Завантаження. Переклад з'явиться тут, коли модель буде готова." },
+  "reader_install_ready": {
+    "message": "$PAIR$: модель перекладу є на цьому пристрої. Виділіть слово або фразу, щоб побачити переклад.",
+    "placeholders": {
+      "pair": {
+        "content": "$1"
+      }
+    }
+  },
+  "reader_install_ready_dictionary": {
+    "message": "$PAIR$: модель перекладу і словник є на цьому пристрої. Виділіть слово або фразу, щоб побачити переклад.",
+    "placeholders": {
+      "pair": {
+        "content": "$1"
+      }
+    }
+  },
+  "reader_install_dictionary_failed": {
+    "message": "$PAIR$: модель перекладу є на цьому пристрої. Словник не додано. $DETAIL$",
+    "placeholders": {
+      "pair": {
+        "content": "$1"
+      },
+      "detail": {
+        "content": "$2"
+      }
+    }
   }
 }

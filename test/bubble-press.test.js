@@ -297,7 +297,7 @@ describe("the bubble answers a press (D301)", () => {
   it("leaves no wash behind a tap on a label: the lingering hover belongs to the framed doors alone", () => {
     for (const rule of RULES) {
       if (!rule.selector.includes('[data-pointer="coarse"]') || !rule.selector.includes(":hover") || !paints(rule)) continue;
-      assert.match(rule.selector, /button\[data-action="(save|reader|settings)"\]/, `"${rule.selector}" keeps a pressed look after the tap`);
+      assert.match(rule.selector, /button\[data-action="(save|reader|settings|install)"\]/, `"${rule.selector}" keeps a pressed look after the tap`);
     }
   });
 });

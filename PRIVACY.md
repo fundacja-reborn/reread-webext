@@ -77,7 +77,8 @@ you tick the box, and the place you stopped at and the read mark of a document a
 ## What leaves your device
 
 Requests go to exactly two servers, both with addresses built into the extension, and
-only after you click a button on the Settings page:
+only after you click a button: on the Settings page, or **Download** in the reader's bubble,
+which downloads the translation model and the dictionary for the text you are reading:
 
 - **`storage.googleapis.com`** - the storage where Mozilla publishes its translation
   models: the list of models and the model files themselves.
@@ -193,6 +194,11 @@ and the device has a pair that translates from another language - only then coul
 become an offer - and once per text for as long as the reader page stays open. The answer is
 used to show the offer of another pair and is not stored. A text that declares its language is
 never handed to the detector for this.
+
+The same paragraph is handed to the detector in one more case: no language pair is chosen, the
+text declares no language, and you select text in the reader while no translation model is
+installed. The result is used to choose the pair shown in the bubble for download. It is
+requested once per text, as above, and is not stored.
 
 What we can and cannot promise: re/read does not control the browser's code. Today's
 implementations are local and the API is documented as CLD-based; we check both browsers' source

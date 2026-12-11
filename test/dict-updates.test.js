@@ -207,6 +207,8 @@ describe("inPlaceOf", () => {
 describe("the settings page's side of an update", () => {
   const script = readFileSync(join(ROOT, "src/options/options.js"), "utf8");
   const store = readFileSync(join(ROOT, "src/lib/dict/store.js"), "utf8");
+  // The road every page shares since the reader fetches dictionaries too (D326).
+  const install = readFileSync(join(ROOT, "src/lib/dict/install.js"), "utf8");
 
   /**
    * @param {string} text
@@ -275,7 +277,7 @@ describe("the settings page's side of an update", () => {
   });
 
   it("says an update as an update, under the name the dictionary keeps", () => {
-    const run = body(script, "async function runImport(");
+    const run = body(install, "async function runImport(");
     assert.match(run, /\(replacing\n\s*\? t\("options_updated_dictionary", \[shownName\(ready\), /);
     assert.match(run, /: t\("options_added_dictionary", \[ready\.name, /);
     // "Updated" only where a dictionary was there to be replaced: one deleted

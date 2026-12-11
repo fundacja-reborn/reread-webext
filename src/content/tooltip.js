@@ -144,6 +144,8 @@ function label(action) {
       return t("bubble_edit");
     case "settings":
       return t("bubble_settings");
+    case "install":
+      return t("bubble_install");
     case "cancel":
       return t("action_cancel");
     case "more":
@@ -1074,7 +1076,7 @@ export const STYLE = `
      row is the fold's clip box, and a button pulled past its edge is cut
      there - the speaker's ink (D287) lost its left side that way. Pulled at
      the row, the button stands inside the box. */
-  .actions:has(> button:first-child:not([data-action="save"]):not([data-action="reader"]):not([data-action="settings"])) { margin-left: var(--pull-action); }
+  .actions:has(> button:first-child:not([data-action="save"]):not([data-action="reader"]):not([data-action="settings"]):not([data-action="install"])) { margin-left: var(--pull-action); }
   .actions button:hover:not(:disabled) { opacity: 1; }
   .actions button:focus-visible {
     opacity: 1;
@@ -1234,6 +1236,33 @@ export const STYLE = `
      disabled button swallows its clicks, and the reader whose press met
      silence is the reason the sentence exists. */
   .actions button[data-action="save"]:is(:disabled, [aria-disabled="true"]) { opacity: 0.45; }
+
+  /* Download (D326): the press of the one bubble that offers something to
+     fetch - the pair a text calls for, where no model answers. It stands
+     beside Settings, and the two are told apart the way the launcher's doors
+     are (D182): the press the bubble is about is filled, the other keeps its
+     frame. The same box as the framed three, so the row stays one height. */
+  .actions button[data-action="install"] {
+    font-size: calc(var(--type-cta) * var(--bubble-scale, 1));
+    padding: var(--pad-cta);
+    opacity: 1;
+    color: var(--door-paper);
+    background: var(--door-ink);
+    border: 1px solid var(--door-ink);
+    border-radius: 6px;
+  }
+  @media (hover: hover) {
+    .actions button[data-action="install"]:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--door-ink) 88%, var(--door-paper));
+    }
+  }
+  /* Its press, and the hover a tap leaves behind on the touch tier: the
+     filled door's own quarter (D301) - the labels' quarter of ink under
+     words written in the paper's colour would be words nobody can read. */
+  .actions button[data-action="install"]:active:not(:disabled),
+  [data-pointer="coarse"] .actions button[data-action="install"]:hover:not(:disabled) {
+    background: var(--press-filled);
+  }
 
   /* The launcher's two doors (D182): a menu of two presses, not an offer
      with a label beside it. Both are one component - the bubble's full
@@ -1471,19 +1500,21 @@ export const STYLE = `
  *  grows the vocabulary's hands back: the lines become presses and the row
  *  carries the pencil and Save - the engine stays out of it either way.
  *  @typedef {"recall" | "save" | "launcher" | "quiet"} Variant */
-/** What the bubble can offer. `speak`, `copy` and `open-reader` are the row's
+/** What the bubble can offer. `install` is Download (D326): the pair a text
+ *  calls for, fetched from the bubble that found no model - offered by the
+ *  reader page alone. `speak`, `copy` and `open-reader` are the row's
  *  pictures - a speaker icon that reads the phrase aloud (D83), a copy icon
  *  that opens the clipboard row (D110), and the reading view's page, the door
  *  into the reader from a bubble on somebody else's page (D188). `reader` is
  *  the launcher's door with words on it, a different dress for the same room.
- *  @typedef {"save" | "learned" | "edit" | "settings" | "more" | "reader" | "library" | "speak" | "copy" | "open-reader"} Action */
+ *  @typedef {"save" | "learned" | "edit" | "settings" | "install" | "more" | "reader" | "library" | "speak" | "copy" | "open-reader"} Action */
 /** The clipboard row's two presses (D110) - the bubble's own business, like
  *  editing: never offered by a caller, never reported to one.
  *  @typedef {"copy-original" | "copy-translation"} CopyChoice */
 /** What it reports - editing never leaves the bubble, and More leaves it only
  *  on the press that opens the layer, so a caller with nothing fetched yet can
  *  fetch it then. `dictionaries` is the hint line's word pressed (D192): the
- *  settings, at the dictionaries. @typedef {"save" | "choose" | "learned" | "settings" | "reader" | "library" | "more" | "speak" | "open-reader" | "dictionaries"} ReportedAction */
+ *  settings, at the dictionaries. @typedef {"save" | "choose" | "learned" | "settings" | "install" | "reader" | "library" | "more" | "speak" | "open-reader" | "dictionaries"} ReportedAction */
 
 /**
  * The second layer below the sentence: the dictionaries' shelf, one group

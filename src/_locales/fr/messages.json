@@ -2738,5 +2738,56 @@
   "options_continue_import_aria": {
     "message": "Continuer l'ajout de $NAME$",
     "placeholders": { "name": { "content": "$1" } }
+  },
+  "bubble_install": { "message": "Télécharger" },
+  "bubble_install_pair": {
+    "message": "Pour traduire ce texte, téléchargez la paire $PAIR$ : le modèle de traduction ($SIZE$) et un dictionnaire.",
+    "placeholders": {
+      "pair": {
+        "content": "$1"
+      },
+      "size": {
+        "content": "$2"
+      }
+    }
+  },
+  "bubble_install_model": {
+    "message": "Pour traduire ce texte, téléchargez la paire $PAIR$ : le modèle de traduction ($SIZE$).",
+    "placeholders": {
+      "pair": {
+        "content": "$1"
+      },
+      "size": {
+        "content": "$2"
+      }
+    }
+  },
+  "bubble_installing": { "message": "Téléchargement en cours. La traduction s'affichera ici dès que le modèle sera prêt." },
+  "reader_install_ready": {
+    "message": "$PAIR$ : le modèle de traduction est sur cet appareil. Sélectionnez un mot ou une phrase pour voir sa traduction.",
+    "placeholders": {
+      "pair": {
+        "content": "$1"
+      }
+    }
+  },
+  "reader_install_ready_dictionary": {
+    "message": "$PAIR$ : le modèle de traduction et le dictionnaire sont sur cet appareil. Sélectionnez un mot ou une phrase pour voir sa traduction.",
+    "placeholders": {
+      "pair": {
+        "content": "$1"
+      }
+    }
+  },
+  "reader_install_dictionary_failed": {
+    "message": "$PAIR$ : le modèle de traduction est sur cet appareil. Le dictionnaire n'a pas été ajouté. $DETAIL$",
+    "placeholders": {
+      "pair": {
+        "content": "$1"
+      },
+      "detail": {
+        "content": "$2"
+      }
+    }
   }
 }
