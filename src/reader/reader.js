@@ -73,7 +73,8 @@ import { armFullscreenTool } from "../lib/fullscreen-tool.js";
 import { lookUpAnswer } from "../lib/dict/lookup.js";
 import { listDictionaries } from "../lib/dict/store.js";
 import { listModels } from "../lib/models/store.js";
-import { pairForLanguage, pairRowStands } from "../lib/reader/pair-offer.js";
+import { detectLanguage, textLanguage } from "../lib/detect.js";
+import { pairForLanguage, pairRowStands, sampleOf, worthHearing } from "../lib/reader/pair-offer.js";
 import { pairChoices } from "../popup/choices.js";
 import { describeError } from "../lib/messages.js";
 import { ErrorCode, Message, asPage, asPageRequest, asResult, ok } from "../lib/protocol.js";
@@ -5878,6 +5879,53 @@ const pairWordClosed = new Set();
 let pairWordText = "";
 
 /**
+ * What the browser's detector made of the texts that declare no language
+ * (D324), by the same name: asked once per text while this page lives, ""
+ * while the answer is on its way and for no verdict. Nothing is stored.
+ *
+ * @type {Map<string, string>}
+ */
+const pairWordHeard = new Map();
+
+/**
+ * The language of the text on screen, for the word about the pair: what the
+ * text declares, and for a text that declares nothing what the detector
+ * heard - asked here, the first time the answer could become an offer
+ * (`worthHearing`), and never for a text whose word was closed.
+ *
+ * @returns {string} a primary subtag, or "" for not known (yet)
+ */
+function pairWordLanguage() {
+  const declared = primaryLanguage(article?.getAttribute("lang") ?? "");
+  if (declared !== "") return declared;
+  const heard = pairWordHeard.get(pairWordText);
+  if (heard !== undefined) return heard;
+  if (worthHearing(chosenPair(settings), declared, pairsKnown)) void hearText(pairWordText);
+  return "";
+}
+
+/**
+ * The detector asked about a text that declares no language (D324): handed
+ * one paragraph of it (`sampleOf`; `detectLanguage` cuts it to 400
+ * characters), on this device, by the browser's own component - PRIVACY.md,
+ * "Language detection". The word about the pair is asked again when the
+ * answer names a language and the same text still stands.
+ *
+ * @param {string} text the text's name, as `pairWordText` holds it
+ */
+async function hearText(text) {
+  if (article === null) return;
+  pairWordHeard.set(text, "");
+  const paragraphs = Array.from(article.querySelectorAll("p"), (paragraph) => paragraph.textContent ?? "");
+  // A text without a single paragraph element is read from its beginning.
+  const sample = sampleOf(paragraphs.length > 0 ? paragraphs : [article.textContent ?? ""]);
+  const heard = textLanguage(await detectLanguage(sample));
+  if (heard === "") return;
+  pairWordHeard.set(text, heard);
+  if (pairWordText === text) offerPairWord();
+}
+
+/**
  * The word about the pair (D324): over a text whose declared language the
  * chosen pair does not translate from, on a device that has a pair which
  * does, the notice under the bar says both and offers that pair by name -
@@ -5885,7 +5933,9 @@ let pairWordText = "";
  * the text's beginning, because a text is seldom opened at its beginning: a
  * book or an article come back to stands where the reading stopped (Michał,
  * 2026-12-11), and a line over the first page is read once. An article is
- * offered it as a book is; what it declares is what its page declared.
+ * offered it as a book is; what it declares is what its page declared, and
+ * a text that declares nothing is asked about by the browser's detector
+ * (`pairWordLanguage`).
  *
  * Never acted on by itself, and never over a sentence about something that
  * went wrong or the word about pages, which is owed an answer first. The
@@ -5901,18 +5951,15 @@ function offerPairWord() {
   const standing = noticeOffer === "pair";
   if (!notice.hidden && !standing && noticeOffer !== "pictures") return;
   const pair = chosenPair(settings);
-  const offered =
-    !settingsAdopted || pair === null || article === null || article.hidden || pairWordClosed.has(pairWordText)
-      ? null
-      : pairForLanguage(pair, article.getAttribute("lang") ?? "", pairsKnown);
+  const asked =
+    settingsAdopted && pair !== null && article !== null && !article.hidden && !pairWordClosed.has(pairWordText);
+  const language = asked ? pairWordLanguage() : "";
+  const offered = asked ? pairForLanguage(pair, language, pairsKnown) : null;
   if (offered === null || pair === null) {
     if (standing) hideNotice();
     return;
   }
-  noticeText.textContent = t("reader_pair_notice", [
-    languageName(primaryLanguage(article?.getAttribute("lang") ?? "")),
-    pairLabel(pair.from, pair.to),
-  ]);
+  noticeText.textContent = t("reader_pair_notice", [languageName(language), pairLabel(pair.from, pair.to)]);
   offerMarkRemoval(null);
   noticeOffer = "pair";
   readingBefore = null;

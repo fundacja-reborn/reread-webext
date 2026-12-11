@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { SAMPLE_CHARS, detectLanguage, foreignLanguage, phraseLanguage, sample } from "../src/lib/detect.js";
+import { SAMPLE_CHARS, detectLanguage, foreignLanguage, phraseLanguage, sample, textLanguage } from "../src/lib/detect.js";
 
 /** @param {string} language @param {number} percentage */
 const sure = (language, percentage = 99) => ({ isReliable: true, languages: [{ language, percentage }] });
@@ -109,5 +109,23 @@ describe("detectLanguage", () => {
     // The English catalogue's fake `browser` carries `i18n.getMessage` and
     // nothing else - the shape of a browser without the call (Safari).
     assert.equal(await detectLanguage("Zaznacz słowo."), null);
+  });
+});
+
+describe("textLanguage", () => {
+  it("is the leading language of a confident reading, by its primary subtag", () => {
+    assert.equal(textLanguage({ isReliable: true, languages: [{ language: "pl", percentage: 98 }] }), "pl");
+    assert.equal(
+      textLanguage({ isReliable: true, languages: [{ language: "en", percentage: 12 }, { language: "zh-CN", percentage: 88 }] }),
+      "zh",
+    );
+  });
+
+  it("says nothing without confidence, without a leading language, for a split text, or for the detector's own shrug", () => {
+    assert.equal(textLanguage(null), "");
+    assert.equal(textLanguage({ isReliable: false, languages: [{ language: "pl", percentage: 99 }] }), "");
+    assert.equal(textLanguage({ isReliable: true, languages: [] }), "");
+    assert.equal(textLanguage({ isReliable: true, languages: [{ language: "pl", percentage: 55 }, { language: "en", percentage: 45 }] }), "");
+    assert.equal(textLanguage({ isReliable: true, languages: [{ language: "und", percentage: 100 }] }), "");
   });
 });

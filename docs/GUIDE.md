@@ -199,7 +199,9 @@ When the sentence reads as your own language, or when a dictionary of another la
 
 ### A text in another language
 
-When the language a book or an article declares is not the language the chosen pair translates from, and the device has a pair that translates from it, a note under the reader's bar says both and offers that pair by name: one press switches to it. The note is shown wherever in the text the reading stands, not only at its beginning. Nothing is switched without that press. Closing the note keeps the chosen pair, and the note is not shown over that text again until the reader page is loaded anew.
+When the language of a book or an article is not the language the chosen pair translates from, and the device has a pair that translates from it, a note under the reader's bar says both and offers that pair by name: one press switches to it. The note is shown wherever in the text the reading stands, not only at its beginning. Nothing is switched without that press. Closing the note keeps the chosen pair, and the note is not shown over that text again until the reader page is loaded anew.
+
+The language is the one the book or the page declares. For a text that declares none (a Markdown file, for example) the browser's own language detector reads one paragraph of it, on the device (see [PRIVACY.md](../PRIVACY.md), "Language detection").
 
 A book whose language is not the pair's also says so in a line at its beginning, with a link to the settings; after the note is closed, that line offers the pair too. The **Language pair** row of the Aa panel changes the pair at any time (see [Appearance: the Aa panel](#appearance-the-aa-panel)).
 

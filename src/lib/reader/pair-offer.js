@@ -16,6 +16,12 @@
  * be chosen is the popup's rule (`popup/choices.js`); what is decided here
  * is when the row is worth showing and which pair a language calls for.
  * Nothing is ever switched without a press.
+ *
+ * A text that declares no language - a Markdown file, a page without
+ * `lang` - is asked about by the browser's own detector, the one the bubble
+ * has used on the sentence around a selection since D193 (`lib/detect.js`,
+ * local in both engines). What it is handed and when is decided here too
+ * (`sampleOf`, `worthHearing`), because PRIVACY.md promises both.
  */
 
 import { primaryLanguage } from "../tts.js";
@@ -75,4 +81,43 @@ export function pairForLanguage(pair, language, choices) {
     if (best === null || rank(choice) < rank(best)) best = choice;
   }
   return best;
+}
+
+/**
+ * A paragraph long enough to say what language a text is in: bylines, dates
+ * and captions are names and numbers, and the detector reads a sentence.
+ */
+const TELLING_CHARS = 80;
+
+/**
+ * What the detector is handed for a text that declares no language: its
+ * first paragraph of running prose - the first of at least `TELLING_CHARS`
+ * characters - or, in a text of short lines only, its beginning. One
+ * paragraph and no more; `detect.js` cuts it to 400 characters whatever it
+ * is given. Empty for a text with nothing to read.
+ *
+ * @param {string[]} paragraphs the text's paragraphs, in order
+ * @returns {string}
+ */
+export function sampleOf(paragraphs) {
+  const squeezed = paragraphs.map((text) => text.replace(/\s+/g, " ").trim()).filter((text) => text.length > 0);
+  return squeezed.find((text) => text.length >= TELLING_CHARS) ?? squeezed.join(" ");
+}
+
+/**
+ * Whether a text's language is worth asking the detector about: only where
+ * the answer could become an offer. A text that declares its language is
+ * taken at its word, without a pair there is nothing to compare with, and
+ * on a device whose every pair translates from the chosen pair's language
+ * no answer changes anything - then the text is handed to nothing.
+ *
+ * @param {{ from: string, to: string } | null} pair the chosen pair
+ * @param {string} declared what the text declares, "" for nothing
+ * @param {PairChoice[]} choices what this device can switch to
+ * @returns {boolean}
+ */
+export function worthHearing(pair, declared, choices) {
+  if (pair === null || primaryLanguage(declared) !== "") return false;
+  const source = primaryLanguage(pair.from);
+  return choices.some((choice) => primaryLanguage(choice.from) !== source);
 }
