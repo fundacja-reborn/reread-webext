@@ -1950,7 +1950,7 @@
   },
   "options_reader_only": { "message": "Unterstreichungen und Sprechblase nur in der Leseansicht zeigen" },
   "options_reader_only_hint": {
-    "message": "Auf einer gewöhnlichen Seite erscheint nach dem Markieren von Text statt der Übersetzungs-Sprechblase eine Sprechblase mit zwei Schaltflächen: die Seite in der Leseansicht öffnen und zur Leseliste gehen."
+    "message": "Auf einer gewöhnlichen Seite erscheint nach dem Markieren von Text statt der Übersetzungs-Sprechblase eine Sprechblase mit zwei Schaltflächen: die Seite in der Leseansicht öffnen und zur Leseliste gehen. Solange kein Sprachpaar gewählt ist, funktioniert jede Seite so."
   },
 
 

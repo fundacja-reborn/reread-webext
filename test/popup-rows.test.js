@@ -63,6 +63,14 @@ describe("the popup's rows", () => {
     assert.equal(shown.readerOnly, false);
   });
 
+  it("has no reader-only switch while no pair is chosen: every page is a launcher either way (D325)", () => {
+    assert.equal(rows({ pair: false }).readerOnly, false);
+    assert.equal(rows({ pair: false, fresh: true }).readerOnly, false);
+    // With a pair the switch is back, model or no model.
+    assert.equal(rows({ pair: true }).readerOnly, true);
+    assert.equal(rows({ pair: true, fresh: true }).readerOnly, true);
+  });
+
   it("has no folded-bubble switch any more (D197)", () => {
     // Set once and left: the settings page keeps it, and the popup keeps
     // what is flipped often (Michał's call, 2026-09-11).

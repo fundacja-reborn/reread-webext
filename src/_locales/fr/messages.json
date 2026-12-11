@@ -2051,7 +2051,7 @@
   },
   "options_reader_only": { "message": "Afficher les soulignements et la bulle uniquement dans le lecteur" },
   "options_reader_only_hint": {
-    "message": "Sur une page ordinaire, après une sélection de texte, une bulle avec deux boutons apparaît à la place de la bulle de traduction : ouvrir la page dans le lecteur et aller à la liste de lecture."
+    "message": "Sur une page ordinaire, après une sélection de texte, une bulle avec deux boutons apparaît à la place de la bulle de traduction : ouvrir la page dans le lecteur et aller à la liste de lecture. Tant qu'aucune paire de langues n'est choisie, toutes les pages fonctionnent ainsi."
   },
 
 

@@ -1018,13 +1018,14 @@ export function effectiveLibraryCopy(config) {
 /**
  * Which of its three states a page is in - the whole hierarchy of the content
  * script, with silence at the top: a site switched off in the popup gets
- * nothing at all; with translation off every other page gets the launcher,
- * because the one thing left to offer a selection is the reader (the
- * reader-only question has dissolved - there is no translation in place to
- * choose against) - or, with the bubble switched off as well (D149), nothing
- * at all; reader-only mode gets the launcher too; and what remains gets the
- * full reading side. Here rather than in the content script so the hierarchy
- * sits under `node --test`.
+ * nothing at all; with the bubble switched off under the trim (D149) every
+ * other page gets nothing either; while no language pair is chosen every
+ * page gets the launcher, because the one thing there is to offer a
+ * selection is the reader (D325 - the reader-only question has dissolved:
+ * there is no translation in place to choose against); reader-only mode
+ * gets the launcher too; and what remains gets the full reading side. Here
+ * rather than in the content script so the hierarchy sits under
+ * `node --test`.
  *
  * @param {Pick<Config, "disabledHosts" | "readerOnly" | "translationOff" | "bubbleOff" | "sourceLang" | "targetLang">} config
  * @param {string} os as `getPlatformInfo` or `osFrom` names it
@@ -1039,15 +1040,20 @@ export function pageMode(config, os, hostname) {
   // or its keyboard shortcut instead. Read only under the trim, exactly as
   // the settings page shows it: a stored value under a hidden row never acts.
   if (config.translationOff && config.bubbleOff) return "off";
-  // The trim without a pair has nothing to offer a selection but the reader,
-  // so the launcher is the whole page. With a pair chosen the quiet
+  // Without a pair there is nothing to offer a selection but the reader, so
+  // the launcher is the whole page - under the trim since D120, and since
+  // D325 with translation on as well: a fresh install has no model and no
+  // dictionary, and the reading side over it was a bubble that could only
+  // say what is missing, on every page, to somebody who may have installed
+  // the extension for its reading list and never want a model (Michał,
+  // 2026-12-11). A pair is chosen by hand, by the first model or by the
+  // first dictionary, and the page reads from that moment - nothing else
+  // has to be switched. With a pair chosen under the trim the quiet
   // vocabulary works here too (D162): the dictionaries answer through the
   // background, the page reads exactly as it would with the engine - and the
-  // reader-only choice below keeps its say, instead of being overridden the
-  // way it was when the trim's ordinary pages had nothing else left (Michał's
-  // call: the switch turns off the model, not the bubble - the bubble has
-  // its own two controls).
-  if (config.translationOff && chosenPair(config) === null) return "launcher";
+  // reader-only choice below keeps its say (Michał's call: the switch turns
+  // off the model, not the bubble - the bubble has its own two controls).
+  if (chosenPair(config) === null) return "launcher";
   if (effectiveReaderOnly(config, os)) return "launcher";
   return "reading";
 }

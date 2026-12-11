@@ -80,7 +80,10 @@ export function asInventory(stored) {
  * an older background that has not reconciled yet, and about that the only
  * honest thing is silence. With translation switched off the question has
  * dissolved - the reader was chosen for reading, and a hint about models
- * would be the setting talking over the person who set it.
+ * would be the setting talking over the person who set it. And only with a
+ * pair chosen (D325): until then nobody has asked for a translation, the
+ * offer is the two doors and nothing else, and what translating takes is
+ * said where somebody first tries it - in the reader's own bubble.
  *
  * @param {Pick<import("../config.js").Config, "sourceLang" | "targetLang" | "translationOff">} config
  * @param {ModelInventory | null} inventory
@@ -90,11 +93,11 @@ export function needsModelHint(config, inventory) {
   if (config.translationOff) return false;
   if (inventory === null) return false;
   const pair = chosenPair(config);
-  // No pair chosen is the fresh install this hint exists for: nothing to
-  // translate with, and the settings page is where both the pair and its
-  // model come from. Still gated on a written inventory above - the null
-  // inventory keeps meaning "nobody has said anything", never "hint away".
-  if (pair === null) return true;
+  // No pair chosen is the fresh install, and from 0.5.12 to D325 the hint
+  // spoke to it: three lines in the error's tone over the two doors, on
+  // every selection, also for somebody reading in their own language who
+  // will never want a model.
+  if (pair === null) return false;
   return !inventory.pairs.includes(modelPair(pair.from, pair.to));
 }
 

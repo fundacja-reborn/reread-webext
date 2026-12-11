@@ -471,9 +471,28 @@ describe("pageMode", () => {
   /** The trim with a pair chosen - the quiet vocabulary's state (D162). */
   const paired = { ...base, translationOff: true, sourceLang: "en", targetLang: "pl" };
 
-  it("reads by default on the desk, launches by default on Android", () => {
-    assert.equal(pageMode(base, "mac", "example.org"), "reading");
+  /** Translation on, a pair chosen: the extension somebody set up to translate. */
+  const set = { ...base, sourceLang: "en", targetLang: "pl" };
+
+  it("reads by default on the desk, launches by default on Android - once a pair is chosen", () => {
+    assert.equal(pageMode(set, "mac", "example.org"), "reading");
+    assert.equal(pageMode(set, "android", "example.org"), "launcher");
+  });
+
+  it("only ever launches while no pair is chosen, on every platform (D325)", () => {
+    // The fresh install: no model, no dictionary, nothing to translate with.
+    // The one thing a selection can be offered is the reader.
+    assert.equal(pageMode(base, "mac", "example.org"), "launcher");
+    assert.equal(pageMode(base, "win", "example.org"), "launcher");
+    assert.equal(pageMode(base, "", "example.org"), "launcher");
     assert.equal(pageMode(base, "android", "example.org"), "launcher");
+    // Reader-only switched off by hand chooses the reading side - of which
+    // there is none without a pair.
+    assert.equal(pageMode({ ...base, readerOnly: false }, "mac", "example.org"), "launcher");
+    // Half a pair is no pair.
+    assert.equal(pageMode({ ...base, sourceLang: "en" }, "mac", "example.org"), "launcher");
+    // The pair arriving is the whole switch: nothing else has to change.
+    assert.equal(pageMode({ ...base, sourceLang: "en", targetLang: "pl" }, "mac", "example.org"), "reading");
   });
 
   it("silences a switched-off site whatever else is set", () => {
@@ -485,7 +504,9 @@ describe("pageMode", () => {
     // no other host inherits the switch.
     assert.equal(pageMode(off, "mac", "www.example.org"), "off");
     assert.equal(pageMode({ ...base, disabledHosts: ["www.example.org"] }, "mac", "example.org"), "off");
-    assert.equal(pageMode(off, "mac", "news.example.org"), "reading");
+    assert.equal(pageMode(off, "mac", "news.example.org"), "launcher");
+    assert.equal(pageMode({ ...set, disabledHosts: ["example.org"] }, "mac", "news.example.org"), "reading");
+    assert.equal(pageMode({ ...set, disabledHosts: ["example.org"] }, "mac", "example.org"), "off");
   });
 
   it("only ever launches under the trim without a pair - nothing else is on offer", () => {
@@ -509,8 +530,8 @@ describe("pageMode", () => {
   });
 
   it("honours the reader-only choice while translation is on", () => {
-    assert.equal(pageMode({ ...base, readerOnly: true }, "mac", "example.org"), "launcher");
-    assert.equal(pageMode({ ...base, readerOnly: false }, "android", "example.org"), "reading");
+    assert.equal(pageMode({ ...set, readerOnly: true }, "mac", "example.org"), "launcher");
+    assert.equal(pageMode({ ...set, readerOnly: false }, "android", "example.org"), "reading");
   });
 
   it("falls silent with the bubble switched off under the trim - and only there (D149)", () => {
@@ -523,9 +544,10 @@ describe("pageMode", () => {
     // The settings page shows the sub-option only under the switch, and a
     // stored value under a hidden row never acts: with translation on the
     // page reads or launches exactly as if the sub-option were not there.
-    assert.equal(pageMode({ ...base, bubbleOff: true }, "mac", "example.org"), "reading");
-    assert.equal(pageMode({ ...base, bubbleOff: true, readerOnly: true }, "mac", "example.org"), "launcher");
-    assert.equal(pageMode({ ...base, bubbleOff: true }, "android", "example.org"), "launcher");
+    assert.equal(pageMode({ ...set, bubbleOff: true }, "mac", "example.org"), "reading");
+    assert.equal(pageMode({ ...set, bubbleOff: true, readerOnly: true }, "mac", "example.org"), "launcher");
+    assert.equal(pageMode({ ...set, bubbleOff: true }, "android", "example.org"), "launcher");
+    assert.equal(pageMode({ ...base, bubbleOff: true }, "mac", "example.org"), "launcher");
   });
 });
 
@@ -1181,5 +1203,17 @@ describe("the sentence kept with a phrase", () => {
 
     assert.deepEqual(written, { ...DEFAULTS, sourceLang: "en", targetLang: "pl", saveSentence: true });
     assert.equal(/** @type {any} */ (store["config"]).saveSentence, true);
+  });
+});
+
+describe("a page before a pair is chosen (D325)", () => {
+  it("is promised in the user guide", async () => {
+    const { readFile } = await import("node:fs/promises");
+    const guide = await readFile(new URL("../docs/GUIDE.md", import.meta.url), "utf8");
+    assert.match(
+      guide,
+      /Until a language pair is chosen, selecting text on a web page shows a bubble with two buttons: one opens the page in the reader, the other opens the offline reading list\. The bubble says nothing about models or dictionaries/,
+    );
+    assert.match(guide, /The first model or the first dictionary you install chooses the pair, and from then on web pages show the translation bubble and the underlines/);
   });
 });

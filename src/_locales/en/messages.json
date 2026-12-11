@@ -2466,7 +2466,7 @@
   },
   "options_reader_only": { "message": "Show the underlines and the bubble only in the reader" },
   "options_reader_only_hint": {
-    "message": "On an ordinary page, selecting text brings up a bubble with two buttons instead of the translation bubble: open the page in the reader, and go to the reading list."
+    "message": "On an ordinary page, selecting text brings up a bubble with two buttons instead of the translation bubble: open the page in the reader, and go to the reading list. While no language pair is chosen, every page works this way."
   },
 
 
