@@ -56,6 +56,15 @@
  * mark into a small popover. Resolved at import because the segments cut
  * the book apart and the sanitizer strips every id: by render time there is
  * nothing left to follow, so the text has to ride along now.
+ *
+ * And the book's stylesheets are read for two things, right here as well
+ * (D323; `lib/book/styles.js` holds the rules, `book-styles.js` the DOM):
+ * bold and italic that a stylesheet gives by class are written into the
+ * chapter as `<b>` and `<i>`, and an element the stylesheet hides - the
+ * string a shop marks its copy with, most often - is taken out. Before the
+ * rebuild, because the rebuild takes `class` and `style` off everything,
+ * and after the footnotes, because a note the book hides in the page is
+ * still the text its reference carries.
  */
 
 import { markedBlocks } from "../lib/book/blocks.js";
@@ -86,6 +95,7 @@ import { bookRecord } from "../lib/store/book.js";
 import { deleteBook, putBook } from "../lib/store/books.js";
 import { partWriter } from "./book-parts.js";
 import { archivePictures, pictureKeeper } from "./book-pictures.js";
+import { bookSheets, styleChapter } from "./book-styles.js";
 import { loadFflate } from "./zip.js";
 
 /**
@@ -384,6 +394,11 @@ export async function importEpub(file, onProgress) {
       noteDocs.set(path, doc);
       return doc;
     };
+    // The book's stylesheets, read as the chapters name them (D323).
+    const sheets = bookSheets((sheetPath) => {
+      const sheet = entry(sheetPath);
+      return sheet === null ? null : decodeXml(sheet);
+    });
     // The parts written as the packer closes them, with the table of
     // contents and the words counted on the way (`book-parts.js`, shared
     // with the Markdown import since D230).
@@ -412,8 +427,17 @@ export async function importEpub(file, onProgress) {
       const chapter = new DOMParser().parseFromString(decodeXml(data), "text/html");
       // Before the rebuild, while the hrefs and the targets' ids still exist
       // (see the header): the footnotes' text onto their markers, and the
-      // framed pictures out of their frames.
+      // framed pictures out of their frames. Between the two, what the
+      // book's stylesheets say of emphasis and of what is not shown (D323):
+      // after the notes, whose text is read from where the book keeps it
+      // even when the book hides it there. A stylesheet that cannot be read
+      // costs the chapter its bold and nothing else.
       annotateNoterefs(chapter, path, readNoteDoc);
+      try {
+        styleChapter(chapter, path, sheets);
+      } catch (error) {
+        console.warn("re/read: the book's stylesheets could not be read for this chapter - it is imported without them", error);
+      }
       framePictures(chapter);
       // The rows of the file's contents that point into this chapter
       // (D277), by the element each points at - looked up here, after the
