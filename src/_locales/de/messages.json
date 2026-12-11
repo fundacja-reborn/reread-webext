@@ -2647,7 +2647,7 @@
       }
     }
   },
-  "bubble_installing": { "message": "Wird heruntergeladen. Die Übersetzung erscheint hier, sobald das Modell bereit ist." },
+  "bubble_installing": { "message": "Lade herunter..." },
   "reader_install_ready": {
     "message": "$PAIR$: Das Übersetzungsmodell ist auf diesem Gerät. Markieren Sie ein Wort oder eine Phrase, um die Übersetzung zu sehen.",
     "placeholders": {

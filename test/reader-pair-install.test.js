@@ -181,12 +181,12 @@ describe("the bubble that found no model (D326)", () => {
     assert.match(reading, /if \(pairOffer === null \|\| installPair === null\) \{\n\s+plain\(\);\n\s+return;\n\s+\}/);
     // Nothing is said before the offer is known, and no offer falls back to the settings.
     assert.match(reading, /void pairOffer\(\)\.then\(\(offer\) => \{\n\s+if \(mine !== generation \|\| !tooltip\.isOpen\(\)\) return;\n\s+if \(offer === null\) \{\n\s+plain\(\);/);
-    assert.match(reading, /tooltip\.setBody\(offer\.text, "normal"\);\n\s+tooltip\.setActions\(\["install", "settings"\]\);/);
-    // A fetch under way is waited for, never started twice from the bubble.
-    assert.match(reading, /if \(offer\.running !== null\) \{\n\s+awaitModel\(offer\.text, offer\.running\);/);
+    assert.match(reading, /tooltip\.setBody\(instead \?\? offer\.text, "normal"\);\n\s+tooltip\.setActions\(\["install", "settings"\]\);/);
+    // A fetch under way is joined, never started twice from the bubble.
+    assert.match(reading, /if \(running !== null\) \{\n\s+awaitModel\(offer\.text, \(watch\) => \{\n\s+watchPair\?\.\(watch\);\n\s+return running;/);
     // The model in, the same question is asked again in the same bubble; a
-    // fetch that came to nothing brings the offer back.
-    assert.match(reading, /if \(!ready\) \{\n\s+withoutModel\(\);\n\s+return;\n\s+\}\n\s+tooltip\.setBody\(t\("bubble_translating"\), "pending"\);\n\s+translateNow\(true\);/);
+    // fetch that came to nothing brings the offer back, under its last sentence.
+    assert.match(reading, /if \(!ready\) \{\n\s+withoutModel\(said\);\n\s+return;\n\s+\}\n\s+tooltip\.setBody\(t\("bubble_translating"\), "pending"\);\n\s+tooltip\.setActions\(\[\]\);\n\s+translateNow\(true\);/);
     // That first answer comes before the dictionary is stored, so it does not
     // say the language has none; every other answer says it as before.
     assert.match(reading, /const hint = arriving && verdict === "no-dictionary" \? null : verdict;/);
@@ -194,7 +194,22 @@ describe("the bubble that found no model (D326)", () => {
     assert.match(reading, /\n  translateNow\(\);\n\}/, "the first asking is not marked as an arrival");
     // The press reaches only the bubble that offered it.
     assert.match(reading, /if \(action === "install"\) \{\n[^}]*pressInstall\?\.\(\);\n\s+return;/);
-    assert.match(bodyOf(reading, "stop"), /pairOffer = null;\n\s+installPair = null;\n\s+pressInstall = null;/);
+    assert.match(bodyOf(reading, "stop"), /pairOffer = null;\n\s+installPair = null;\n\s+watchPair = null;\n\s+cancelPair = null;\n\s+bubbleClosed = null;\n\s+pressInstall = null;/);
+  });
+
+  it("shows the fetch in the bubble that waits for it, with Cancel, so that nothing moves under the bubble", async () => {
+    const reading = await readFile(new URL("../src/content/reading.js", import.meta.url), "utf8");
+    // The watch the page is handed: alive only while this bubble waits.
+    assert.match(reading, /const watch = \(text\) => \{\n\s+if \(!waiting \|\| mine !== generation \|\| !tooltip\.isOpen\(\)\) return false;\n\s+said = text;\n\s+tooltip\.setBody\(text, "pending"\);\n\s+return true;\n\s+\};/);
+    assert.match(reading, /tooltip\.setBody\(line, "pending"\);\n\s+tooltip\.setActions\(\["stop"\]\);\n\s+tooltip\.reveal\(\);\n\s+void begin\(watch\)\.then\(\(ready\) => \{\n\s+waiting = false;/);
+    assert.match(reading, /awaitModel\(t\("bubble_installing"\), install\);/);
+    // Cancel is the page's to carry out, and a bubble leaving is told to it.
+    assert.match(reading, /if \(action === "stop"\) \{\n[^}]*cancelPair\?\.\(\);\n\s+return;/);
+    assert.match(reading, /onHide: \(\) => \{\n\s+stopSpeaking\(\);\n\s+unmark\(\);\n\s+bubbleClosed\?\.\(\);\n\s+\},/);
+    const tooltip = await readFile(new URL("../src/content/tooltip.js", import.meta.url), "utf8");
+    assert.match(tooltip, /case "stop":\n\s+return t\("action_cancel"\);/);
+    // A label of the row like any other: no rule of its own to keep in step.
+    assert.doesNotMatch(tooltip, /data-action="stop"/);
   });
 
   it("costs a page that is not the reader nothing: no list and no download code in the content script", async () => {
@@ -218,7 +233,7 @@ describe("the bubble that found no model (D326)", () => {
 describe("the reader fetching a pair (D326)", () => {
   it("hands the bubble both hands, and reads the lists only when a bubble asks", async () => {
     const script = await readFile(new URL("../src/reader/reader.js", import.meta.url), "utf8");
-    assert.match(script, /openSettings: \(section\) => goToSettings\(section\),\n(?:\s+\/\/[^\n]*\n)+\s+pairOffer,\n\s+installPair,/);
+    assert.match(script, /openSettings: \(section\) => goToSettings\(section\),\n(?:\s+\/\/[^\n]*\n)+\s+pairOffer,\n\s+installPair,\n\s+watchPair,\n\s+cancelPair,\n\s+onBubbleClosed: awaitInstallCalm,/);
     const facts = bodyOf(script, "pairToFetch");
     assert.match(facts, /models: liveModels\?\.models \?\? registryModels\(\),/);
     assert.match(facts, /dictionaries: liveDictionaries\?\.dictionaries \?\? catalogDictionaries\(\),/);
@@ -236,15 +251,18 @@ describe("the reader fetching a pair (D326)", () => {
   it("fetches what the bubble named, once, and answers the bubble as soon as the model is in", async () => {
     const script = await readFile(new URL("../src/reader/reader.js", import.meta.url), "utf8");
     const press = bodyOf(script, "installPair");
-    assert.match(press, /if \(installing !== null\) return installing\.ready;\n\s+const offer = installOffered;/);
-    // Whatever happens the bubble is released and the notice ends on an outcome.
-    assert.match(press, /modelSettled\(false\);\n\s+installing = null;\n\s+showNotice\(outcome\);/);
+    assert.match(press, /if \(installing !== null\) \{\n\s+watchPair\(watcher\);\n\s+return installing\.ready;\n\s+\}\n\s+const offer = installOffered;/);
+    // Whatever happens the bubble is released and the fetch ends on an outcome.
+    assert.match(press, /modelSettled\(false\);\n\s+installing = null;\n\s+endInstalling\(outcome, run\.told\);/);
     const fetch = bodyOf(script, "fetchPair");
     const order = ["await installModel(offer.model", "modelSettled(true);", "await fetchDictionaryFiles(", "await withImportLock(", "storeDictionary("];
     const at = order.map((step) => fetch.indexOf(step));
     assert.ok(at.every((index) => index >= 0), `a step is missing: ${at}`);
     assert.deepEqual([...at].sort((a, b) => a - b), at, "the dictionary holds the translation back");
-    assert.match(fetch, /if \(!model\.ok\) return model\.text;/);
+    // A model that failed: the waiting bubble is given the reason before it hears "no".
+    assert.match(fetch, /if \(!model\.ok\) \{\n(?:\s+\/\/[^\n]*\n)*\s+run\.told = run\.watcher !== null && run\.watcher\(model\.text\);\n\s+return model\.text;\n\s+\}/);
+    // The model in, the dictionary's lines are no longer the bubble's.
+    assert.match(fetch, /run\.watcher = null;\n\s+modelSettled\(true\);/);
     // The dictionary is written down as a catalogue download, so the settings page can update it.
     assert.match(fetch, /source: dictionarySource\(entry, fetched\.value\.modified\),/);
     // Its failure never unsays the model.
@@ -253,7 +271,7 @@ describe("the reader fetching a pair (D326)", () => {
 
   it("says the progress in the notice, with Cancel, and never over a sentence about something else", async () => {
     const script = await readFile(new URL("../src/reader/reader.js", import.meta.url), "utf8");
-    const say = bodyOf(script, "sayInstalling");
+    const say = bodyOf(script, "showInstalling");
     assert.match(say, /if \(notice === null \|\| noticeText === null \|\| noticeAct === null \|\| run\.quiet\) return;/);
     assert.match(say, /if \(!notice\.hidden && noticeOffer !== "pair" && noticeOffer !== "pictures"\) return;/);
     assert.match(say, /noticeOffer = "install";/);
@@ -261,6 +279,25 @@ describe("the reader fetching a pair (D326)", () => {
     assert.match(script, /if \(noticeOffer === "install"\) \{\n\s+installing\?\.controller\.abort\(\);\n\s+return;\n\s+\}/);
     // Closed by the reader's own hand, the progress is not said again.
     assert.match(script, /noticeClose\?\.addEventListener\("click", \(\) => \{\n\s+if \(noticeOffer === "install" && installing !== null\) installing\.quiet = true;\n\}\);/);
+  });
+
+  it("never brings the notice in under an open bubble or a hand at work: it moves the text", async () => {
+    const script = await readFile(new URL("../src/reader/reader.js", import.meta.url), "utf8");
+    assert.match(bodyOf(script, "installMaySpeak"), /return !bubbleOpen\(\) && !pointerHeld && performance\.now\(\) - pointerLiftedAt >= INSTALL_CALM_MS;/);
+    // The bubble first; under the bar only what `showInstalling` lets through.
+    assert.match(bodyOf(script, "sayInstalling"), /run\.line = text;\n\s+if \(run\.watcher !== null && !run\.watcher\(text\)\) run\.watcher = null;\n\s+showInstalling\(run\);/);
+    const show = bodyOf(script, "showInstalling");
+    const standing = show.indexOf('if (noticeOffer === "install" && !notice.hidden) {');
+    const calm = show.indexOf("if (!installMaySpeak()) return;");
+    assert.ok(standing !== -1 && calm > standing, "a progress already standing is not kept up to date, or a new one skips the calm");
+    assert.ok(calm < show.indexOf('noticeOffer = "install";'));
+    // The outcome: in the progress's place, or not a second time, or held for a calm moment.
+    const end = bodyOf(script, "endInstalling");
+    assert.match(end, /if \(noticeOffer === "install" && notice !== null && !notice\.hidden\) \{\n\s+showNotice\(text\);\n\s+return;\n\s+\}\n\s+if \(told\) return;\n\s+if \(installMaySpeak\(\)\) \{\n\s+showNotice\(text\);\n\s+return;\n\s+\}\n\s+installSaid = text;\n\s+awaitInstallCalm\(\);/);
+    // The calm is waited for from a bubble closing and from every lift of a pointer.
+    assert.match(bodyOf(script, "onPointerLift"), /pointerHeld = false;\n\s+pointerLiftedAt = performance\.now\(\);\n\s+awaitInstallCalm\(\);/);
+    assert.match(bodyOf(script, "awaitInstallCalm"), /if \(installing === null && installSaid === null\) return;\n\s+window\.clearTimeout\(installCalmTimer\);\n\s+installCalmTimer = window\.setTimeout\(installCalm, INSTALL_CALM_MS\);/);
+    assert.match(bodyOf(script, "installCalm"), /if \(!installMaySpeak\(\)\) return;/);
   });
 
   it("shares the dictionary's road with the settings page instead of keeping a second one", async () => {
@@ -295,7 +332,7 @@ describe("the reader fetching a pair (D326)", () => {
     const guide = await readFile(new URL("../docs/GUIDE.md", import.meta.url), "utf8");
     assert.match(guide, /the bubble shows one language pair and the size of its model, with a \*\*Download\*\* button beside \*\*Open settings\*\*\./);
     assert.match(guide, /With no language pair chosen, the pair is from the language of the text into the first of your browser's languages that a model exists for\./);
-    assert.match(guide, /The progress is shown in a note under the reader's bar, with a \*\*Cancel\*\* button, and you can go on reading\./);
+    assert.match(guide, /The progress is shown in the bubble, with \*\*Cancel\*\* above it\. When you close the bubble, the progress moves to a note under the reader's bar, with a \*\*Cancel\*\* button, and you can go on reading\./);
     assert.match(guide, /Nothing is offered for a text in your browser's first language, for a text whose language is not known, or when no model exists for the pair/);
     const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
     assert.match(readme, /Every request to them happens only when you click a button: on the settings page, or \*\*Download\*\* in the reader's bubble/);

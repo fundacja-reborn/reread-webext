@@ -2718,7 +2718,7 @@
       }
     }
   },
-  "bubble_installing": { "message": "Descargando. La traducción aparecerá aquí cuando el modelo esté listo." },
+  "bubble_installing": { "message": "Descargando..." },
   "reader_install_ready": {
     "message": "$PAIR$: el modelo de traducción está en este dispositivo. Selecciona una palabra o una frase para ver su traducción.",
     "placeholders": {

@@ -3266,8 +3266,8 @@
     }
   },
   "bubble_installing": {
-    "message": "Downloading. The translation will show here when the model is ready.",
-    "description": "The body of the same bubble after Download was pressed, and of any bubble opened while that download runs. The progress is said in the notice under the reader's bar."
+    "message": "Downloading...",
+    "description": "The first line of the same bubble after Download was pressed, shown for a moment: the bubble then shows the download's own progress lines (options_downloading_model and the ones after it), with Cancel (action_cancel) above them."
   },
   "reader_install_ready": {
     "message": "$PAIR$: the translation model is on this device. Select a word or a phrase to see its translation.",

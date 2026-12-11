@@ -2762,7 +2762,7 @@
       }
     }
   },
-  "bubble_installing": { "message": "Téléchargement en cours. La traduction s'affichera ici dès que le modèle sera prêt." },
+  "bubble_installing": { "message": "Téléchargement..." },
   "reader_install_ready": {
     "message": "$PAIR$ : le modèle de traduction est sur cet appareil. Sélectionnez un mot ou une phrase pour voir sa traduction.",
     "placeholders": {

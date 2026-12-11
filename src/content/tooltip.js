@@ -146,6 +146,8 @@ function label(action) {
       return t("bubble_settings");
     case "install":
       return t("bubble_install");
+    case "stop":
+      return t("action_cancel");
     case "cancel":
       return t("action_cancel");
     case "more":
@@ -1507,14 +1509,17 @@ export const STYLE = `
  *  that opens the clipboard row (D110), and the reading view's page, the door
  *  into the reader from a bubble on somebody else's page (D188). `reader` is
  *  the launcher's door with words on it, a different dress for the same room.
- *  @typedef {"save" | "learned" | "edit" | "settings" | "install" | "more" | "reader" | "library" | "speak" | "copy" | "open-reader"} Action */
+ *  `stop` is Cancel over a fetch the bubble shows (D326) - a label like the
+ *  rest of the row, and not the edit box's `cancel`, which never leaves the
+ *  bubble.
+ *  @typedef {"save" | "learned" | "edit" | "settings" | "install" | "stop" | "more" | "reader" | "library" | "speak" | "copy" | "open-reader"} Action */
 /** The clipboard row's two presses (D110) - the bubble's own business, like
  *  editing: never offered by a caller, never reported to one.
  *  @typedef {"copy-original" | "copy-translation"} CopyChoice */
 /** What it reports - editing never leaves the bubble, and More leaves it only
  *  on the press that opens the layer, so a caller with nothing fetched yet can
  *  fetch it then. `dictionaries` is the hint line's word pressed (D192): the
- *  settings, at the dictionaries. @typedef {"save" | "choose" | "learned" | "settings" | "install" | "reader" | "library" | "more" | "speak" | "open-reader" | "dictionaries"} ReportedAction */
+ *  settings, at the dictionaries. @typedef {"save" | "choose" | "learned" | "settings" | "install" | "stop" | "reader" | "library" | "more" | "speak" | "open-reader" | "dictionaries"} ReportedAction */
 
 /**
  * The second layer below the sentence: the dictionaries' shelf, one group

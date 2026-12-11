@@ -4332,6 +4332,8 @@ function onPointerLift() {
   disarmEdge();
   if (!pointerHeld) return;
   pointerHeld = false;
+  pointerLiftedAt = performance.now();
+  awaitInstallCalm();
   if (!settleWanted) return;
   settleWanted = false;
   settlePage();
@@ -6035,12 +6037,65 @@ function choosePair(pair) {
  * A fetch of a pair under way (D326), or null: what was offered, the way to
  * stop it, and the promise the bubble waits on - whether a model answers,
  * settled as soon as the model is stored, while the dictionary may still be
- * on its way. `quiet` says the reader closed the progress themselves, so
- * nothing is said again until there is an outcome.
+ * on its way. `line` is what the fetch last said, wherever it was shown;
+ * `watcher` is the bubble that waits for the model and shows the lines
+ * itself (it answers false once it is gone); `told` says that bubble was
+ * given the sentence the model's road ended on. `quiet` says the reader
+ * closed the progress themselves, so nothing is said under the bar again
+ * until there is an outcome.
  *
- * @type {{ offer: import("../lib/reader/pair-install.js").PairToInstall, controller: AbortController, ready: Promise<boolean>, quiet: boolean } | null}
+ * @type {{ offer: import("../lib/reader/pair-install.js").PairToInstall, controller: AbortController, ready: Promise<boolean>, quiet: boolean, line: string, watcher: ((line: string) => boolean) | null, told: boolean } | null}
  */
 let installing = null;
+
+/**
+ * The sentence a fetch ended on, kept while it could not be said: the notice
+ * stands in the text's own flow, so showing it moves every line under it -
+ * under an open bubble, which would be left beside the wrong line, or under
+ * a finger on its way to a word. It is said in the first calm moment
+ * (`installCalm`).
+ *
+ * @type {string | null}
+ */
+let installSaid = null;
+
+/**
+ * How long after the last lift of a pointer the page counts as calm: the
+ * gap between the two presses of a double click, with room to spare. A
+ * notice arriving inside it moves the text between the presses and the
+ * second one selects another word.
+ */
+const INSTALL_CALM_MS = 600;
+let pointerLiftedAt = Number.NEGATIVE_INFINITY;
+let installCalmTimer = 0;
+
+/** Whether a fetch may speak under the bar right now. */
+function installMaySpeak() {
+  return !bubbleOpen() && !pointerHeld && performance.now() - pointerLiftedAt >= INSTALL_CALM_MS;
+}
+
+/**
+ * A bubble closed or a pointer lifted while a fetch has something to say:
+ * it is said once the page has been left alone for a moment. Armed again by
+ * every lift, so a hand still at work keeps it waiting.
+ */
+function awaitInstallCalm() {
+  if (installing === null && installSaid === null) return;
+  window.clearTimeout(installCalmTimer);
+  installCalmTimer = window.setTimeout(installCalm, INSTALL_CALM_MS);
+}
+
+function installCalm() {
+  if (!installMaySpeak()) return;
+  if (installing !== null) {
+    showInstalling(installing);
+    return;
+  }
+  if (installSaid === null) return;
+  const text = installSaid;
+  installSaid = null;
+  showNotice(text);
+}
 
 /**
  * The pair the bubble last named, kept for the press that follows: Download
@@ -6101,12 +6156,12 @@ async function pairToFetch() {
  * The bubble's question (`reading.js`, `pairOffer`): the sentence naming
  * the pair and what its model weighs - the dictionary's size is not in the
  * catalogue, so only its coming is said - or, while a fetch is under way,
- * the line about it and the promise of its model.
+ * the line it last said and the promise of its model.
  *
  * @returns {Promise<{ text: string, running: Promise<boolean> | null } | null>}
  */
 async function pairOffer() {
-  if (installing !== null) return { text: t("bubble_installing"), running: installing.ready };
+  if (installing !== null) return { text: installing.line, running: installing.ready };
   const offer = await pairToFetch();
   installOffered = offer;
   if (offer === null) return null;
@@ -6122,11 +6177,17 @@ async function pairOffer() {
 /**
  * The press on the bubble's Download (D326): the one explicit press every
  * download of this extension starts with, made where the text is read.
+ * `watcher` is the pressed bubble, which shows the progress itself for as
+ * long as it stands - nothing moves under it that way.
  *
+ * @param {((line: string) => boolean) | null} [watcher]
  * @returns {Promise<boolean>} whether a model answers once the fetch has got that far
  */
-function installPair() {
-  if (installing !== null) return installing.ready;
+function installPair(watcher = null) {
+  if (installing !== null) {
+    watchPair(watcher);
+    return installing.ready;
+  }
   const offer = installOffered;
   if (offer === null) return Promise.resolve(false);
   const controller = new AbortController();
@@ -6136,37 +6197,92 @@ function installPair() {
   const ready = new Promise((resolve) => {
     modelSettled = resolve;
   });
-  const run = { offer, controller, ready, quiet: false };
+  const run = { offer, controller, ready, quiet: false, line: "", watcher, told: false };
   installing = run;
+  installSaid = null;
   void fetchPair(run, modelSettled)
     .catch((error) => String(error instanceof Error ? error.message : error))
     .then((outcome) => {
-      // Whatever happened, the bubble is not left waiting and the notice
+      // Whatever happened, the bubble is not left waiting and the fetch
       // ends on an outcome - also over a reader who closed the progress.
       modelSettled(false);
       installing = null;
-      showNotice(outcome);
+      endInstalling(outcome, run.told);
     });
   return ready;
 }
 
 /**
- * The progress of a fetch, said in the notice under the bar: a download
- * outlives the bubble it was pressed in, and the notice is the one line of
- * this page that stays while the reader goes on reading. Cancel stands under
- * it. Not said over another sentence - that one is about something that went
- * wrong - nor after the reader closed it; a notice put away by a turn to
- * another text comes back with the next step.
+ * A bubble opened while a fetch runs (`reading.js`): it waits for the same
+ * model, and shows the lines from here on.
+ *
+ * @param {((line: string) => boolean) | null} watcher
+ */
+function watchPair(watcher) {
+  if (installing !== null && watcher !== null) installing.watcher = watcher;
+}
+
+/** Cancel pressed in the bubble that shows a fetch - the notice's own Cancel, from there. */
+function cancelPair() {
+  installing?.controller.abort();
+}
+
+/**
+ * The sentence a fetch ended on. Where the progress stands under the bar it
+ * takes that place - nothing moves. A failure the waiting bubble was given
+ * is said there, beside the offer to try again, and not a second time.
+ * Otherwise it waits for a calm moment, as the progress does.
+ *
+ * @param {string} text
+ * @param {boolean} told
+ */
+function endInstalling(text, told) {
+  if (noticeOffer === "install" && notice !== null && !notice.hidden) {
+    showNotice(text);
+    return;
+  }
+  if (told) return;
+  if (installMaySpeak()) {
+    showNotice(text);
+    return;
+  }
+  installSaid = text;
+  awaitInstallCalm();
+}
+
+/**
+ * What a fetch has to say now. The bubble that waits for the model shows it
+ * itself, where the reader is looking; under the bar it is said when no
+ * bubble shows it (`showInstalling`).
  *
  * @param {NonNullable<typeof installing>} run
  * @param {string} text
  */
 function sayInstalling(run, text) {
+  run.line = text;
+  if (run.watcher !== null && !run.watcher(text)) run.watcher = null;
+  showInstalling(run);
+}
+
+/**
+ * The progress of a fetch in the notice under the bar: a download outlives
+ * the bubble it was pressed in, and the notice is the one line of this page
+ * that stays while the reader goes on reading. Cancel stands under it. Not
+ * said over another sentence - that one is about something that went wrong -
+ * nor after the reader closed it; a notice put away by a turn to another
+ * text comes back with the next step. And never brought in under an open
+ * bubble or a hand at work (`installMaySpeak`): the notice moves the text.
+ *
+ * @param {NonNullable<typeof installing>} run
+ */
+function showInstalling(run) {
+  const text = run.line;
   if (notice === null || noticeText === null || noticeAct === null || run.quiet) return;
   if (noticeOffer === "install" && !notice.hidden) {
     if (noticeText.textContent !== text) noticeText.textContent = text;
     return;
   }
+  if (!installMaySpeak()) return;
   if (!notice.hidden && noticeOffer !== "pair" && noticeOffer !== "pictures") return;
   const pairWord = noticeOffer === "pair";
   noticeText.textContent = text;
@@ -6215,7 +6331,11 @@ async function fetchPair(run, modelSettled) {
       ),
     onChecking: () => sayInstalling(run, t("options_checking_model", pair)),
   });
-  if (!model.ok) return model.text;
+  if (!model.ok) {
+    // The bubble that waited is given the reason before it hears "no model".
+    run.told = run.watcher !== null && run.watcher(model.text);
+    return model.text;
+  }
 
   // The first model brings its pair, as on the settings page; a pair already
   // chosen is the pair that was offered, and stays as it is.
@@ -6223,6 +6343,9 @@ async function fetchPair(run, modelSettled) {
     adoptConfig(await writeConfig({ sourceLang: offer.from, targetLang: offer.to }));
   }
   void renderPairChoice();
+  // The bubble that waited gets its answer now; the dictionary's lines are
+  // not its to show.
+  run.watcher = null;
   modelSettled(true);
   if (offer.dictionary === null) return t("reader_install_ready", pair);
 
@@ -13539,6 +13662,9 @@ function rootReadingSide(ground) {
     // instead of a walk to the settings' lists.
     pairOffer,
     installPair,
+    watchPair,
+    cancelPair,
+    onBubbleClosed: awaitInstallCalm,
     plainLinks: () => settings.reader.links === "plain",
     // The bubble dresses for the paper it stands on: the reader's theme by
     // name, asked live because the Aa panel can change it mid-session.
