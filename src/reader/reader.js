@@ -71,9 +71,17 @@ import {
 } from "../lib/config.js";
 import { armFullscreenTool } from "../lib/fullscreen-tool.js";
 import { lookUpAnswer } from "../lib/dict/lookup.js";
+import { catalogDictionaries } from "../lib/dict/catalog.js";
+import { fetchDictionaryFiles, storeDictionary, withImportLock } from "../lib/dict/install.js";
+import { readLiveDictionaries } from "../lib/dict/live.js";
 import { listDictionaries } from "../lib/dict/store.js";
+import { sourceOf as dictionarySource } from "../lib/dict/updates.js";
+import { installModel } from "../lib/models/install.js";
+import { readLiveModels } from "../lib/models/live.js";
+import { registryModels } from "../lib/models/registry.js";
 import { listModels } from "../lib/models/store.js";
 import { detectLanguage, textLanguage } from "../lib/detect.js";
+import { pairToInstall } from "../lib/reader/pair-install.js";
 import { pairForLanguage, pairRowStands, sampleOf, worthHearing } from "../lib/reader/pair-offer.js";
 import { pairChoices } from "../popup/choices.js";
 import { describeError } from "../lib/messages.js";
@@ -1354,9 +1362,10 @@ let noticeMark = null;
  * back to scrolling under the word about pages (D279), the way back to
  * the reading under the word about a picture's place (D319), the word
  * about pictures (D321) - which has no button, only its close - the pair
- * this text's language calls for (D324), or nothing.
+ * this text's language calls for (D324), the progress of a pair being
+ * fetched (D326) - whose button stops it - or nothing.
  *
- * @type {"layout" | "place" | "pictures" | "pair" | null}
+ * @type {"layout" | "place" | "pictures" | "pair" | "install" | null}
  */
 let noticeOffer = null;
 
@@ -4323,6 +4332,8 @@ function onPointerLift() {
   disarmEdge();
   if (!pointerHeld) return;
   pointerHeld = false;
+  pointerLiftedAt = performance.now();
+  awaitInstallCalm();
   if (!settleWanted) return;
   settleWanted = false;
   settlePage();
@@ -5914,15 +5925,28 @@ function pairWordLanguage() {
  * @param {string} text the text's name, as `pairWordText` holds it
  */
 async function hearText(text) {
-  if (article === null) return;
+  const heard = await hearLanguage(text);
+  if (heard !== "" && pairWordText === text) offerPairWord();
+}
+
+/**
+ * The asking itself, and the answer kept under the text's name. One more
+ * caller since D326: the offer to fetch a pair, over a text that declares
+ * no language on a device with no pair chosen - the same one paragraph,
+ * handed over when a bubble found no model, and only then.
+ *
+ * @param {string} text the text's name, as `pairWordText` holds it
+ * @returns {Promise<string>} a primary subtag, or "" for no verdict
+ */
+async function hearLanguage(text) {
+  if (article === null) return "";
   pairWordHeard.set(text, "");
   const paragraphs = Array.from(article.querySelectorAll("p"), (paragraph) => paragraph.textContent ?? "");
   // A text without a single paragraph element is read from its beginning.
   const sample = sampleOf(paragraphs.length > 0 ? paragraphs : [article.textContent ?? ""]);
   const heard = textLanguage(await detectLanguage(sample));
-  if (heard === "") return;
-  pairWordHeard.set(text, heard);
-  if (pairWordText === text) offerPairWord();
+  if (heard !== "") pairWordHeard.set(text, heard);
+  return heard;
 }
 
 /**
@@ -6007,6 +6031,410 @@ function choosePair(pair) {
   const choice = pairsKnown.find((one) => one.pair === pair);
   if (choice === undefined) return;
   void writeConfig({ sourceLang: choice.from, targetLang: choice.to }).then(adoptConfig);
+}
+
+/**
+ * A fetch of a pair under way (D326), or null: what was offered, the way to
+ * stop it, and the promise the bubble waits on - whether a model answers,
+ * settled when the whole fetch has ended, the dictionary's part included:
+ * the bubble's first answer then has the dictionary's lines in it. `line`
+ * is what the fetch last said, wherever it was shown; `watcher` is the
+ * bubble that waits and shows the lines itself (it answers false once it is
+ * gone). `modelIn` says the model is stored; `told` says the waiting bubble
+ * was given the sentence the model's road ended on; `owed` says the fetch
+ * ended on something the reader must be told under the bar whatever the
+ * bubble showed - the model is there and the dictionary is not. `quiet`
+ * says the reader closed the progress themselves, so nothing is said under
+ * the bar again until there is an outcome.
+ *
+ * @type {{ offer: import("../lib/reader/pair-install.js").PairToInstall, controller: AbortController, ready: Promise<boolean>, quiet: boolean, line: string, watcher: ((line: string) => boolean) | null, modelIn: boolean, told: boolean, owed: boolean } | null}
+ */
+let installing = null;
+
+/**
+ * The sentence a fetch ended on, kept while it could not be said: the notice
+ * stands in the text's own flow, so showing it moves every line under it -
+ * under an open bubble, which would be left beside the wrong line, or under
+ * a finger on its way to a word. It is said in the first calm moment
+ * (`installCalm`).
+ *
+ * @type {string | null}
+ */
+let installSaid = null;
+
+/**
+ * How long after the last lift of a pointer the page counts as calm: the
+ * gap between the two presses of a double click, with room to spare. A
+ * notice arriving inside it moves the text between the presses and the
+ * second one selects another word.
+ */
+const INSTALL_CALM_MS = 600;
+
+/**
+ * Whether the notice is kept at the height the progress had: the sentence a
+ * fetch ends on takes the progress's place, and it is shorter than the
+ * progress with its button - the difference would move the text all the
+ * same. Let go in the first calm moment.
+ */
+let installHolds = false;
+let pointerLiftedAt = Number.NEGATIVE_INFINITY;
+let installCalmTimer = 0;
+
+/** Whether a fetch may speak under the bar right now. */
+function installMaySpeak() {
+  return !bubbleOpen() && !pointerHeld && performance.now() - pointerLiftedAt >= INSTALL_CALM_MS;
+}
+
+/**
+ * A bubble closed or a pointer lifted while a fetch has something to say:
+ * it is said once the page has been left alone for a moment. Armed again by
+ * every lift, so a hand still at work keeps it waiting.
+ */
+function awaitInstallCalm() {
+  if (installing === null && installSaid === null && !installHolds) return;
+  window.clearTimeout(installCalmTimer);
+  installCalmTimer = window.setTimeout(installCalm, INSTALL_CALM_MS);
+}
+
+function installCalm() {
+  if (!installMaySpeak()) return;
+  if (installHolds) {
+    installHolds = false;
+    notice?.style.removeProperty("min-height");
+    notice?.style.removeProperty("box-sizing");
+  }
+  if (installing !== null) {
+    showInstalling(installing);
+    return;
+  }
+  if (installSaid === null) return;
+  const text = installSaid;
+  installSaid = null;
+  showNotice(text);
+}
+
+/**
+ * The pair the bubble last named, kept for the press that follows: Download
+ * fetches what the sentence over it said, whatever the lists say by then.
+ *
+ * @type {import("../lib/reader/pair-install.js").PairToInstall | null}
+ */
+let installOffered = null;
+
+/**
+ * The language of the text on screen, asked for the sake of an offer to
+ * fetch (D326): what the text declares, else what the browser's detector
+ * hears in one paragraph of it (`hearLanguage`) - asked now if nobody has
+ * yet. Not known over anything that is not one document: the quote rows of
+ * the highlights page show many at once.
+ *
+ * @returns {Promise<string>} a primary subtag, or ""
+ */
+async function textLanguageNow() {
+  if (shown === null || article === null || article.hidden) return "";
+  const declared = primaryLanguage(article.getAttribute("lang") ?? "");
+  if (declared !== "") return declared;
+  // Asked once per text, whoever asks (PRIVACY.md): an answer on its way or
+  // an answer of "no verdict" is not asked for again.
+  const heard = pairWordHeard.get(pairWordText);
+  return heard !== undefined ? heard : await hearLanguage(pairWordText);
+}
+
+/**
+ * What a bubble that found no model can offer to fetch (D326,
+ * `pairToInstall` holds the rule): read when a bubble asks and never
+ * before - the lists as the settings page last fetched them, else the
+ * package's own, and the dictionaries on the device. Nothing here touches
+ * the network.
+ *
+ * @returns {Promise<import("../lib/reader/pair-install.js").PairToInstall | null>}
+ */
+async function pairToFetch() {
+  const [liveModels, liveDictionaries, shelved, language] = await Promise.all([
+    readLiveModels(),
+    readLiveDictionaries(),
+    listDictionaries().catch(() => []),
+    textLanguageNow(),
+  ]);
+  return pairToInstall({
+    pair: chosenPair(settings),
+    language,
+    wanted: navigator.languages,
+    models: liveModels?.models ?? registryModels(),
+    dictionaries: liveDictionaries?.dictionaries ?? catalogDictionaries(),
+    // A dictionary half-written by an interrupted import counts as here: the
+    // settings page offers to continue it, and a second copy would not.
+    shelved,
+  });
+}
+
+/**
+ * The bubble's question (`reading.js`, `pairOffer`): the sentence naming
+ * the pair and what its model weighs - the dictionary's size is not in the
+ * catalogue, so only its coming is said - or, while a fetch is under way,
+ * the line it last said and the promise of its model.
+ *
+ * @returns {Promise<{ text: string, running: Promise<boolean> | null } | null>}
+ */
+async function pairOffer() {
+  if (installing !== null) return { text: installing.line, running: installing.ready };
+  const offer = await pairToFetch();
+  installOffered = offer;
+  if (offer === null) return null;
+  const { model } = offer;
+  const size = megabytes(model.downloadBytes > 0 ? model.downloadBytes : model.bytes);
+  const pair = pairLabel(offer.from, offer.to);
+  return {
+    text: offer.dictionary === null ? t("bubble_install_model", [pair, size]) : t("bubble_install_pair", [pair, size]),
+    running: null,
+  };
+}
+
+/**
+ * The press on the bubble's Download (D326): the one explicit press every
+ * download of this extension starts with, made where the text is read.
+ * `watcher` is the pressed bubble, which shows the progress itself for as
+ * long as it stands - nothing moves under it that way.
+ *
+ * @param {((line: string) => boolean) | null} [watcher]
+ * @returns {Promise<boolean>} whether a model answers once the fetch has ended
+ */
+function installPair(watcher = null) {
+  if (installing !== null) {
+    watchPair(watcher);
+    return installing.ready;
+  }
+  const offer = installOffered;
+  if (offer === null) return Promise.resolve(false);
+  const controller = new AbortController();
+  /** @type {(ready: boolean) => void} */
+  let modelSettled = () => {};
+  /** @type {Promise<boolean>} */
+  const ready = new Promise((resolve) => {
+    modelSettled = resolve;
+  });
+  const run = { offer, controller, ready, quiet: false, line: "", watcher, modelIn: false, told: false, owed: false };
+  installing = run;
+  installSaid = null;
+  void fetchPair(run)
+    .catch((error) => {
+      run.owed = true;
+      return String(error instanceof Error ? error.message : error);
+    })
+    .then((outcome) => {
+      // A bubble that showed the whole fetch and now gets its answer has
+      // seen the outcome: the translation is it. Asked before the bubble is
+      // released, with the line it already shows.
+      const shown = run.modelIn && !run.owed && run.watcher !== null && run.watcher(run.line);
+      // Whatever happened, the bubble is not left waiting and the fetch
+      // ends on an outcome - also over a reader who closed the progress.
+      modelSettled(run.modelIn);
+      installing = null;
+      endInstalling(outcome, run.told || shown);
+    });
+  return ready;
+}
+
+/**
+ * A bubble opened while a fetch runs (`reading.js`): it waits for the same
+ * model, and shows the lines from here on.
+ *
+ * @param {((line: string) => boolean) | null} watcher
+ */
+function watchPair(watcher) {
+  if (installing !== null && watcher !== null) installing.watcher = watcher;
+}
+
+/** Cancel pressed in the bubble that shows a fetch - the notice's own Cancel, from there. */
+function cancelPair() {
+  installing?.controller.abort();
+}
+
+/**
+ * The sentence a fetch ended on. Where the progress stands under the bar it
+ * takes that place, and under a bubble or a hand at work the box keeps the
+ * progress's height (`installHolds`) - nothing moves. A failure the waiting bubble was given
+ * is said there, beside the offer to try again, and not a second time.
+ * So is a fetch that went well under a bubble that showed all of it: the
+ * translation in that bubble is the outcome. Otherwise it waits for a calm
+ * moment, as the progress does.
+ *
+ * @param {string} text
+ * @param {boolean} told
+ */
+function endInstalling(text, told) {
+  if (noticeOffer === "install" && notice !== null && !notice.hidden) {
+    const height = installMaySpeak() ? null : notice.getBoundingClientRect().height;
+    showNotice(text);
+    if (height !== null) {
+      notice.style.boxSizing = "border-box";
+      notice.style.minHeight = `${height}px`;
+      installHolds = true;
+      awaitInstallCalm();
+    }
+    return;
+  }
+  if (told) return;
+  if (installMaySpeak()) {
+    showNotice(text);
+    return;
+  }
+  installSaid = text;
+  awaitInstallCalm();
+}
+
+/**
+ * What a fetch has to say now. The bubble that waits for the pair shows it
+ * itself, where the reader is looking; under the bar it is said when no
+ * bubble shows it (`showInstalling`).
+ *
+ * @param {NonNullable<typeof installing>} run
+ * @param {string} text
+ */
+function sayInstalling(run, text) {
+  run.line = text;
+  if (run.watcher !== null && !run.watcher(text)) run.watcher = null;
+  showInstalling(run);
+}
+
+/**
+ * The progress of a fetch in the notice under the bar: a download outlives
+ * the bubble it was pressed in, and the notice is the one line of this page
+ * that stays while the reader goes on reading. Cancel stands under it. Not
+ * said over another sentence - that one is about something that went wrong -
+ * nor after the reader closed it; a notice put away by a turn to another
+ * text comes back with the next step. And never brought in under an open
+ * bubble or a hand at work (`installMaySpeak`): the notice moves the text.
+ *
+ * @param {NonNullable<typeof installing>} run
+ */
+function showInstalling(run) {
+  const text = run.line;
+  if (notice === null || noticeText === null || noticeAct === null || run.quiet) return;
+  if (noticeOffer === "install" && !notice.hidden) {
+    if (noticeText.textContent !== text) noticeText.textContent = text;
+    return;
+  }
+  if (!installMaySpeak()) return;
+  if (!notice.hidden && noticeOffer !== "pair" && noticeOffer !== "pictures") return;
+  const pairWord = noticeOffer === "pair";
+  noticeText.textContent = text;
+  offerMarkRemoval(null);
+  noticeOffer = "install";
+  readingBefore = null;
+  const label = t("action_cancel");
+  noticeAct.removeAttribute("data-label");
+  noticeAct.removeAttribute("data-title");
+  noticeAct.style.removeProperty("min-width");
+  noticeAct.textContent = label;
+  noticeAct.setAttribute("aria-label", label);
+  noticeAct.hidden = false;
+  notice.hidden = false;
+  if (pairWord) showBookNote(notedBook);
+}
+
+/**
+ * The fetch itself: the model by the one road a model takes onto a device
+ * (`installModel` - downloaded, checked, tried in the engine, stored), the
+ * pair it brings where none was chosen, and then the dictionary by the road
+ * the settings page takes (`lib/dict/install.js`). The bubble that waits is
+ * answered when both are in (Michał, 2026-12-11): a word's first answer
+ * then comes with the dictionary's lines, which is what the pair was
+ * fetched for. A dictionary that fails or is cancelled never unsays the
+ * model - the bubble is answered all the same.
+ *
+ * @param {NonNullable<typeof installing>} run
+ * @returns {Promise<string>} the sentence the fetch ends on
+ */
+async function fetchPair(run) {
+  const { offer, controller } = run;
+  const pair = pairLabel(offer.from, offer.to);
+  const size = offer.model.downloadBytes > 0 ? offer.model.downloadBytes : offer.model.bytes;
+  const downloading = t("options_downloading_model", [pair, megabytes(size)]);
+  // A list that names no download size has no total to count towards: the
+  // bytes received are said alone, as on the settings page.
+  const sized = offer.model.downloadBytes > 0;
+  sayInstalling(run, downloading);
+
+  const model = await installModel(offer.model, {
+    signal: controller.signal,
+    onProgress: ({ received, total }) =>
+      sayInstalling(
+        run,
+        `${downloading} ${sized ? t("options_progress_of", [megabytes(received), megabytes(total)]) : megabytes(received)}`,
+      ),
+    onChecking: () => sayInstalling(run, t("options_checking_model", pair)),
+  });
+  if (!model.ok) {
+    // The bubble that waited is given the reason before it hears "no model".
+    run.told = run.watcher !== null && run.watcher(model.text);
+    return model.text;
+  }
+
+  // The first model brings its pair, as on the settings page; a pair already
+  // chosen is the pair that was offered, and stays as it is.
+  if (chosenPair(settings) === null) {
+    adoptConfig(await writeConfig({ sourceLang: offer.from, targetLang: offer.to }));
+  }
+  void renderPairChoice();
+  run.modelIn = true;
+  if (offer.dictionary === null) return t("reader_install_ready", pair);
+
+  /** What the dictionary's road last said, for the outcome when it ends without one. */
+  let last = "";
+  let cancelled = false;
+  /**
+   * @param {string} text
+   * @param {"idle" | "busy" | "error"} [tone]
+   */
+  const say = (text, tone = "idle") => {
+    last = text;
+    if (tone === "busy") sayInstalling(run, text);
+  };
+  const fetching = t("options_downloading_dictionary", pair);
+  say(fetching, "busy");
+
+  /** @type {import("../lib/dict/store.js").Dictionary | null} */
+  let stored = null;
+  try {
+    const fetched = await fetchDictionaryFiles(offer.dictionary.url, controller.signal, ({ received }) =>
+      sayInstalling(run, `${fetching} ${megabytes(received)}`),
+    );
+    if (!fetched.ok) {
+      cancelled = fetched.tone === "idle";
+      say(fetched.text, fetched.tone);
+    } else if (controller.signal.aborted) {
+      cancelled = true;
+    } else {
+      const entry = offer.dictionary;
+      const ran = await withImportLock(async () => {
+        stored = await storeDictionary(fetched.value.files, {
+          base: fetched.value.base,
+          langFrom: offer.from,
+          langTo: offer.to,
+          say,
+          signal: controller.signal,
+          source: dictionarySource(entry, fetched.value.modified),
+        });
+      });
+      if (!ran) say(t("options_import_elsewhere"), "error");
+      else if (stored === null && controller.signal.aborted) cancelled = true;
+    }
+  } catch (error) {
+    say(t("options_add_dictionary_failed", error instanceof Error ? error.message : String(error)), "error");
+  }
+
+  if (stored === null) {
+    // Cancelled, the model stays and nothing more is owed a sentence; failed,
+    // the reason is said as the road said it - under the bar, whatever a
+    // bubble showed, because its translation does not say it.
+    run.owed = !cancelled;
+    return cancelled ? t("reader_install_ready", pair) : t("reader_install_dictionary_failed", [pair, last]);
+  }
+  // A new book may vouch for forms the shelf did not before (D208) - the
+  // settings page's own word to the background after a dictionary arrives.
+  if (settings.underlineForms) void webext().runtime.sendMessage({ kind: Message.LIST_PHRASES }).catch(() => {});
+  return t("reader_install_ready_dictionary", pair);
 }
 
 /**
@@ -11827,6 +12255,15 @@ marksTransferLink?.addEventListener("click", (event) => {
   marksExportButton?.focus({ preventScroll: true });
 });
 
+// The progress of a fetch, closed, is not said again (D326): the fetch goes
+// on, and its outcome is the next thing the notice says. A listener of its
+// own, ahead of the one below, which reads what the notice stood for and
+// then puts it away - by then the fetch has to know it was the reader's own
+// hand, and not a turn to another text, that closed it.
+noticeClose?.addEventListener("click", () => {
+  if (noticeOffer === "install" && installing !== null) installing.quiet = true;
+});
+
 // Closing the word about pages answers it (D279): the pages stay, by choice
 // from here on, and the word is not said again. Closing the word about
 // pictures answers that one the same way (D321): the pictures stay as they
@@ -11862,6 +12299,12 @@ noticeAct?.addEventListener("click", () => {
     const pair = noticeAct.dataset["pair"] ?? "";
     hideNotice();
     choosePair(pair);
+    return;
+  }
+  // Cancel under the progress of a fetch (D326): the road stops at its
+  // next step and says so; the notice stays for that sentence.
+  if (noticeOffer === "install") {
+    installing?.controller.abort();
     return;
   }
   if (noticeAct.hasAttribute("data-armed")) void removeNoticeMark();
@@ -13247,6 +13690,14 @@ function rootReadingSide(ground) {
     // the same road as the bar's mark (D139): this tab, so the way back
     // exists. Everywhere else the bubble keeps asking the background.
     openSettings: (section) => goToSettings(section),
+    // The bubble that found no model (D326): which pair this text calls
+    // for, and the press that fetches it here - model, then dictionary -
+    // instead of a walk to the settings' lists.
+    pairOffer,
+    installPair,
+    watchPair,
+    cancelPair,
+    onBubbleClosed: awaitInstallCalm,
     plainLinks: () => settings.reader.links === "plain",
     // The bubble dresses for the paper it stands on: the reader's theme by
     // name, asked live because the Aa panel can change it mid-session.

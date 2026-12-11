@@ -297,9 +297,12 @@ describe("the two blocks a catalogue is read in", () => {
     // landed in the part nothing was listening to, so the dictionary went on
     // installing - and the button, greyed out by that first press, sat there
     // unable to be asked again.
-    const store = script.slice(
-      script.indexOf("async function storeDictionary("),
-      script.indexOf("\n}\n", script.indexOf("async function storeDictionary(")),
+    // The import itself is the road the reader takes too (D326), so it lives
+    // beside the store; the settings page keeps the press and the signal.
+    const install = await source("lib/dict/install.js");
+    const store = install.slice(
+      install.indexOf("async function storeDictionary("),
+      install.indexOf("\n}\n", install.indexOf("async function storeDictionary(")),
     );
     assert.match(
       store,
@@ -321,9 +324,9 @@ describe("the two blocks a catalogue is read in", () => {
       "the batches never hear of the press",
     );
 
-    const run = script.slice(
-      script.indexOf("async function runImport("),
-      script.indexOf("\n}\n", script.indexOf("async function runImport(")),
+    const run = install.slice(
+      install.indexOf("async function runImport("),
+      install.indexOf("\n}\n", install.indexOf("async function runImport(")),
     );
     const loop = run.slice(run.indexOf("while (!step.done) {"), run.indexOf("const batch = step.value;"));
     assert.match(loop, /if \(signal\?\.aborted\) break;/, "the batch loop runs to the end whatever is pressed");
@@ -334,7 +337,7 @@ describe("the two blocks a catalogue is read in", () => {
     // so far, the files staged beside them and the unready row go together.
     assert.match(
       run,
-      /if \(summary === null\) \{[\s\S]*?await deleteDictionary\(dictionary\.id\);\n\s*say\(t\("download_cancelled"\)\);\n\s*return false;/,
+      /if \(summary === null\) \{[\s\S]*?await deleteDictionary\(dictionary\.id\);\n\s*say\(t\("download_cancelled"\)\);\n\s*return null;/,
       "a cancelled import leaves half a dictionary behind",
     );
 

@@ -42,37 +42,23 @@ import { armBackArrow } from "../lib/back-arrow.js";
 import { askReader, framedInReader } from "../lib/room-frame.js";
 import { languageName, pairLabel } from "../lib/language.js";
 import { catalogDictionaries, catalogSource } from "../lib/dict/catalog.js";
-import { describeDictDownloadProblem, downloadArchive } from "../lib/dict/download.js";
 import { describeLinkProblem, parseDictionaryLink } from "../lib/dict/link.js";
 import { describeHostProblem, parseHostname } from "../lib/host.js";
 import { sameSite } from "../lib/site.js";
 import { dictionarySourcesLink, storeReviewLink } from "../lib/sources.js";
 import { readLiveDictionaries, refreshLiveDictionaries } from "../lib/dict/live.js";
 import { sourceOf, updateFor } from "../lib/dict/updates.js";
-import {
-  aliasesOf,
-  classifyDictionaryFiles,
-  describeImportProblem,
-  dictionaryFromZip,
-  entriesOf,
-  isDictionaryFile,
-  openDictionary,
-} from "../lib/dict/import.js";
-import { describeZipProblem, readZip } from "../lib/dict/zip.js";
-import { entriesReadFrom, rowBatches } from "../lib/dict/rows.js";
+import { classifyDictionaryFiles, describeImportProblem, openDictionary } from "../lib/dict/import.js";
+import { fetchDictionaryFiles, importHeld, runImport, storeDictionary, withImportLock } from "../lib/dict/install.js";
 import { moveWithinSourceLanguage } from "../lib/dict/order.js";
 import { DISPLAY_NAME_LIMIT, cleanDisplayName, fileNameWorthSaying, nameHolder, shownName } from "../lib/dict/display-name.js";
 import {
-  beginImport,
   deleteDictionary,
-  finishImport,
   listDictionaries,
-  openWriter,
   readSources,
   removeUnfinished,
   renameDictionary,
   reorderDictionaries,
-  stageSources,
 } from "../lib/dict/store.js";
 import { describeDownloadProblem, downloadModel } from "../lib/models/download.js";
 import { classifyModelFiles, describeClassifyProblem, isGzip } from "../lib/models/files.js";
@@ -3254,7 +3240,7 @@ async function downloadDictionary(entry, replacing = null) {
     // The language sides come from the catalogue row, not from a select: a
     // WikDict archive is one direction, and its name already said which.
     const ran = await withImportLock(async () => {
-      added.id = await storeDictionary(fetched.value.files, {
+      added.id = await keepDictionary(fetched.value.files, {
         base: fetched.value.base,
         langFrom: entry.from,
         langTo: entry.to,
@@ -3289,176 +3275,8 @@ async function downloadDictionary(entry, replacing = null) {
   }
 }
 
-/**
- * Downloads an archive and takes the files of one dictionary out of it.
- *
- * A function of its own so that what it returns is all that survives it: the
- * archive and the unpacked members it was cut from live in this frame, and
- * this frame is gone by the time the dictionary is being written. The caller's
- * frame lives for the whole import, and an archive held there would be an
- * archive held in memory for the whole import.
- *
- * @param {string} url
- * @param {AbortSignal} signal
- * @param {((progress: import("../lib/dict/download.js").DictDownloadProgress) => void) | undefined} onProgress
- * @param {{ anyHost?: boolean }} [options] `anyHost` for an address the reader pasted (D187): followed wherever its host sends it
- * @returns {Promise<{ ok: true, value: { base: string, files: import("../lib/dict/import.js").DictionaryFiles, host: string, modified: number | null } } | { ok: false, text: string, tone: "idle" | "error" }>}
- *   `host` is the one that answered - the one asked, unless the address led elsewhere;
- *   `modified` is when it says the archive was last written, or null when it does not say
- */
-async function fetchDictionaryFiles(url, signal, onProgress, { anyHost = false } = {}) {
-  const result = await downloadArchive(url, { signal, onProgress, anyHost });
-  if (!result.ok) {
-    return {
-      ok: false,
-      text: describeDictDownloadProblem(result.problem, result.detail),
-      tone: result.problem === "cancelled" ? "idle" : "error",
-    };
-  }
-
-  // Only the dictionary's own files are inflated: the pictures a Wiktionary
-  // build ships beside them by the hundred stay packed and cost nothing.
-  const zip = await readZip(result.value, { wanted: isDictionaryFile });
-  if (!zip.ok) return { ok: false, text: describeZipProblem(zip.problem, zip.detail), tone: "error" };
-
-  const sorted = dictionaryFromZip(zip.value);
-  if (!sorted.ok) {
-    return { ok: false, text: describeImportProblem(sorted.problem, sorted.detail), tone: "error" };
-  }
-
-  return { ok: true, value: { ...sorted.value, host: result.host, modified: result.modified } };
-}
-
-/**
- * @returns {Promise<void>} a turn of the event loop, so the status line can paint
- */
-function breathe() {
-  return new Promise((resolve) => setTimeout(resolve, 0));
-}
-
-/**
- * One import at a time across every page of this extension, not just this one.
- *
- * The settings page can be open twice, and since D137 an unfinished import is
- * a row with a Continue button on it: a second page pressing that while the
- * first is still writing would have two writers on one dictionary. A Web Lock
- * is held for the length of an import and released by the browser the moment
- * the page holding it is gone - killed, closed or navigated away - which is
- * exactly the distinction a resume needs: a lock still held means "being
- * added somewhere else", a lock free means "nobody is, go on". No permission,
- * no timer, nothing to go stale. Where the API is missing, imports run
- * unguarded, as they did before.
- */
-const IMPORT_LOCK = "reread-dictionary-import";
-
-/**
- * @param {() => Promise<void>} work
- * @returns {Promise<boolean>} false when another page holds the lock, and the work did not run
- */
-async function withImportLock(work) {
-  if (!("locks" in navigator)) {
-    await work();
-    return true;
-  }
-  return await navigator.locks.request(IMPORT_LOCK, { ifAvailable: true }, async (lock) => {
-    if (lock === null) return false;
-    await work();
-    return true;
-  });
-}
-
-/**
- * @returns {Promise<boolean>} whether some page - this one included - is importing right now
- */
-async function importHeld() {
-  if (!("locks" in navigator)) return false;
-  const { held = [] } = await navigator.locks.query();
-  return held.some((lock) => lock.name === IMPORT_LOCK);
-}
-
 /** What the last redraw of the dictionary frame found `importHeld` to be. */
 let importElsewhere = false;
-
-/**
- * @param {import("../lib/dict/import.js").FileSource} source
- * @returns {Blob} the same bytes as something the database stores as a file
- */
-function blobOf(source) {
-  if (source instanceof Blob) return source;
-  // Nothing here is backed by shared memory; the narrower type is what a
-  // Blob part has to be.
-  return new Blob([/** @type {Uint8Array<ArrayBuffer> | ArrayBuffer} */ (source)]);
-}
-
-/**
- * The half of an import every source shares: files in, a dictionary in the
- * database or a sentence about why not. The file picker and the catalogue
- * differ only in where the files and the languages come from - and in which
- * status line they talk to, which is why `say` travels as an argument.
- *
- * The files are kept in the database before anything is read from them
- * (D137): an import on a small tablet can be killed at any moment, and what
- * it needs to go on is the files the page no longer has. The dictionary's row
- * exists from this moment as well, unready and with a provisional name - its
- * real one arrives with the first batch.
- *
- * A download from the catalogue says two more things, and both go on the
- * dictionary's record before its first row: where its archive came from
- * (`source`), and - for an update - which dictionary it takes the place of
- * (`replaces`). On the record, because an import picked up after the page
- * was killed (D137) is finished by a page that never saw the press.
- *
- * @param {import("../lib/dict/import.js").DictionaryFiles} files
- * @param {{ base: string, langFrom: string, langTo: string, say: (text: string, tone?: "idle" | "busy" | "error") => void, signal?: AbortSignal,
- *   source?: { sourceUrl: string, sourceModified?: number }, replaces?: string }} job
- * @returns {Promise<string | null>} the id of the dictionary now stored, or null when none is
- */
-async function storeDictionary(files, { base, langFrom, langTo, say, signal, source, replaces }) {
-  /** @type {import("../lib/dict/store.js").Dictionary | null} */
-  let dictionary = null;
-  try {
-    say(t("options_reading_file", base), "busy");
-    dictionary = await beginImport({
-      name: base,
-      langFrom,
-      langTo,
-      credit: null,
-      ...(source === undefined ? {} : { source }),
-      ...(replaces === undefined ? {} : { replaces }),
-    });
-    await stageSources(dictionary.id, {
-      ifo: blobOf(files.ifo),
-      idx: blobOf(files.idx),
-      dict: blobOf(files.dict),
-      ...(files.syn === undefined ? {} : { syn: blobOf(files.syn) }),
-    });
-
-    // Staging the files is the slowest thing written before a single row is;
-    // a press during it takes everything staged away with it rather than
-    // waiting for the first batch to notice.
-    if (signal?.aborted) {
-      await deleteDictionary(dictionary.id);
-      say(t("download_cancelled"));
-      return null;
-    }
-
-    const opened = await openDictionary(files, { fallbackName: base });
-    if (!opened.ok) {
-      await deleteDictionary(dictionary.id);
-      say(describeImportProblem(opened.problem, opened.detail), "error");
-      return null;
-    }
-
-    return (await runImport(opened.value, dictionary, { say, progress: null, signal })) ? dictionary.id : null;
-  } catch (error) {
-    // Whatever went wrong, the half-written dictionary is invisible and now
-    // also gone, files and all: an import that failed with a sentence is not
-    // one to offer going on with.
-    if (dictionary !== null) await deleteDictionary(dictionary.id).catch(() => undefined);
-    say(t("options_add_dictionary_failed", message(error)), "error");
-    return null;
-  }
-}
 
 /**
  * Picks an interrupted import up where its last batch stopped.
@@ -3501,7 +3319,8 @@ async function resumeImport(dictionary) {
       // The row as the database has it now, not as the list drew it: the
       // progress may have moved on since, and it is the mark to go on from.
       const current = (await listDictionaries()).find((one) => one.id === dictionary.id) ?? dictionary;
-      await runImport(opened.value, current, { say: dictionaryStatus, progress: current.progress ?? null });
+      const ready = await runImport(opened.value, current, { say: dictionaryStatus, progress: current.progress ?? null });
+      if (ready !== null) await dictionaryArrived(ready);
     });
     if (!ran) dictionaryStatus(t("options_import_elsewhere"), "error");
   } catch (error) {
@@ -3515,111 +3334,34 @@ async function resumeImport(dictionary) {
 }
 
 /**
- * The rows, batch after batch, from wherever the import stands.
+ * What this page does once a dictionary is in the database: the road there
+ * is shared with the reader (`lib/dict/install.js`, D326), and this is the
+ * part that is the settings page's own.
  *
- * The dictionary is read and written in step, one batch at a time: a batch
- * is handed to the database, the next one is keyed while the first is being
- * written, and nothing of either outlives its write. Whatever the files
- * weigh, what this page holds is the unpacked .dict file and one batch. Each
- * batch lands together with where the import stands after it, so a page
- * killed between two batches has lost nothing but the batch in flight.
- *
- * @param {import("../lib/dict/import.js").OpenDictionary} opened
- * @param {import("../lib/dict/store.js").Dictionary} dictionary
- * @param {{ say: (text: string, tone?: "idle" | "busy" | "error") => void, progress: import("../lib/dict/store.js").ImportProgress | null, signal?: AbortSignal }} job
- * @returns {Promise<boolean>} whether the dictionary is now stored
+ * @param {import("../lib/dict/store.js").Dictionary} ready the dictionary as it was stored
  */
-async function runImport(opened, dictionary, { say, progress, signal }) {
-  const { name, credit } = opened;
-  const total = opened.words + opened.synonyms;
-  const batches = rowBatches(
-    dictionary.id,
-    {
-      entries: entriesOf(opened, { readFrom: entriesReadFrom(progress) }),
-      aliases: aliasesOf(opened),
-    },
-    { resume: progress },
-  );
-
-  const writer = await openWriter(dictionary.id);
-  let appended = progress?.appended ?? 0;
-  /** @type {import("../lib/dict/rows.js").RowSummary | null} */
-  let summary = null;
-  try {
-    let step = batches.next();
-    while (!step.done) {
-      // Where a cancel lands: the batch in flight is finished and written -
-      // an abandoned write is exactly what D137's resume was built to avoid
-      // - and nothing after it is read.
-      if (signal?.aborted) break;
-      const batch = step.value;
-      const writing = writer.put(batch.rows, batch.additions, {
-        name,
-        credit,
-        progress: { ...batch.progress, total, appended },
-      });
-      say(t("options_storing_dictionary", [name, batch.done.toLocaleString(), total.toLocaleString()]), "busy");
-      // The next batch is keyed while this one is on its way to the disk.
-      step = batches.next();
-      appended += await writing;
-      // Waiting on the write yields too, but not for long enough to be sure
-      // the status line painted; a hidden page has nobody to paint for, and
-      // its timers are throttled to a second each.
-      if (document.visibilityState === "visible") await breathe();
-    }
-    if (step.done) summary = step.value;
-  } finally {
-    writer.close();
-  }
-
-  if (summary === null) {
-    // Cancelled. Nothing of it stays: the rows written so far, the files
-    // staged beside them and the unready row itself go together, because
-    // "Download cancelled. Nothing was saved." is a promise and a dictionary
-    // half in the database is not nothing.
-    await deleteDictionary(dictionary.id);
-    say(t("download_cancelled"));
-    return false;
-  }
-
-  if (summary.entryCount === 0) {
-    // Every entry pointed past the end of the file, or none had a word in
-    // it: what the index promised turned out to be nothing, and nothing is
-    // what stays.
-    await deleteDictionary(dictionary.id);
-    say(describeImportProblem("no_entries", summary.skipped === 0 ? undefined : `${summary.skipped}`), "error");
-    return false;
-  }
-
-  // Asked before the last word is written, because that is what takes the
-  // old dictionary away: whether there still is one to take the place of.
-  // One deleted while its update was on the way leaves the new build simply
-  // added, and the line below says which of the two happened.
-  const replacing =
-    dictionary.replaces !== undefined && (await listDictionaries()).some((one) => one.id === dictionary.replaces);
-
-  const ready = await finishImport(dictionary.id, {
-    entryCount: summary.entryCount,
-    aliasCount: summary.aliasCount,
-    bytes: summary.bytes + appended,
-  });
-
-  const unreadable = summary.skipped === 0 ? "" : ` ${plural(summary.skipped, "options_skipped_entries")}`;
-  // An update says so, under the name the dictionary goes on being shown by
-  // (`finishImport` has just handed it the old one's); a new dictionary is
-  // still known only by what its file calls it.
-  say(
-    (replacing
-      ? t("options_updated_dictionary", [shownName(ready), words(ready.entryCount), megabytes(ready.bytes)])
-      : t("options_added_dictionary", [ready.name, words(ready.entryCount), megabytes(ready.bytes)])) + unreadable,
-  );
+async function dictionaryArrived(ready) {
   await adoptDictionaryPair(ready.langFrom, ready.langTo);
   // A new book may vouch for forms the shelf did not before (D208).
   refreshForms();
   // The pair select lists the dictionaries' pairs too (D158): a fresh pair
   // lands in it with the book that brought it.
   await renderPair(modelRows(await listModels(), availableModels()));
-  return true;
+}
+
+/**
+ * Files in, a dictionary in the database and on this page's lists, or a
+ * sentence about why not (`storeDictionary` says it).
+ *
+ * @param {import("../lib/dict/import.js").DictionaryFiles} files
+ * @param {Parameters<typeof storeDictionary>[1]} job
+ * @returns {Promise<string | null>} the id of the dictionary now stored, or null when none is
+ */
+async function keepDictionary(files, job) {
+  const ready = await storeDictionary(files, job);
+  if (ready === null) return null;
+  await dictionaryArrived(ready);
+  return ready.id;
 }
 
 /**
@@ -3690,7 +3432,7 @@ async function addSelectedDictionary() {
 
     let stored = false;
     const ran = await withImportLock(async () => {
-      stored = (await storeDictionary(files, { base, langFrom, langTo, say: dictionaryFileStatus })) !== null;
+      stored = (await keepDictionary(files, { base, langFrom, langTo, say: dictionaryFileStatus })) !== null;
     });
     if (!ran) dictionaryFileStatus(t("options_import_elsewhere"), "error");
     if (stored && input !== null) input.value = "";
@@ -3770,7 +3512,7 @@ async function downloadFromLink() {
     let stored = false;
     const ran = await withImportLock(async () => {
       stored =
-        (await storeDictionary(fetched.value.files, {
+        (await keepDictionary(fetched.value.files, {
           base: fetched.value.base,
           langFrom,
           langTo,

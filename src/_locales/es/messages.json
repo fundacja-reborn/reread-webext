@@ -2694,5 +2694,56 @@
   "options_continue_import_aria": {
     "message": "Continuar añadiendo $NAME$",
     "placeholders": { "name": { "content": "$1" } }
+  },
+  "bubble_install": { "message": "Descargar" },
+  "bubble_install_pair": {
+    "message": "Para traducir este texto, descarga el par $PAIR$: el modelo de traducción ($SIZE$) y un diccionario.",
+    "placeholders": {
+      "pair": {
+        "content": "$1"
+      },
+      "size": {
+        "content": "$2"
+      }
+    }
+  },
+  "bubble_install_model": {
+    "message": "Para traducir este texto, descarga el par $PAIR$: el modelo de traducción ($SIZE$).",
+    "placeholders": {
+      "pair": {
+        "content": "$1"
+      },
+      "size": {
+        "content": "$2"
+      }
+    }
+  },
+  "bubble_installing": { "message": "Descargando..." },
+  "reader_install_ready": {
+    "message": "$PAIR$: el modelo de traducción está en este dispositivo. Selecciona una palabra o una frase para ver su traducción.",
+    "placeholders": {
+      "pair": {
+        "content": "$1"
+      }
+    }
+  },
+  "reader_install_ready_dictionary": {
+    "message": "$PAIR$: el modelo de traducción y el diccionario están en este dispositivo. Selecciona una palabra o una frase para ver su traducción.",
+    "placeholders": {
+      "pair": {
+        "content": "$1"
+      }
+    }
+  },
+  "reader_install_dictionary_failed": {
+    "message": "$PAIR$: el modelo de traducción está en este dispositivo. No se añadió el diccionario. $DETAIL$",
+    "placeholders": {
+      "pair": {
+        "content": "$1"
+      },
+      "detail": {
+        "content": "$2"
+      }
+    }
   }
 }

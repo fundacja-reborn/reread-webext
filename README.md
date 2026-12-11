@@ -18,7 +18,7 @@ Works in Firefox (desktop and Android) and in Chrome/Chromium. **Install it from
 - Search inside a document and across the reading list.
 - Export any saved document as EPUB or Markdown, and everything at once as one backup file.
 - Select a word or phrase to see its translation in a bubble. The translation engine runs on your device.
-- About a hundred language pairs, downloaded once from the settings page.
+- About a hundred language pairs, downloaded once from the settings page or, for the text you are reading, from the reader.
 - Dictionaries next to the translation: more than four hundred WikDict pairs, or your own StarDict files.
 - Save a phrase from the bubble. Saved phrases are underlined on every page you visit.
 - Mark a phrase as learned with one click. It stays on a Learned list and can come back.
@@ -51,7 +51,7 @@ The [user guide](docs/GUIDE.md) describes every screen, button and setting.
 **Translation**
 
 - **Bubble on selection.** Select a word or phrase to see its translation. The engine (Bergamot - the technology behind Firefox's built-in page translation) is included in the extension and runs on your device, so translation works with no network.
-- **About a hundred language pairs.** Models are downloaded once from the settings page, or added from your own files, and stored locally. An installed pair shows an Update button when Mozilla publishes a new build.
+- **About a hundred language pairs.** Models are downloaded once from the settings page, or added from your own files, and stored locally. In the reader, the pair a text needs - its model and a dictionary - can be downloaded from the bubble, without leaving the text. An installed pair shows an Update button when Mozilla publishes a new build.
 - **Dictionaries beside the engine.** A translation model has to pick one meaning; a dictionary lists them all. StarDict dictionaries (a catalogue of more than four hundred WikDict pairs installable with one click, or your own files) appear in the bubble under the translation, and clicking a line attaches that meaning to the saved phrase.
 
 **Vocabulary**
@@ -114,7 +114,7 @@ The extension connects to two servers whose addresses are built into the extensi
 - Mozilla's storage bucket - the list of translation models and the models themselves,
 - WikDict - the list of dictionaries and the dictionaries themselves.
 
-Every request to them happens only when you click a button on the settings page; each list shows the date it was fetched, and download addresses are always taken from the copy inside the extension, never from a web page.
+Every request to them happens only when you click a button: on the settings page, or **Download** in the reader's bubble, which downloads the model and the dictionary for the text you are reading. Each list shows the date it was fetched, and download addresses are always taken from the copy inside the extension, never from a web page.
 
 Requests to addresses that are not built in happen only when you ask for them. **Add a dictionary from a link** on the settings page downloads a dictionary archive from the address you paste there - once, without cookies, when you press **Download**; the address is yours, the extension suggests none, and a link is followed wherever its host sends it, which the page then says. **Download pictures**, a row in the reader's menu over a saved article, downloads that article's pictures from the addresses the pictures point at - the site the article came from, its image server, or another site the page embedded a picture from - once, without cookies or referrer, and only when you press it. The extension never downloads a picture on its own; a saved article contains only text until you press that row. Page text, your selections and your vocabulary never leave the device.
 
@@ -160,7 +160,7 @@ Besides those three, one table: `src/lib/dict/entities.js` is the [HTML standard
 
 Models are Mozilla's own (MPL-2.0) - the same ones Firefox's page translation uses - downloaded from Mozilla's published storage bucket. The list of available models is Mozilla's index, fetched from an address written into the package; a copy included in the extension ([`src/lib/models/registry.json`](src/lib/models/registry.json)) makes the extension work offline from the first start.
 
-Every download is verified before it is stored: declared sizes, Mozilla's published SHA-256, and a trial load in a fresh copy of the engine. Anything that fails is discarded. Downloads happen on the settings page, need no extra permissions, and can be cancelled.
+Every download is verified before it is stored: declared sizes, Mozilla's published SHA-256, and a trial load in a fresh copy of the engine. Anything that fails is discarded. Downloads happen on the settings page or, for the pair a text needs, in the reader. They need no extra permissions and can be cancelled.
 
 ### Dictionaries
 
