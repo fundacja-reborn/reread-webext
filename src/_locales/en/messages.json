@@ -1860,6 +1860,21 @@
       "pair": { "content": "$2", "example": "English" }
     }
   },
+  "reader_pair_notice": {
+    "message": "Language of this text: $LANGUAGE$. Chosen language pair: $PAIR$.",
+    "description": "The notice under the reader's bar over a text whose declared language the chosen pair does not translate from; the button under it offers another pair. LANGUAGE comes from Intl.DisplayNames in its base form and PAIR is written as everywhere (pair_label), so both stand after a colon and the sentence must not bend them grammatically.",
+    "placeholders": {
+      "language": { "content": "$1", "example": "Polish" },
+      "pair": { "content": "$2", "example": "English to Polish" }
+    }
+  },
+  "reader_pair_switch": {
+    "message": "Switch to: $PAIR$",
+    "description": "The button of the notice under the reader's bar, and the link in the quiet line at a book's beginning, over a text whose language is not the chosen pair's source, on a device that has a pair translating from that language. PAIR is the pair as it is written everywhere (pair_label), so the sentence ends in a colon and must not bend it grammatically.",
+    "placeholders": {
+      "pair": { "content": "$1", "example": "Polish to English" }
+    }
+  },
   "reader_import_nothing": { "message": "There are no articles to import in that file." },
   "reader_import_summary_one": {
     "message": "$NAME$ holds $COUNT$ article:",

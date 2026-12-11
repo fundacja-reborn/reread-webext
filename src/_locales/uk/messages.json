@@ -1993,6 +1993,19 @@
       "pair": { "content": "$2", "example": "англійська" }
     }
   },
+  "reader_pair_notice": {
+    "message": "Мова цього тексту: $LANGUAGE$. Вибрана мовна пара: $PAIR$.",
+    "placeholders": {
+      "language": { "content": "$1", "example": "польська" },
+      "pair": { "content": "$2", "example": "англійська → польська" }
+    }
+  },
+  "reader_pair_switch": {
+    "message": "Перемкнути на: $PAIR$",
+    "placeholders": {
+      "pair": { "content": "$1", "example": "польська → англійська" }
+    }
+  },
   "reader_import_nothing": { "message": "У цьому файлі немає статей для імпорту." },
   "reader_import_summary_one": {
     "message": "$NAME$ містить $COUNT$ статтю:",

@@ -1438,6 +1438,19 @@
       "pair": { "content": "$2", "example": "anglais" }
     }
   },
+  "reader_pair_notice": {
+    "message": "Langue de ce texte : $LANGUAGE$. Paire de langues choisie : $PAIR$.",
+    "placeholders": {
+      "language": { "content": "$1", "example": "polonais" },
+      "pair": { "content": "$2", "example": "anglais → polonais" }
+    }
+  },
+  "reader_pair_switch": {
+    "message": "Passer à : $PAIR$",
+    "placeholders": {
+      "pair": { "content": "$1", "example": "polonais → anglais" }
+    }
+  },
   "reader_import_nothing": { "message": "Ce fichier ne contient aucun article à importer." },
   "reader_import_summary_one": {
     "message": "$NAME$ contient $COUNT$ article :",

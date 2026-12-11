@@ -83,6 +83,27 @@ function primary(tag) {
 }
 
 /**
+ * The language a whole text reads as (D324): the detector's confident
+ * verdict with the leading language holding most of the sample, and nothing
+ * narrower - this answer never decides what the engine is asked, it only
+ * lets the reader offer another pair over a book or an article that
+ * declares no language, and an offer nobody takes costs a press on its
+ * cross. Pure: the tests hand it answers.
+ *
+ * @param {Detection | null} detection what the detector said, or null for
+ *   no detector and no answer
+ * @returns {string} the primary subtag, or "" for no verdict
+ */
+export function textLanguage(detection) {
+  if (detection === null || !detection.isReliable) return "";
+  const leading = [...detection.languages].sort((a, b) => b.percentage - a.percentage)[0];
+  if (leading === undefined || leading.percentage < MIN_SHARE) return "";
+  const language = primary(leading.language);
+  // "und" is the detector's own word for "could not tell".
+  return language === "und" ? "" : language;
+}
+
+/**
  * The detector's verdict, narrowed to the one case it is trusted for: a
  * confident reading, the leading language holding most of the text, and
  * that language being the pair's target or the page's declaration - never
@@ -119,7 +140,9 @@ export async function detectLanguage(text) {
     if (typeof i18n.detectLanguage !== "function") return null;
     const handed = sample(text);
     if (handed.length === 0) return null;
-    return await i18n.detectLanguage(handed);
+    // An answer that is no answer - a browser whose call resolves with
+    // nothing - is no verdict, like every other way of not getting one.
+    return (await i18n.detectLanguage(handed)) ?? null;
   } catch {
     return null;
   }

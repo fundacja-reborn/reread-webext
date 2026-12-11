@@ -168,7 +168,9 @@ picks the voice, under the system's own settings.
 ## Language detection
 
 Before a selected phrase is translated, re/read checks which language it is in, so that a page
-in your own language is not fed to a translation model built for another one. This uses the
+in your own language is not fed to a translation model built for another one. The reader also
+checks the language of a book or an article that declares none, so that it can offer the
+language pair that fits the text. Both use the
 browser's built-in language detector (the `i18n.detectLanguage` extension API), which is Compact
 Language Detector (CLD): in Firefox CLD2, compiled into the browser and run in a worker that
 ships with it; in Chromium-based browsers CLD3, linked into the browser itself. Both run on your
@@ -183,6 +185,14 @@ Translations), which re/read does not use.
 What the detector is handed: at most one sentence - the sentence around the selection, or the
 selection itself when there is no sentence around it - cut to 400 characters, and only when you
 select text with a translation model switched on. Never the page, its address or its title.
+
+In the reader it is also handed one paragraph of an opened book or article, cut to the same 400
+characters: the first paragraph of at least 80 characters, or the beginning of a text made of
+shorter lines. This happens only when the text declares no language, a language pair is chosen
+and the device has a pair that translates from another language - only then could the answer
+become an offer - and once per text for as long as the reader page stays open. The answer is
+used to show the offer of another pair and is not stored. A text that declares its language is
+never handed to the detector for this.
 
 What we can and cannot promise: re/read does not control the browser's code. Today's
 implementations are local and the API is documented as CLD-based; we check both browsers' source
