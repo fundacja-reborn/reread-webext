@@ -6069,6 +6069,14 @@ let installSaid = null;
  * second one selects another word.
  */
 const INSTALL_CALM_MS = 600;
+
+/**
+ * Whether the notice is kept at the height the progress had: the sentence a
+ * fetch ends on takes the progress's place, and it is shorter than the
+ * progress with its button - the difference would move the text all the
+ * same. Let go in the first calm moment.
+ */
+let installHolds = false;
 let pointerLiftedAt = Number.NEGATIVE_INFINITY;
 let installCalmTimer = 0;
 
@@ -6083,13 +6091,18 @@ function installMaySpeak() {
  * every lift, so a hand still at work keeps it waiting.
  */
 function awaitInstallCalm() {
-  if (installing === null && installSaid === null) return;
+  if (installing === null && installSaid === null && !installHolds) return;
   window.clearTimeout(installCalmTimer);
   installCalmTimer = window.setTimeout(installCalm, INSTALL_CALM_MS);
 }
 
 function installCalm() {
   if (!installMaySpeak()) return;
+  if (installHolds) {
+    installHolds = false;
+    notice?.style.removeProperty("min-height");
+    notice?.style.removeProperty("box-sizing");
+  }
   if (installing !== null) {
     showInstalling(installing);
     return;
@@ -6239,7 +6252,8 @@ function cancelPair() {
 
 /**
  * The sentence a fetch ended on. Where the progress stands under the bar it
- * takes that place - nothing moves. A failure the waiting bubble was given
+ * takes that place, and under a bubble or a hand at work the box keeps the
+ * progress's height (`installHolds`) - nothing moves. A failure the waiting bubble was given
  * is said there, beside the offer to try again, and not a second time.
  * So is a fetch that went well under a bubble that showed all of it: the
  * translation in that bubble is the outcome. Otherwise it waits for a calm
@@ -6250,7 +6264,14 @@ function cancelPair() {
  */
 function endInstalling(text, told) {
   if (noticeOffer === "install" && notice !== null && !notice.hidden) {
+    const height = installMaySpeak() ? null : notice.getBoundingClientRect().height;
     showNotice(text);
+    if (height !== null) {
+      notice.style.boxSizing = "border-box";
+      notice.style.minHeight = `${height}px`;
+      installHolds = true;
+      awaitInstallCalm();
+    }
     return;
   }
   if (told) return;
