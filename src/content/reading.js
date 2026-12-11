@@ -1830,12 +1830,15 @@ function present(selection, { deliberate, touch, chain = false }) {
 
   /**
    * The engine asked, and asked again once a model it lacked has arrived
-   * (D326) - the same question, so a function.
+   * (D326) - the same question, so a function. `arriving` marks that second
+   * asking: the pair's dictionary may still be on its way then.
+   *
+   * @param {boolean} [arriving]
    */
-  const translateNow = () => {
+  const translateNow = (arriving = false) => {
     /** @type {Promise<import("../lib/protocol.js").Result<import("../lib/protocol.js").Translation>>} */
     const answer = ask(translateRequest(text, selection.context, selection.lang));
-    void answer.then(land);
+    void answer.then((result) => land(result, arriving));
   };
 
   /**
@@ -1900,12 +1903,15 @@ function present(selection, { deliberate, touch, chain = false }) {
         return;
       }
       tooltip.setBody(t("bubble_translating"), "pending");
-      translateNow();
+      translateNow(true);
     });
   };
 
-  /** @param {import("../lib/protocol.js").Result<import("../lib/protocol.js").Translation>} result */
-  const land = (result) => {
+  /**
+   * @param {import("../lib/protocol.js").Result<import("../lib/protocol.js").Translation>} result
+   * @param {boolean} arriving the answer to a model that has just been fetched
+   */
+  const land = (result, arriving) => {
     if (mine !== generation || !tooltip.isOpen()) return;
 
     if (!result.ok) {
@@ -1978,7 +1984,12 @@ function present(selection, { deliberate, touch, chain = false }) {
     // engine translated alone, with no dictionary line under it, the hint
     // says the answer is a guess and which dictionary would have known -
     // decided by the count the translation carries, said nothing without it.
-    const hint = dictionaryHint({ words, entries: (entries ?? []).length, dictionaries, findable: selection.findable });
+    const verdict = dictionaryHint({ words, entries: (entries ?? []).length, dictionaries, findable: selection.findable });
+    // The model the reader has just fetched answers before its dictionary is
+    // stored (D326): "no dictionary for this language, add one in the
+    // settings" would be said about a dictionary that is on its way. Left
+    // out of this one answer; the next selection says what is true by then.
+    const hint = arriving && verdict === "no-dictionary" ? null : verdict;
     tooltip.setHint(hint === null ? null : translatingHint(hint, ttsLang, words));
     secondLayer =
       (sentence !== null && sentence.length > 0) || groups.length > 0 || hint !== null ? ["more"] : [];

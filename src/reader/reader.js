@@ -6201,12 +6201,18 @@ async function fetchPair(run, modelSettled) {
   const pair = pairLabel(offer.from, offer.to);
   const size = offer.model.downloadBytes > 0 ? offer.model.downloadBytes : offer.model.bytes;
   const downloading = t("options_downloading_model", [pair, megabytes(size)]);
+  // A list that names no download size has no total to count towards: the
+  // bytes received are said alone, as on the settings page.
+  const sized = offer.model.downloadBytes > 0;
   sayInstalling(run, downloading);
 
   const model = await installModel(offer.model, {
     signal: controller.signal,
     onProgress: ({ received, total }) =>
-      sayInstalling(run, `${downloading} ${t("options_progress_of", [megabytes(received), megabytes(total)])}`),
+      sayInstalling(
+        run,
+        `${downloading} ${sized ? t("options_progress_of", [megabytes(received), megabytes(total)]) : megabytes(received)}`,
+      ),
     onChecking: () => sayInstalling(run, t("options_checking_model", pair)),
   });
   if (!model.ok) return model.text;

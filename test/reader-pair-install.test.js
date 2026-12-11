@@ -186,7 +186,12 @@ describe("the bubble that found no model (D326)", () => {
     assert.match(reading, /if \(offer\.running !== null\) \{\n\s+awaitModel\(offer\.text, offer\.running\);/);
     // The model in, the same question is asked again in the same bubble; a
     // fetch that came to nothing brings the offer back.
-    assert.match(reading, /if \(!ready\) \{\n\s+withoutModel\(\);\n\s+return;\n\s+\}\n\s+tooltip\.setBody\(t\("bubble_translating"\), "pending"\);\n\s+translateNow\(\);/);
+    assert.match(reading, /if \(!ready\) \{\n\s+withoutModel\(\);\n\s+return;\n\s+\}\n\s+tooltip\.setBody\(t\("bubble_translating"\), "pending"\);\n\s+translateNow\(true\);/);
+    // That first answer comes before the dictionary is stored, so it does not
+    // say the language has none; every other answer says it as before.
+    assert.match(reading, /const hint = arriving && verdict === "no-dictionary" \? null : verdict;/);
+    assert.match(reading, /const translateNow = \(arriving = false\) =>/);
+    assert.match(reading, /\n  translateNow\(\);\n\}/, "the first asking is not marked as an arrival");
     // The press reaches only the bubble that offered it.
     assert.match(reading, /if \(action === "install"\) \{\n[^}]*pressInstall\?\.\(\);\n\s+return;/);
     assert.match(bodyOf(reading, "stop"), /pairOffer = null;\n\s+installPair = null;\n\s+pressInstall = null;/);
