@@ -1383,6 +1383,12 @@
       "pair": { "content": "$2", "example": "Englisch" }
     }
   },
+  "reader_book_pair_switch": {
+    "message": "Wechseln zu: $PAIR$",
+    "placeholders": {
+      "pair": { "content": "$1", "example": "Polnisch → Englisch" }
+    }
+  },
   "reader_import_nothing": { "message": "In dieser Datei gibt es keine Artikel zum Importieren." },
   "reader_import_summary_one": {
     "message": "$NAME$ enthält $COUNT$ Artikel:",

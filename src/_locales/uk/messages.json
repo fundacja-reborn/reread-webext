@@ -1993,6 +1993,12 @@
       "pair": { "content": "$2", "example": "англійська" }
     }
   },
+  "reader_book_pair_switch": {
+    "message": "Перемкнути на: $PAIR$",
+    "placeholders": {
+      "pair": { "content": "$1", "example": "польська → англійська" }
+    }
+  },
   "reader_import_nothing": { "message": "У цьому файлі немає статей для імпорту." },
   "reader_import_summary_one": {
     "message": "$NAME$ містить $COUNT$ статтю:",

@@ -46,6 +46,8 @@ In a private tab Firefox gives the extension's pages (reading list, reader, save
 
 **Import** on the reading list takes an `.epub` file and adds the book to the list. The import takes the text and the pictures in the file: no publisher styling, no fonts, and no DRM; a protected book is not imported, and a message says why. Links inside the book's text, its own contents page included, are not followed. A file imported again becomes a second copy.
 
+**A book in another language.** When the language a book declares is not the language the chosen pair translates from, a line at the book's beginning says so, with a link to the settings. If the device has a pair that translates from the book's language, the line also offers that pair by name, and one press switches to it. Nothing is switched without that press.
+
 **Table of contents.** **Contents** in the reader's menu shows the table of contents saved in the book file (`nav.xhtml` in EPUB 3, `toc.ncx` in EPUB 2), the same one other reading apps show, read once at import. When the file has no table, or only a few rows, such as the cover and the title page, while the text has more chapter headings, the chapter headings found in the text are listed instead. A book that was already in the reading list keeps the table it has; to get the one from the file, import the file again. When a long book has neither a table in its file nor chapter headings, **Contents** lists places in the book instead: each row shows the first words found at that place and how far into the book it is, in percent. This list is made when the book is opened and is not stored.
 
 **Reading a long book.** A long book is read as one text. By pages, turning the last page shown carries on with the book. Scrolled, scrolling on at the very end of the loaded text opens what follows, and scrolling back at its very beginning opens what came before, with `PgDn`/`PgUp`, the space bar, the arrow keys, the mouse wheel, a trackpad or a finger. The scrolling has to start at the end of the text: fast scrolling that only reaches the end opens nothing, and neither does a key held down. **Continue reading** under the text and **Earlier text** over it do the same with one press.
@@ -115,6 +117,7 @@ The **Aa** button in the reader's bar opens the appearance panel:
 - **Pictures**: large, small or hidden (see [Pictures](#pictures)).
 - **Links**: active, or shown as plain text, so that a book is shown without blue links.
 - **Highlighter**: the colour the highlighter marks with.
+- **Language pair**: the pair the bubble translates with and saves phrases under. It is the same setting as in the toolbar popup and on the settings page, and it changes for every page at once. The row lists the pairs whose translation model is on the device (with translation switched off, the pairs of your dictionaries), and it is shown only when there is more than one to choose from.
 - **Underline**: three thicknesses for the dotted underline of saved phrases.
 - **Voice** and its speed, for reading aloud.
 

@@ -975,11 +975,15 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
 /* A voice is called whatever the platform calls it, and some names are a
    sentence long. The select gives way instead of pushing the panel wider than
    the article it stands over. */
-#voice-setting .reader-choices {
+#voice-setting .reader-choices,
+#pair-setting .reader-choices {
   min-width: 0;
 }
 
-#voice-choice {
+/* The pair's names are two languages long, in whatever language the
+   browser speaks (D324): the same giving way. */
+#voice-choice,
+#pair-choice {
   max-width: 100%;
 }
 
@@ -1784,6 +1788,13 @@ body.reader:has(#library:not([hidden])) {
 .book-note button:hover,
 .book-note button:focus-visible {
   color: var(--page-fg);
+}
+
+/* Two links in the line (D324): the pair the book calls for, then the
+   settings. Room between them, so two underlined phrases do not read as
+   one. */
+.book-note button + button {
+  margin-inline-start: 0.75rem;
 }
 
 /* The offer a picked file becomes: its size, a taste of its titles, and the

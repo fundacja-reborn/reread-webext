@@ -488,6 +488,24 @@
           here at all with translation switched off (D120): nothing is
           underlined then.
         -->
+        <!--
+          The language pair, chosen where the reading is (D324): the same
+          setting the toolbar button's popup and the settings page write,
+          for every page at once. Here because a phone has no popup to
+          speak of, and a Polish book opened under English to Polish is one
+          press from the pair that reads it. The row lists the pairs this
+          device can work with - the popup's own list - and stands only
+          when there is more than one: a select of one row changes nothing.
+          Above the underline, the other row about the translation; over a
+          document alone, like every row that is about a text being read.
+        -->
+        <div class="reader-setting" id="pair-setting" hidden>
+          <label class="reader-setting-name" for="pair-choice" data-i18n="language_pair">Language pair</label>
+          <span class="reader-choices">
+            <select id="pair-choice"></select>
+          </span>
+        </div>
+
         <div class="reader-setting" id="underline-setting" data-scope="quotes">
           <span class="reader-setting-name" data-i18n="reader_underline">Underline</span>
           <span class="reader-choices" id="underline-choices">
@@ -1611,10 +1629,15 @@
         the stretch of it on screen - outside the article element (interface,
         not text anybody is studying), and never acted on by itself: the
         settings stay one press away, as a link inside the sentence, and the
-        pair is never switched behind anybody's back.
+        pair is never switched behind anybody's back. Where this device has
+        a pair that translates from the book's language, the line offers it
+        by name (D324) - one press, the same write the Aa panel's row makes;
+        the words are set by script, and the link is hidden where there is
+        no such pair.
       -->
       <p id="book-note" class="hint book-note" hidden>
         <span id="book-note-text"></span>
+        <button type="button" id="book-note-switch" hidden></button>
         <button type="button" id="book-note-settings" data-i18n="settings">Settings</button>
       </p>
 

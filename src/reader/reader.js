@@ -71,6 +71,10 @@ import {
 } from "../lib/config.js";
 import { armFullscreenTool } from "../lib/fullscreen-tool.js";
 import { lookUpAnswer } from "../lib/dict/lookup.js";
+import { listDictionaries } from "../lib/dict/store.js";
+import { listModels } from "../lib/models/store.js";
+import { pairForLanguage, pairRowStands } from "../lib/reader/pair-offer.js";
+import { pairChoices } from "../popup/choices.js";
 import { describeError } from "../lib/messages.js";
 import { ErrorCode, Message, asPage, asPageRequest, asResult, ok } from "../lib/protocol.js";
 import { NO_BASE, buildArticle } from "../lib/reader/article.js";
@@ -481,6 +485,8 @@ const voiceSetting = document.getElementById("voice-setting");
 const voiceChoice = /** @type {HTMLSelectElement | null} */ (
   document.getElementById("voice-choice")
 );
+const pairSetting = document.getElementById("pair-setting");
+const pairChoice = /** @type {HTMLSelectElement | null} */ (document.getElementById("pair-choice"));
 const underlineSetting = document.getElementById("underline-setting");
 const rateSetting = document.getElementById("rate-setting");
 const rateValue = document.getElementById("rate-value");
@@ -685,6 +691,7 @@ const marksDeleteIcon = /** @type {HTMLTemplateElement | null} */ (
 const bookImportLine = document.getElementById("book-import-status");
 const bookNote = document.getElementById("book-note");
 const bookNoteText = document.getElementById("book-note-text");
+const bookNoteSwitch = document.getElementById("book-note-switch");
 const bookNoteSettings = document.getElementById("book-note-settings");
 // The two quiet steps around a book's text in the scroll layout (D270): back
 // to the earlier text over the first line, on with the reading under the
@@ -5743,6 +5750,7 @@ function showSegmentNav(segment) {
  * @param {import("../lib/store/book.js").BookMeta | null} book
  */
 function showBookNote(book) {
+  notedBook = book;
   if (bookNote === null || bookNoteText === null) return;
   const declared = book === null ? "" : primaryLanguage(book.lang ?? "");
   // With translation off (D120) - or no pair chosen at all - there is no
@@ -5758,6 +5766,118 @@ function showBookNote(book) {
       languageName(primaryLanguage(source)),
     ]);
   }
+  offerBookPair(mismatch ? declared : "");
+}
+
+/**
+ * The book the line above was last asked about, or null: what the line is
+ * said again for when the pair changes under it (`adoptConfig`) - a pair
+ * switched from the line itself, from the Aa panel or in another tab makes
+ * the line untrue on the spot.
+ *
+ * @type {import("../lib/store/book.js").BookMeta | null}
+ */
+let notedBook = null;
+
+/**
+ * The pairs this device can work with (D324): the popup's own list, read
+ * the way the popup reads it - the models stored here, and with translation
+ * switched off the dictionaries' pairs beside them (D165). A store that
+ * will not open offers nothing.
+ *
+ * @param {import("../lib/config.js").Config} config
+ * @returns {Promise<import("../popup/choices.js").PairChoice[]>}
+ */
+async function pairsOffered(config) {
+  const installed = await listModels().catch(() => []);
+  /** @type {import("../popup/choices.js").PairChoice[]} */
+  let dictionaries = [];
+  if (config.translationOff) {
+    try {
+      dictionaries = (await listDictionaries())
+        .filter((dictionary) => dictionary.ready)
+        .map(({ langFrom, langTo }) => ({ pair: `${langFrom}${langTo}`, from: langFrom, to: langTo }));
+    } catch {
+      dictionaries = [];
+    }
+  }
+  return pairChoices(config, installed, dictionaries);
+}
+
+/**
+ * What the last read of the stores offered, kept for the two places that
+ * show it: the Aa panel's row and the line over a book.
+ *
+ * @type {import("../popup/choices.js").PairChoice[]}
+ */
+let pairsKnown = [];
+
+/** Counts the reads, so that a slow one does not paint over a later one. */
+let pairsAsked = 0;
+
+/**
+ * The pair row of the Aa panel and the offer in the book's line (D324),
+ * drawn from the stores as they are now. Asked when the settings land and
+ * when the panel opens: a model downloaded on the settings page since is a
+ * pair to choose here.
+ */
+async function renderPairChoice() {
+  const asked = ++pairsAsked;
+  const config = settings;
+  const choices = await pairsOffered(config);
+  if (asked !== pairsAsked) return;
+  pairsKnown = choices;
+
+  if (pairSetting !== null && pairChoice !== null) {
+    pairChoice.replaceChildren(
+      ...choices.map((choice) => {
+        const option = document.createElement("option");
+        option.value = choice.pair;
+        option.textContent = pairLabel(choice.from, choice.to);
+        option.selected = choice.from === config.sourceLang && choice.to === config.targetLang;
+        return option;
+      }),
+    );
+    const stood = !pairSetting.hidden;
+    pairSetting.hidden = !pairRowStands(choices);
+    // A row that came or went under an open panel changes what the panel
+    // has below its fold.
+    if (stood === pairSetting.hidden) dressPanelMore();
+  }
+  showBookNote(notedBook);
+}
+
+/**
+ * The pair the book's language calls for, offered in the book's line by
+ * name - or the link hidden, where the line is not said or no pair of this
+ * device translates from that language (`pairForLanguage`).
+ *
+ * @param {string} declared the book's language while the line is said, `""` otherwise
+ */
+function offerBookPair(declared) {
+  if (bookNoteSwitch === null) return;
+  const offered = pairForLanguage(chosenPair(settings), declared, pairsKnown);
+  bookNoteSwitch.hidden = offered === null;
+  if (offered === null) {
+    delete bookNoteSwitch.dataset["pair"];
+    return;
+  }
+  bookNoteSwitch.dataset["pair"] = offered.pair;
+  bookNoteSwitch.textContent = t("reader_book_pair_switch", pairLabel(offered.from, offered.to));
+}
+
+/**
+ * The one write both doors make (D324), and the popup's own: the two halves
+ * of the pair together. Every open page notices through `storage.onChanged`
+ * and asks for the vocabulary of the new pair; this page adopts what was
+ * stored, which redraws the row and takes the book's line away.
+ *
+ * @param {string} pair a choice's key, as the row and the line carry it
+ */
+function choosePair(pair) {
+  const choice = pairsKnown.find((one) => one.pair === pair);
+  if (choice === undefined) return;
+  void writeConfig({ sourceLang: choice.from, targetLang: choice.to }).then(adoptConfig);
 }
 
 /**
@@ -11031,6 +11151,13 @@ function adoptConfig(config) {
   if (navVocabulary !== null) {
     navVocabulary.hidden = config.translationOff && chosenPair(config) === null;
   }
+  // The pair's row and the book's line (D324) follow the pair wherever it
+  // was chosen - here, in the popup, on the settings page - and the switch
+  // that brings the dictionaries' pairs into the list. The line is said
+  // again at once, from the pairs already known, so that it never stands
+  // untrue while the stores are read.
+  showBookNote(notedBook);
+  void renderPairChoice();
   // The reading times are made at the reader's own pace (D228), and a pace
   // changed on the settings page reaches this tab the way every setting
   // does: the line under the title is redrawn from the count it holds, and
@@ -11226,6 +11353,9 @@ function setPanel(button, panel, open) {
   if (panelScrim !== null) panelScrim.hidden = !anyPanelOpen();
   // A panel just opened is measured before anything has scrolled it.
   dressPanelMore();
+  // The pairs are read again for the panel that lists them (D324): a model
+  // downloaded on the settings page since the last look is a pair to choose.
+  if (open && panel === displayPanel) void renderPairChoice();
 }
 
 /**
@@ -11856,6 +11986,8 @@ configureGallery({
 });
 
 bookNoteSettings?.addEventListener("click", () => goToSettings());
+bookNoteSwitch?.addEventListener("click", () => choosePair(bookNoteSwitch.dataset["pair"] ?? ""));
+pairChoice?.addEventListener("change", () => choosePair(pairChoice.value));
 
 // The leavings of an import a closed tab cut short, taken out at the door:
 // this page is the only one with a key to the database, so its opening is

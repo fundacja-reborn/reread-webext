@@ -1860,6 +1860,13 @@
       "pair": { "content": "$2", "example": "English" }
     }
   },
+  "reader_book_pair_switch": {
+    "message": "Switch to: $PAIR$",
+    "description": "The link in the quiet line over a book whose language is not the pair's source, on a device that has a pair translating from the book's language. PAIR is the pair as it is written everywhere (pair_label), so the sentence ends in a colon and must not bend it grammatically.",
+    "placeholders": {
+      "pair": { "content": "$1", "example": "Polish to English" }
+    }
+  },
   "reader_import_nothing": { "message": "There are no articles to import in that file." },
   "reader_import_summary_one": {
     "message": "$NAME$ holds $COUNT$ article:",

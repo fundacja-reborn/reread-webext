@@ -1,0 +1,169 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { describe, it } from "node:test";
+
+import { pairForLanguage, pairRowStands } from "../src/lib/reader/pair-offer.js";
+
+/**
+ * @param {string} from
+ * @param {string} to
+ */
+const choice = (from, to) => ({ pair: `${from}${to}`, from, to });
+
+const enpl = choice("en", "pl");
+const plen = choice("pl", "en");
+const deen = choice("de", "en");
+const depl = choice("de", "pl");
+const pl = { from: "en", to: "pl" };
+
+describe("pairRowStands", () => {
+  it("stands with two pairs to choose from, and not with one or none", () => {
+    assert.equal(pairRowStands([]), false);
+    assert.equal(pairRowStands([enpl]), false);
+    assert.equal(pairRowStands([enpl, plen]), true);
+  });
+});
+
+describe("pairForLanguage", () => {
+  it("offers the pair that translates from the text's language", () => {
+    assert.deepEqual(pairForLanguage(pl, "pl", [enpl, plen]), plen);
+    assert.deepEqual(pairForLanguage({ from: "pl", to: "en" }, "en", [enpl, plen]), enpl);
+  });
+
+  it("offers nothing for a text in the pair's own language, whatever the tag's region", () => {
+    assert.equal(pairForLanguage(pl, "en", [enpl, plen]), null);
+    assert.equal(pairForLanguage(pl, "en-US", [enpl, plen]), null);
+    assert.equal(pairForLanguage(pl, "EN_gb", [enpl, plen]), null);
+  });
+
+  it("reads a tag by its primary language", () => {
+    assert.deepEqual(pairForLanguage(pl, "pl-PL", [enpl, plen]), plen);
+    assert.deepEqual(pairForLanguage(pl, "de_AT", [deen]), deen);
+  });
+
+  it("offers nothing without a pair, without a language, or without a pair from that language", () => {
+    assert.equal(pairForLanguage(null, "pl", [enpl, plen]), null);
+    assert.equal(pairForLanguage(pl, "", [enpl, plen]), null);
+    assert.equal(pairForLanguage(pl, "fr", [enpl, plen, deen]), null);
+    assert.equal(pairForLanguage(pl, "pl", []), null);
+    // A pair that translates INTO the language is no pair for reading it.
+    assert.equal(pairForLanguage(pl, "pl", [enpl, depl]), null);
+  });
+
+  it("puts first the pair into the language the chosen pair translates into, then the chosen pair turned around", () => {
+    // A German text under English to Polish: German to Polish, whatever the order.
+    assert.deepEqual(pairForLanguage(pl, "de", [deen, depl]), depl);
+    assert.deepEqual(pairForLanguage(pl, "de", [depl, deen]), depl);
+    // A text in the reader's own language has no pair into it: the chosen pair turned around.
+    const plde = choice("pl", "de");
+    assert.deepEqual(pairForLanguage(pl, "pl", [plde, plen]), plen);
+    assert.deepEqual(pairForLanguage({ from: "en", to: "de" }, "de", [depl, deen]), deen);
+    // Without a pair into the own language, the one into the language being read.
+    assert.deepEqual(pairForLanguage(pl, "de", [choice("de", "fr"), deen]), deen);
+  });
+
+  it("takes any other pair from the language in the order given", () => {
+    const defr = choice("de", "fr");
+    const dees = choice("de", "es");
+    assert.deepEqual(pairForLanguage(pl, "de", [defr, dees]), defr);
+    assert.deepEqual(pairForLanguage(pl, "de", [dees, defr]), dees);
+  });
+
+  it("takes a dictionary of the language in itself only when nothing else reads it", () => {
+    const plpl = choice("pl", "pl");
+    assert.deepEqual(pairForLanguage(pl, "pl", [plpl, plen]), plen);
+    assert.deepEqual(pairForLanguage(pl, "pl", [plpl, choice("pl", "de")]), choice("pl", "de"));
+    assert.deepEqual(pairForLanguage(pl, "pl", [enpl, plpl]), plpl);
+  });
+});
+
+/**
+ * The text of a function in a source file, from its name to the next
+ * top-level declaration.
+ *
+ * @param {string} source
+ * @param {string} name
+ */
+function bodyOf(source, name) {
+  const start = source.indexOf(`function ${name}(`);
+  assert.notEqual(start, -1, `${name} is not in the file`);
+  const end = source.indexOf("\n}\n", start);
+  return source.slice(start, end);
+}
+
+describe("the pair in the reader (D324)", () => {
+  it("lists the popup's own choices: the models, and under the trim the ready dictionaries' pairs", async () => {
+    const script = await readFile(new URL("../src/reader/reader.js", import.meta.url), "utf8");
+    const offered = bodyOf(script, "pairsOffered");
+    assert.match(offered, /const installed = await listModels\(\)\.catch\(\(\) => \[\]\);/);
+    assert.match(offered, /if \(config\.translationOff\) \{/);
+    assert.match(offered, /\.filter\(\(dictionary\) => dictionary\.ready\)/);
+    assert.match(offered, /return pairChoices\(config, installed, dictionaries\);/);
+  });
+
+  it("writes both halves of the pair in one write, and only a pair it offered", async () => {
+    const script = await readFile(new URL("../src/reader/reader.js", import.meta.url), "utf8");
+    const choose = bodyOf(script, "choosePair");
+    assert.match(choose, /const choice = pairsKnown\.find\(\(one\) => one\.pair === pair\);\n\s+if \(choice === undefined\) return;/);
+    assert.match(choose, /void writeConfig\(\{ sourceLang: choice\.from, targetLang: choice\.to \}\)\.then\(adoptConfig\);/);
+    // Both doors go through it, and nothing else writes the pair on this page.
+    assert.match(script, /bookNoteSwitch\?\.addEventListener\("click", \(\) => choosePair\(bookNoteSwitch\.dataset\["pair"\] \?\? ""\)\);/);
+    assert.match(script, /pairChoice\?\.addEventListener\("change", \(\) => choosePair\(pairChoice\.value\)\);/);
+    assert.equal(script.match(/sourceLang: /g)?.length, 1);
+  });
+
+  it("shows the row only with something to choose, and never paints an older read over a newer one", async () => {
+    const script = await readFile(new URL("../src/reader/reader.js", import.meta.url), "utf8");
+    const render = bodyOf(script, "renderPairChoice");
+    assert.match(render, /const asked = \+\+pairsAsked;/);
+    assert.match(render, /if \(asked !== pairsAsked\) return;/);
+    assert.match(render, /pairSetting\.hidden = !pairRowStands\(choices\);/);
+    assert.match(render, /option\.selected = choice\.from === config\.sourceLang && choice\.to === config\.targetLang;/);
+    // The book's line is said again from what was just read.
+    assert.match(render, /showBookNote\(notedBook\);/);
+  });
+
+  it("follows the pair wherever it was chosen, and reads the stores again when the Aa panel opens", async () => {
+    const script = await readFile(new URL("../src/reader/reader.js", import.meta.url), "utf8");
+    const adopt = bodyOf(script, "adoptConfig");
+    assert.match(adopt, /showBookNote\(notedBook\);\n\s+void renderPairChoice\(\);/);
+    assert.match(bodyOf(script, "setPanel"), /if \(open && panel === displayPanel\) void renderPairChoice\(\);/);
+  });
+
+  it("offers the book's pair in the book's line only while the line is said, by the pair's name", async () => {
+    const script = await readFile(new URL("../src/reader/reader.js", import.meta.url), "utf8");
+    assert.match(bodyOf(script, "showBookNote"), /offerBookPair\(mismatch \? declared : ""\);/);
+    const offer = bodyOf(script, "offerBookPair");
+    assert.match(offer, /const offered = pairForLanguage\(chosenPair\(settings\), declared, pairsKnown\);/);
+    assert.match(offer, /bookNoteSwitch\.hidden = offered === null;/);
+    assert.match(offer, /t\("reader_book_pair_switch", pairLabel\(offered\.from, offered\.to\)\)/);
+  });
+
+  it("stands in the markup as a row of the Aa panel above the underline, hidden until there is a choice", async () => {
+    const page = await readFile(new URL("../src/reader/reader.html", import.meta.url), "utf8");
+    // No scope: a row over a document, and on no other view of the page.
+    const row = page.indexOf('<div class="reader-setting" id="pair-setting" hidden>');
+    const underline = page.indexOf('<div class="reader-setting" id="underline-setting" data-scope="quotes">');
+    assert.ok(row !== -1 && underline > row);
+    assert.match(page, /<label class="reader-setting-name" for="pair-choice" data-i18n="language_pair">Language pair<\/label>/);
+    assert.match(page, /<select id="pair-choice"><\/select>/);
+    // The line's link comes before the way to the settings, and says nothing until the script names a pair.
+    assert.match(
+      page,
+      /<button type="button" id="book-note-switch" hidden><\/button>\n\s+<button type="button" id="book-note-settings" data-i18n="settings">Settings<\/button>/,
+    );
+  });
+
+  it("is promised in the user guide", async () => {
+    const guide = await readFile(new URL("../docs/GUIDE.md", import.meta.url), "utf8");
+    assert.match(
+      guide,
+      /\*\*Language pair\*\*: the pair the bubble translates with and saves phrases under\. It is the same setting as in the toolbar popup and on the settings page/,
+    );
+    assert.match(guide, /it is shown only when there is more than one to choose from\./);
+    assert.match(
+      guide,
+      /If the device has a pair that translates from the book's language, the line also offers that pair by name, and one press switches to it\. Nothing is switched without that press\./,
+    );
+  });
+});
