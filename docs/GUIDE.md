@@ -46,8 +46,6 @@ In a private tab Firefox gives the extension's pages (reading list, reader, save
 
 **Import** on the reading list takes an `.epub` file and adds the book to the list. The import takes the text and the pictures in the file: no publisher styling, no fonts, and no DRM; a protected book is not imported, and a message says why. Links inside the book's text, its own contents page included, are not followed. A file imported again becomes a second copy.
 
-**A book in another language.** When the language a book declares is not the language the chosen pair translates from, a line at the book's beginning says so, with a link to the settings. If the device has a pair that translates from the book's language, the line also offers that pair by name, and one press switches to it. Nothing is switched without that press.
-
 **Table of contents.** **Contents** in the reader's menu shows the table of contents saved in the book file (`nav.xhtml` in EPUB 3, `toc.ncx` in EPUB 2), the same one other reading apps show, read once at import. When the file has no table, or only a few rows, such as the cover and the title page, while the text has more chapter headings, the chapter headings found in the text are listed instead. A book that was already in the reading list keeps the table it has; to get the one from the file, import the file again. When a long book has neither a table in its file nor chapter headings, **Contents** lists places in the book instead: each row shows the first words found at that place and how far into the book it is, in percent. This list is made when the book is opened and is not stored.
 
 **Reading a long book.** A long book is read as one text. By pages, turning the last page shown carries on with the book. Scrolled, scrolling on at the very end of the loaded text opens what follows, and scrolling back at its very beginning opens what came before, with `PgDn`/`PgUp`, the space bar, the arrow keys, the mouse wheel, a trackpad or a finger. The scrolling has to start at the end of the text: fast scrolling that only reaches the end opens nothing, and neither does a key held down. **Continue reading** under the text and **Earlier text** over it do the same with one press.
@@ -117,7 +115,7 @@ The **Aa** button in the reader's bar opens the appearance panel:
 - **Pictures**: large, small or hidden (see [Pictures](#pictures)).
 - **Links**: active, or shown as plain text, so that a book is shown without blue links.
 - **Highlighter**: the colour the highlighter marks with.
-- **Language pair**: the pair the bubble translates with and saves phrases under. It is the same setting as in the toolbar popup and on the settings page, and it changes for every page at once. The row lists the pairs whose translation model is on the device (with translation switched off, the pairs of your dictionaries), and it is shown only when there is more than one to choose from.
+- **Language pair**: the pair the bubble translates with and saves phrases under. It is the same setting as in the toolbar popup and on the settings page, and it changes for every page at once. The row lists the pairs whose translation model is on the device (with translation switched off, the pairs of your dictionaries), and it is shown only when a pair is chosen and there is more than one to choose from.
 - **Underline**: three thicknesses for the dotted underline of saved phrases.
 - **Voice** and its speed, for reading aloud.
 
@@ -198,6 +196,12 @@ A translation model often gets a single word wrong, and a dictionary is the bett
 The model translates only from the pair's language, and a page in your own language can hand it the wrong one: a Polish word on a Polish page, under English → Polish, comes back as nonsense. So before the model is asked, the extension checks which language the selection is in, on the device. The browser's own language detector reads the sentence around the selection (Firefox and Chromium build one in; it needs no permission and no network; see [PRIVACY.md](../PRIVACY.md), "Language detection"). The dictionaries are then asked in the language it found, or, when it is not sure, in the pair's language first and in the language the page declares second.
 
 When the sentence reads as your own language, or when a dictionary of another language knows the selected word while the pair's dictionaries do not, the model is not asked at all. The bubble shows that language's dictionary entries instead, or says that no dictionary for it is installed yet, or that none of yours knows the word. It also says where **Save** would file the phrase, reads it aloud in that language, and stores nothing by itself. The detector's verdict counts only when it names the pair's target language or the language the page declares; a page in some third language still gets the model's answer, and a single word with no sentence around it is left to the dictionaries.
+
+### A text in another language
+
+When the language a book or an article declares is not the language the chosen pair translates from, and the device has a pair that translates from it, a note under the reader's bar says both and offers that pair by name: one press switches to it. The note is shown wherever in the text the reading stands, not only at its beginning. Nothing is switched without that press. Closing the note keeps the chosen pair, and the note is not shown over that text again until the reader page is loaded anew.
+
+A book whose language is not the pair's also says so in a line at its beginning, with a link to the settings; after the note is closed, that line offers the pair too. The **Language pair** row of the Aa panel changes the pair at any time (see [Appearance: the Aa panel](#appearance-the-aa-panel)).
 
 ### Saving a phrase, and the sentence with it
 

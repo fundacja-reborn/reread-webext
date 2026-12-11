@@ -1993,7 +1993,14 @@
       "pair": { "content": "$2", "example": "англійська" }
     }
   },
-  "reader_book_pair_switch": {
+  "reader_pair_notice": {
+    "message": "Мова цього тексту: $LANGUAGE$. Вибрана мовна пара: $PAIR$.",
+    "placeholders": {
+      "language": { "content": "$1", "example": "польська" },
+      "pair": { "content": "$2", "example": "англійська → польська" }
+    }
+  },
+  "reader_pair_switch": {
     "message": "Перемкнути на: $PAIR$",
     "placeholders": {
       "pair": { "content": "$1", "example": "польська → англійська" }

@@ -24,13 +24,18 @@ import { primaryLanguage } from "../tts.js";
 
 /**
  * Whether the row stands: with one pair to choose from - or none - a select
- * is a control that changes nothing.
+ * is a control that changes nothing. And with no pair chosen yet it would
+ * show the first of the list as if it were the chosen one, which a press on
+ * that same row could then never choose (a select says nothing when its
+ * shown option is picked again): the first pair is chosen in the settings,
+ * where the models are.
  *
+ * @param {{ from: string, to: string } | null} pair the chosen pair
  * @param {PairChoice[]} choices what the row would list
  * @returns {boolean}
  */
-export function pairRowStands(choices) {
-  return choices.length > 1;
+export function pairRowStands(pair, choices) {
+  return pair !== null && choices.length > 1;
 }
 
 /**

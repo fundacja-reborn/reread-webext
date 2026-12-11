@@ -1352,9 +1352,10 @@ let noticeMark = null;
  * What the notice stands for when it is not a mark's removal: the way
  * back to scrolling under the word about pages (D279), the way back to
  * the reading under the word about a picture's place (D319), the word
- * about pictures (D321) - which has no button, only its close - or nothing.
+ * about pictures (D321) - which has no button, only its close - the pair
+ * this text's language calls for (D324), or nothing.
  *
- * @type {"layout" | "place" | "pictures" | null}
+ * @type {"layout" | "place" | "pictures" | "pair" | null}
  */
 let noticeOffer = null;
 
@@ -1390,17 +1391,22 @@ function showNotice(text) {
   // Whatever stood here leaves with its offer: a sentence about a failed
   // write matters more than the word about pages, which comes back with the
   // next text while it is still owed an answer.
+  const pairWord = noticeOffer === "pair";
   noticeOffer = null;
   readingBefore = null;
   notice.hidden = false;
+  // The book's own line stood back for the word about the pair (D324).
+  if (pairWord) showBookNote(notedBook);
 }
 
 function hideNotice() {
   if (notice === null) return;
   notice.hidden = true;
+  const pairWord = noticeOffer === "pair";
   noticeOffer = null;
   readingBefore = null;
   offerMarkRemoval(null);
+  if (pairWord) showBookNote(notedBook);
 }
 
 /**
@@ -1881,6 +1887,11 @@ function renderArticle(piece) {
   hideNotice();
   // The word about pages, while it is owed an answer (D279).
   offerScrollLayout();
+  // And the pair this text's language calls for (D324), wherever in the
+  // text the reading stands. `shown` still names the text that left - the
+  // opener sets it once this returns - so the word keeps the name itself.
+  pairWordText = piece.url;
+  offerPairWord();
 
   // The learning side back on the article, if a view moved it elsewhere
   // (D109), and the underlines found again now that there is different text
@@ -5759,7 +5770,9 @@ function showBookNote(book) {
   const source = settings.translationOff ? null : settings.sourceLang;
   const mismatch =
     source !== null && declared.length > 0 && declared !== primaryLanguage(source);
-  bookNote.hidden = !mismatch;
+  // While the word about the pair stands under the bar (D324) the line
+  // would say the same thing a second time, two rows lower.
+  bookNote.hidden = !mismatch || noticeOffer === "pair";
   if (mismatch && source !== null && book !== null) {
     bookNoteText.textContent = t("reader_book_pair_note", [
       languageName(declared),
@@ -5839,12 +5852,81 @@ async function renderPairChoice() {
       }),
     );
     const stood = !pairSetting.hidden;
-    pairSetting.hidden = !pairRowStands(choices);
+    pairSetting.hidden = !pairRowStands(chosenPair(config), choices);
     // A row that came or went under an open panel changes what the panel
     // has below its fold.
     if (stood === pairSetting.hidden) dressPanelMore();
   }
+  offerPairWord();
   showBookNote(notedBook);
+}
+
+/**
+ * The documents whose word about the pair was closed (D324), by the name
+ * `shown` knows them by: not said again over the same text while this page
+ * lives. Nothing is stored - a setting per document would be a new shape of
+ * the kept data for a sentence - so a page opened anew says it once more.
+ *
+ * @type {Set<string>}
+ */
+const pairWordClosed = new Set();
+
+/**
+ * The text the word about the pair is asked over: the one that last stood
+ * up (`renderArticle`), by the name the set above keeps.
+ */
+let pairWordText = "";
+
+/**
+ * The word about the pair (D324): over a text whose declared language the
+ * chosen pair does not translate from, on a device that has a pair which
+ * does, the notice under the bar says both and offers that pair by name -
+ * one press, the write the Aa panel's row makes. Under the bar and not at
+ * the text's beginning, because a text is seldom opened at its beginning: a
+ * book or an article come back to stands where the reading stopped (Michał,
+ * 2026-12-11), and a line over the first page is read once. An article is
+ * offered it as a book is; what it declares is what its page declared.
+ *
+ * Never acted on by itself, and never over a sentence about something that
+ * went wrong or the word about pages, which is owed an answer first. The
+ * word about pictures gives way: that one is said again over the next text
+ * with pictures, and where the saved phrases go is the more pressing of the
+ * two. Asked as a text stands up, as the settings land and as the stores
+ * are read - the pairs are known only after the last of these. Closed, it
+ * stays closed over this text (`pairWordClosed`), and the book's own line
+ * and the Aa panel's row are what remains.
+ */
+function offerPairWord() {
+  if (notice === null || noticeText === null || noticeAct === null) return;
+  const standing = noticeOffer === "pair";
+  if (!notice.hidden && !standing && noticeOffer !== "pictures") return;
+  const pair = chosenPair(settings);
+  const offered =
+    !settingsAdopted || pair === null || article === null || article.hidden || pairWordClosed.has(pairWordText)
+      ? null
+      : pairForLanguage(pair, article.getAttribute("lang") ?? "", pairsKnown);
+  if (offered === null || pair === null) {
+    if (standing) hideNotice();
+    return;
+  }
+  noticeText.textContent = t("reader_pair_notice", [
+    languageName(primaryLanguage(article?.getAttribute("lang") ?? "")),
+    pairLabel(pair.from, pair.to),
+  ]);
+  offerMarkRemoval(null);
+  noticeOffer = "pair";
+  readingBefore = null;
+  const label = t("reader_pair_switch", pairLabel(offered.from, offered.to));
+  noticeAct.removeAttribute("data-label");
+  noticeAct.removeAttribute("data-title");
+  noticeAct.style.removeProperty("min-width");
+  noticeAct.dataset["pair"] = offered.pair;
+  noticeAct.textContent = label;
+  noticeAct.setAttribute("aria-label", label);
+  noticeAct.hidden = false;
+  wordSaid = true;
+  notice.hidden = false;
+  if (!standing) showBookNote(notedBook);
 }
 
 /**
@@ -5863,7 +5945,7 @@ function offerBookPair(declared) {
     return;
   }
   bookNoteSwitch.dataset["pair"] = offered.pair;
-  bookNoteSwitch.textContent = t("reader_book_pair_switch", pairLabel(offered.from, offered.to));
+  bookNoteSwitch.textContent = t("reader_pair_switch", pairLabel(offered.from, offered.to));
 }
 
 /**
@@ -11151,11 +11233,12 @@ function adoptConfig(config) {
   if (navVocabulary !== null) {
     navVocabulary.hidden = config.translationOff && chosenPair(config) === null;
   }
-  // The pair's row and the book's line (D324) follow the pair wherever it
-  // was chosen - here, in the popup, on the settings page - and the switch
-  // that brings the dictionaries' pairs into the list. The line is said
-  // again at once, from the pairs already known, so that it never stands
-  // untrue while the stores are read.
+  // The pair's row, the word about the pair and the book's line (D324)
+  // follow the pair wherever it was chosen - here, in the popup, on the
+  // settings page - and the switch that brings the dictionaries' pairs into
+  // the list. Word and line are said again at once, from the pairs already
+  // known, so that neither stands untrue while the stores are read.
+  offerPairWord();
   showBookNote(notedBook);
   void renderPairChoice();
   // The reading times are made at the reader's own pace (D228), and a pace
@@ -11703,6 +11786,10 @@ marksTransferLink?.addEventListener("click", (event) => {
 // stand.
 noticeClose?.addEventListener("click", () => {
   const answered = noticeOffer;
+  // The word about the pair, closed, is not said over this text again
+  // (D324) - noted before the notice goes, which brings the book's line
+  // back.
+  if (answered === "pair") pairWordClosed.add(pairWordText);
   hideNotice();
   if (answered === "layout") void answerLayout("paged");
   else if (answered === "pictures") void answerPictures();
@@ -11720,6 +11807,14 @@ noticeAct?.addEventListener("click", () => {
   // The way back to the reading after a look at a picture's place (D319).
   if (noticeOffer === "place") {
     void returnToReading();
+    return;
+  }
+  // The pair the text's language calls for (D324): the notice goes with
+  // the press, and the pair is written the way the Aa panel's row writes it.
+  if (noticeOffer === "pair") {
+    const pair = noticeAct.dataset["pair"] ?? "";
+    hideNotice();
+    choosePair(pair);
     return;
   }
   if (noticeAct.hasAttribute("data-armed")) void removeNoticeMark();

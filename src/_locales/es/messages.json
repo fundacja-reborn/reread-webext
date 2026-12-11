@@ -1438,7 +1438,14 @@
       "pair": { "content": "$2", "example": "inglés" }
     }
   },
-  "reader_book_pair_switch": {
+  "reader_pair_notice": {
+    "message": "Idioma de este texto: $LANGUAGE$. Par de idiomas elegido: $PAIR$.",
+    "placeholders": {
+      "language": { "content": "$1", "example": "polaco" },
+      "pair": { "content": "$2", "example": "inglés → polaco" }
+    }
+  },
+  "reader_pair_switch": {
     "message": "Cambiar a: $PAIR$",
     "placeholders": {
       "pair": { "content": "$1", "example": "polaco → inglés" }

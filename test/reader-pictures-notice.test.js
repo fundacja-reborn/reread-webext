@@ -122,7 +122,7 @@ describe("the word about pictures (D321) - its answers", () => {
     const reader = await source("src/reader/reader.js");
     assert.match(
       reader,
-      /noticeClose\?\.addEventListener\("click", \(\) => \{\s*const answered = noticeOffer;\s*hideNotice\(\);\s*if \(answered === "layout"\) void answerLayout\("paged"\);\s*else if \(answered === "pictures"\) void answerPictures\(\);\s*\}\);/,
+      /noticeClose\?\.addEventListener\("click", \(\) => \{\s*const answered = noticeOffer;\s*(?:\/\/[^\n]*\s*)*if \(answered === "pair"\) pairWordClosed\.add\(pairWordText\);\s*hideNotice\(\);\s*if \(answered === "layout"\) void answerLayout\("paged"\);\s*else if \(answered === "pictures"\) void answerPictures\(\);\s*\}\);/,
     );
     assert.match(
       bodyOf(reader, "answerPictures"),

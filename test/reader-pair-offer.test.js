@@ -18,9 +18,13 @@ const pl = { from: "en", to: "pl" };
 
 describe("pairRowStands", () => {
   it("stands with two pairs to choose from, and not with one or none", () => {
-    assert.equal(pairRowStands([]), false);
-    assert.equal(pairRowStands([enpl]), false);
-    assert.equal(pairRowStands([enpl, plen]), true);
+    assert.equal(pairRowStands(pl, []), false);
+    assert.equal(pairRowStands(pl, [enpl]), false);
+    assert.equal(pairRowStands(pl, [enpl, plen]), true);
+  });
+
+  it("does not stand while no pair is chosen: the select would show the first pair as the chosen one", () => {
+    assert.equal(pairRowStands(null, [enpl, plen]), false);
   });
 });
 
@@ -117,16 +121,16 @@ describe("the pair in the reader (D324)", () => {
     const render = bodyOf(script, "renderPairChoice");
     assert.match(render, /const asked = \+\+pairsAsked;/);
     assert.match(render, /if \(asked !== pairsAsked\) return;/);
-    assert.match(render, /pairSetting\.hidden = !pairRowStands\(choices\);/);
+    assert.match(render, /pairSetting\.hidden = !pairRowStands\(chosenPair\(config\), choices\);/);
     assert.match(render, /option\.selected = choice\.from === config\.sourceLang && choice\.to === config\.targetLang;/);
-    // The book's line is said again from what was just read.
-    assert.match(render, /showBookNote\(notedBook\);/);
+    // The word and the book's line are said again from what was just read.
+    assert.match(render, /offerPairWord\(\);\n\s+showBookNote\(notedBook\);/);
   });
 
   it("follows the pair wherever it was chosen, and reads the stores again when the Aa panel opens", async () => {
     const script = await readFile(new URL("../src/reader/reader.js", import.meta.url), "utf8");
     const adopt = bodyOf(script, "adoptConfig");
-    assert.match(adopt, /showBookNote\(notedBook\);\n\s+void renderPairChoice\(\);/);
+    assert.match(adopt, /offerPairWord\(\);\n\s+showBookNote\(notedBook\);\n\s+void renderPairChoice\(\);/);
     assert.match(bodyOf(script, "setPanel"), /if \(open && panel === displayPanel\) void renderPairChoice\(\);/);
   });
 
@@ -136,7 +140,46 @@ describe("the pair in the reader (D324)", () => {
     const offer = bodyOf(script, "offerBookPair");
     assert.match(offer, /const offered = pairForLanguage\(chosenPair\(settings\), declared, pairsKnown\);/);
     assert.match(offer, /bookNoteSwitch\.hidden = offered === null;/);
-    assert.match(offer, /t\("reader_book_pair_switch", pairLabel\(offered\.from, offered\.to\)\)/);
+    assert.match(offer, /t\("reader_pair_switch", pairLabel\(offered\.from, offered\.to\)\)/);
+  });
+
+  it("offers the pair in the notice under the bar as a text stands up, wherever the reading stands", async () => {
+    const script = await readFile(new URL("../src/reader/reader.js", import.meta.url), "utf8");
+    // Asked as the text stands up, by the name of the text itself: `shown` still names the one that left.
+    assert.match(bodyOf(script, "renderArticle"), /offerScrollLayout\(\);[\s\S]*?pairWordText = piece\.url;\n\s+offerPairWord\(\);/);
+    const word = bodyOf(script, "offerPairWord");
+    // Never over another sentence, the word about pictures excepted.
+    assert.match(word, /if \(!notice\.hidden && !standing && noticeOffer !== "pictures"\) return;/);
+    // From what the text declares, among the pairs this device has, and not over a text it was closed on.
+    assert.match(word, /pairWordClosed\.has\(pairWordText\)/);
+    assert.match(word, /: pairForLanguage\(pair, article\.getAttribute\("lang"\) \?\? "", pairsKnown\);/);
+    // A word that no longer holds leaves; nothing else is taken down.
+    assert.match(word, /if \(offered === null \|\| pair === null\) \{\n\s+if \(standing\) hideNotice\(\);\n\s+return;/);
+    assert.match(word, /t\("reader_pair_notice", \[/);
+    assert.match(word, /noticeOffer = "pair";/);
+    assert.match(word, /noticeAct\.dataset\["pair"\] = offered\.pair;/);
+    assert.match(word, /t\("reader_pair_switch", pairLabel\(offered\.from, offered\.to\)\)/);
+  });
+
+  it("switches on the notice's press, and stays closed over the text it was closed on", async () => {
+    const script = await readFile(new URL("../src/reader/reader.js", import.meta.url), "utf8");
+    assert.match(
+      script,
+      /if \(noticeOffer === "pair"\) \{\n\s+const pair = noticeAct\.dataset\["pair"\] \?\? "";\n\s+hideNotice\(\);\n\s+choosePair\(pair\);\n\s+return;/,
+    );
+    assert.match(script, /if \(answered === "pair"\) pairWordClosed\.add\(pairWordText\);\n\s+hideNotice\(\);/);
+    // Nothing about the closing is stored: the set lives with the page.
+    assert.match(script, /const pairWordClosed = new Set\(\);/);
+  });
+
+  it("keeps the book's line back while the word stands, and brings it back when the word goes", async () => {
+    const script = await readFile(new URL("../src/reader/reader.js", import.meta.url), "utf8");
+    assert.match(bodyOf(script, "showBookNote"), /bookNote\.hidden = !mismatch \|\| noticeOffer === "pair";/);
+    for (const name of ["showNotice", "hideNotice"]) {
+      const body = bodyOf(script, name);
+      assert.match(body, /const pairWord = noticeOffer === "pair";\n\s+noticeOffer = null;/, name);
+      assert.match(body, /if \(pairWord\) showBookNote\(notedBook\);/, name);
+    }
   });
 
   it("stands in the markup as a row of the Aa panel above the underline, hidden until there is a choice", async () => {
@@ -160,10 +203,11 @@ describe("the pair in the reader (D324)", () => {
       guide,
       /\*\*Language pair\*\*: the pair the bubble translates with and saves phrases under\. It is the same setting as in the toolbar popup and on the settings page/,
     );
-    assert.match(guide, /it is shown only when there is more than one to choose from\./);
+    assert.match(guide, /it is shown only when a pair is chosen and there is more than one to choose from\./);
     assert.match(
       guide,
-      /If the device has a pair that translates from the book's language, the line also offers that pair by name, and one press switches to it\. Nothing is switched without that press\./,
+      /a note under the reader's bar says both and offers that pair by name: one press switches to it\. The note is shown wherever in the text the reading stands, not only at its beginning\. Nothing is switched without that press\./,
     );
+    assert.match(guide, /the note is not shown over that text again until the reader page is loaded anew\./);
   });
 });

@@ -1993,7 +1993,14 @@
       "pair": { "content": "$2", "example": "angielski" }
     }
   },
-  "reader_book_pair_switch": {
+  "reader_pair_notice": {
+    "message": "Język tego tekstu: $LANGUAGE$. Wybrana para językowa: $PAIR$.",
+    "placeholders": {
+      "language": { "content": "$1", "example": "polski" },
+      "pair": { "content": "$2", "example": "angielski → polski" }
+    }
+  },
+  "reader_pair_switch": {
     "message": "Przełącz na: $PAIR$",
     "placeholders": {
       "pair": { "content": "$1", "example": "polski → angielski" }
