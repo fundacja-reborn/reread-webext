@@ -2006,6 +2006,18 @@
       "pair": { "content": "$1", "example": "polski → angielski" }
     }
   },
+  "reader_pair_taken": {
+    "message": "Przełączono na parę językową wybraną dla tego tekstu: $PAIR$.",
+    "placeholders": {
+      "pair": { "content": "$1", "example": "polski → angielski" }
+    }
+  },
+  "reader_pair_back": {
+    "message": "Wróć do: $PAIR$",
+    "placeholders": {
+      "pair": { "content": "$1", "example": "polski → angielski" }
+    }
+  },
   "reader_import_nothing": { "message": "W tym pliku nie ma artykułów do zaimportowania." },
   "reader_import_summary_one": {
     "message": "$NAME$ zawiera $COUNT$ artykuł:",

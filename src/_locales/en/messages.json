@@ -1875,6 +1875,20 @@
       "pair": { "content": "$1", "example": "Polish to English" }
     }
   },
+  "reader_pair_taken": {
+    "message": "Language pair switched to the one chosen for this text: $PAIR$.",
+    "description": "The notice under the reader's bar when a document is opened under another pair than the one the reader switched to over it earlier: the reader has switched to that pair by itself. The button under it goes back. PAIR is the pair as it is written everywhere (pair_label), so it stands after a colon and the sentence must not bend it grammatically.",
+    "placeholders": {
+      "pair": { "content": "$1", "example": "Polish to English" }
+    }
+  },
+  "reader_pair_back": {
+    "message": "Switch back to: $PAIR$",
+    "description": "The button under reader_pair_taken: writes back the pair that was chosen before the document was opened. PAIR is the pair as it is written everywhere (pair_label), so the sentence ends in a colon and must not bend it grammatically.",
+    "placeholders": {
+      "pair": { "content": "$1", "example": "Polish to English" }
+    }
+  },
   "reader_import_nothing": { "message": "There are no articles to import in that file." },
   "reader_import_summary_one": {
     "message": "$NAME$ holds $COUNT$ article:",

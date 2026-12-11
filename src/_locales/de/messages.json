@@ -1396,6 +1396,18 @@
       "pair": { "content": "$1", "example": "Polnisch → Englisch" }
     }
   },
+  "reader_pair_taken": {
+    "message": "Auf das für diesen Text gewählte Sprachpaar umgeschaltet: $PAIR$.",
+    "placeholders": {
+      "pair": { "content": "$1", "example": "Polnisch → Englisch" }
+    }
+  },
+  "reader_pair_back": {
+    "message": "Zurück zu: $PAIR$",
+    "placeholders": {
+      "pair": { "content": "$1", "example": "Polnisch → Englisch" }
+    }
+  },
   "reader_import_nothing": { "message": "In dieser Datei gibt es keine Artikel zum Importieren." },
   "reader_import_summary_one": {
     "message": "$NAME$ enthält $COUNT$ Artikel:",

@@ -411,6 +411,30 @@ export async function setBookReadAt(id, readAt) {
 }
 
 /**
+ * What the reader answered when the book asked about the language pair
+ * (D327, `pair-answer.js`), written to its row - or taken off it with null.
+ * A no-op when the book is gone.
+ *
+ * @param {string} id
+ * @param {import("./pair-answer.js").PairAnswer | null} answer
+ * @returns {Promise<BookMeta | null>} the row as it stands now
+ */
+export async function setBookPair(id, answer) {
+  const updated = await withLibrary("readwrite", async (stores) => {
+    const row = asBookMeta(await promisify(stores.books.get(id)));
+    if (row === null) return null;
+    /** @type {import("./book.js").BookMeta} */
+    const updated = { ...row };
+    if (answer === null) delete updated.pair;
+    else updated.pair = answer;
+    await promisify(stores.books.put(updated));
+    return updated;
+  });
+  if (updated !== null) await patchBookCopy(updated);
+  return updated;
+}
+
+/**
  * The reader's own title on a book (D307), or the book's own back - an
  * article's rule (`setArticleTitle`), with the name it came with kept
  * beside it: that name, not the reader's, is what finds the book again in

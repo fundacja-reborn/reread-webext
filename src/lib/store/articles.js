@@ -214,6 +214,32 @@ export async function setPictures(url, pictures) {
 }
 
 /**
+ * What the reader answered when the article asked about the language pair
+ * (D327, `pair-answer.js`), written to its light row - or taken off it with
+ * null. A no-op when the article is gone, like every patch of the light
+ * row: a page read without being kept has no row, and its answer lives as
+ * long as the reader's tab does.
+ *
+ * @param {string} url
+ * @param {import("./pair-answer.js").PairAnswer | null} answer
+ * @returns {Promise<SavedMeta | null>} the row as it stands now
+ */
+export async function setArticlePair(url, answer) {
+  const updated = await withLibrary("readwrite", async (stores) => {
+    const row = asSavedMeta(await promisify(stores.meta.get(url)));
+    if (row === null) return null;
+    /** @type {SavedMeta} */
+    const updated = { ...row };
+    if (answer === null) delete updated.pair;
+    else updated.pair = answer;
+    await promisify(stores.meta.put(updated));
+    return updated;
+  });
+  if (updated !== null) await patchArticleCopy(updated);
+  return updated;
+}
+
+/**
  * The light row's count of words (D226), filled in for a row from before the
  * field by the reader that opened it - only for such a row: the count is
  * derived from content that cannot change without the row being rewritten

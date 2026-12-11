@@ -136,8 +136,11 @@ export function toBooksIndex(rows) {
     // field names the picture entries, as it does on an article's row, and
     // the import writes the account afresh from the rows it actually
     // wrote - a reference that would not read must not stand in a count.
-    const { pictures: summary, ...row } = meta;
+    // And without the reader's answer about the language pair (D327): that
+    // is a fact about the pairs of this device, and stays on it.
+    const { pictures: summary, pair, ...row } = meta;
     void summary;
+    void pair;
     return {
       ...row,
       text: bookTextEntryName(meta.id),
@@ -179,6 +182,9 @@ function asFileBook(value) {
   if (typeof value !== "object" || value === null) return null;
   const meta = asBookMeta(value);
   if (meta === null || !ID.test(meta.id)) return null;
+  // A file carries no answer about the language pair (D327), and one
+  // written into it by hand is not believed.
+  delete meta.pair;
   const { text, position, pictures } = /** @type {Record<string, unknown>} */ (value);
   if (typeof text !== "string" || !TEXT_ENTRY.test(text)) return null;
   const where =
