@@ -11,6 +11,7 @@
 
 import { asWordCount } from "../reader/length.js";
 import { asPicturesSummary } from "../reader/pictures.js";
+import { asPairAnswer } from "./pair-answer.js";
 import { asOriginalTitle } from "./title.js";
 
 /**
@@ -46,6 +47,11 @@ import { asOriginalTitle } from "./title.js";
  * into the list (`identityTitle`). Absent on a book whose title nobody
  * changed; an import never writes it.
  *
+ * `pair` is what the reader answered when the book asked about the
+ * language pair (D327, `pair-answer.js`) - an article's field. Absent on a
+ * book nobody was asked about; an import never writes it, and the backup
+ * file does not carry it (`books-file.js`).
+ *
  * @typedef {{
  *   id: string,
  *   title: string,
@@ -60,6 +66,7 @@ import { asOriginalTitle } from "./title.js";
  *   pictures?: import("../reader/pictures.js").PicturesSummary,
  *   cut?: number,
  *   words?: number,
+ *   pair?: import("./pair-answer.js").PairAnswer,
  * }} BookMeta
  */
 
@@ -181,7 +188,7 @@ export function bookRecord({ id, title, author, lang, segmentCount, totalChars, 
  */
 export function asBookMeta(value) {
   if (typeof value !== "object" || value === null) return null;
-  const { id, title, originalTitle, author, lang, segmentCount, totalChars, addedAt, readAt, toc, pictures, cut, words } =
+  const { id, title, originalTitle, author, lang, segmentCount, totalChars, addedAt, readAt, toc, pictures, cut, words, pair } =
     /** @type {Record<string, unknown>} */ (value);
   if (typeof id !== "string" || id.length === 0) return null;
   if (!isCount(segmentCount)) return null;
@@ -189,6 +196,7 @@ export function asBookMeta(value) {
   const counted = asWordCount(words);
   const shown = typeof title === "string" && title.length > 0 ? title : id;
   const original = asOriginalTitle(originalTitle, shown);
+  const answered = asPairAnswer(pair);
 
   return {
     id,
@@ -215,6 +223,8 @@ export function asBookMeta(value) {
     // Absent on rows from before D226, and whenever what stands there is
     // not a count; both read as "not counted yet", owed to the next open.
     ...(counted === null ? {} : { words: counted }),
+    // Only where the reader answered the word about the pair (D327).
+    ...(answered === null ? {} : { pair: answered }),
   };
 }
 

@@ -34,6 +34,10 @@
  * reader's, everywhere a title is read. Absent on a row whose title nobody
  * changed.
  *
+ * `pair` is what the reader answered when this text asked about the
+ * language pair (D327, `pair-answer.js`). Absent on a text nobody was asked
+ * about, and never written by a save or an import.
+ *
  * @typedef {{
  *   url: string,
  *   hostname: string,
@@ -43,6 +47,7 @@
  *   readAt: number | null,
  *   pictures?: import("../reader/pictures.js").PicturesSummary,
  *   words?: number,
+ *   pair?: import("./pair-answer.js").PairAnswer,
  * }} SavedMeta
  */
 
@@ -57,6 +62,7 @@
 import { t } from "../i18n.js";
 import { asWordCount, wordsIn } from "../reader/length.js";
 import { asPicturesSummary } from "../reader/pictures.js";
+import { asPairAnswer } from "./pair-answer.js";
 import { asOriginalTitle } from "./title.js";
 
 /** The two segments of the list, and the only filter it has. */
@@ -154,7 +160,7 @@ function keptWord(value) {
  */
 export function asSavedMeta(value) {
   if (typeof value !== "object" || value === null) return null;
-  const { url, hostname, title, originalTitle, savedAt, readAt, pictures, words } =
+  const { url, hostname, title, originalTitle, savedAt, readAt, pictures, words, pair } =
     /** @type {Record<string, unknown>} */ (value);
   if (typeof url !== "string" || url.length === 0) return null;
 
@@ -163,6 +169,7 @@ export function asSavedMeta(value) {
   const original = asOriginalTitle(originalTitle, shown);
   const kept = asPicturesSummary(pictures);
   const counted = asWordCount(words);
+  const answered = asPairAnswer(pair);
 
   return {
     url,
@@ -179,6 +186,8 @@ export function asSavedMeta(value) {
     // Absent on a row from before D226 and wherever what stands there is not
     // a count; both read as "not counted yet", which the next open provides.
     ...(counted === null ? {} : { words: counted }),
+    // Only where the reader answered the word about the pair (D327).
+    ...(answered === null ? {} : { pair: answered }),
   };
 }
 

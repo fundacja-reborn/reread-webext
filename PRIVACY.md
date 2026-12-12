@@ -39,6 +39,7 @@ kept with a phrase (below), which a private window adds to like any other.
 | Dictionaries you installed | So dictionary lookups work offline |
 | Articles and books you saved to the reading list | So they open with no network, and after the original page has changed or gone |
 | Highlights, notes and reading positions | To open a document again the way you left it |
+| For a saved article or a book that asked about the language pair in the reader: the pair you switched to over it, or the pair whose offer you closed | To open the document under its own pair, and not to offer the same pair over it again |
 | Settings, including the list of sites you switched re/read off on | To keep your choices between sessions |
 
 Uninstalling the extension deletes all of it, because the browser deletes an
@@ -193,7 +194,9 @@ shorter lines. This happens only when the text declares no language, a language 
 and the device has a pair that translates from another language - only then could the answer
 become an offer - and once per text for as long as the reader page stays open. The answer is
 used to show the offer of another pair and is not stored. A text that declares its language is
-never handed to the detector for this.
+never handed to the detector for this, and neither is a document whose offer you closed or whose
+pair you switched to earlier: what is kept with such a document is the pair, not the detector's
+answer.
 
 The same paragraph is handed to the detector in one more case: no language pair is chosen, the
 text declares no language, and you select text in the reader while no translation model is

@@ -121,3 +121,50 @@ export function worthHearing(pair, declared, choices) {
   const source = primaryLanguage(pair.from);
   return choices.some((choice) => primaryLanguage(choice.from) !== source);
 }
+
+/** @typedef {import("../store/pair-answer.js").PairAnswer} PairAnswer */
+
+/**
+ * The document's own pair (D327): the one the reader switched to over this
+ * document, when this device still has it - or null, for a document with no
+ * such answer and for one whose pair has left the device (its model was
+ * deleted). The second kind is asked about like any other text until the
+ * pair is back.
+ *
+ * @param {PairAnswer | null} answer what the document's row holds
+ * @param {PairChoice[]} choices what this device can switch to
+ * @returns {PairChoice | null}
+ */
+export function ownPair(answer, choices) {
+  if (answer === null || !answer.taken) return null;
+  return choices.find((choice) => choice.from === answer.from && choice.to === answer.to) ?? null;
+}
+
+/**
+ * The language a declined answer was given about (D327), or "": the pair
+ * that was offered translates from the text's language, so a text that
+ * declares none does not have to be handed to the detector again to learn
+ * whether the same pair would be offered.
+ *
+ * @param {PairAnswer | null} answer
+ * @returns {string} a primary subtag, or ""
+ */
+export function declinedLanguage(answer) {
+  return answer !== null && !answer.taken ? primaryLanguage(answer.from) : "";
+}
+
+/**
+ * Whether an offer is one the reader has already said no to (D327): the
+ * same pair, offered over the same document. Another pair - a model for
+ * this language added since, a pair that ranks first now - is a question
+ * nobody answered.
+ *
+ * @param {PairAnswer | null} answer
+ * @param {PairChoice | null} offered what `pairForLanguage` offers now
+ * @returns {boolean}
+ */
+export function declined(answer, offered) {
+  return (
+    answer !== null && !answer.taken && offered !== null && offered.from === answer.from && offered.to === answer.to
+  );
+}

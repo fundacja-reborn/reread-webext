@@ -2006,6 +2006,18 @@
       "pair": { "content": "$1", "example": "польська → англійська" }
     }
   },
+  "reader_pair_taken": {
+    "message": "Перемкнуто на мовну пару, вибрану для цього тексту: $PAIR$.",
+    "placeholders": {
+      "pair": { "content": "$1", "example": "польська → англійська" }
+    }
+  },
+  "reader_pair_back": {
+    "message": "Повернутися до: $PAIR$",
+    "placeholders": {
+      "pair": { "content": "$1", "example": "польська → англійська" }
+    }
+  },
   "reader_import_nothing": { "message": "У цьому файлі немає статей для імпорту." },
   "reader_import_summary_one": {
     "message": "$NAME$ містить $COUNT$ статтю:",

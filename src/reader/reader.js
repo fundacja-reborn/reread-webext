@@ -82,7 +82,15 @@ import { registryModels } from "../lib/models/registry.js";
 import { listModels } from "../lib/models/store.js";
 import { detectLanguage, textLanguage } from "../lib/detect.js";
 import { pairToInstall } from "../lib/reader/pair-install.js";
-import { pairForLanguage, pairRowStands, sampleOf, worthHearing } from "../lib/reader/pair-offer.js";
+import {
+  declined,
+  declinedLanguage,
+  ownPair,
+  pairForLanguage,
+  pairRowStands,
+  sampleOf,
+  worthHearing,
+} from "../lib/reader/pair-offer.js";
 import { pairChoices } from "../popup/choices.js";
 import { describeError } from "../lib/messages.js";
 import { ErrorCode, Message, asPage, asPageRequest, asResult, ok } from "../lib/protocol.js";
@@ -216,6 +224,7 @@ import {
   putArticle,
   putPicture,
   putPosition,
+  setArticlePair,
   setArticleTitle,
   setPictures,
   setReadAt,
@@ -266,6 +275,7 @@ import {
   putBook,
   putBookPicture,
   putBookSegment,
+  setBookPair,
   setBookReadAt,
   setBookTitle,
   setBookToc,
@@ -1363,9 +1373,10 @@ let noticeMark = null;
  * the reading under the word about a picture's place (D319), the word
  * about pictures (D321) - which has no button, only its close - the pair
  * this text's language calls for (D324), the progress of a pair being
- * fetched (D326) - whose button stops it - or nothing.
+ * fetched (D326) - whose button stops it - the pair a document's own answer
+ * made the reader take by itself (D327), with the way back, or nothing.
  *
- * @type {"layout" | "place" | "pictures" | "pair" | "install" | null}
+ * @type {"layout" | "place" | "pictures" | "pair" | "pair-back" | "install" | null}
  */
 let noticeOffer = null;
 
@@ -1751,12 +1762,14 @@ function setBase(doc, url) {
  *   words?: number | null,
  *   source: Element,
  *   pictures?: import("../lib/reader/article.js").Pictures,
+ *   answer?: import("../lib/store/pair-answer.js").PairAnswer | null,
  * }} piece
  *   `url` is the document's name in the database (a book's id included);
  *   `link` is the address worth offering as "Open the original", which a
  *   book does not have; `pictures` is how the saved pictures are shown
  *   (D145, and a book's, D183) - absent, the text keeps its pictures'
- *   addresses and shows none; `segment` is the stretch of a book on screen
+ *   addresses and shows none; `answer` is what the document's row holds
+ *   about the language pair (D327), which a live page's opener cannot know; `segment` is the stretch of a book on screen
  *   and `words` the whole book's length, null while it is not known (D270).
  */
 function renderArticle(piece) {
@@ -1900,7 +1913,7 @@ function renderArticle(piece) {
   // And the pair this text's language calls for (D324), wherever in the
   // text the reading stands. `shown` still names the text that left - the
   // opener sets it once this returns - so the word keeps the name itself.
-  pairWordText = piece.url;
+  standPairWord(piece.url, piece.origin, piece.answer ?? null);
   offerPairWord();
 
   // The learning side back on the article, if a view moved it elsewhere
@@ -2289,6 +2302,7 @@ function renderSaved(saved, pictures) {
     // rebuilt through the allowed list again, like anything else rendered here.
     source: new DOMParser().parseFromString(saved.content, "text/html").body,
     pictures,
+    answer: saved.pair ?? null,
   });
 }
 
@@ -5874,20 +5888,101 @@ async function renderPairChoice() {
 }
 
 /**
- * The documents whose word about the pair was closed (D324), by the name
- * `shown` knows them by: not said again over the same text while this page
- * lives. Nothing is stored - a setting per document would be a new shape of
- * the kept data for a sentence - so a page opened anew says it once more.
+ * What the reader answered when a document asked about the pair (D327), by
+ * the name `shown` knows the document by: the pair they switched to over
+ * it, or the pair they said no to. A saved article's and a book's answer
+ * is read off its row as the text stands up and written back to it
+ * (`answerPair`); a page read without being kept has no row, and its answer
+ * lives here as long as this page does - what D324 gave every text.
  *
- * @type {Set<string>}
+ * @type {Map<string, import("../lib/store/pair-answer.js").PairAnswer>}
  */
-const pairWordClosed = new Set();
+const pairAnswers = new Map();
 
 /**
  * The text the word about the pair is asked over: the one that last stood
- * up (`renderArticle`), by the name the set above keeps.
+ * up (`renderArticle`), by the name the map above keeps.
  */
 let pairWordText = "";
+
+/** Where that text came from: a book's answer is written to the book's row. */
+let pairWordOrigin = /** @type {"live" | "saved" | "book"} */ ("live");
+
+/**
+ * Whether the row of that text has been asked for its answer. A saved
+ * article and a book bring theirs as they stand up; a live page may have a
+ * row from an earlier reading (D124 keeps what is read), and the word waits
+ * for it - an offer the reader closed last week must not show for the
+ * moment the read takes.
+ */
+let pairRowRead = false;
+
+/**
+ * The text whose own pair has had its turn (D327): taken as the text stood
+ * up, or found chosen already. Once a text - a pair changed by hand
+ * afterwards, here or in another tab, is the reader's later word and is not
+ * switched back under them. Cleared when another text stands up; a book's
+ * next stretch is the same text.
+ */
+let pairSettled = "";
+
+/**
+ * The pair the reader took by itself for the text on screen, while the
+ * notice saying so stands - what the way back writes down as not wanted.
+ *
+ * @type {{ from: string, to: string } | null}
+ */
+let pairTaken = null;
+
+/**
+ * A text stands up, as far as the word about the pair is concerned.
+ *
+ * @param {string} text the document's name
+ * @param {"live" | "saved" | "book"} origin
+ * @param {import("../lib/store/pair-answer.js").PairAnswer | null} answer what its row holds, null for none and for a live page
+ */
+function standPairWord(text, origin, answer) {
+  if (pairWordText !== text) pairSettled = "";
+  pairWordText = text;
+  pairWordOrigin = origin;
+  // A row without an answer does not unsay one given on this page: the
+  // write may still be on its way, and a write that failed leaves the
+  // answer good for as long as the page lives.
+  if (answer !== null) pairAnswers.set(text, answer);
+  pairRowRead = origin !== "live";
+  if (!pairRowRead) void readLivePair(text);
+}
+
+/**
+ * The answer a live page's row holds, if the page was kept by an earlier
+ * reading, and the word about the pair asked again now that it is known.
+ * A store that will not open has no answer to give.
+ *
+ * @param {string} text the page's address
+ */
+async function readLivePair(text) {
+  const row = await getArticleMeta(text).catch(() => null);
+  if (pairWordText !== text) return;
+  if (row !== null && row.pair !== undefined) pairAnswers.set(text, row.pair);
+  pairRowRead = true;
+  offerPairWord();
+}
+
+/**
+ * An answer about the pair, kept: for this page's life in the map, and on
+ * the document's row where it has one - `setArticlePair` writes nothing for
+ * an address nobody kept. Quiet when the write fails: the answer still
+ * holds on this page, and the next opening asks again at worst.
+ *
+ * @param {import("../lib/store/pair-answer.js").PairAnswer} answer
+ */
+function answerPair(answer) {
+  const text = pairWordText;
+  if (text === "") return;
+  pairAnswers.set(text, answer);
+  const written = pairWordOrigin === "book" ? setBookPair(text, answer) : setArticlePair(text, answer);
+  void written.catch(() => undefined);
+}
 
 /**
  * What the browser's detector made of the texts that declare no language
@@ -5902,13 +5997,17 @@ const pairWordHeard = new Map();
  * The language of the text on screen, for the word about the pair: what the
  * text declares, and for a text that declares nothing what the detector
  * heard - asked here, the first time the answer could become an offer
- * (`worthHearing`), and never for a text whose word was closed.
+ * (`worthHearing`). A text whose offer was closed is not handed over again
+ * (D327): the pair that was offered then translates from its language, and
+ * that is the language asked about now.
  *
  * @returns {string} a primary subtag, or "" for not known (yet)
  */
 function pairWordLanguage() {
   const declared = primaryLanguage(article?.getAttribute("lang") ?? "");
   if (declared !== "") return declared;
+  const said = declinedLanguage(pairAnswers.get(pairWordText) ?? null);
+  if (said !== "") return said;
   const heard = pairWordHeard.get(pairWordText);
   if (heard !== undefined) return heard;
   if (worthHearing(chosenPair(settings), declared, pairsKnown)) void hearText(pairWordText);
@@ -5966,20 +6065,34 @@ async function hearLanguage(text) {
  * word about pictures gives way: that one is said again over the next text
  * with pictures, and where the saved phrases go is the more pressing of the
  * two. Asked as a text stands up, as the settings land and as the stores
- * are read - the pairs are known only after the last of these. Closed, it
- * stays closed over this text (`pairWordClosed`), and the book's own line
- * and the Aa panel's row are what remains.
+ * are read - the pairs are known only after the last of these.
+ *
+ * The answer stays with the document (D327). A pair the reader switched to
+ * over it is the document's own: opened under another pair, the reader
+ * takes it without asking again (`takeOwnPair`) and nothing is offered. An
+ * offer that was closed is not made over that document again, for as long
+ * as it would be the same pair (`declined`); the book's own line and the Aa
+ * panel's row are what remains.
  */
 function offerPairWord() {
   if (notice === null || noticeText === null || noticeAct === null) return;
+  const pair = chosenPair(settings);
+  // The sentence about a pair taken for this text is true only while that
+  // pair is the chosen one.
+  if (noticeOffer === "pair-back" && !samePair(pair, pairTaken)) hideNotice();
+  const asked = settingsAdopted && pair !== null && article !== null && !article.hidden && pairRowRead;
+  const answer = asked ? (pairAnswers.get(pairWordText) ?? null) : null;
+  const own = ownPair(answer, pairsKnown);
+  if (own !== null && pair !== null) {
+    if (noticeOffer === "pair") hideNotice();
+    takeOwnPair(own, pair);
+    return;
+  }
   const standing = noticeOffer === "pair";
   if (!notice.hidden && !standing && noticeOffer !== "pictures") return;
-  const pair = chosenPair(settings);
-  const asked =
-    settingsAdopted && pair !== null && article !== null && !article.hidden && !pairWordClosed.has(pairWordText);
   const language = asked ? pairWordLanguage() : "";
   const offered = asked ? pairForLanguage(pair, language, pairsKnown) : null;
-  if (offered === null || pair === null) {
+  if (offered === null || pair === null || declined(answer, offered)) {
     if (standing) hideNotice();
     return;
   }
@@ -5987,17 +6100,142 @@ function offerPairWord() {
   offerMarkRemoval(null);
   noticeOffer = "pair";
   readingBefore = null;
-  const label = t("reader_pair_switch", pairLabel(offered.from, offered.to));
-  noticeAct.removeAttribute("data-label");
-  noticeAct.removeAttribute("data-title");
-  noticeAct.style.removeProperty("min-width");
-  noticeAct.dataset["pair"] = offered.pair;
-  noticeAct.textContent = label;
-  noticeAct.setAttribute("aria-label", label);
-  noticeAct.hidden = false;
+  dressPairAct(offered.pair, t("reader_pair_switch", pairLabel(offered.from, offered.to)));
   wordSaid = true;
   notice.hidden = false;
   if (!standing) showBookNote(notedBook);
+}
+
+/**
+ * @param {{ from: string, to: string } | null} one
+ * @param {{ from: string, to: string } | null} other
+ * @returns {boolean}
+ */
+function samePair(one, other) {
+  return one !== null && other !== null && one.from === other.from && one.to === other.to;
+}
+
+/**
+ * The notice's button as a pair's name - the pair to switch to (D324), or
+ * the pair to go back to (D327) - pressed once and never armed.
+ *
+ * @param {string} pair the choice's key, which the press reads back
+ * @param {string} label
+ */
+function dressPairAct(pair, label) {
+  if (noticeAct === null) return;
+  noticeAct.removeAttribute("data-label");
+  noticeAct.removeAttribute("data-title");
+  noticeAct.style.removeProperty("min-width");
+  noticeAct.dataset["pair"] = pair;
+  noticeAct.textContent = label;
+  noticeAct.setAttribute("aria-label", label);
+  noticeAct.hidden = false;
+}
+
+/**
+ * The document's own pair, taken as the document is opened under another
+ * one (D327): the write the reader's own press made the last time, made
+ * for them, and said under the bar with the way back beside it. Once a
+ * text (`pairSettled`), and only then - never again under a reader who has
+ * since chosen another pair by hand.
+ *
+ * @param {import("../popup/choices.js").PairChoice} own
+ * @param {{ from: string, to: string }} pair the chosen pair
+ */
+function takeOwnPair(own, pair) {
+  const text = pairWordText;
+  if (pairSettled === text) return;
+  pairSettled = text;
+  if (samePair(own, pair)) return;
+  void writeConfig({ sourceLang: own.from, targetLang: own.to })
+    .then((config) => {
+      adoptConfig(config);
+      if (pairWordText === text) sayPairTaken(own, pair);
+    })
+    .catch(() => undefined);
+}
+
+/**
+ * The sentence about a pair the reader took by itself (D327), with the pair
+ * it took the place of one press away - never over a sentence about
+ * something that went wrong or a word that is owed an answer; the word
+ * about pictures gives way, as it does to the offer.
+ *
+ * @param {import("../popup/choices.js").PairChoice} own the pair taken
+ * @param {{ from: string, to: string }} before the pair it replaced
+ */
+function sayPairTaken(own, before) {
+  if (notice === null || noticeText === null || noticeAct === null) return;
+  if (!notice.hidden && noticeOffer !== "pictures") return;
+  noticeText.textContent = t("reader_pair_taken", pairLabel(own.from, own.to));
+  offerMarkRemoval(null);
+  noticeOffer = "pair-back";
+  pairTaken = { from: own.from, to: own.to };
+  readingBefore = null;
+  // The way back is offered while this device still has the pair to go
+  // back to; without it the sentence stands alone.
+  const back = pairsKnown.find((choice) => samePair(choice, before));
+  if (back !== undefined) dressPairAct(back.pair, t("reader_pair_back", pairLabel(back.from, back.to)));
+  wordSaid = true;
+  notice.hidden = false;
+}
+
+/**
+ * The press on an offer of a pair - the notice's button or the link in the
+ * book's line: the pair is written, and it becomes the document's own
+ * (D327), which the next opening takes without asking.
+ *
+ * @param {string} pair a choice's key
+ */
+function takePair(pair) {
+  const choice = pairsKnown.find((one) => one.pair === pair);
+  if (choice !== undefined) {
+    pairSettled = pairWordText;
+    answerPair({ from: choice.from, to: choice.to, taken: true });
+  }
+  choosePair(pair);
+}
+
+/**
+ * The offer closed (D327): the pair it named is not offered over this
+ * document again. Read off the button before the notice goes.
+ */
+function declinePair() {
+  const offered = pairsKnown.find((one) => one.pair === (noticeAct?.dataset["pair"] ?? ""));
+  if (offered !== undefined) answerPair({ from: offered.from, to: offered.to, taken: false });
+}
+
+/**
+ * The way back from a pair the reader took by itself (D327): the pair that
+ * stood before is written again, and the document's own pair becomes one
+ * the reader said no to - a document that switched back on every opening
+ * would have to be undone on every opening.
+ *
+ * @param {string} pair the key of the pair to go back to
+ */
+function leaveOwnPair(pair) {
+  if (pairTaken !== null) answerPair({ from: pairTaken.from, to: pairTaken.to, taken: false });
+  pairTaken = null;
+  choosePair(pair);
+}
+
+/**
+ * A pair chosen in the Aa panel's row over a document that has a pair of
+ * its own (D327): another pair from the same language is the document's
+ * new own pair - the reader changed what this text is translated into. A
+ * pair from another language is a change of the setting and nothing about
+ * this document, which keeps its own.
+ *
+ * @param {string} pair a choice's key
+ */
+function keepOwnPair(pair) {
+  if (article === null || article.hidden) return;
+  const answer = pairAnswers.get(pairWordText) ?? null;
+  const choice = pairsKnown.find((one) => one.pair === pair);
+  if (answer === null || !answer.taken || choice === undefined) return;
+  if (primaryLanguage(choice.from) !== primaryLanguage(answer.from)) return;
+  answerPair({ from: choice.from, to: choice.to, taken: true });
 }
 
 /**
@@ -6862,6 +7100,7 @@ async function openBook(id, wanted, target) {
     // parsed inert and rebuilt through the allowed list again.
     source: new DOMParser().parseFromString(segment.blocks.join(""), "text/html").body,
     pictures: shownSet.resolve,
+    answer: book.pair ?? null,
   });
   shownPictures = shownSet.addresses;
   shownBookRows = new Map(pictures.map((row) => [row.src, row.index]));
@@ -12270,10 +12509,10 @@ noticeClose?.addEventListener("click", () => {
 // stand.
 noticeClose?.addEventListener("click", () => {
   const answered = noticeOffer;
-  // The word about the pair, closed, is not said over this text again
-  // (D324) - noted before the notice goes, which brings the book's line
-  // back.
-  if (answered === "pair") pairWordClosed.add(pairWordText);
+  // The word about the pair, closed, is not said over this document again
+  // (D324, kept on its row since D327) - noted before the notice goes,
+  // which brings the book's line back.
+  if (answered === "pair") declinePair();
   hideNotice();
   if (answered === "layout") void answerLayout("paged");
   else if (answered === "pictures") void answerPictures();
@@ -12298,7 +12537,15 @@ noticeAct?.addEventListener("click", () => {
   if (noticeOffer === "pair") {
     const pair = noticeAct.dataset["pair"] ?? "";
     hideNotice();
-    choosePair(pair);
+    takePair(pair);
+    return;
+  }
+  // The way back from the pair this document's own answer made the reader
+  // take (D327).
+  if (noticeOffer === "pair-back") {
+    const pair = noticeAct.dataset["pair"] ?? "";
+    hideNotice();
+    leaveOwnPair(pair);
     return;
   }
   // Cancel under the progress of a fetch (D326): the road stops at its
@@ -12571,8 +12818,11 @@ configureGallery({
 });
 
 bookNoteSettings?.addEventListener("click", () => goToSettings());
-bookNoteSwitch?.addEventListener("click", () => choosePair(bookNoteSwitch.dataset["pair"] ?? ""));
-pairChoice?.addEventListener("change", () => choosePair(pairChoice.value));
+bookNoteSwitch?.addEventListener("click", () => takePair(bookNoteSwitch.dataset["pair"] ?? ""));
+pairChoice?.addEventListener("change", () => {
+  keepOwnPair(pairChoice.value);
+  choosePair(pairChoice.value);
+});
 
 // The leavings of an import a closed tab cut short, taken out at the door:
 // this page is the only one with a key to the database, so its opening is

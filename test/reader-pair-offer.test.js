@@ -3,7 +3,15 @@ import { readFile } from "node:fs/promises";
 import { describe, it } from "node:test";
 
 import { SAMPLE_CHARS, sample } from "../src/lib/detect.js";
-import { pairForLanguage, pairRowStands, sampleOf, worthHearing } from "../src/lib/reader/pair-offer.js";
+import {
+  declined,
+  declinedLanguage,
+  ownPair,
+  pairForLanguage,
+  pairRowStands,
+  sampleOf,
+  worthHearing,
+} from "../src/lib/reader/pair-offer.js";
 
 /**
  * @param {string} from
@@ -155,12 +163,14 @@ describe("the pair in the reader (D324)", () => {
     const choose = bodyOf(script, "choosePair");
     assert.match(choose, /const choice = pairsKnown\.find\(\(one\) => one\.pair === pair\);\n\s+if \(choice === undefined\) return;/);
     assert.match(choose, /void writeConfig\(\{ sourceLang: choice\.from, targetLang: choice\.to \}\)\.then\(adoptConfig\);/);
-    // Both doors go through it. One more write of the pair stands on this
-    // page since D326 - the pair a fetched model brings where none was chosen
-    // (`test/reader-pair-install.test.js`) - and nothing else writes it.
-    assert.match(script, /bookNoteSwitch\?\.addEventListener\("click", \(\) => choosePair\(bookNoteSwitch\.dataset\["pair"\] \?\? ""\)\);/);
-    assert.match(script, /pairChoice\?\.addEventListener\("change", \(\) => choosePair\(pairChoice\.value\)\);/);
-    assert.equal(script.match(/sourceLang: /g)?.length, 2);
+    // Both doors go through it, each after its own word about the document
+    // (D327, below). Two more writes of the pair stand on this page: the
+    // pair a fetched model brings where none was chosen (D326,
+    // `test/reader-pair-install.test.js`) and the document's own pair taken
+    // as it is opened (D327) - and nothing else writes it.
+    assert.match(bodyOf(script, "takePair"), /choosePair\(pair\);/);
+    assert.match(script, /keepOwnPair\(pairChoice\.value\);\n\s+choosePair\(pairChoice\.value\);/);
+    assert.equal(script.match(/sourceLang: /g)?.length, 3);
     assert.match(
       bodyOf(script, "fetchPair"),
       /if \(chosenPair\(settings\) === null\) \{\n\s+adoptConfig\(await writeConfig\(\{ sourceLang: offer\.from, targetLang: offer\.to \}\)\);/,
@@ -197,27 +207,34 @@ describe("the pair in the reader (D324)", () => {
   it("offers the pair in the notice under the bar as a text stands up, wherever the reading stands", async () => {
     const script = await readFile(new URL("../src/reader/reader.js", import.meta.url), "utf8");
     // Asked as the text stands up, by the name of the text itself: `shown` still names the one that left.
-    assert.match(bodyOf(script, "renderArticle"), /offerScrollLayout\(\);[\s\S]*?pairWordText = piece\.url;\n\s+offerPairWord\(\);/);
+    assert.match(
+      bodyOf(script, "renderArticle"),
+      /offerScrollLayout\(\);[\s\S]*?standPairWord\(piece\.url, piece\.origin, piece\.answer \?\? null\);\n\s+offerPairWord\(\);/,
+    );
+    assert.match(bodyOf(script, "standPairWord"), /pairWordText = text;/);
     const word = bodyOf(script, "offerPairWord");
     // Never over another sentence, the word about pictures excepted.
     assert.match(word, /if \(!notice\.hidden && !standing && noticeOffer !== "pictures"\) return;/);
-    // From what the text declares, among the pairs this device has, and not over a text it was closed on.
-    assert.match(word, /pairWordClosed\.has\(pairWordText\)/);
+    // From what the text declares, among the pairs this device has, once the document's row has had its say (D327).
+    assert.match(word, /const asked = settingsAdopted && pair !== null && article !== null && !article\.hidden && pairRowRead;/);
     assert.match(word, /const language = asked \? pairWordLanguage\(\) : "";/);
     assert.match(word, /const offered = asked \? pairForLanguage\(pair, language, pairsKnown\) : null;/);
-    // A word that no longer holds leaves; nothing else is taken down.
-    assert.match(word, /if \(offered === null \|\| pair === null\) \{\n\s+if \(standing\) hideNotice\(\);\n\s+return;/);
+    // A word that no longer holds leaves, and so does one the reader said no to; nothing else is taken down.
+    assert.match(word, /if \(offered === null \|\| pair === null \|\| declined\(answer, offered\)\) \{\n\s+if \(standing\) hideNotice\(\);\n\s+return;/);
     assert.match(word, /t\("reader_pair_notice", \[/);
     assert.match(word, /noticeOffer = "pair";/);
-    assert.match(word, /noticeAct\.dataset\["pair"\] = offered\.pair;/);
-    assert.match(word, /t\("reader_pair_switch", pairLabel\(offered\.from, offered\.to\)\)/);
+    assert.match(word, /dressPairAct\(offered\.pair, t\("reader_pair_switch", pairLabel\(offered\.from, offered\.to\)\)\);/);
+    assert.match(bodyOf(script, "dressPairAct"), /noticeAct\.dataset\["pair"\] = pair;/);
   });
 
   it("takes a text at its word, and asks the detector only about one that declares nothing", async () => {
     const script = await readFile(new URL("../src/reader/reader.js", import.meta.url), "utf8");
     const language = bodyOf(script, "pairWordLanguage");
     // The declaration first; then what was heard; the detector only where an offer could follow.
-    assert.match(language, /if \(declared !== ""\) return declared;\n\s+const heard = pairWordHeard\.get\(pairWordText\);\n\s+if \(heard !== undefined\) return heard;/);
+    assert.match(
+      language,
+      /if \(declared !== ""\) return declared;\n\s+const said = declinedLanguage\(pairAnswers\.get\(pairWordText\) \?\? null\);\n\s+if \(said !== ""\) return said;\n\s+const heard = pairWordHeard\.get\(pairWordText\);\n\s+if \(heard !== undefined\) return heard;/,
+    );
     assert.match(language, /if \(worthHearing\(chosenPair\(settings\), declared, pairsKnown\)\) void hearText\(pairWordText\);/);
     // The asking itself is a function of its own since D326, which asks from
     // one more place (the offer to fetch a pair); the word about the pair is
@@ -229,9 +246,11 @@ describe("the pair in the reader (D324)", () => {
     // One paragraph, through the module that cuts what the detector gets.
     assert.match(hear, /const sample = sampleOf\(paragraphs\.length > 0 \? paragraphs : \[article\.textContent \?\? ""\]\);/);
     assert.match(hear, /const heard = textLanguage\(await detectLanguage\(sample\)\);/);
-    // Never for a text whose word was closed, a page without settings or a pair: the word asks first.
+    // Never for a page without settings or a pair - the word asks first - nor for a document with a pair of
+    // its own, which is settled before any language is asked about, nor for one whose offer was closed (above).
     const word = bodyOf(script, "offerPairWord");
-    assert.ok(word.indexOf("!pairWordClosed.has(pairWordText)") < word.indexOf("pairWordLanguage()"));
+    assert.ok(word.indexOf("const asked = settingsAdopted") < word.indexOf("pairWordLanguage()"));
+    assert.ok(word.indexOf("takeOwnPair(own, pair);") < word.indexOf("pairWordLanguage()"));
     // The detector is reached through the one module that samples.
     assert.equal(script.match(/detectLanguage\(/g)?.length, 1);
   });
@@ -241,19 +260,19 @@ describe("the pair in the reader (D324)", () => {
     assert.match(privacy, /In the reader it is also handed one paragraph of an opened book or article, cut to the same 400\s+characters: the first paragraph of at least 80 characters/);
     assert.match(privacy, /only when the text declares no language, a language pair is chosen\s+and the device has a pair that translates from another language/);
     assert.match(privacy, /once per text for as long as the reader page stays open\. The answer is\s+used to show the offer of another pair and is not stored\./);
+    assert.match(privacy, /neither is a document whose offer you closed or whose\s+pair you switched to earlier: what is kept with such a document is the pair, not the detector's\s+answer\./);
     const offer = await readFile(new URL("../src/lib/reader/pair-offer.js", import.meta.url), "utf8");
     assert.match(offer, /const TELLING_CHARS = 80;/);
   });
 
-  it("switches on the notice's press, and stays closed over the text it was closed on", async () => {
+  it("switches on the notice's press, and stays closed over the document it was closed on", async () => {
     const script = await readFile(new URL("../src/reader/reader.js", import.meta.url), "utf8");
     assert.match(
       script,
-      /if \(noticeOffer === "pair"\) \{\n\s+const pair = noticeAct\.dataset\["pair"\] \?\? "";\n\s+hideNotice\(\);\n\s+choosePair\(pair\);\n\s+return;/,
+      /if \(noticeOffer === "pair"\) \{\n\s+const pair = noticeAct\.dataset\["pair"\] \?\? "";\n\s+hideNotice\(\);\n\s+takePair\(pair\);\n\s+return;/,
     );
-    assert.match(script, /if \(answered === "pair"\) pairWordClosed\.add\(pairWordText\);\n\s+hideNotice\(\);/);
-    // Nothing about the closing is stored: the set lives with the page.
-    assert.match(script, /const pairWordClosed = new Set\(\);/);
+    // The closing is noted before the notice goes: the button still names the pair that was offered.
+    assert.match(script, /if \(answered === "pair"\) declinePair\(\);\n\s+hideNotice\(\);/);
   });
 
   it("keeps the book's line back while the word stands, and brings it back when the word goes", async () => {
@@ -292,7 +311,159 @@ describe("the pair in the reader (D324)", () => {
       guide,
       /a note under the reader's bar says both and offers that pair by name: one press switches to it\. The note is shown wherever in the text the reading stands, not only at its beginning\. Nothing is switched without that press\./,
     );
-    assert.match(guide, /the note is not shown over that text again until the reader page is loaded anew\./);
+    assert.match(guide, /Your answer is kept with the saved article or the book, on this device\./);
+    assert.match(guide, /the reader switches to it without asking and shows a note under the bar, with a \*\*Switch back to\*\* button that names the pair chosen before\./);
+    assert.match(guide, /Closing the note with the offer keeps the chosen pair, and the same pair is not offered over that document again/);
+    assert.match(guide, /For a page read without being kept in the reading list, the answer is kept until the reader page is loaded anew\. The answer is not written to export or backup files\./);
     assert.match(guide, /For a text that declares none \(a Markdown file, for example\) the browser's own language detector reads one paragraph of it, on the device/);
+  });
+});
+
+describe("the answer a document keeps about the pair (D327)", () => {
+  /** @type {import("../src/popup/choices.js").PairChoice[]} */
+  const choices = [
+    { pair: "enpl", from: "en", to: "pl" },
+    { pair: "plen", from: "pl", to: "en" },
+    { pair: "deen", from: "de", to: "en" },
+  ];
+
+  it("narrows a row's answer field by field, and reads anything else as no answer", async () => {
+    const { asPairAnswer } = await import("../src/lib/store/pair-answer.js");
+    assert.deepEqual(asPairAnswer({ from: "pl", to: "en", taken: true }), { from: "pl", to: "en", taken: true });
+    assert.deepEqual(asPairAnswer({ from: "pt-BR", to: "en", taken: false, more: 1 }), { from: "pt-BR", to: "en", taken: false });
+    for (const torn of [null, undefined, "plen", {}, { from: "pl", to: "en" }, { from: "pl", to: "en", taken: 1 }, { from: "", to: "en", taken: true }, { from: "pl", to: "<b>", taken: true }]) {
+      assert.equal(asPairAnswer(torn), null, JSON.stringify(torn));
+    }
+  });
+
+  it("knows a document's own pair only while this device has it", () => {
+    assert.deepEqual(ownPair({ from: "pl", to: "en", taken: true }, choices), choices[1]);
+    // A pair whose model was deleted reads as no answer; so does an offer that was closed.
+    assert.equal(ownPair({ from: "fr", to: "en", taken: true }, choices), null);
+    assert.equal(ownPair({ from: "pl", to: "en", taken: false }, choices), null);
+    assert.equal(ownPair(null, choices), null);
+    assert.equal(ownPair({ from: "pl", to: "en", taken: true }, []), null);
+  });
+
+  it("does not offer again the pair the reader said no to, and offers another one", () => {
+    const no = { from: "pl", to: "en", taken: false };
+    assert.equal(declined(no, choices[1] ?? null), true);
+    // Another pair is a question nobody answered.
+    assert.equal(declined(no, { pair: "plde", from: "pl", to: "de" }), false);
+    assert.equal(declined(no, null), false);
+    assert.equal(declined(null, choices[1] ?? null), false);
+    // A pair that was taken is the document's own, not a refusal.
+    assert.equal(declined({ from: "pl", to: "en", taken: true }, choices[1] ?? null), false);
+  });
+
+  it("takes the language of a closed offer from the pair that was offered, so the detector is not asked again", () => {
+    assert.equal(declinedLanguage({ from: "pl", to: "en", taken: false }), "pl");
+    assert.equal(declinedLanguage({ from: "pt-BR", to: "en", taken: false }), "pt");
+    assert.equal(declinedLanguage({ from: "pl", to: "en", taken: true }), "");
+    assert.equal(declinedLanguage(null), "");
+  });
+
+  it("keeps the answer on the light rows and nowhere a file is written", async () => {
+    const { asSavedMeta } = await import("../src/lib/store/saved-article.js");
+    const { asBookMeta } = await import("../src/lib/store/book.js");
+    const answer = { from: "pl", to: "en", taken: true };
+    const article = asSavedMeta({ url: "https://example.org/a", hostname: "example.org", title: "A", savedAt: 1, readAt: null, pair: answer });
+    assert.deepEqual(article?.pair, answer);
+    // A row nobody was asked about is one shape with the rows from before the field.
+    assert.equal("pair" in (asSavedMeta({ url: "https://example.org/a", savedAt: 1 }) ?? {}), false);
+    assert.equal("pair" in (asSavedMeta({ url: "https://example.org/a", savedAt: 1, pair: { from: "pl" } }) ?? {}), false);
+    const book = asBookMeta({ id: "book-1", title: "B", segmentCount: 2, pair: answer });
+    assert.deepEqual(book?.pair, answer);
+    assert.equal("pair" in (asBookMeta({ id: "book-1", title: "B", segmentCount: 2 }) ?? {}), false);
+
+    // The files: an article's row is written field by field without it; a book's row is written without it
+    // and read without believing one.
+    const { fileRows } = await import("../src/lib/store/articles-file.js");
+    const rows = fileRows([{ url: "https://example.org/a", hostname: "example.org", title: "A", savedAt: 1, readAt: null, pair: answer, content: "<p>a</p>", dir: null, lang: "pl" }]);
+    assert.equal("pair" in (rows[0] ?? {}), false);
+    const { toBooksIndex, fromBooksIndex } = await import("../src/lib/store/books-file.js");
+    assert.ok(book !== null);
+    const index = toBooksIndex([{ meta: book, pictures: [] }]);
+    assert.doesNotMatch(index, /"pair"/);
+    const forged = JSON.parse(index);
+    forged.books[0].pair = answer;
+    const back = fromBooksIndex(JSON.stringify(forged));
+    assert.equal(back !== null && back.books.length === 1 && !("pair" in (back.books[0]?.meta ?? {})), true);
+  });
+
+  it("writes the answer to the document's row, an article's or a book's, and never resurrects a row", async () => {
+    const articles = await readFile(new URL("../src/lib/store/articles.js", import.meta.url), "utf8");
+    const setArticle = bodyOf(articles, "setArticlePair");
+    assert.match(setArticle, /if \(row === null\) return null;/);
+    assert.match(setArticle, /if \(answer === null\) delete updated\.pair;\n\s+else updated\.pair = answer;/);
+    assert.match(setArticle, /if \(updated !== null\) await patchArticleCopy\(updated\);/);
+    const books = await readFile(new URL("../src/lib/store/books.js", import.meta.url), "utf8");
+    const setBook = bodyOf(books, "setBookPair");
+    assert.match(setBook, /if \(row === null\) return null;/);
+    assert.match(setBook, /if \(updated !== null\) await patchBookCopy\(updated\);/);
+    // No new store and no new version: the field rides on rows that are there.
+    const db = await readFile(new URL("../src/lib/store/library-db.js", import.meta.url), "utf8");
+    assert.match(db, /const DB_VERSION = 5;/);
+  });
+
+  it("reads the answer as a text stands up, and waits for a live page's row before it says anything", async () => {
+    const script = await readFile(new URL("../src/reader/reader.js", import.meta.url), "utf8");
+    assert.match(script, /answer: saved\.pair \?\? null,/);
+    assert.match(script, /answer: book\.pair \?\? null,/);
+    const stand = bodyOf(script, "standPairWord");
+    // Another text: its own pair gets its turn. The same text - a book's next stretch - does not get a second one.
+    assert.match(stand, /if \(pairWordText !== text\) pairSettled = "";/);
+    assert.match(stand, /if \(answer !== null\) pairAnswers\.set\(text, answer\);/);
+    assert.match(stand, /pairRowRead = origin !== "live";\n\s+if \(!pairRowRead\) void readLivePair\(text\);/);
+    const live = bodyOf(script, "readLivePair");
+    assert.match(live, /const row = await getArticleMeta\(text\)\.catch\(\(\) => null\);\n\s+if \(pairWordText !== text\) return;/);
+    assert.match(live, /pairRowRead = true;\n\s+offerPairWord\(\);/);
+    const keep = bodyOf(script, "answerPair");
+    assert.match(keep, /pairAnswers\.set\(text, answer\);/);
+    assert.match(keep, /const written = pairWordOrigin === "book" \? setBookPair\(text, answer\) : setArticlePair\(text, answer\);/);
+  });
+
+  it("takes a document's own pair once as it is opened, says so with the way back, and never switches back under a later choice", async () => {
+    const script = await readFile(new URL("../src/reader/reader.js", import.meta.url), "utf8");
+    const word = bodyOf(script, "offerPairWord");
+    assert.match(word, /const own = ownPair\(answer, pairsKnown\);\n\s+if \(own !== null && pair !== null\) \{\n\s+if \(noticeOffer === "pair"\) hideNotice\(\);\n\s+takeOwnPair\(own, pair\);\n\s+return;/);
+    // The sentence about the pair taken leaves when that pair is no longer the chosen one.
+    assert.match(word, /if \(noticeOffer === "pair-back" && !samePair\(pair, pairTaken\)\) hideNotice\(\);/);
+    const take = bodyOf(script, "takeOwnPair");
+    assert.match(take, /if \(pairSettled === text\) return;\n\s+pairSettled = text;\n\s+if \(samePair\(own, pair\)\) return;/);
+    assert.match(take, /void writeConfig\(\{ sourceLang: own\.from, targetLang: own\.to \}\)/);
+    assert.match(take, /adoptConfig\(config\);\n\s+if \(pairWordText === text\) sayPairTaken\(own, pair\);/);
+    const say = bodyOf(script, "sayPairTaken");
+    assert.match(say, /if \(!notice\.hidden && noticeOffer !== "pictures"\) return;/);
+    assert.match(say, /t\("reader_pair_taken", pairLabel\(own\.from, own\.to\)\)/);
+    assert.match(say, /noticeOffer = "pair-back";/);
+    assert.match(say, /if \(back !== undefined\) dressPairAct\(back\.pair, t\("reader_pair_back", pairLabel\(back\.from, back\.to\)\)\);/);
+  });
+
+  it("keeps the press as the document's pair, the closing as a refusal, and the way back as a refusal of the pair taken", async () => {
+    const script = await readFile(new URL("../src/reader/reader.js", import.meta.url), "utf8");
+    const take = bodyOf(script, "takePair");
+    assert.match(take, /pairSettled = pairWordText;\n\s+answerPair\(\{ from: choice\.from, to: choice\.to, taken: true \}\);/);
+    assert.match(take, /choosePair\(pair\);/);
+    // The book's line is the same door.
+    assert.match(script, /bookNoteSwitch\?\.addEventListener\("click", \(\) => takePair\(bookNoteSwitch\.dataset\["pair"\] \?\? ""\)\);/);
+    assert.match(bodyOf(script, "declinePair"), /answerPair\(\{ from: offered\.from, to: offered\.to, taken: false \}\);/);
+    assert.match(
+      script,
+      /if \(noticeOffer === "pair-back"\) \{\n\s+const pair = noticeAct\.dataset\["pair"\] \?\? "";\n\s+hideNotice\(\);\n\s+leaveOwnPair\(pair\);\n\s+return;/,
+    );
+    const leave = bodyOf(script, "leaveOwnPair");
+    assert.match(leave, /if \(pairTaken !== null\) answerPair\(\{ from: pairTaken\.from, to: pairTaken\.to, taken: false \}\);/);
+    assert.match(leave, /choosePair\(pair\);/);
+    // The Aa panel's row over a document with a pair of its own: another pair from the same language is kept.
+    const keep = bodyOf(script, "keepOwnPair");
+    assert.match(keep, /if \(answer === null \|\| !answer\.taken \|\| choice === undefined\) return;/);
+    assert.match(keep, /if \(primaryLanguage\(choice\.from\) !== primaryLanguage\(answer\.from\)\) return;/);
+    assert.match(script, /pairChoice\?\.addEventListener\("change", \(\) => \{\n\s+keepOwnPair\(pairChoice\.value\);\n\s+choosePair\(pairChoice\.value\);\n\}\);/);
+  });
+
+  it("is promised in the privacy policy's table of what is stored", async () => {
+    const privacy = await readFile(new URL("../PRIVACY.md", import.meta.url), "utf8");
+    assert.match(privacy, /\| For a saved article or a book that asked about the language pair in the reader: the pair you switched to over it, or the pair whose offer you closed \|/);
   });
 });
