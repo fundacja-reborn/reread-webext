@@ -296,7 +296,7 @@ describe("the reader fetching a pair (D326)", () => {
     assert.match(end, /if \(noticeOffer === "install" && notice !== null && !notice\.hidden\) \{\n\s+const height = installMaySpeak\(\) \? null : notice\.getBoundingClientRect\(\)\.height;\n\s+showNotice\(text\);\n\s+if \(height !== null\) \{\n\s+notice\.style\.boxSizing = "border-box";\n\s+notice\.style\.minHeight = `\$\{height\}px`;\n\s+installHolds = true;\n\s+awaitInstallCalm\(\);\n\s+\}\n\s+return;\n\s+\}\n\s+if \(told\) return;\n\s+if \(installMaySpeak\(\)\) \{\n\s+showNotice\(text\);\n\s+return;\n\s+\}\n\s+installSaid = text;\n\s+awaitInstallCalm\(\);/);
     // The calm is waited for from a bubble closing and from every lift of a pointer.
     assert.match(bodyOf(script, "onPointerLift"), /pointerHeld = false;\n\s+pointerLiftedAt = performance\.now\(\);\n\s+awaitInstallCalm\(\);/);
-    assert.match(bodyOf(script, "awaitInstallCalm"), /if \(installing === null && installSaid === null && !installHolds\) return;\n\s+window\.clearTimeout\(installCalmTimer\);\n\s+installCalmTimer = window\.setTimeout\(installCalm, INSTALL_CALM_MS\);/);
+    assert.match(bodyOf(script, "awaitInstallCalm"), /if \(installing === null && installSaid === null && !installHolds && !pagesOwed\) return;\n\s+window\.clearTimeout\(installCalmTimer\);\n\s+installCalmTimer = window\.setTimeout\(installCalm, INSTALL_CALM_MS\);/);
     assert.match(bodyOf(script, "installCalm"), /if \(!installMaySpeak\(\)\) return;\n\s+if \(installHolds\) \{\n\s+installHolds = false;\n\s+notice\?\.style\.removeProperty\("min-height"\);\n\s+notice\?\.style\.removeProperty\("box-sizing"\);/);
   });
 

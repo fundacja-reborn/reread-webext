@@ -1889,6 +1889,18 @@
       "pair": { "content": "$1", "example": "Polish to English" }
     }
   },
+  "reader_pages_notice": {
+    "message": "On ordinary pages, selecting text now brings up the translation bubble too. To have translation only in the reader, press \"$BUTTON$\" here, or turn on \"$SWITCH$\" later in the settings or in the re/read window in the toolbar.",
+    "description": "Shown once in the reader's notice, on a desktop, right after the first language pair appears while the reader is open (D329): from that moment ordinary pages show the translation bubble on a selection, where they showed two buttons before. BUTTON is the label of the button under the notice (reader_pages_only); SWITCH is the name of the switch as options_reader_only writes it. Name the settings and the toolbar window as options_disabled_intro does.",
+    "placeholders": {
+      "button": { "content": "$1", "example": "Only in the reader" },
+      "switch": { "content": "$2", "example": "Show the underlines and the bubble only in the reader" }
+    }
+  },
+  "reader_pages_only": {
+    "message": "Only in the reader",
+    "description": "The button under reader_pages_notice: turns on the switch options_reader_only names, so that ordinary pages keep offering the reader and never translate in place. Keep it short; it is quoted inside reader_pages_notice."
+  },
   "reader_import_nothing": { "message": "There are no articles to import in that file." },
   "reader_import_summary_one": {
     "message": "$NAME$ holds $COUNT$ article:",
@@ -3252,8 +3264,8 @@
     "description": "The filled button of the reader's bubble that found no translation model and can fetch one (D326). Beside it stands bubble_settings."
   },
   "bubble_install_pair": {
-    "message": "To translate this text, download $PAIR$: the translation model ($SIZE$) and a dictionary.",
-    "description": "The body of the reader's bubble over a selection when no translation model answers and the lists have one for this text, with a dictionary for the same pair (D326). PAIR is the pair as it is written everywhere (pair_label) and stands before a colon, so it is never bent grammatically; SIZE is the model's download size. The dictionary's size is not known. The button under it wears bubble_install.",
+    "message": "To translate this text, download $PAIR$: the translation model ($SIZE$) and a dictionary. Translation then works offline, on this device.",
+    "description": "The body of the reader's bubble over a selection when no translation model answers and the lists have one for this text, with a dictionary for the same pair (D326). PAIR is the pair as it is written everywhere (pair_label) and stands before a colon, so it is never bent grammatically; SIZE is the model's download size. The dictionary's size is not known. The button under it wears bubble_install. The last sentence says what the download is for: after it, translation needs no connection and the text stays on the device.",
     "placeholders": {
       "pair": {
         "content": "$1",
@@ -3266,8 +3278,8 @@
     }
   },
   "bubble_install_model": {
-    "message": "To translate this text, download $PAIR$: the translation model ($SIZE$).",
-    "description": "As bubble_install_pair, where no dictionary comes with the model: the catalogue has none for the pair, or the device already has one.",
+    "message": "To translate this text, download $PAIR$: the translation model ($SIZE$). Translation then works offline, on this device.",
+    "description": "As bubble_install_pair, where no dictionary comes with the model: the catalogue has none for the pair, or the device already has one. The last sentence says what the download is for: after it, translation needs no connection and the text stays on the device.",
     "placeholders": {
       "pair": {
         "content": "$1",

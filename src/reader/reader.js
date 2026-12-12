@@ -66,6 +66,7 @@ import {
   isParagraphs,
   isPictures,
   isTheme,
+  platformOs,
   readConfig,
   writeConfig,
 } from "../lib/config.js";
@@ -81,6 +82,7 @@ import { readLiveModels } from "../lib/models/live.js";
 import { registryModels } from "../lib/models/registry.js";
 import { listModels } from "../lib/models/store.js";
 import { detectLanguage, textLanguage } from "../lib/detect.js";
+import { pagesChanged, pagesWordStands } from "../lib/reader/pages-word.js";
 import { pairToInstall } from "../lib/reader/pair-install.js";
 import {
   declined,
@@ -1374,9 +1376,10 @@ let noticeMark = null;
  * about pictures (D321) - which has no button, only its close - the pair
  * this text's language calls for (D324), the progress of a pair being
  * fetched (D326) - whose button stops it - the pair a document's own answer
- * made the reader take by itself (D327), with the way back, or nothing.
+ * made the reader take by itself (D327), with the way back, the word about
+ * ordinary pages after the first pair (D329), or nothing.
  *
- * @type {"layout" | "place" | "pictures" | "pair" | "pair-back" | "install" | null}
+ * @type {"layout" | "place" | "pictures" | "pair" | "pair-back" | "install" | "pages" | null}
  */
 let noticeOffer = null;
 
@@ -1510,6 +1513,71 @@ function offerPicturesWord() {
   noticeOffer = "pictures";
   wordSaid = true;
   notice.hidden = false;
+}
+
+/**
+ * Which platform this is (`platformOs`), for the word about ordinary pages:
+ * "" until the answer is in, and for good where there is none - the word is
+ * then never owed.
+ */
+let platform = "";
+
+/**
+ * Whether the word about ordinary pages (D329) is owed: the first language
+ * pair appeared while this page was open, and with it ordinary pages went
+ * from offering the reader to translating in place (`pagesChanged`). Kept
+ * in this page's memory and nowhere else - the word is news of a change,
+ * and a page opened later has seen none.
+ */
+let pagesOwed = false;
+
+/**
+ * The word about ordinary pages (D329, `lib/reader/pages-word.js` holds the
+ * rule): said once, here, because the reader is where the first pair is
+ * most often fetched (D326) and nothing else tells a reader that the pages
+ * they select text on have changed with it. The sentence says what changed
+ * and names the switch by the catalogue's own words, in both places it can
+ * be found later (Michał, 2026-12-12); the button turns the switch on now.
+ *
+ * Only over a text, never over another sentence, and - like the progress of
+ * a fetch - only in a calm moment (`installMaySpeak`): the notice moves the
+ * text, and the bubble that fetched the pair is showing its first
+ * translation right then. Closing it stores nothing: the pages stay on the
+ * platform's default, which is what they are on.
+ */
+function offerPagesWord() {
+  if (!pagesOwed || notice === null || noticeText === null || noticeAct === null) return;
+  if (article === null || article.hidden || !notice.hidden) return;
+  if (!installMaySpeak()) {
+    awaitInstallCalm();
+    return;
+  }
+  const label = t("reader_pages_only");
+  noticeText.textContent = t("reader_pages_notice", [label, t("options_reader_only")]);
+  offerMarkRemoval(null);
+  noticeOffer = "pages";
+  readingBefore = null;
+  noticeAct.removeAttribute("data-label");
+  noticeAct.removeAttribute("data-title");
+  noticeAct.style.removeProperty("min-width");
+  noticeAct.textContent = label;
+  noticeAct.setAttribute("aria-label", label);
+  noticeAct.hidden = false;
+  notice.hidden = false;
+}
+
+/**
+ * The press on the word's button: the switch the sentence names, turned on
+ * the way the popup turns it on. A write that fails leaves the word owed,
+ * and it is said again in the next calm moment.
+ */
+async function keepPagesToReader() {
+  try {
+    adoptConfig(await writeConfig({ readerOnly: true }));
+  } catch {
+    pagesOwed = true;
+    awaitInstallCalm();
+  }
 }
 
 /**
@@ -1915,6 +1983,9 @@ function renderArticle(piece) {
   // opener sets it once this returns - so the word keeps the name itself.
   standPairWord(piece.url, piece.origin, piece.answer ?? null);
   offerPairWord();
+  // And the word about ordinary pages, if a pair arrived while another
+  // room was on screen (D329).
+  offerPagesWord();
 
   // The learning side back on the article, if a view moved it elsewhere
   // (D109), and the underlines found again now that there is different text
@@ -6324,12 +6395,13 @@ function installMaySpeak() {
 }
 
 /**
- * A bubble closed or a pointer lifted while a fetch has something to say:
+ * A bubble closed or a pointer lifted while a fetch has something to say,
+ * or while the word about ordinary pages is owed (D329):
  * it is said once the page has been left alone for a moment. Armed again by
  * every lift, so a hand still at work keeps it waiting.
  */
 function awaitInstallCalm() {
-  if (installing === null && installSaid === null && !installHolds) return;
+  if (installing === null && installSaid === null && !installHolds && !pagesOwed) return;
   window.clearTimeout(installCalmTimer);
   installCalmTimer = window.setTimeout(installCalm, INSTALL_CALM_MS);
 }
@@ -6345,10 +6417,15 @@ function installCalm() {
     showInstalling(installing);
     return;
   }
-  if (installSaid === null) return;
-  const text = installSaid;
-  installSaid = null;
-  showNotice(text);
+  if (installSaid !== null) {
+    const text = installSaid;
+    installSaid = null;
+    showNotice(text);
+    return;
+  }
+  // The word about ordinary pages waits for the same calm (D329), behind
+  // whatever the fetch itself had to say.
+  offerPagesWord();
 }
 
 /**
@@ -11905,6 +11982,10 @@ const dressPage = dresser(document);
 function adoptConfig(config) {
   const spoke = canSpeak();
   const paceMoved = settings.readingPace !== config.readingPace;
+  // The word about ordinary pages (D329) is owed by a change: a pair where
+  // the settings this page held had none. Before the stored settings are in
+  // there is nothing to compare with - the defaults have no pair either.
+  if (settingsAdopted && pagesChanged(settings, config, platform)) pagesOwed = true;
   settings = config;
   // The reading-aloud switch (D148) lands before anything below asks
   // `canSpeak`: the panel's rows, the bar's button and the quotes' speakers
@@ -11955,6 +12036,14 @@ function adoptConfig(config) {
   offerPairWord();
   showBookNote(notedBook);
   void renderPairChoice();
+  // The word about ordinary pages (D329) leaves with the state it is about:
+  // the switch set anywhere is the answer. Asked after the word about the
+  // pair, which is about the text on screen and goes first.
+  if (pagesOwed && !pagesWordStands(config, platform)) {
+    pagesOwed = false;
+    if (noticeOffer === "pages") hideNotice();
+  }
+  offerPagesWord();
   // The reading times are made at the reader's own pace (D228), and a pace
   // changed on the settings page reaches this tab the way every setting
   // does: the line under the title is redrawn from the count it holds, and
@@ -12503,6 +12592,15 @@ noticeClose?.addEventListener("click", () => {
   if (noticeOffer === "install" && installing !== null) installing.quiet = true;
 });
 
+// The word about ordinary pages, closed, is not said again (D329), and
+// nothing is stored: the pages stay as the sentence said they are. Another
+// sentence closed while that word is owed makes room for it - in the next
+// calm moment, as ever. A listener of its own for the reason above.
+noticeClose?.addEventListener("click", () => {
+  if (noticeOffer === "pages") pagesOwed = false;
+  else if (pagesOwed) awaitInstallCalm();
+});
+
 // Closing the word about pages answers it (D279): the pages stay, by choice
 // from here on, and the word is not said again. Closing the word about
 // pictures answers that one the same way (D321): the pictures stay as they
@@ -12546,6 +12644,13 @@ noticeAct?.addEventListener("click", () => {
     const pair = noticeAct.dataset["pair"] ?? "";
     hideNotice();
     leaveOwnPair(pair);
+    return;
+  }
+  // The switch the word about ordinary pages names (D329), turned on.
+  if (noticeOffer === "pages") {
+    pagesOwed = false;
+    hideNotice();
+    void keepPagesToReader();
     return;
   }
   // Cancel under the progress of a fetch (D326): the road stops at its
@@ -13740,6 +13845,12 @@ onStorageChanged((changes, area) => {
 });
 
 void readConfig().then(adoptConfig);
+
+// The platform, for the word about ordinary pages (D329): asked once. A
+// pair cannot arrive before a press, and the answer is in long before one.
+void platformOs().then((os) => {
+  platform = os;
+});
 
 // Two ways in, and they are the same question. On load, because the reader was
 // probably just opened by the button; on a change to the session key, because

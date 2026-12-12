@@ -2018,6 +2018,18 @@
       "pair": { "content": "$1", "example": "polski → angielski" }
     }
   },
+  "reader_pages_notice": {
+    "message": "Na zwykłych stronach po zaznaczeniu tekstu też pojawia się teraz dymek tłumaczenia. Jeśli wolisz tłumaczenie tylko w widoku czytania, naciśnij tutaj „$BUTTON$” albo włącz później „$SWITCH$” w ustawieniach lub w okienku re/read na pasku narzędzi.",
+    "description": "Shown once in the reader's notice, on a desktop, right after the first language pair appears while the reader is open (D329): from that moment ordinary pages show the translation bubble on a selection, where they showed two buttons before. BUTTON is the label of the button under the notice (reader_pages_only); SWITCH is the name of the switch as options_reader_only writes it. Name the settings and the toolbar window as options_disabled_intro does.",
+    "placeholders": {
+      "button": { "content": "$1", "example": "Only in the reader" },
+      "switch": { "content": "$2", "example": "Show the underlines and the bubble only in the reader" }
+    }
+  },
+  "reader_pages_only": {
+    "message": "Tylko w widoku czytania",
+    "description": "The button under reader_pages_notice: turns on the switch options_reader_only names, so that ordinary pages keep offering the reader and never translate in place. Keep it short; it is quoted inside reader_pages_notice."
+  },
   "reader_import_nothing": { "message": "W tym pliku nie ma artykułów do zaimportowania." },
   "reader_import_summary_one": {
     "message": "$NAME$ zawiera $COUNT$ artykuł:",
@@ -3450,7 +3462,7 @@
   },
   "bubble_install": { "message": "Pobierz" },
   "bubble_install_pair": {
-    "message": "Aby tłumaczyć ten tekst, pobierz parę $PAIR$: model tłumaczenia ($SIZE$) i słownik.",
+    "message": "Aby tłumaczyć ten tekst, pobierz parę $PAIR$: model tłumaczenia ($SIZE$) i słownik. Tłumaczenie działa potem offline, na tym urządzeniu.",
     "placeholders": {
       "pair": {
         "content": "$1"
@@ -3461,7 +3473,7 @@
     }
   },
   "bubble_install_model": {
-    "message": "Aby tłumaczyć ten tekst, pobierz parę $PAIR$: model tłumaczenia ($SIZE$).",
+    "message": "Aby tłumaczyć ten tekst, pobierz parę $PAIR$: model tłumaczenia ($SIZE$). Tłumaczenie działa potem offline, na tym urządzeniu.",
     "placeholders": {
       "pair": {
         "content": "$1"
