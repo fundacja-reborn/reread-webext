@@ -1463,6 +1463,18 @@
       "pair": { "content": "$1", "example": "polonais → anglais" }
     }
   },
+  "reader_pages_notice": {
+    "message": "Sur les pages ordinaires, la bulle de traduction apparaît désormais aussi après une sélection de texte. Si vous préférez la traduction uniquement dans le lecteur, appuyez ici sur « $BUTTON$ » ou activez plus tard « $SWITCH$ » dans les paramètres ou dans la fenêtre re/read de la barre d'outils.",
+    "description": "Shown once in the reader's notice, on a desktop, right after the first language pair appears while the reader is open (D329): from that moment ordinary pages show the translation bubble on a selection, where they showed two buttons before. BUTTON is the label of the button under the notice (reader_pages_only); SWITCH is the name of the switch as options_reader_only writes it. Name the settings and the toolbar window as options_disabled_intro does.",
+    "placeholders": {
+      "button": { "content": "$1", "example": "Only in the reader" },
+      "switch": { "content": "$2", "example": "Show the underlines and the bubble only in the reader" }
+    }
+  },
+  "reader_pages_only": {
+    "message": "Uniquement dans le lecteur",
+    "description": "The button under reader_pages_notice: turns on the switch options_reader_only names, so that ordinary pages keep offering the reader and never translate in place. Keep it short; it is quoted inside reader_pages_notice."
+  },
   "reader_import_nothing": { "message": "Ce fichier ne contient aucun article à importer." },
   "reader_import_summary_one": {
     "message": "$NAME$ contient $COUNT$ article :",
@@ -2753,7 +2765,7 @@
   },
   "bubble_install": { "message": "Télécharger" },
   "bubble_install_pair": {
-    "message": "Pour traduire ce texte, téléchargez la paire $PAIR$ : le modèle de traduction ($SIZE$) et un dictionnaire.",
+    "message": "Pour traduire ce texte, téléchargez la paire $PAIR$ : le modèle de traduction ($SIZE$) et un dictionnaire. La traduction fonctionne ensuite hors ligne, sur cet appareil.",
     "placeholders": {
       "pair": {
         "content": "$1"
@@ -2764,7 +2776,7 @@
     }
   },
   "bubble_install_model": {
-    "message": "Pour traduire ce texte, téléchargez la paire $PAIR$ : le modèle de traduction ($SIZE$).",
+    "message": "Pour traduire ce texte, téléchargez la paire $PAIR$ : le modèle de traduction ($SIZE$). La traduction fonctionne ensuite hors ligne, sur cet appareil.",
     "placeholders": {
       "pair": {
         "content": "$1"

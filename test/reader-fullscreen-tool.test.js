@@ -76,7 +76,10 @@ describe("the bar's full-screen tool", () => {
     assert.doesNotMatch(options, /armFullscreenTool|fullscreen-tool\.js/, "the settings page still arms a tool it no longer has");
     assert.doesNotMatch(await source("options/options.html"), /id="fullscreen"/, "the settings bar still carries the tool");
     const reader = await source("reader/reader.js");
-    assert.doesNotMatch(reader, /function updateFullscreenTool|platformOs/, "the reader keeps a full-screen rule of its own");
+    assert.doesNotMatch(reader, /function updateFullscreenTool/, "the reader keeps a full-screen rule of its own");
+    // The platform is asked once, for the word about ordinary pages (D329),
+    // and for nothing about the screen.
+    assert.equal((reader.match(/platformOs\(/g) ?? []).length, 1, "the reader asks the platform for something else besides");
     // The reader's bar unfolding from behind its ribbon lays the row out
     // again - the one change the tool cannot see for itself.
     assert.match(reader, /refreshFullscreenTool = armFullscreenTool\(fullscreenTool, closePanels\)/, "the reader does not keep the tool's room question");
