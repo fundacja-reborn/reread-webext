@@ -14,11 +14,17 @@
  *     of characters in an element the stylesheet hides. Every reading
  *     system honours the stylesheet and shows nothing; the reader, having
  *     dropped the stylesheet, showed the string in the middle of the text.
+ *     Another shop hides its string with no stylesheet at all: a `style`
+ *     attribute that sets it in white, one pixel tall (report of
+ *     2026-12-12). Of those two the size is the one read here - text two
+ *     pixels tall or less has no room for the shape of a letter, whatever
+ *     its colour, while white text is hidden only on a white page and a
+ *     book may well print white on a dark box.
  *
  * So the import reads the stylesheets a chapter links - and its `<style>`
  * elements, and its `style` attributes - for exactly these: `font-weight`,
  * `font-style` (and the `font` shorthand), `display`, `visibility` and a
- * `font-size` of nothing. Emphasis is then written into the chapter as the
+ * `font-size` too small to read. Emphasis is then written into the chapter as the
  * `<b>` and `<i>` the rebuild keeps, and what the book hides is taken out
  * before the rebuild. Nothing else of a stylesheet is read, and nothing of
  * it is stored: the text a book becomes is still elements from the allowed
@@ -47,16 +53,19 @@ const ELEMENT_NODE = 1;
 const TEXT_NODE = 3;
 
 /**
- * What a declaration says of one thing, and whether it insists.
+ * What a declaration says of one thing, and whether it insists. A claim on
+ * the size may add that the size is a `share` of the size around it (`em`,
+ * `%`, `inherit`): such a size is something on its own and nothing inside
+ * an element whose size is nothing.
  *
- * @typedef {{ value: boolean, important: boolean }} Claim
+ * @typedef {{ value: boolean, important: boolean, share?: true }} Claim
  */
 
 /**
  * The five things read off a declaration block, each said or not:
  * `bold` and `italic` are emphasis; `gone` is `display: none`, `unseen` is
- * `visibility: hidden` and `tiny` is a `font-size` of nothing - the three
- * ways a book shows no sign of an element.
+ * `visibility: hidden` and `tiny` is a `font-size` too small to read - the
+ * three ways a book shows no sign of an element.
  *
  * @typedef {"bold" | "italic" | "gone" | "unseen" | "tiny"} Mark
  * @typedef {Partial<Record<Mark, Claim>>} Said
@@ -115,6 +124,56 @@ function splitOutside(text, separator) {
 /** A length of nothing, in any unit: `0`, `0px`, `0.0em`, `0%`. */
 const NOTHING = /^(?:0+(?:\.0*)?|\.0+)(?:[a-z]+|%)?$/;
 
+/**
+ * CSS pixels in one of each unit that names a length by itself. A unit that
+ * is not here either depends on the text around (`em`, `%`) or on a window
+ * this code knows nothing of (`vw`).
+ */
+const PIXELS = new Map([
+  ["px", 1],
+  ["pt", 96 / 72],
+  ["pc", 16],
+  ["in", 96],
+  ["cm", 96 / 2.54],
+  ["mm", 96 / 25.4],
+  ["q", 96 / 101.6],
+]);
+
+/**
+ * The tallest text, in CSS pixels, that nobody can read: at two pixels a
+ * lower-case letter is one pixel tall. A shop's mark is set at `1px`; the
+ * smallest text a book means to be read (a note's number, a caption) is
+ * several times this.
+ */
+export const UNREADABLE_PIXELS = 2;
+
+/** Units that give a size as a share of the size around the element. */
+const SHARE_UNITS = new Set(["em", "%", "ex", "ch"]);
+
+/** Words that do the same. */
+const SHARE_WORDS = new Set(["larger", "smaller", "inherit", "unset", "revert", "revert-layer"]);
+
+/**
+ * What a `font-size` comes to: `tiny` for a size of nothing in any unit and
+ * for a length of `UNREADABLE_PIXELS` or less in a unit that names a length
+ * by itself; `share` for a size that depends on the size around. A share
+ * above nothing is never `tiny` by itself: `0.1em` of a heading is not
+ * `0.1em` of a note, and a rule nobody is sure of is not applied.
+ *
+ * @param {string} value a `font-size`, lower case
+ * @returns {{ tiny: boolean, share: boolean }}
+ */
+function sizeOf(value) {
+  if (NOTHING.test(value)) return { tiny: true, share: false };
+  if (SHARE_WORDS.has(value)) return { tiny: false, share: true };
+  const length = /^(\d*\.?\d+)([a-z]+|%)$/.exec(value);
+  if (length === null) return { tiny: false, share: false };
+  const unit = length[2] ?? "";
+  if (SHARE_UNITS.has(unit)) return { tiny: false, share: true };
+  const pixels = PIXELS.get(unit);
+  return { tiny: pixels !== undefined && Number(length[1]) * pixels <= UNREADABLE_PIXELS, share: false };
+}
+
 /** The sizes the `font` shorthand takes as words. */
 const SIZE_WORDS = new Set([
   "xx-small", "x-small", "small", "medium", "large", "x-large", "xx-large", "xxx-large", "larger", "smaller",
@@ -162,12 +221,13 @@ export function declarationsSay(block) {
    * @param {Mark} mark
    * @param {boolean | null} value
    * @param {boolean} important
+   * @param {boolean} [share] for the size: a share of the size around
    */
-  const say = (mark, value, important) => {
+  const say = (mark, value, important, share = false) => {
     if (value === null) return;
     const before = said[mark];
     if (before !== undefined && before.important && !important) return;
-    said[mark] = { value, important };
+    said[mark] = share ? { value, important, share: true } : { value, important };
   };
 
   for (const declaration of splitOutside(block, ";")) {
@@ -183,19 +243,22 @@ export function declarationsSay(block) {
     else if (property === "font-style") say("italic", slantOf(value), important);
     else if (property === "display") say("gone", value === "none", important);
     else if (property === "visibility") say("unseen", value === "hidden" || value === "collapse", important);
-    else if (property === "font-size") say("tiny", NOTHING.test(value), important);
+    else if (property === "font-size") {
+      const size = sizeOf(value);
+      say("tiny", size.tiny, important, size.share);
+    }
     else if (property === "font") {
       // Weight and slant stand before the size, the family after it: the
       // words are read up to the size and no further, so a face named
       // "Bold Display" says nothing of weight.
       let bold = false;
       let italic = false;
-      /** @type {boolean | null} */
+      /** @type {{ tiny: boolean, share: boolean } | null} */
       let tiny = null;
       for (const word of value.split(/\s+/)) {
         const size = word.split("/")[0] ?? "";
         if (NOTHING.test(size) || /^[\d.]+(?:[a-z]+|%)$/.test(size) || SIZE_WORDS.has(size)) {
-          tiny = NOTHING.test(size);
+          tiny = sizeOf(size);
           break;
         }
         if (weightOf(word) === true) bold = true;
@@ -206,7 +269,7 @@ export function declarationsSay(block) {
       if (tiny === null) continue;
       say("bold", bold, important);
       say("italic", italic, important);
-      say("tiny", tiny, important);
+      say("tiny", tiny.tiny, important, tiny.share);
     }
   }
   return said;
@@ -334,9 +397,10 @@ export function sheetRules(css) {
 
 /**
  * What the styles of a chapter come to for one element: each mark `true`,
- * `false`, or `null` where nothing said anything of it.
+ * `false`, or `null` where nothing said anything of it; and `share`, true
+ * where the size that won is a share of the size around the element.
  *
- * @typedef {Record<Mark, boolean | null>} Settled
+ * @typedef {Record<Mark, boolean | null> & { share: boolean }} Settled
  */
 
 /**
@@ -352,7 +416,7 @@ export function sheetRules(css) {
  * }}
  */
 export function cascade() {
-  /** @type {Map<K, Partial<Record<Mark, { value: boolean, important: boolean, weight: number }>>>} */
+  /** @type {Map<K, Partial<Record<Mark, { value: boolean, important: boolean, weight: number, share: boolean }>>>} */
   const held = new Map();
   return {
     claim(key, said, weight) {
@@ -369,7 +433,7 @@ export function cascade() {
           if (before.important && !claim.important) continue;
           if (before.important === claim.important && before.weight > weight) continue;
         }
-        marks[mark] = { value: claim.value, important: claim.important, weight };
+        marks[mark] = { value: claim.value, important: claim.important, weight, share: claim.share === true };
       }
     },
     of(key) {
@@ -380,6 +444,7 @@ export function cascade() {
         gone: marks?.gone?.value ?? null,
         unseen: marks?.unseen?.value ?? null,
         tiny: marks?.tiny?.value ?? null,
+        share: marks?.tiny?.share ?? false,
       };
     },
   };
@@ -521,8 +586,8 @@ export function writeEmphasis(root, declared, byName, tag) {
 
 /**
  * Whether the book shows no sign of an element, as far as the element's own
- * styles tell: `display: none`, `visibility: hidden`, a `font-size` of
- * nothing. The last two are inherited and an element inside may take them
+ * styles tell: `display: none`, `visibility: hidden`, a `font-size` too
+ * small to read. The last two are inherited and an element inside may take them
  * back - the caller asks (`shownInside`) before taking the element out.
  *
  * @param {Settled} settled
@@ -540,7 +605,10 @@ export function hiddenBy(settled) {
  * element that sets `visibility` back to visible inside a hidden one, or a
  * size of its own inside an element whose size is nothing (the old way of
  * closing the gaps in a row of inline blocks - the row's text is all in
- * its items). Nothing inside `display: none` is ever shown.
+ * its items). A size of its own is one that does not depend on the size
+ * around: `100%` of nothing is nothing, and a shop's stylesheet that sets
+ * every element to `font-size: 100%` takes nothing back. Nothing inside
+ * `display: none` is ever shown.
  *
  * @param {Element} element
  * @param {"gone" | "unseen" | "tiny"} why
@@ -552,7 +620,9 @@ export function shownInside(element, why, settledOf) {
   for (const child of Array.from(element.childNodes)) {
     if (child.nodeType !== ELEMENT_NODE) continue;
     const inner = /** @type {Element} */ (child);
-    if (settledOf(inner)[why] === false || shownInside(inner, why, settledOf)) return true;
+    const settled = settledOf(inner);
+    const takesBack = settled[why] === false && !(why === "tiny" && settled.share);
+    if (takesBack || shownInside(inner, why, settledOf)) return true;
   }
   return false;
 }

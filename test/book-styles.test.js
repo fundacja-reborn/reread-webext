@@ -6,6 +6,7 @@ import {
   BOLD_BY_NAME,
   INLINE_WEIGHT,
   ITALIC_BY_NAME,
+  UNREADABLE_PIXELS,
   cascade,
   declarationsSay,
   hiddenBy,
@@ -66,9 +67,35 @@ describe("declarationsSay", () => {
     for (const value of ["0", "0px", "0pt", "0em", "0%", "0.0em", ".0rem", "00"]) {
       assert.deepEqual(declarationsSay(`font-size: ${value}`), { tiny: claim(true) }, value);
     }
-    for (const value of ["1px", "0.1em", "10%", "small", "100%", "1.0em"]) {
+    for (const value of ["3px", "12px", "small", "1rem", "0.1rem", "2vw", "calc(1px + 0px)", "var(--size)"]) {
       assert.deepEqual(declarationsSay(`font-size: ${value}`), { tiny: claim(false) }, value);
     }
+  });
+
+  it("takes a length nobody can read as a size of nothing (the shop's mark set at 1px)", () => {
+    assert.equal(UNREADABLE_PIXELS, 2);
+    for (const value of ["1px", "2px", "2.0px", ".5px", "1pt", "1.5pt", "0.5mm", "0.05cm", "0.02in", "0.1pc", "2q", "1PX"]) {
+      assert.deepEqual(declarationsSay(`font-size: ${value}`), { tiny: claim(true) }, value);
+    }
+    for (const value of ["2.1px", "3px", "2pt", "6pt", "1mm", "0.1cm", "0.1in", "1pc", "3q"]) {
+      assert.deepEqual(declarationsSay(`font-size: ${value}`), { tiny: claim(false) }, value);
+    }
+    assert.deepEqual(declarationsSay("color:white; font-size:1px;"), { tiny: claim(true) });
+    assert.deepEqual(declarationsSay("font: 1px/1 serif"), { bold: claim(false), italic: claim(false), tiny: claim(true) });
+  });
+
+  it("marks a size that is a share of the size around, and never calls a share above nothing unreadable", () => {
+    const share = { value: false, important: false, share: true };
+    for (const value of ["0.1em", "10%", "100%", "1.0em", "0.01em", "1%", "2ex", "1ch", "larger", "smaller", "inherit", "unset"]) {
+      assert.deepEqual(declarationsSay(`font-size: ${value}`), { tiny: share }, value);
+    }
+    // Nothing is nothing, whatever it is a share of.
+    assert.deepEqual(declarationsSay("font-size: 0em"), { tiny: claim(true) });
+    assert.deepEqual(declarationsSay("font-size: 100% !important"), { tiny: { value: false, important: true, share: true } });
+    assert.deepEqual(declarationsSay("font: 1em serif").tiny, share);
+    // The later declaration is the one whose kind stands.
+    assert.deepEqual(declarationsSay("font-size: 100%; font-size: 12px"), { tiny: claim(false) });
+    assert.deepEqual(declarationsSay("font-size: 12px; font-size: 100%"), { tiny: share });
   });
 
   it("lets the later declaration of a property stand, unless the earlier one insists", () => {
@@ -86,12 +113,12 @@ describe("declarationsSay", () => {
     assert.deepEqual(declarationsSay("font: italic small-caps 700 1em Georgia"), {
       bold: claim(true),
       italic: claim(true),
-      tiny: claim(false),
+      tiny: { value: false, important: false, share: true },
     });
     assert.deepEqual(declarationsSay("font-weight: bold; font: 1em serif"), {
       bold: claim(false),
       italic: claim(false),
-      tiny: claim(false),
+      tiny: { value: false, important: false, share: true },
     });
     // The words of the family come after the size and say nothing.
     assert.deepEqual(declarationsSay("font: 12px Bold Italic Display"), {
@@ -220,9 +247,9 @@ describe("cascade", () => {
 
   it("answers null for what nothing spoke of", () => {
     const settled = /** @type {ReturnType<typeof cascade<string>>} */ (cascade());
-    assert.deepEqual(settled.of("a"), { bold: null, italic: null, gone: null, unseen: null, tiny: null });
+    assert.deepEqual(settled.of("a"), { bold: null, italic: null, gone: null, unseen: null, tiny: null, share: false });
     settled.claim("a", one({ bold: claim(true) }), 1000);
-    assert.deepEqual(settled.of("a"), { bold: true, italic: null, gone: null, unseen: null, tiny: null });
+    assert.deepEqual(settled.of("a"), { bold: true, italic: null, gone: null, unseen: null, tiny: null, share: false });
     assert.equal(settled.of("b").bold, null);
   });
 
@@ -256,7 +283,25 @@ describe("cascade", () => {
     const settled = /** @type {ReturnType<typeof cascade<string>>} */ (cascade());
     settled.claim("a", one({ bold: claim(true), italic: claim(true) }), 1000);
     settled.claim("a", one({ italic: claim(false) }), INLINE_WEIGHT);
-    assert.deepEqual(settled.of("a"), { bold: true, italic: false, gone: null, unseen: null, tiny: null });
+    assert.deepEqual(settled.of("a"), { bold: true, italic: false, gone: null, unseen: null, tiny: null, share: false });
+  });
+
+  it("keeps the kind of the size that won: the mark's own 1px over a sheet's 100%, and the other way round", () => {
+    const settled = /** @type {ReturnType<typeof cascade<string>>} */ (cascade());
+    // The shop's sheet resets every span; the mark's own attribute sets it.
+    settled.claim("mark", declarationsSay("font: inherit; font-size: 100%"), 1);
+    settled.claim("mark", declarationsSay("color:white; font-size:1px;"), INLINE_WEIGHT);
+    assert.equal(settled.of("mark").tiny, true);
+    assert.equal(settled.of("mark").share, false);
+    // A heavier share over a lighter nothing: the element is its parent's size.
+    settled.claim("item", declarationsSay("font-size: 0"), 1);
+    settled.claim("item", declarationsSay("font-size: 100%"), 1000);
+    assert.equal(settled.of("item").tiny, false);
+    assert.equal(settled.of("item").share, true);
+    // A lighter share does not unseat a heavier size of its own.
+    settled.claim("word", declarationsSay("font-size: 12px"), 1000);
+    settled.claim("word", declarationsSay("font-size: 100%"), 1);
+    assert.equal(settled.of("word").share, false);
   });
 });
 
@@ -448,7 +493,7 @@ describe("writeEmphasis", () => {
 
 describe("hiddenBy and shownInside", () => {
   /** @param {Partial<import("../src/lib/book/styles.js").Settled>} [said] */
-  const settled = (said = {}) => ({ bold: null, italic: null, gone: null, unseen: null, tiny: null, ...said });
+  const settled = (said = {}) => ({ bold: null, italic: null, gone: null, unseen: null, tiny: null, share: false, ...said });
 
   it("names the way an element is hidden, display first", () => {
     assert.equal(hiddenBy(settled()), null);
@@ -490,6 +535,24 @@ describe("hiddenBy and shownInside", () => {
     assert.equal(shown(list, "tiny", new Map()), false);
     assert.equal(shown(list, "tiny", new Map([[item, { tiny: false }]])), true);
   });
+
+  it("shows nothing inside a size of nothing where the inside is only a share of it", () => {
+    // A shop's stylesheet sets every element to `font-size: 100%`: one pixel
+    // stays one pixel.
+    const inner = el("span", [text("the mark")]);
+    const mark = el("span", [inner]);
+    assert.equal(shown(mark, "tiny", new Map([[inner, { tiny: false, share: true }]])), false);
+    // A size of its own further in is still found.
+    const deep = el("b", [text("An item.")]);
+    const row = el("ul", [el("li", [deep])]);
+    const said = new Map([
+      [/** @type {FakeNode} */ (row.childNodes[0]), { tiny: false, share: true }],
+      [deep, { tiny: false }],
+    ]);
+    assert.equal(shown(row, "tiny", said), true);
+    // The share is a matter of size alone: visibility taken back is taken back.
+    assert.equal(shown(mark, "unseen", new Map([[inner, { unseen: false, share: true }]])), true);
+  });
 });
 
 describe("the book's styles in the import", () => {
@@ -519,5 +582,6 @@ describe("the book's styles in the import", () => {
       guide,
       /Bold and italic text stays bold and italic, also where the book's stylesheet sets them and not the markup\. Text the book's stylesheet hides, such as the string of characters a shop marks its copy with, is left out/,
     );
+    assert.match(guide, /So is text the book sets in a size too small to read \(2 pixels or less\)/);
   });
 });
