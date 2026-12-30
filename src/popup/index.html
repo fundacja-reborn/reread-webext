@@ -39,6 +39,7 @@
       <span class="popup-site-label" id="site-label"></span>
       <input
         type="checkbox"
+        role="switch"
         id="site-toggle"
         title="Whether re/read runs on this site"
         data-i18n-title="popup_site_toggle_title"
@@ -186,11 +187,11 @@
            what the switch does rather than where it applies: a checkbox is
            read as an instruction to carry out, so it is named with a verb.
            The name is longer than the panel's line and takes two of them
-           (measured: 248 px of the 248 the label has at 19rem, the row 52 px
+           (measured: 248 px of the 248 the label had at 19rem, the row 52 px
            instead of 44); the switch beside it keeps its place, as it does
            for the site row's hostname. -->
       <span data-i18n="options_reader_only">Show the underlines and the bubble only in the reader</span>
-      <input type="checkbox" id="reader-only" />
+      <input type="checkbox" role="switch" id="reader-only" />
     </label>
 
     <!-- The translation-off switch (D120), in the popup since D128 and last
@@ -204,7 +205,7 @@
          settings page, where the same switch keeps its hint. -->
     <label class="popup-row popup-no-translation" id="no-translation-row">
       <span data-i18n="options_no_translation">Use without a translation model</span>
-      <input type="checkbox" id="no-translation" />
+      <input type="checkbox" role="switch" id="no-translation" />
     </label>
 
     <button type="button" class="popup-row popup-action" id="open-settings" data-i18n="settings">

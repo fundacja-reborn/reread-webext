@@ -91,7 +91,9 @@
   --sep-row: 1px solid var(--settings-separator);
   --settings-card-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 1px 3px 1px rgb(0 0 0 / 0.03);
   --settings-row-hover: rgb(0 0 0 / 0.045);
-  --settings-card-radius: 0.5rem;
+  /* The shared radius of a control and a card (page.css) by its own name
+     here, kept as an alias: the same 8px it always was, said once. */
+  --settings-card-radius: var(--ui-radius-m);
   /* The one corner of the content area that is not the window's edge. */
   --settings-panel-radius: 1rem;
   --settings-column-width: 42.5rem;
