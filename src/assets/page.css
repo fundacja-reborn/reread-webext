@@ -15,7 +15,7 @@
   --page-bg: #ffffff;
   --page-fg: #1f2430;
   --page-muted: #5c6478;
-  --page-placeholder: #6e7587;
+  --page-placeholder: #838998;
   --page-line: #99a1b0;
   --page-border: #6e7583;
   /* A control that cannot be pressed (D201): a neutral grey, the convention
@@ -76,6 +76,11 @@
        accent is 3.6:1, and the accent already says "on".
      - `--ui-radius-s`, `-m`, `-l`: a part of a control, a control, a
        surface raised over the page.
+     - `--ui-shadow-pop`: what lifts such a surface - a drop-down, a
+       dialog - off the page: a hairline ring and a soft shadow. The ring
+       is the stronger half in the dark, where a shadow has nothing to
+       darken. None on e-ink, where the surface wears `--ui-outline` as a
+       frame instead (a shadow greys the edge and says nothing there).
      The settings page keeps its type scale under the same prefix in its
      own sheet; these are the shared ones. */
   --ui-fill: color-mix(in srgb, var(--page-fg) 6%, transparent);
@@ -90,6 +95,7 @@
   --ui-radius-s: 6px;
   --ui-radius-m: 8px;
   --ui-radius-l: 12px;
+  --ui-shadow-pop: 0 0 0 1px var(--ui-separator), 0 6px 24px rgb(0 0 0 / 0.16);
 }
 
 /* Dark ink is dimmed on purpose: near-white on near-black (#f2f4f8 measured
@@ -104,7 +110,7 @@
     --page-bg: #171a21;
     --page-fg: #ccd3df;
     --page-muted: #98a1b5;
-    --page-placeholder: #7c8394;
+    --page-placeholder: #6d7483;
     --page-line: #565d6c;
     --page-border: #767e8f;
     --page-disabled: #5f636a;
@@ -114,6 +120,7 @@
     --ui-fill: color-mix(in srgb, var(--page-fg) 9%, transparent);
     --ui-fill-hover: color-mix(in srgb, var(--page-fg) 15%, transparent);
     --ui-fill-solid: color-mix(in srgb, var(--page-fg) 9%, var(--page-bg));
+    --ui-shadow-pop: 0 0 0 1px color-mix(in srgb, var(--page-fg) 24%, var(--page-bg)), 0 8px 28px rgb(0 0 0 / 0.5);
   }
 }
 
@@ -131,7 +138,7 @@
   --page-bg: #ffffff;
   --page-fg: #1f2430;
   --page-muted: #5c6478;
-  --page-placeholder: #6e7587;
+  --page-placeholder: #838998;
   --page-line: #99a1b0;
   --page-border: #6e7583;
   --page-disabled: #9ca0a8;
@@ -141,6 +148,7 @@
   --ui-fill: color-mix(in srgb, var(--page-fg) 6%, transparent);
   --ui-fill-hover: color-mix(in srgb, var(--page-fg) 11%, transparent);
   --ui-fill-solid: color-mix(in srgb, var(--page-fg) 6%, var(--page-bg));
+  --ui-shadow-pop: 0 0 0 1px var(--ui-separator), 0 6px 24px rgb(0 0 0 / 0.16);
 }
 
 :root[data-reader-theme="dark"] {
@@ -148,7 +156,7 @@
   --page-bg: #171a21;
   --page-fg: #ccd3df;
   --page-muted: #98a1b5;
-  --page-placeholder: #7c8394;
+  --page-placeholder: #6d7483;
   --page-line: #565d6c;
   --page-border: #767e8f;
   --page-disabled: #5f636a;
@@ -158,6 +166,7 @@
   --ui-fill: color-mix(in srgb, var(--page-fg) 9%, transparent);
   --ui-fill-hover: color-mix(in srgb, var(--page-fg) 15%, transparent);
   --ui-fill-solid: color-mix(in srgb, var(--page-fg) 9%, var(--page-bg));
+  --ui-shadow-pop: 0 0 0 1px color-mix(in srgb, var(--page-fg) 24%, var(--page-bg)), 0 8px 28px rgb(0 0 0 / 0.5);
 }
 
 /* Paper rather than a dimmed white: the point of sepia is less blue light at
@@ -168,7 +177,7 @@
   --page-bg: #f4ecd8;
   --page-fg: #322a21;
   --page-muted: #6b5f4d;
-  --page-placeholder: #756957;
+  --page-placeholder: #877b69;
   --page-line: #a3937a;
   --page-border: #83745a;
   --page-disabled: #969696;
@@ -178,6 +187,7 @@
   --ui-fill: color-mix(in srgb, var(--page-fg) 6%, transparent);
   --ui-fill-hover: color-mix(in srgb, var(--page-fg) 11%, transparent);
   --ui-fill-solid: color-mix(in srgb, var(--page-fg) 6%, var(--page-bg));
+  --ui-shadow-pop: 0 0 0 1px var(--ui-separator), 0 6px 24px rgb(0 0 0 / 0.16);
 }
 
 /* E-ink (D234): the light theme's shape in the sixteen greys an e-ink
@@ -224,6 +234,7 @@
   --ui-outline-hover: var(--page-accent);
   --ui-edge: var(--page-border);
   --ui-separator: var(--page-line);
+  --ui-shadow-pop: none;
 }
 
 /* The window's own high-contrast mode replaces every colour the pages
@@ -464,12 +475,24 @@ select {
 
 /* Placeholders say what a field wants, and they must not be read as what the
    field already holds - which is how the muted ink of a note read, being the
-   same ink (Michał's smoke, 2026-09-19). Its own ink now, a step paler than
-   a note in every theme and standing on the 4.5:1 floor the browser's own
-   translucent default falls through: measured on the paper of each theme,
-   4.6:1 against 5.9:1 for the muted ink on white and 10.9:1 on the e-ink
-   panel, where the step is the widest. Explicit opacity, because Firefox
-   dims placeholders with opacity, not color, and would dim this one too. */
+   same ink (Michał's smoke, 2026-09-19). Its own ink now, in every theme,
+   paler than a note and darker than the label of a button that cannot be
+   pressed - under the first it reads as a value somebody typed, at the
+   second the field reads as switched off.
+
+   On glass it stands at 3.5:1 on its paper (3.7:1 in the dark, where the
+   disabled ink is closer) since D340. It stood on the 4.5:1 floor this
+   project holds text to, and beside buttons that had lost their frames
+   (D338) a hint that dark read as the field's content again (Michał's look
+   at the reading list, 2026-12-30). Under the floor knowingly: the hint
+   says what may be typed, the field's name is a label of its own, and the
+   typed text keeps the page's full ink.
+
+   E-ink keeps the old ink, 4.6:1 on its white: nothing was asked of it, and
+   a paler grey has not been seen on a panel.
+
+   Explicit opacity, because Firefox dims placeholders with opacity, not
+   color, and would dim this one too. */
 ::placeholder {
   color: var(--page-placeholder);
   opacity: 1;
@@ -654,17 +677,27 @@ input[type="radio"] {
   }
 }
 
-/* On e-ink the tinted wash flattens into the background, so the wash cannot
-   be the block's only boundary: a hairline in the separators' color closes
-   the frame the accent bar begins. The padding hands the frame's pixel back,
-   keeping the box the size it was. */
+/* A note is the accent's bar and its wash (D339): on glass the wash is the
+   block's boundary, and a hairline round it was a third way of saying the
+   same thing. On e-ink the tinted wash flattens into the background, so
+   there the wash cannot be the only boundary: a hairline in the separators'
+   color closes the frame the accent bar begins. The frame is kept on glass
+   too, transparent, and the padding hands its pixel back, so the box is the
+   size it was on every paper. */
 .note {
   margin-top: 2rem;
   padding: calc(0.9rem - 1px) calc(1rem - 1px) calc(0.9rem - 1px) 1rem;
-  border: 1px solid var(--page-line);
+  border: 1px solid transparent;
   border-left: 3px solid var(--page-accent);
+  border-radius: 0 var(--ui-radius-m) var(--ui-radius-m) 0;
   background: color-mix(in srgb, var(--page-accent) 10%, transparent);
   color: var(--page-muted);
+}
+
+:root[data-reader-theme="eink"] .note {
+  border-top-color: var(--page-line);
+  border-right-color: var(--page-line);
+  border-bottom-color: var(--page-line);
 }
 
 .note strong {

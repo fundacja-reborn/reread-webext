@@ -383,9 +383,12 @@ describe("the tags of the open document (D331) - the page", () => {
     assert.doesNotMatch(bare, /\.tag-chip|\.tags-cloud/);
   });
 
-  it("parts two tags on a row by their signs, and keeps the room of the mark between them", () => {
+  it("parts a tag from what stands before it by its pill, and keeps the room of the mark (D339)", () => {
     const bare = css.replace(/\/\*[\s\S]*?\*\//g, "");
-    assert.match(bare, /\.library-item-tag \+ \.library-item-tag::before \{\s*content: "";\s*\}/);
+    // Every tag, the first included: the pill is what parts it now, and a
+    // dot in front of a pill said the same thing twice.
+    assert.match(bare, /\.library-item-tag::before \{\s*content: "";\s*padding-inline-end: var\(--tag-pad\);\s*\}/);
+    assert.doesNotMatch(bare, /\.library-item-tag \+ \.library-item-tag::before/);
   });
 });
 

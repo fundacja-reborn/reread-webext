@@ -68,7 +68,7 @@ function contrast(one, other) {
   return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05);
 }
 
-const FILLS = ["--ui-fill", "--ui-fill-hover", "--ui-fill-solid"];
+const FILLS = ["--ui-fill", "--ui-fill-hover", "--ui-fill-solid", "--ui-shadow-pop"];
 
 describe("the dress of the controls (D338)", () => {
   it("draws a field's edge at 3:1 or more on every paper it is mixed for", async () => {
@@ -105,6 +105,8 @@ describe("the dress of the controls (D338)", () => {
     assert.equal(valueOf(eink, "--ui-outline-hover"), "var(--page-accent)");
     assert.equal(valueOf(eink, "--ui-edge"), "var(--page-border)");
     assert.equal(valueOf(eink, "--ui-separator"), "var(--page-line)");
+    // A raised surface is told by its frame there, not by a shadow.
+    assert.equal(valueOf(eink, "--ui-shadow-pop"), "none");
   });
 
   it("keeps the dark fills in both homes of the dark theme, and the light ones under a hand-set light", async () => {
