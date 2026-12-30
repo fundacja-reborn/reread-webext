@@ -751,6 +751,13 @@ html {
   body.reader:has(#menu-panel:not([hidden])) .panel-scrim {
     background: transparent;
   }
+
+  /* And the bar casts no shadow for it: the shadow under the bar says a
+     sheet hangs from its whole edge over a dimmed page, and here neither
+     is so. */
+  body.reader:has(#menu-panel:not([hidden])) .reader-chrome::before {
+    box-shadow: none;
+  }
 }
 
 /* The foot of a panel that scrolls within itself (D246): at Firefox for
