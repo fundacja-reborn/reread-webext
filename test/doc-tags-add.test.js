@@ -36,12 +36,20 @@ describe("the way to a document's first tag (D334) - the page", () => {
   it("wears the dress of the pictures line's press: the page's text color, underlined, flush with the block's edge", async () => {
     const css = (await source("src/reader/reader.css")).replace(/\/\*[\s\S]*?\*\//g, "");
     const rule = css.slice(css.indexOf("#doc-tags-add {"), css.indexOf("}", css.indexOf("#doc-tags-add {")));
-    assert.match(rule, /margin-inline-start: -0\.6rem;\s*padding: 0\.35rem 0\.6rem;/);
+    assert.match(rule, /align-self: center;\s*margin-inline-start: calc\(-0\.6rem - 1px\);\s*padding: 0\.35rem 0\.6rem;/);
     assert.match(rule, /color: var\(--page-fg\);\s*font: inherit;\s*text-decoration: underline;/);
     assert.match(rule, /white-space: nowrap;/);
     // The finger-high box and the line's own height are the shared rule's.
     assert.match(css, /\.reader-tags button,\n\.reader-source a,\n\.reader-note button \{[^}]*min-height: 44px;\s*margin-block: -0\.6rem;/);
     assert.doesNotMatch(rule, /min-height|margin-block/);
+  });
+
+  it("is a line of text high with no tag on it, so the first tag moves no text", async () => {
+    const css = (await source("src/reader/reader.css")).replace(/\/\*[\s\S]*?\*\//g, "");
+    // Written as an escape: a zero-width space typed into the sheet is a
+    // character nobody sees in a diff.
+    assert.match(css, /#doc-tags-text:empty::before \{\s*content: "\\200B";\s*\}/);
+    assert.ok(!css.includes(String.fromCodePoint(0x200b)), "the sheet holds the invisible character itself");
   });
 
   it("has its words in every catalogue", async () => {

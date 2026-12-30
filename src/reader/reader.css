@@ -1133,16 +1133,28 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
    word of the header and not an icon - an icon beside nothing says nothing
    - in the dress of the pictures line's press (`.reader-pictures button`):
    the page's text color, an underline to say it acts, the padding taken
-   back so the word stands flush with the block's edge. The box, the frame
-   under the pointer and the line's height are the shared rule's above. */
+   back - with the frame's own pixel - so the word stands flush with the
+   block's edge. The box and the frame under the pointer are the shared
+   rule's above; centred on the line, where that rule's press rides the
+   first line of several, so the word stands at the height of the facts
+   above it (measured: 1px higher otherwise). */
 #doc-tags-add {
-  margin-inline-start: -0.6rem;
+  align-self: center;
+  margin-inline-start: calc(-0.6rem - 1px);
   padding: 0.35rem 0.6rem;
   color: var(--page-fg);
   font: inherit;
   text-decoration: underline;
   text-underline-offset: 0.2em;
   white-space: nowrap;
+}
+
+/* The line is a line of text high with no name on it too (D334): a press
+   alone makes it the press's box less its margins, 2px short of the lines
+   around it, and the first tag would then move the text by those 2px. A
+   zero-width space gives the empty names their line. */
+#doc-tags-text:empty::before {
+  content: "\200B";
 }
 
 #doc-note-text {
