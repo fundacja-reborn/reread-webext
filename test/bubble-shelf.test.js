@@ -95,7 +95,14 @@ describe("the bubble's dictionary shelf", () => {
     assert.match(tooltip, /\.lookup-line \{[\s\S]*?min-height: var\(--lookup-touch\);/, "a row is shorter than the compact floor");
     assert.match(tooltip, /--lookup-box-top: calc\(\(var\(--lookup-line-height\) - var\(--lookup-box-size\)\) \/ 2 \+ var\(--lookup-check-offset\)\);/, "the box's top margin is not the bubble's own token");
     assert.match(tooltip, /\.lookup-line > \.lookup-line-box \{[\s\S]*?margin: var\(--lookup-box-top\) 0 min\(0px, calc\(var\(--lookup-line-height\) - var\(--lookup-box-size\) - var\(--lookup-box-top\)\)\);\s*color: inherit;\s*accent-color: currentColor;/, "the box is not centred on the text's first line in the bubble's ink, or grows the row under a short line");
-    assert.match(tooltip, /\.lookup-group-label,\s*\.lookup-about-label \{\s*display: list-item;/, "a book's name hides the browser's triangle");
+    assert.match(tooltip, /\.lookup-group-label,\s*\.lookup-about-label \{\s*display: list-item;/, "a book's name line is no longer a list item");
+    // The fold's mark since D347: the pages' thin angle in place of the
+    // browser's triangle, which goes by both of its names - or a Safari
+    // would draw the two side by side. Its numbers are held to the pages'
+    // in test/phrases-dress.test.js.
+    assert.match(tooltip, /\.lookup-group-label,\s*\.lookup-about-label \{ list-style: none; \}\s*\.lookup-group-label::-webkit-details-marker,\s*\.lookup-about-label::-webkit-details-marker \{ display: none; \}/, "the browser's triangle stands beside the drawn mark");
+    assert.match(tooltip, /\.lookup-group-label::before,\s*\.lookup-about-label::before \{\s*content: "";\s*display: inline-block;/, "a book's name stands with no fold mark");
+    assert.match(tooltip, /details\[open\] > \.lookup-group-label::before,\s*details\[open\] > \.lookup-about-label::before \{\s*transform: translateY\([^)]+\) rotate\(45deg\);/, "an open book's mark does not turn");
     assert.match(tooltip, /\.lookup-line\[data-saved="true"\] \.lookup-line-text \{ font-weight: 600; \}/, "a saved row is not told by its weight");
     assert.doesNotMatch(tooltip, /\.lookup-line[^{]*\{[^}]*background/, "a row paints a wash");
   });

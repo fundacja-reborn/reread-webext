@@ -1437,8 +1437,9 @@ button.lookup-show {
    forced palette, which a background does not. A summary carries the
    browser's triangle as a list item's marker, so the marker is what goes
    (and WebKit's older name for it). The turn is one repaint with nothing
-   eased: an e-ink panel would smear it. The bubble on a page keeps the
-   browser's triangle: its sheet is its own. */
+   eased: an e-ink panel would smear it. The bubble on a page draws the
+   same mark in its own sheet (tooltip.js, D347), and the same test holds
+   it to these numbers. */
 :is(.fold-line, .phrase-sentence) > summary,
 .lookup-group-label,
 .lookup-about-label {
