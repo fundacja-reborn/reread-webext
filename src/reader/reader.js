@@ -1211,7 +1211,7 @@ let tagPanelOpen = false;
 
 /**
  * What the last refresh found about tags - the numbers for every tag, the
- * tags by use, the filter as it holds - kept so that the panel can be
+ * open tab's tags by use, the filter as it holds - kept so that the panel can be
  * opened, and searched by its field, without another read of the stores.
  *
  * @type {{
@@ -7950,11 +7950,14 @@ function renderTagFilter() {
       panelNames = [];
       libraryTagButtons.replaceChildren();
     } else {
-      // The field stands only over more tags than the panel shows, and
-      // what it held before it left counts for nothing.
-      const crowded = view.facets.tags.length > PANEL_TAGS;
-      if (libraryTagFind !== null) libraryTagFind.hidden = !crowded;
-      const { tags } = panelTags(view.facets.tags, view.common, crowded ? (libraryTagFind?.value ?? "") : "");
+      // The field stands only over a tab with more tags than the panel
+      // shows, and what it held before it left counts for nothing.
+      const crowded = view.common.length > PANEL_TAGS;
+      if (libraryTagFind !== null) {
+        libraryTagFind.hidden = !crowded;
+        if (!crowded) libraryTagFind.value = "";
+      }
+      const tags = panelTags(view.facets.tags, view.common, libraryTagFind?.value ?? "");
       panelNames = tags.map((tag) => tag.name);
       libraryTagButtons.replaceChildren(...tagPanelButtons(tags, view.facets.untagged, tagPresses));
     }

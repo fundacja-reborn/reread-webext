@@ -470,7 +470,8 @@ export function tagFacets(rows, filter, known) {
  * How many tags the panel over the list shows at most, besides the chosen
  * ones (D332). The tags dialog's reason, on the list (Michał, 2026-12-30:
  * every tag as a button is a wall dozens of lines high once there are a
- * great many): the panel is a few lines, and a field in it finds the rest.
+ * great many): the panel is a few lines, and a field in it - there once
+ * the open tab has more tags than this - finds the rest.
  */
 export const PANEL_TAGS = 12;
 
@@ -478,34 +479,36 @@ export const PANEL_TAGS = 12;
  * The buttons the panel shows, out of the numbers for every tag.
  *
  * With nothing typed in the panel's field: the chosen tags and the most
- * worn of the others, up to the limit - which ones is a matter of the
- * whole reading list, so the set does not change with a press - in the
- * alphabet's order, so none of them moves under a finger. `more` says
- * that the reading list has tags the panel does not show, which is when
- * the field stands in it.
+ * worn of the others, up to the limit, in the alphabet's order, so none of
+ * them moves under a finger. Most worn on the open tab, whatever is
+ * searched or chosen there: the set does not change with a press, and a
+ * tag that only the other tab's documents have - an archive's, say - does
+ * not take a place from one that can be pressed.
  *
  * With letters typed: the tags the letters find among all of them - the
  * very name, then the ones that begin with it, then the ones that hold it,
- * the more worn first - up to the limit.
+ * the open tab's and the more worn first - up to the limit. A tag of the
+ * other tab alone is found too, greyed, with nothing to its name: that
+ * says where it is, where no button would say it does not exist.
  *
  * @template {{ name: string, chosen: boolean }} F
  * @param {readonly F[]} facets every tag, in the alphabet's order
- * @param {readonly string[]} common every tag, the most worn first
+ * @param {readonly string[]} common the open tab's tags, the most worn first
  * @param {string} typed what the panel's field holds
  * @param {number} [limit]
- * @returns {{ tags: F[], more: boolean }}
+ * @returns {F[]}
  */
 export function panelTags(facets, common, typed, limit = PANEL_TAGS) {
-  const more = facets.length > limit;
   if (tagName(typed) !== null) {
-    const found = tagCloud(common, typed).tags.slice(0, limit);
-    return {
-      tags: found.flatMap((name) => facets.filter((facet) => tagKey(facet.name) === tagKey(name))),
-      more,
-    };
+    const here = new Set(common.map(tagKey));
+    const order = [...common, ...facets.map((facet) => facet.name).filter((name) => !here.has(tagKey(name)))];
+    const byKey = new Map(facets.map((facet) => [tagKey(facet.name), facet]));
+    return tagCloud(order, typed)
+      .tags.slice(0, limit)
+      .flatMap((name) => byKey.get(tagKey(name)) ?? []);
   }
-  const first = common.slice(0, limit);
-  return { tags: facets.filter((facet) => facet.chosen || hasTag(first, facet.name)), more };
+  const first = new Set(common.slice(0, limit).map(tagKey));
+  return facets.filter((facet) => facet.chosen || first.has(tagKey(facet.name)));
 }
 
 /**
@@ -561,17 +564,18 @@ export function panelTags(facets, common, typed, limit = PANEL_TAGS) {
  *   common: string[],
  * }} `asked` is how many rows of the tab the search's words left, before
  *   the tags; `tags` is the filter as it was held to the tags that exist;
- *   `common` is every tag of the reading list, the most worn first
+ *   `common` is the tags of the open tab, the most worn there first
  */
 export function libraryView(metas, { segment, query, page, sort = "opened", locale, tags = NO_TAG_FILTER }) {
   const ordered = listedRows(metas, segment);
   const inSegment = orderedRows(ordered, segment === Segment.READ && sort === "started" ? "opened" : sort, locale);
   const asked = inSegment.filter((meta) => rowMatches(meta, query));
-  // Every tag of the reading list, both tabs: the panel is one set of
-  // buttons wherever it is opened, and a tag the other tab alone wears
-  // stands here with nothing to its name.
-  const lists = metas.map((meta) => meta.tags);
-  const known = allTags(lists, locale);
+  // Every tag of the reading list, both tabs: a chosen tag is held across
+  // the tabs, and one the other tab alone wears has a number here - none.
+  const known = allTags(
+    metas.map((meta) => meta.tags),
+    locale,
+  );
   const filter = keptTagFilter(tags, known);
   const matching = asked.filter((meta) => passesTags(meta, filter));
   const pages = Math.max(1, Math.ceil(matching.length / PAGE_SIZE));
@@ -589,7 +593,12 @@ export function libraryView(metas, { segment, query, page, sort = "opened", loca
     selectable: matching.map((meta) => meta.url),
     tags: filter,
     facets: tagFacets(asked, filter, known),
-    common: commonTags(lists, locale),
+    // By use on this tab, before the search's words and the chosen tags:
+    // which buttons the panel shows does not change as the list narrows.
+    common: commonTags(
+      inSegment.map((meta) => meta.tags),
+      locale,
+    ),
   };
 }
 

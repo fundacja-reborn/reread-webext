@@ -2973,7 +2973,7 @@ a.marks-act {
 }
 
 /* The field that finds a tag the panel does not show: there only over a
-   reading list with more tags than the panel holds. The search box's own
+   tab with more tags than the panel holds. The search box's own
    dress at the search box's height, a step over the buttons. */
 .tag-find {
   display: block;

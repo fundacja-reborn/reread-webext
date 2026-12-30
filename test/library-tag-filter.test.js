@@ -170,41 +170,43 @@ describe("the filter by tags (D332) - the list", () => {
 
 describe("the filter by tags (D332) - the panel stays a few lines", () => {
   const facet = (/** @type {string} */ name, chosen = false) => ({ name, count: 1, chosen });
-  const facets = ["ai", "art", "apart", "travel", "work", "zebra"].map((name) => facet(name));
+  const names = (/** @type {{ name: string }[]} */ tags) => tags.map((one) => one.name);
+  // Every tag of the reading list; "old" is on the other tab's documents alone.
+  const facets = ["ai", "apart", "art", "old", "travel", "work", "zebra"].map((name) => facet(name));
   const common = ["work", "ai", "travel", "art", "apart", "zebra"];
 
-  it("shows the most worn tags up to the limit, in the alphabet's order, and says when there are more", () => {
-    assert.deepEqual(panelTags(facets, common, "", 3), { tags: [facet("ai"), facet("travel"), facet("work")], more: true });
-    assert.deepEqual(panelTags(facets, common, "", 6), { tags: facets, more: false });
+  it("shows the open tab's most worn tags up to the limit, in the alphabet's order", () => {
+    assert.deepEqual(panelTags(facets, common, "", 3), [facet("ai"), facet("travel"), facet("work")]);
     assert.equal(PANEL_TAGS, 12);
-    assert.deepEqual(panelTags(facets, common, "").tags, facets);
+    // A tag that only the other tab's documents have takes no place.
+    assert.deepEqual(names(panelTags(facets, common, "")), ["ai", "apart", "art", "travel", "work", "zebra"]);
   });
 
-  it("keeps a chosen tag on the panel whatever its rank", () => {
-    const withChosen = facets.map((one) => (one.name === "zebra" ? facet("zebra", true) : one));
-    assert.deepEqual(
-      panelTags(withChosen, common, "", 3).tags.map((one) => one.name),
-      ["ai", "travel", "work", "zebra"],
-    );
+  it("keeps a chosen tag on the panel whatever its rank, and wherever its documents are", () => {
+    const withChosen = facets.map((one) => (one.name === "zebra" || one.name === "old" ? facet(one.name, true) : one));
+    assert.deepEqual(names(panelTags(withChosen, common, "", 3)), ["ai", "old", "travel", "work", "zebra"]);
   });
 
-  it("finds among all the tags what the typed letters name, the best match first", () => {
-    assert.deepEqual(
-      panelTags(facets, common, "art", 3).tags.map((one) => one.name),
-      ["art", "apart"],
-    );
-    assert.deepEqual(
-      panelTags(facets, common, "a", 2).tags.map((one) => one.name),
-      ["ai", "art"],
-    );
-    assert.deepEqual(panelTags(facets, common, "xyz", 3), { tags: [], more: true });
+  it("finds among all the tags what the typed letters name, the best match and the open tab's first", () => {
+    assert.deepEqual(names(panelTags(facets, common, "art", 3)), ["art", "apart"]);
+    assert.deepEqual(names(panelTags(facets, common, "a", 2)), ["ai", "art"]);
+    assert.deepEqual(panelTags(facets, common, "xyz", 3), []);
+    // The other tab's tag is found, after the open tab's.
+    assert.deepEqual(names(panelTags(facets, common, "o", 5)), ["old", "work"]);
+    assert.deepEqual(names(panelTags(facets, common, "l", 5)), ["travel", "old"]);
     // A sign and spaces alone name nothing: the panel as it stands.
-    assert.deepEqual(panelTags(facets, common, " # ", 6).tags, facets);
+    assert.deepEqual(names(panelTags(facets, common, " # ", 3)), ["ai", "travel", "work"]);
   });
 
-  it("is handed the tags by use with the list", () => {
-    const view = libraryView(ROWS, { segment: "unread", query: "", page: 1, locale: "en" });
-    assert.deepEqual(view.common, ["ai", "travel", "work"]);
+  it("is handed the open tab's tags by use with the list, whatever is searched or chosen", () => {
+    const unread = libraryView(ROWS, { segment: "unread", query: "", page: 1, locale: "en" });
+    const narrowed = libraryView(ROWS, { segment: "unread", query: "zzz", page: 1, locale: "en", tags: { tags: ["ai"], untagged: false } });
+    assert.deepEqual(narrowed.common, unread.common);
+    assert.ok(unread.common.length > 0);
+    const read = libraryView(ROWS, { segment: "read", query: "", page: 1, locale: "en" });
+    assert.notDeepEqual(read.common, unread.common);
+    // Every tag has its number on either tab, the other tab's too.
+    assert.deepEqual(names(read.facets.tags), names(unread.facets.tags));
   });
 });
 
@@ -332,8 +334,8 @@ describe("the filter by tags (D332) - the reader page", () => {
     assert.match(render, /libraryTagsButton\.hidden = !any;\s*libraryTagsButton\.setAttribute\("aria-expanded", String\(any && tagPanelOpen\)\);\s*libraryTagsButton\.toggleAttribute\("data-on", view !== null && tagFilterOn\(view\.tags\)\);/);
     assert.match(render, /const open = view !== null && any && tagPanelOpen && !picking;\s*if \(libraryTagPanel !== null\) libraryTagPanel\.hidden = !open;/);
     // A few buttons, by the rule; the field only over more tags than the panel shows.
-    assert.match(render, /const crowded = view\.facets\.tags\.length > PANEL_TAGS;\s*if \(libraryTagFind !== null\) libraryTagFind\.hidden = !crowded;/);
-    assert.match(render, /const \{ tags \} = panelTags\(view\.facets\.tags, view\.common, crowded \? \(libraryTagFind\?\.value \?\? ""\) : ""\);/);
+    assert.match(render, /const crowded = view\.common\.length > PANEL_TAGS;\s*if \(libraryTagFind !== null\) \{\s*libraryTagFind\.hidden = !crowded;\s*if \(!crowded\) libraryTagFind\.value = "";\s*\}/);
+    assert.match(render, /const tags = panelTags\(view\.facets\.tags, view\.common, libraryTagFind\?\.value \?\? ""\);/);
     assert.match(render, /libraryTagButtons\.replaceChildren\(\.\.\.tagPanelButtons\(tags, view\.facets\.untagged, tagPresses\)\);/);
     assert.match(render, /chosenTagButtons\(view\.tags, tagPresses\)/);
     assert.match(render, /libraryTagsClear\.hidden = view === null \|\| view\.tags\.tags\.length < 2;/);
