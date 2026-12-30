@@ -837,7 +837,39 @@
         static about the view is written out here.
       -->
       <section id="library" hidden aria-labelledby="library-title">
-        <h1 id="library-title" data-i18n="reading_list">Offline reading list</h1>
+        <!-- The page's name, and at the line's far end the quiet anchor to
+             the transfer section, which lives under the list: this link is
+             how it is found without scrolling past fifty rows, and it names
+             both things the section takes, because one of them (a book) is
+             not obvious from "import and export" alone. On a wide screen it
+             is its words; on a narrow one the name leaves the words no room
+             (measured in the six catalogues), so it is a glyph - a tray
+             with one arrow into it and one out - and the words are its
+             name. It stood on the list's line until D330, and there, beside
+             the order, it read as one of the list's own controls (Michał,
+             2026-12-30). -->
+        <div class="library-head">
+          <h1 id="library-title" data-i18n="reading_list">Offline reading list</h1>
+          <a
+            href="#transfer"
+            class="quiet-link transfer-link"
+            id="library-transfer-link"
+            title="Import and export (backup or EPUB)"
+            data-i18n-title="reader_transfer_link"
+          >
+            <svg class="reader-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path
+                d="M2 11v2.5h12V11M5.5 2.5V9M3.25 6.75L5.5 9l2.25-2.25M10.5 9V2.5M8.25 4.75L10.5 2.5l2.25 2.25"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span class="transfer-link-word" data-i18n="reader_transfer_link">Import and export (backup or EPUB)</span>
+          </a>
+        </div>
         <!-- Two halves of one list, said with pressed buttons rather than
              tabs: the pattern the page already speaks (`aria-pressed`), and
              the labels carry the whole segments' counts once the list is
@@ -927,18 +959,8 @@
              as the system's own picker on a phone and an e-ink reader alike,
              and the name standing on it says at every moment why the rows
              are in this order. The first of its orders is the default -
-             whatever was opened or added last stands first. Toward the
-             right the quiet anchor to the transfer section, which lives
-             under the list: this link is how it is found without scrolling
-             past fifty rows, and it names both things the section takes,
-             because one of them (a book) is not obvious from "import and
-             export" alone. On a wide screen it is its words; on a narrow
-             one, where the words would take a line of their own, it is a
-             glyph in a box - a tray with one arrow into it and one out -
-             and the words are its name (D330; it led this line until then,
-             and a place beside the page's name was measured first: in
-             three of the six languages the name leaves it no room). On the
-             right the door into the selection - a mode in which the rows
+             whatever was opened or added last stands first. On the right
+             the door into the selection - a mode in which the rows
              wear boxes and the acts in its bar take what is ticked. A line
              of its own, apart from the search: beside the field the button
              read as the search's own (Michał's smoke, 2026-08-29). The door
@@ -960,25 +982,6 @@
             <option value="shortest" data-i18n="reader_sort_shortest">Shortest first</option>
             <option value="longest" data-i18n="reader_sort_longest">Longest first</option>
           </select>
-          <a
-            href="#transfer"
-            class="quiet-link transfer-link"
-            id="library-transfer-link"
-            title="Import and export (backup or EPUB)"
-            data-i18n-title="reader_transfer_link"
-          >
-            <svg class="reader-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-              <path
-                d="M2 11v2.5h12V11M5.5 2.5V9M3.25 6.75L5.5 9l2.25-2.25M10.5 9V2.5M8.25 4.75L10.5 2.5l2.25 2.25"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.3"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-            <span class="transfer-link-word" data-i18n="reader_transfer_link">Import and export (backup or EPUB)</span>
-          </a>
           <button
             type="button"
             id="library-pick"

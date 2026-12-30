@@ -90,34 +90,36 @@ describe("the lines over the reading list's rows", () => {
     assert.match(ruleOf("#library-how-top:empty"), /display: none/);
   });
 
-  it("keep the anchor to the transfer section on the list's line: a glyph on a narrow screen, its words on a wide one (D330)", () => {
-    const tools = page.slice(page.indexOf('id="library-tools"'), page.indexOf('id="library-pick-line"'));
-    const sort = tools.indexOf('id="library-sort"');
-    const link = tools.indexOf('id="library-transfer-link"');
-    const pick = tools.indexOf('id="library-pick"');
-    assert.ok(sort !== -1 && sort < link && link < pick, "the line is not the order, the anchor, Select");
+  it("keep the anchor to the transfer section at the end of the line that names the page: a glyph on a narrow screen, its words on a wide one (D330)", () => {
+    const head = page.slice(page.indexOf('<div class="library-head">'), page.indexOf('id="library-segments"'));
+    assert.match(head, /^<div class="library-head">\s*<h1 id="library-title" data-i18n="reading_list">Offline reading list<\/h1>\s*<a\s/);
     assert.match(
-      tools,
+      head,
       /<a\s+href="#transfer"\s+class="quiet-link transfer-link"\s+id="library-transfer-link"\s+title="Import and export \(backup or EPUB\)"\s+data-i18n-title="reader_transfer_link"\s*>/,
     );
     // The words are the anchor's name whether or not they are on screen.
-    assert.match(tools, /<span class="transfer-link-word" data-i18n="reader_transfer_link">Import and export \(backup or EPUB\)<\/span>/);
-    // The page's name stands alone again: beside it the anchor had no room in three languages of six.
-    assert.doesNotMatch(page, /class="library-head"/);
-    // Narrow: a finger square in the door's frame, the words out of sight.
-    assert.match(ruleOf(".transfer-link"), /border: 1px solid var\(--page-border\)/);
-    // By the line's own name: the line's rule for a quiet link would let the square give way.
-    assert.match(ruleOf(".list-tools > .transfer-link"), /flex: none;\s*min-width: 44px/);
-    assert.ok(
-      bare.indexOf(".list-tools > .transfer-link") > bare.indexOf(".list-tools > :is(.hint, .quiet-link)"),
-      "the line's rule for a quiet link comes after the square's and wins",
-    );
+    assert.match(head, /<span class="transfer-link-word" data-i18n="reader_transfer_link">Import and export \(backup or EPUB\)<\/span>/);
+    // Off the list's line: beside the order it read as one of the list's own controls.
+    const tools = page.slice(page.indexOf('id="library-tools"'), page.indexOf('id="library-pick-line"'));
+    assert.doesNotMatch(tools, /library-transfer-link|href="#transfer"/);
+    // One line; the name may break on a phone, the anchor keeps its width.
+    assert.match(ruleOf(".library-head"), /display: flex;\s*align-items: center/);
+    assert.doesNotMatch(ruleOf(".library-head"), /flex-wrap/);
+    assert.match(ruleOf(".library-head h1"), /flex: 1 1 auto;\s*min-width: 0;\s*margin: 0/);
+    // Narrow: the quiet act's dress - a finger square with no frame at rest,
+    // which takes no height from the page and stands flush with the column's edge.
+    const narrow = ruleOf(".transfer-link");
+    assert.match(narrow, /flex: none;\s*min-width: 44px/);
+    assert.match(narrow, /margin-block: calc\(\(2\.4rem - 44px\) \/ 2\)/);
+    assert.match(narrow, /margin-inline-end: calc\(\(1\.55em - 44px\) \/ 2\)/);
+    assert.match(narrow, /border: 1px solid transparent/);
+    assert.match(ruleOf(".transfer-link:hover"), /border-color: var\(--page-border\)/);
+    assert.match(ruleOf(".transfer-link .reader-icon"), /width: 1\.55em/);
     assert.match(ruleOf(".transfer-link-word"), /clip-path: inset\(50%\)/);
-    assert.match(ruleOf(".transfer-link + .pick-toggle"), /margin-inline-start: 0/);
-    // Wide: the words back, the glyph and the frame gone.
+    // Wide: the words back, the glyph and the frame gone; the name does not give way.
     const wide = bare.slice(bare.indexOf("@media (min-width: 600px)"));
-    assert.match(wide, /\.transfer-link \{[^}]*border: none;[^}]*text-decoration: underline;[^}]*\}/);
-    assert.match(wide, /\.list-tools > \.transfer-link \{\s*flex: 0 1 auto;\s*min-width: 0;\s*\}/);
+    assert.match(wide, /\.library-head h1 \{\s*flex: 1 0 auto;\s*\}/);
+    assert.match(wide, /\.transfer-link \{[^}]*flex: 0 1 auto;[^}]*margin-inline-end: 0;[^}]*border: none;[^}]*text-decoration: underline;[^}]*\}/);
     assert.match(wide, /\.transfer-link \.reader-icon \{\s*display: none;\s*\}/);
     assert.match(wide, /\.transfer-link-word \{[^}]*position: static;[^}]*clip-path: none;[^}]*\}/);
     // The anchor stands whatever the list is narrowed to: nothing takes its place now.
@@ -126,6 +128,15 @@ describe("the lines over the reading list's rows", () => {
     // accent, over the titles it leads past.
     assert.match(ruleOf("a.quiet-link[href]"), /color: var\(--page-muted\)/);
     assert.match(ruleOf("a.quiet-link[href]:hover"), /color: var\(--page-accent\)/);
+  });
+
+  it("stand the three lines of controls one step apart (D330)", () => {
+    // The tabs, the search and the list's line: the step that parts two
+    // controls on a line. The list's line gives back the pixel its floor
+    // leaves over the 44px controls.
+    assert.match(ruleOf(".library-segments"), /gap: 0\.5rem/);
+    assert.match(ruleOf(".filter-line"), /gap: 0\.5rem;\s*margin: 0\.5rem 0 0/);
+    assert.match(ruleOf(".list-tools"), /min-height: 46px;\s*margin: calc\(0\.5rem - 1px\) 0 0/);
   });
 
   it("hold the list's order and the door into the selection on the list's line (D330)", () => {
