@@ -1083,6 +1083,27 @@
       "query": { "content": "$3", "example": "news" }
     }
   },
+  "reader_narrowed_status_one": {
+    "message": "$SHOWN$ sur $TOTAL$ document",
+    "placeholders": {
+      "total": { "content": "$1", "example": "96" },
+      "shown": { "content": "$2", "example": "3" }
+    }
+  },
+  "reader_narrowed_status_many": {
+    "message": "$SHOWN$ sur $TOTAL$ documents",
+    "placeholders": {
+      "total": { "content": "$1", "example": "96" },
+      "shown": { "content": "$2", "example": "3" }
+    }
+  },
+  "reader_narrowed_status_other": {
+    "message": "$SHOWN$ sur $TOTAL$ documents",
+    "placeholders": {
+      "total": { "content": "$1", "example": "96" },
+      "shown": { "content": "$2", "example": "3" }
+    }
+  },
   "reader_pick_count_one": {
     "message": "$COUNT$ document sélectionné",
     "placeholders": {
@@ -1232,6 +1253,23 @@
   },
   "reader_tags_empty": { "message": "Vous n'avez pas encore d'étiquettes. Saisissez la première dans le champ ci-dessus." },
   "reader_tags_change": { "message": "Modifier les étiquettes de ce document" },
+  "reader_tags_filter_title": { "message": "Filtrer la liste par étiquettes" },
+  "reader_tags_untagged": { "message": "Sans étiquette" },
+  "reader_tags_filter_clear": { "message": "Effacer le filtre" },
+  "reader_tags_no_match": { "message": "Aucun document ne correspond au filtre d'étiquettes." },
+  "reader_tags_mixed_hint": { "message": "Une étiquette à moitié remplie n'est présente que sur certains des documents sélectionnés. Elle reste telle quelle tant que vous n'appuyez pas dessus." },
+  "reader_tag_count": {
+    "message": "$NAME$ ($COUNT$)",
+    "placeholders": { "name": { "content": "$1", "example": "work" }, "count": { "content": "$2", "example": "3" } }
+  },
+  "reader_tags_unchoose": {
+    "message": "Retirer l'étiquette « $NAME$ » du filtre",
+    "placeholders": { "name": { "content": "$1", "example": "work" } }
+  },
+  "reader_pick_tags": {
+    "message": "Étiquettes ($COUNT$)",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
   "reader_marks_no_match": {
     "message": "Aucun surlignage ne correspond à « $QUERY$ ».",
     "placeholders": { "query": { "content": "$1", "example": "wikipedia" } }

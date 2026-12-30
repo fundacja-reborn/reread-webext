@@ -1372,6 +1372,21 @@
       "query": { "content": "$3", "example": "news" }
     }
   },
+  "reader_narrowed_status_one": {
+    "message": "$SHOWN$ of $TOTAL$ document",
+    "description": "What the reading list is narrowed to by tags alone (D332), on the line over the rows: how many of the tab's documents are left. The same words as reader_filter_status, without the search's words.",
+    "placeholders": {
+      "total": { "content": "$1", "example": "96" },
+      "shown": { "content": "$2", "example": "3" }
+    }
+  },
+  "reader_narrowed_status_other": {
+    "message": "$SHOWN$ of $TOTAL$ documents",
+    "placeholders": {
+      "total": { "content": "$1", "example": "96" },
+      "shown": { "content": "$2", "example": "3" }
+    }
+  },
   "reader_pick_count_one": {
     "message": "$COUNT$ document selected",
     "description": "Under the selection's bar: how many documents are ticked in all - articles and books alike since D218 - across tabs, filters and pages.",
@@ -1586,6 +1601,41 @@
   "reader_tags_change": {
     "message": "Change this document's tags",
     "description": "The accessible name and tooltip of the icon beside the tags under a document's title: it opens the tags dialog."
+  },
+  "reader_tags_filter_title": {
+    "message": "Filter the list by tags",
+    "description": "The tooltip of the Tags button over the reading list (D332): it opens the panel of tags that narrows the list. The button's own word is reader_tags."
+  },
+  "reader_tags_untagged": {
+    "message": "No tags",
+    "description": "The last button of the panel of tags over the reading list (D332): it narrows the list to the documents that have no tag."
+  },
+  "reader_tags_filter_clear": {
+    "message": "Clear the filter",
+    "description": "Takes the filter by tags off the reading list (D332): nothing is removed from any document. On the line that says what the list is narrowed to, and under the sentence for a filter that left nothing."
+  },
+  "reader_tags_no_match": {
+    "message": "No documents match the tag filter.",
+    "description": "Shown in place of the rows when the filter by tags (D332) leaves nothing of what the search's words left."
+  },
+  "reader_tags_mixed_hint": {
+    "message": "A half-filled tag is on some of the selected documents. It stays as it is until you press it.",
+    "description": "In the tags dialog opened over several selected documents (D332), shown only when a tag is on some of them: such a tag's button is drawn half filled."
+  },
+  "reader_tag_count": {
+    "message": "$NAME$ ($COUNT$)",
+    "description": "A button of the panel of tags over the reading list (D332): the tag's name and how many documents a press on it would leave.",
+    "placeholders": { "name": { "content": "$1", "example": "work" }, "count": { "content": "$2", "example": "3" } }
+  },
+  "reader_tags_unchoose": {
+    "message": "Remove the tag “$NAME$” from the filter",
+    "description": "The accessible name and tooltip of a chosen tag on the line that says what the reading list is narrowed to (D332): a press takes that tag out of the filter. Nothing is removed from any document.",
+    "placeholders": { "name": { "content": "$1", "example": "work" } }
+  },
+  "reader_pick_tags": {
+    "message": "Tags ($COUNT$)",
+    "description": "The selection bar's act between Export and Delete (D332): it opens the tags dialog over the selected documents; the number is how many are selected.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_marks_no_match": {
     "message": "No highlight matches \"$QUERY$\".",

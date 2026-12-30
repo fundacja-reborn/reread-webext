@@ -2937,10 +2937,83 @@ a.marks-act {
   text-overflow: ellipsis;
 }
 
+/* The door to the panel of tags (D332), after the order: a word in the
+   page's own button, a finger high. Pressed while the panel is open; with
+   the panel shut and a filter on, the accent's frame alone says that the
+   list is narrowed from here. */
+.list-tags {
+  flex: none;
+  min-height: 44px;
+  padding: 0.35rem 0.8rem;
+}
+
+.list-tags[aria-expanded="true"] {
+  border-color: var(--page-pressed-frame);
+  background: var(--page-pressed-bg);
+}
+
+.list-tags[data-on] {
+  border-color: var(--page-pressed-frame);
+}
+
+/* The panel of tags (D332), under the list's line and a step from it like
+   every line of controls here: the tags dialog's buttons, wrapping. It is
+   in the flow and as tall as its tags - a box that scrolls inside a page
+   that scrolls is two scrolls under one finger. A tag whose press would
+   leave no document is greyed by the browser's own disabled dress. */
+.tag-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0;
+}
+
 /* What the list is narrowed to (D330): a line that stands only over a
-   narrowed list, in the hint's voice. */
+   narrowed list, in the hint's voice. Since D332 it holds the chosen tags
+   too, each a button, so it wraps. With no tag chosen it is the one line
+   of words it was. */
 .list-narrowed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
   margin: 0.25rem 0 0;
+}
+
+/* The chosen tags are the line's own items, so they wrap one by one. */
+.chosen-tags {
+  display: contents;
+}
+
+/* A chosen tag: the pressed button of the panel with a cross after the
+   name - what is on, and the press that takes it off. A finger high, so
+   the line is taller while a tag is chosen; it stands over a list the
+   filter has already made shorter. */
+.chosen-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0.35rem 0.55rem 0.35rem 0.8rem;
+  border-color: var(--page-pressed-frame);
+  background: var(--page-pressed-bg);
+  font-size: 0.95rem;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.chosen-tag .reader-icon {
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+
+/* The press that takes the whole filter off stays in the line, where the
+   words about the filter are: a quiet link without the push to the far
+   end that the class gives its other bearers. */
+.list-narrowed > .quiet-link {
+  margin-inline-start: 0;
 }
 
 .list-narrowed .hint {
@@ -3060,10 +3133,18 @@ a.quiet-link[href]:focus-visible {
    Select line stood, and it scrolls away with the rows: not a second
    stuck strip under the page's bar (D219 - the bar and the selection's
    bar together would be a lot of chrome over a list), and with no
-   stacking of its own it passes under the stuck bar like every row. */
+   stacking of its own it passes under the stuck bar like every row.
+
+   Two shapes, by rule (D332): on a narrow screen two lines - Select all
+   and the cross on the first, the cross on the very spot the Select
+   button held, and the acts on the second - and from the width at which
+   one line holds them in all six languages, one line. Until D332 the bar
+   wrapped wherever its words ran out: one line in English and two in
+   Polish on the same screen, with the cross carried down to the second
+   line's end. */
 .pick-bar {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: center;
   gap: 0 0.75rem;
   margin: calc(0.5rem - 1px) 0 0;
@@ -3073,6 +3154,46 @@ a.quiet-link[href]:focus-visible {
   background: color-mix(in srgb, var(--page-fg) 4%, transparent);
 }
 
+.pick-bar > .search-toggle {
+  grid-area: 1 / 1;
+}
+
+.pick-close {
+  grid-area: 1 / 2;
+}
+
+/* The acts together. On the narrow bar's second line Delete stands at the
+   far end, away from the two acts that take nothing away. */
+.pick-acts {
+  grid-area: 2 / 1 / 3 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0 0.75rem;
+  min-width: 0;
+}
+
+.pick-acts > .quiet-link {
+  margin-inline-start: 0;
+}
+
+.pick-acts > .pick-delete {
+  margin-inline-start: auto;
+}
+
+@media (min-width: 720px) {
+  .pick-bar {
+    display: flex;
+  }
+
+  .pick-acts {
+    margin-inline-start: auto;
+  }
+
+  .pick-acts > .pick-delete {
+    margin-inline-start: 0;
+  }
+}
+
 /* The two acts over what is ticked (D313), at the bar's far end before
    the cross. The way down to the export is a quiet link (`.quiet-link`
    pushes itself and what follows to the end); Delete is a quiet button -
@@ -3080,6 +3201,7 @@ a.quiet-link[href]:focus-visible {
    breaks, so "Sure?" lands where the first press did. Neither is taken
    away with nothing ticked: greyed in the theme's disabled ink, without
    the link's underline, which would still say "press me". */
+.pick-tags,
 .pick-delete {
   min-height: 44px;
   min-width: 44px;
@@ -3090,6 +3212,8 @@ a.quiet-link[href]:focus-visible {
   white-space: nowrap;
 }
 
+.pick-tags:hover:not(:disabled),
+.pick-tags:focus-visible,
 .pick-delete:hover:not(:disabled),
 .pick-delete:focus-visible {
   border-color: var(--page-border);
@@ -3397,6 +3521,13 @@ a.quiet-link[href]:focus-visible {
 .tag-chip[aria-pressed="true"] {
   border-color: var(--page-pressed-frame);
   background: var(--page-pressed-bg);
+}
+
+/* Over several documents (D332), a tag only some of them wear: filled to
+   the half, in the pressed button's own ink. */
+.tag-chip[aria-pressed="mixed"] {
+  border-color: var(--page-pressed-frame);
+  background: linear-gradient(to right, var(--page-pressed-bg) 50%, transparent 50%);
 }
 
 /* The typed name no tag has yet, offered first: a dashed frame, because it

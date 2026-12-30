@@ -13,18 +13,24 @@
  * for a whole session of pressing, and Cancel takes a slip back. Every
  * other way down (Cancel, the cross, Escape, the backdrop) hands nothing.
  *
+ * Over several documents at once (D332) a tag has a third state: worn by
+ * some of them. Such a tag is drawn half filled and left as each document
+ * has it until it is pressed - then it is on for all of them, then off for
+ * all, then back to as it was.
+ *
  * The names are the reader's own words, or came out of a file, and enter
  * as textContent only.
  */
 
 import { t } from "../lib/i18n.js";
-import { hasTag, tagCloud, withTag, withTyped, withoutTag } from "../lib/store/tags.js";
+import { hasTag, pressedNext, tagCloud, withTag, withTyped, withoutTag } from "../lib/store/tags.js";
 
 const dialog = /** @type {HTMLDialogElement | null} */ (document.getElementById("tags-dialog"));
 const about = document.getElementById("tags-about");
 const field = /** @type {HTMLInputElement | null} */ (document.getElementById("tags-field"));
 const cloud = document.getElementById("tags-cloud");
 const empty = document.getElementById("tags-empty");
+const mixedHint = document.getElementById("tags-mixed-hint");
 const saveButton = document.getElementById("tags-save");
 const cancelButton = document.getElementById("tags-cancel");
 const closeButton = document.getElementById("tags-close");
@@ -36,9 +42,18 @@ let worn = /** @type {readonly string[]} */ ([]);
 let known = /** @type {readonly string[]} */ ([]);
 
 /**
- * Where Save sends what the document wears; null while the dialog is down.
+ * Over several documents: the tags only some of them wear and nobody has
+ * pressed - left as they are - and the ones that stood so when the dialog
+ * opened, which is what gives a button its third state.
+ */
+let mixed = /** @type {readonly string[]} */ ([]);
+let beganMixed = /** @type {readonly string[]} */ ([]);
+
+/**
+ * Where Save sends what the document wears - and, over several documents,
+ * what is left as it was; null while the dialog is down.
  *
- * @type {((tags: readonly string[]) => void) | null}
+ * @type {((tags: readonly string[], mixed: readonly string[]) => void) | null}
  */
 let onSave = null;
 
@@ -56,19 +71,27 @@ const touch = () => navigator.maxTouchPoints > 0;
  *
  * @param {object} over
  * @param {string} over.title what the tags are on, said in the line under the heading
- * @param {readonly string[]} over.tags the document's tags as they stand
+ * @param {readonly string[]} over.tags the document's tags as they stand -
+ *   over several documents, the tags all of them wear
+ * @param {readonly string[]} [over.mixed] over several documents, the tags
+ *   only some of them wear
  * @param {readonly string[]} over.all every tag of the reading list, in the alphabet's order
- * @param {(tags: readonly string[]) => void} over.save
+ * @param {(tags: readonly string[], mixed: readonly string[]) => void} over.save
  */
-export function openTagsDialog({ title, tags, all, save }) {
+export function openTagsDialog({ title, tags, mixed: some = [], all, save }) {
   if (dialog === null || field === null) return;
   worn = tags;
-  // The document's own first, in the order they were put on; then the
-  // rest. The order holds while the dialog is up - a tag does not jump to
-  // the front under the finger that pressed it.
-  known = [...tags, ...all.filter((tag) => !hasTag(tags, tag))];
+  mixed = some;
+  beganMixed = some;
+  // The document's own first, in the order they were put on, then the
+  // ones some of several documents wear, then the rest. The order holds
+  // while the dialog is up - a tag does not jump to the front under the
+  // finger that pressed it.
+  const own = [...tags, ...some];
+  known = [...own, ...all.filter((tag) => !hasTag(own, tag))];
   onSave = save;
   if (about !== null) about.textContent = title;
+  if (mixedHint !== null) mixedHint.hidden = some.length === 0;
   field.value = "";
   draw();
   dialog.showModal();
@@ -91,8 +114,9 @@ function save() {
   takeTyped(field?.value ?? "");
   const send = onSave;
   const tags = worn;
+  const left = mixed;
   close();
-  send?.(tags);
+  send?.(tags, left);
 }
 
 /**
@@ -103,7 +127,32 @@ function save() {
  */
 function takeTyped(text) {
   ({ worn, known } = withTyped({ worn, known }, text));
+  // A typed name is on for every document: it is no longer "as it was".
+  mixed = mixed.filter((tag) => !hasTag(worn, tag));
   if (field !== null) field.value = "";
+}
+
+/**
+ * How a tag's button stands.
+ *
+ * @param {string} tag
+ * @returns {"true" | "false" | "mixed"}
+ */
+function stateOf(tag) {
+  if (hasTag(worn, tag)) return "true";
+  return hasTag(mixed, tag) ? "mixed" : "false";
+}
+
+/**
+ * A press on a tag's button: on and off by turns, with "as it was" between
+ * them for a tag that stood so when the dialog opened.
+ *
+ * @param {string} tag
+ */
+function press(tag) {
+  const next = pressedNext(stateOf(tag), hasTag(beganMixed, tag));
+  worn = next === "true" ? withTag(worn, tag) : withoutTag(worn, tag);
+  mixed = next === "mixed" ? withTag(mixed, tag) : withoutTag(mixed, tag);
 }
 
 /** The tags as buttons, for what the field holds now. */
@@ -129,9 +178,9 @@ function draw() {
     chip.type = "button";
     chip.className = "tag-chip";
     chip.textContent = tag;
-    chip.setAttribute("aria-pressed", String(hasTag(worn, tag)));
+    chip.setAttribute("aria-pressed", stateOf(tag));
     chip.addEventListener("click", () => {
-      worn = hasTag(worn, tag) ? withoutTag(worn, tag) : withTag(worn, tag);
+      press(tag);
       // Letters in the field were a search for this tag, and it is found.
       // Left there they would be taken for a name of their own on Save
       // (found in the Chrome smoke: "tha", a press on "Thailand", Save -
@@ -143,7 +192,7 @@ function draw() {
         if (!touch()) field.focus();
         return;
       }
-      chip.setAttribute("aria-pressed", String(hasTag(worn, tag)));
+      chip.setAttribute("aria-pressed", stateOf(tag));
     });
     chips.push(chip);
   }
