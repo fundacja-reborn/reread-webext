@@ -39,7 +39,11 @@ summary {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  /* The drawn boxes too (`::before`, `::after`): `*` alone does not name
+     them, and a row's act eases its wash on one. */
+  *,
+  *::before,
+  *::after {
     transition: none !important;
   }
 }
@@ -236,12 +240,51 @@ summary {
   flex-wrap: wrap;
   gap: 0.5rem;
   margin: 0.75rem 0 0;
+  /* One control since D344, as the reading list's tabs are (D339): one
+     fill behind both shelves and the one in view lit inside it. */
+  border-radius: calc(var(--ui-radius-m) + 3px);
+  background: var(--ui-fill);
 }
 
+/* 44px to the finger as before; the 3px the group shows round the shelf in
+   view are the button's own border, transparent. */
 .phrase-segments button {
   flex: 1 1 0;
   min-height: 44px;
-  padding: 0.35rem 1rem;
+  padding: 0.35rem calc(1rem - 2px);
+  border-width: 3px;
+  border-radius: calc(var(--ui-radius-m) + 3px);
+  background: none;
+}
+
+.phrase-segments button:hover {
+  background: var(--ui-fill-hover) padding-box;
+}
+
+/* E-ink keeps two framed shelves: there is no fill to stand in. */
+:root[data-reader-theme="eink"] .phrase-segments button {
+  border-width: 1px;
+}
+
+/* Their own width on a desktop, with the fill ending where they do; each
+   grown from its own label on a phone. The reading list's rules, at the
+   reading list's width (600px there; this sheet's breakpoints are in rem). */
+@media (min-width: 37.5rem) {
+  .phrase-segments {
+    width: fit-content;
+  }
+
+  .phrase-segments button {
+    flex: none;
+  }
+}
+
+@media (max-width: 30rem) {
+  .phrase-segments button {
+    flex: 1 1 auto;
+    padding-inline: 0.35rem;
+    font-size: 0.95rem;
+  }
 }
 
 /* The shelf in view: the accent as a border and a wash behind the page's
@@ -252,6 +295,7 @@ summary {
 .phrase-segments button[aria-pressed="true"] {
   border-color: var(--page-pressed-frame);
   background: var(--page-pressed-bg);
+  background-clip: padding-box;
 }
 
 /* --- disclosure lines: the intro and the file-format note, folded --- */
@@ -271,10 +315,6 @@ summary {
   cursor: pointer;
   color: var(--page-muted);
   font-size: 0.9rem;
-}
-
-.fold-line > summary::marker {
-  color: var(--page-muted);
 }
 
 .fold-line > p {
@@ -717,10 +757,10 @@ summary {
    text's own words - so the reading face at the reading size like the
    phrase (D104), in the meanings' muted ink and in italics, which is how a
    quoted example reads on a flashcard. Closed, the summary is one line cut
-   with an ellipsis; open, the sentence wraps. The marker sits inside the
-   line (`list-style-position`) - an outside marker is clipped by the
-   overflow that makes the ellipsis - and wears the muted ink. Absent from
-   a row without a sentence, which reads exactly as it did before D210.
+   with an ellipsis; open, the sentence wraps. The fold's mark (page.css,
+   D344) stands in the line, before the first word, in the line's muted
+   ink. Absent from a row without a sentence, which reads exactly as it
+   did before D210.
    The summary's block padding makes the press at least 32px tall at the
    smallest reading size without pushing the sentence visibly away from
    the meanings above it. */
@@ -729,7 +769,6 @@ summary {
 }
 
 .phrase-sentence > summary {
-  list-style-position: inside;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -740,10 +779,6 @@ summary {
   font-size: var(--reader-size, 18px);
   font-style: italic;
   line-height: var(--phrase-line-height);
-}
-
-.phrase-sentence > summary::marker {
-  color: var(--page-muted);
 }
 
 .phrase-sentence[open] > summary {
@@ -826,6 +861,8 @@ button.quiet {
    never breaks. Flex inside, so the speaker's glyph centres in its box
    rather than sitting on a text baseline the box no longer has. */
 .phrase-actions > button.quiet {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -834,6 +871,24 @@ button.quiet {
   padding: 0 0.4rem;
   margin-block: calc((var(--reader-size, 18px) * var(--phrase-line-height) - 44px) / 2);
   white-space: nowrap;
+}
+
+/* What a row's act shows - under the pointer or the keyboard, asking
+   "Sure?", speaking - is drawn inside its 44px box (D344): 6px in from the
+   top and the foot, 2px from the sides. The three stand with no gap, each
+   one's padding being the room to the next, so a frame round the whole box
+   touched its neighbour's and ran over the row's line (Michał's look at
+   the phrases page, 2026-12-30: "the buttons should not stick to each
+   other or to the line"). The boxes, the labels and the row stay exactly
+   where they were. */
+.phrase-actions > button.quiet::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 5px 1px;
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-s);
+  transition: border-color 120ms ease, background-color 120ms ease;
 }
 
 /* The last button hands its padding and its transparent border to the
@@ -851,6 +906,32 @@ button.quiet:focus-visible {
   color: var(--page-fg);
 }
 
+/* A row's act hands all of that to the box drawn inside it, in every one
+   of its states; the keyboard's ring is drawn on the same box. */
+.phrase-actions > button.quiet:hover,
+.phrase-actions > button.quiet:focus-visible,
+.phrase-actions > button.quiet[data-armed],
+.phrase-actions > button.quiet[aria-busy="true"],
+.phrase-actions > button.quiet[aria-pressed="true"] {
+  border-color: transparent;
+  background: none;
+}
+
+.phrase-actions > button.quiet:focus-visible {
+  outline: none;
+}
+
+.phrase-actions > button.quiet:focus-visible::before {
+  outline: 2px solid var(--page-accent);
+  outline-offset: -2px;
+}
+
+.phrase-actions > button.quiet:hover::before,
+.phrase-actions > button.quiet:focus-visible::before {
+  border-color: var(--ui-outline);
+  background: var(--ui-fill-hover);
+}
+
 /* Learned answers in the page's accent instead of the neutral wash: told
    apart from Edit at a glance, without an alarm color - it is a frequent,
    intended act, not a deletion to warn about. */
@@ -858,6 +939,14 @@ button.quiet-learned:hover,
 button.quiet-learned:focus-visible,
 button.quiet-unlearn:hover,
 button.quiet-unlearn:focus-visible {
+  border-color: var(--page-accent);
+  background: color-mix(in srgb, var(--page-accent) 12%, transparent);
+}
+
+.phrase-actions > button.quiet-learned:hover::before,
+.phrase-actions > button.quiet-learned:focus-visible::before,
+.phrase-actions > button.quiet-unlearn:hover::before,
+.phrase-actions > button.quiet-unlearn:focus-visible::before {
   border-color: var(--page-accent);
   background: color-mix(in srgb, var(--page-accent) 12%, transparent);
 }
@@ -876,6 +965,13 @@ button.quiet-delete-all[data-armed]:focus-visible {
   border-color: var(--page-accent);
   background: color-mix(in srgb, var(--page-accent) 12%, transparent);
   color: var(--page-fg);
+}
+
+.phrase-actions > button.quiet-delete[data-armed]::before,
+.phrase-actions > button.quiet-delete[data-armed]:hover::before,
+.phrase-actions > button.quiet-delete[data-armed]:focus-visible::before {
+  border-color: var(--page-accent);
+  background: color-mix(in srgb, var(--page-accent) 12%, transparent);
 }
 
 /* The learned shelf's act on the whole shelf, under the pager (D224): a
@@ -914,6 +1010,26 @@ button.quiet-speak[aria-busy="true"],
 button.quiet-speak[aria-pressed="true"] {
   border-color: var(--page-fg);
   background: var(--page-fg);
+  color: var(--page-bg);
+}
+
+/* In a row the ink is the drawn box's, like every other state there; the
+   glyph keeps the paper's colour over it. After the hover's rule, so a
+   speaker that is speaking stays ink under the pointer. */
+.phrase-actions > button.quiet-speak[aria-busy="true"]::before,
+.phrase-actions > button.quiet-speak[aria-pressed="true"]::before,
+.phrase-actions > button.quiet-speak[aria-busy="true"]:hover::before,
+.phrase-actions > button.quiet-speak[aria-pressed="true"]:hover::before,
+.phrase-actions > button.quiet-speak[aria-busy="true"]:focus-visible::before,
+.phrase-actions > button.quiet-speak[aria-pressed="true"]:focus-visible::before {
+  border-color: var(--page-fg);
+  background: var(--page-fg);
+}
+
+.phrase-actions > button.quiet-speak[aria-busy="true"]:hover,
+.phrase-actions > button.quiet-speak[aria-pressed="true"]:hover,
+.phrase-actions > button.quiet-speak[aria-busy="true"]:focus-visible,
+.phrase-actions > button.quiet-speak[aria-pressed="true"]:focus-visible {
   color: var(--page-bg);
 }
 
