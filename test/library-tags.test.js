@@ -356,32 +356,31 @@ describe("the tags of the open document (D331) - the page", () => {
     assert.match(css, /#article\[data-book-place="within"\] > :is\([^)]*\.reader-tags[^)]*\) \{\n  display: none;/);
   });
 
-  it("has a dialog in the note dialog's dress: the title, the document's tags, one field, the offers, Cancel and Save", () => {
+  it("has a dialog in the note dialog's dress: the title, one field, the list of tags, Cancel and Save", () => {
     const from = page.indexOf('<dialog id="tags-dialog"');
     const dialog = page.slice(from, page.indexOf("</dialog>", from));
     assert.match(dialog, /^<dialog id="tags-dialog" class="note-dialog tags-dialog" aria-labelledby="tags-dialog-heading">/);
     assert.match(dialog, /<h2 id="tags-dialog-heading" data-i18n="reader_tags">Tags<\/h2>/);
     assert.match(dialog, /<p id="tags-about" class="note-quote"><\/p>/);
-    assert.match(dialog, /<div id="tags-own" class="tags-cloud" role="group" aria-label="Tags" data-i18n-aria-label="reader_tags"><\/div>/);
-    assert.match(dialog, /id="tags-field"[\s\S]*?placeholder="Type a tag"\s+data-i18n-placeholder="reader_tags_field"\s+aria-label="Type a tag"\s+data-i18n-aria-label="reader_tags_field"/);
-    assert.match(dialog, /id="tags-cloud"\s+class="tags-cloud"\s+role="group"\s+aria-label="Suggested tags"\s+data-i18n-aria-label="reader_tags_offers"/);
-    assert.match(dialog, /<p id="tags-more" class="hint tags-empty" data-i18n="reader_tags_more" hidden>\s*Type to find your other tags\.\s*<\/p>/);
+    assert.match(dialog, /id="tags-field"[\s\S]*?placeholder="Find or create a tag"\s+data-i18n-placeholder="reader_tags_field"\s+aria-label="Find or create a tag"\s+data-i18n-aria-label="reader_tags_field"/);
+    assert.match(dialog, /<div id="tags-list" class="tag-list" role="group" aria-label="Tags" data-i18n-aria-label="reader_tags"><\/div>/);
     assert.match(dialog, /<p id="tags-empty" class="hint tags-empty" data-i18n="reader_tags_empty" hidden>\s*You have no tags yet\. Type the first one in the field above\.\s*<\/p>/);
     assert.match(dialog, /<button type="button" id="tags-cancel" data-i18n="action_cancel">Cancel<\/button>\s*<button type="button" id="tags-save" class="note-save" data-i18n="action_save">Save<\/button>/);
-    // The document's own over the field, the offers under it.
-    const own = dialog.indexOf('id="tags-own"');
-    const field = dialog.indexOf('id="tags-field"');
-    assert.ok(own < field && field < dialog.indexOf('id="tags-cloud"'), "the groups are not on the two sides of the field");
+    // The field over the list it searches.
+    assert.ok(dialog.indexOf('id="tags-field"') < dialog.indexOf('id="tags-list"'), "the field is not over the list");
+    // No wall of buttons: the wrapped groups are gone.
+    assert.doesNotMatch(dialog, /tags-cloud|tags-own|tags-more/);
   });
 
-  it("makes every tag in the dialog a finger high, and the pressed one the tabs' own pressed", () => {
+  it("lists the tags as rows a finger high in a box that scrolls by itself", () => {
     const bare = css.replace(/\/\*[\s\S]*?\*\//g, "");
-    assert.match(bare, /\.tag-chip \{[^}]*min-height: 44px;/);
-    assert.match(bare, /\.tag-chip\[aria-pressed="true"\] \{\s*border-color: var\(--page-pressed-frame\);\s*background: var\(--page-pressed-bg\);/);
-    assert.match(bare, /\.tag-chip-new \{\s*border-style: dashed;/);
-    // The list scrolls inside the dialog; an empty one takes no room.
-    assert.match(bare, /\.tags-cloud \{[^}]*flex: 0 1 auto;[^}]*overflow-y: auto;/);
-    assert.match(bare, /\.tags-cloud:empty \{\s*display: none;/);
+    assert.match(bare, /\.tag-list \{\s*flex: 0 1 auto;\s*min-height: 46px;\s*max-height: calc\(5\.5 \* 44px \+ 2px\);[^}]*overflow-y: auto;\s*overscroll-behavior: contain;/);
+    assert.match(bare, /\.tag-list\[hidden\],\s*\.tag-list:empty \{\s*display: none;/);
+    assert.match(bare, /\.tag-row \{[^}]*min-height: 44px;/);
+    // One line a row, whatever the tag is called.
+    assert.match(bare, /\.tag-row-name \{[^}]*overflow: hidden;\s*text-overflow: ellipsis;\s*white-space: nowrap;/);
+    assert.match(bare, /\.tag-row:hover,\s*\.tag-row:has\(:focus-visible\),\s*\.tag-row:focus-visible \{/);
+    assert.doesNotMatch(bare, /\.tag-chip|\.tags-cloud/);
   });
 
   it("parts two tags on a row by their signs, and keeps the room of the mark between them", () => {
@@ -446,7 +445,7 @@ describe("the tags of the open document (D331) - the reader page", () => {
     assert.match(dialog, /cancelButton\?\.addEventListener\("click", \(\) => close\(\)\);\s*closeButton\?\.addEventListener\("click", \(\) => close\(\)\);/);
     assert.match(dialog, /dialog\?\.addEventListener\("close", \(\) => \{\s*onSave = null;\s*\}\);/);
     assert.match(dialog, /if \(event\.target === dialog\) close\(\);/);
-    // A chip changes what the dialog holds, and nothing in the store.
+    // A box changes what the dialog holds, and nothing in the store.
     assert.doesNotMatch(dialog, /setArticleTags|setBookTags|from "\.\.\/lib\/store\/articles\.js"/);
   });
 
@@ -454,39 +453,53 @@ describe("the tags of the open document (D331) - the reader page", () => {
     const from = dialog.indexOf('field?.addEventListener("keydown"');
     const keys = dialog.slice(from, dialog.indexOf("});", from));
     assert.match(keys, /if \(event\.key !== "Enter" \|\| event\.isComposing\) return;/);
-    assert.match(keys, /if \(field\.value\.trim\(\)\.length === 0\) \{\s*save\(\);\s*return;\s*\}\s*takeTyped\(field\.value\);\s*draw\(\);/);
+    assert.match(keys, /if \(field\.value\.trim\(\)\.length === 0\) \{\s*save\(\);\s*return;\s*\}\s*takeTyped\(field\.value\);\s*startOver\(\);/);
     // A comma ends a name: what stands before the last one goes on, the rest stays.
     const input = dialog.slice(dialog.indexOf('field?.addEventListener("input"'), from);
     assert.match(input, /const cut = text\.lastIndexOf\(","\);\s*if \(cut !== -1\) \{\s*takeTyped\(text\.slice\(0, cut\)\);\s*field\.value = text\.slice\(cut \+ 1\)\.trimStart\(\);/);
   });
 
-  it("shows the document's own tags and a few offers, not every tag of the reading list", () => {
+  it("lists every tag as a row with a box - the document's own first - and the typed name as a new one, last", () => {
+    const open = bodyOf(dialog, "openTagsDialog");
+    assert.match(open, /order = listOrder\(tags, all\);\s*worn = tags;/);
     const draw = bodyOf(dialog, "draw");
-    // The own: on and off in place.
-    assert.match(draw, /ownGroup\.replaceChildren\(\s*\.\.\.own\.map\(\(tag\) => \{/);
-    assert.match(draw, /worn = hasTag\(worn, tag\) \? withoutTag\(worn, tag\) : withTag\(worn, tag\);\s*button\.setAttribute\("aria-pressed", String\(hasTag\(worn, tag\)\)\);/);
-    // The offers: bounded by the rule, the new name first.
-    assert.match(draw, /const offers = tagOffers\(rest, own, typed\);/);
-    assert.match(draw, /const create = chip\(t\("reader_tags_create", offers\.create\), \(\) => pick\(typed\)\);\s*create\.classList\.add\("tag-chip-new"\);/);
-    assert.match(draw, /for \(const tag of offers\.tags\) \{\s*const button = chip\(tag, \(\) => pick\(tag\)\);/);
-    assert.match(draw, /more\.hidden = !\(offers\.more && typed\.trim\(\)\.length === 0\);/);
-    assert.match(draw, /empty\.hidden = own\.length > 0 \|\| rest\.length > 0 \|\| offers\.create !== null;/);
-    assert.match(bodyOf(dialog, "chip"), /button\.className = "tag-chip";\s*button\.textContent = label;/);
-    assert.doesNotMatch(dialog, /innerHTML/);
+    assert.match(draw, /const \{ tags, create \} = tagCloud\(order, typed\);/);
+    assert.match(draw, /const rows = tags\.map\(\(tag\) => tagRow\(tag, hasTag\(worn, tag\), \(box\) => press\(tag, box\)\)\);/);
+    assert.match(draw, /if \(create !== null\) \{\s*rows\.push\(\s*newTagRow\(t\("reader_tags_create", create\), \(\) => \{\s*takeTyped\(typed\);\s*startOver\(\);/);
+    assert.match(draw, /list\.replaceChildren\(\.\.\.rows\);\s*list\.hidden = rows\.length === 0;/);
+    assert.match(draw, /empty\.hidden = order\.length > 0 \|\| create !== null;/);
+    // A row is a label over a real checkbox, the name as text.
+    const rows = file("src/reader/tag-list.js");
+    assert.match(bodyOf(rows, "tagRow"), /const row = document\.createElement\("label"\);\s*row\.className = "tag-row";\s*const box = document\.createElement\("input"\);\s*box\.type = "checkbox";\s*box\.checked = on;/);
+    assert.match(bodyOf(rows, "tagRow"), /word\.className = "tag-row-name";\s*word\.textContent = name;/);
+    assert.match(bodyOf(rows, "newTagRow"), /row\.className = "tag-row tag-row-new";/);
+    assert.doesNotMatch(dialog + rows, /innerHTML/);
+  });
+
+  it("turns a box in place in the list as it stands, and holds it to what the document can wear", () => {
+    const press = bodyOf(dialog, "press");
+    assert.match(press, /worn = on \? withTag\(worn, tag\) : withoutTag\(worn, tag\);\s*(?:\/\/[^\n]*\n\s*)*box\.checked = hasTag\(worn, tag\);/);
   });
 
   it("ends a search with the press on the tag it found: the letters are not left to become a tag on Save", () => {
-    assert.match(bodyOf(dialog, "pick"), /takeTyped\(name\);\s*draw\(\);\s*if \(!touch\(\)\) field\?\.focus\(\);/);
-    assert.match(bodyOf(dialog, "takeTyped"), /\(\{ own, worn, rest \} = withTyped\(\{ own, worn, rest \}, text\)\);\s*if \(field !== null\) field\.value = "";/);
-    assert.ok(file("docs/GUIDE.md").includes("pressing one of them puts it on the document and empties the field."));
+    const press = bodyOf(dialog, "press");
+    assert.match(press, /if \(\(field\?\.value \?\? ""\)\.trim\(\)\.length > 0\) \{\s*if \(on\) \{\s*takeTyped\(tag\);\s*\} else \{\s*worn = withoutTag\(worn, tag\);\s*if \(field !== null\) field\.value = "";\s*\}\s*startOver\(\);\s*return;/);
+    assert.match(bodyOf(dialog, "takeTyped"), /\(\{ order, worn \} = withTyped\(\{ order, worn \}, text\)\);\s*if \(field !== null\) field\.value = "";/);
+    assert.match(bodyOf(dialog, "startOver"), /draw\(\);\s*if \(list !== null\) list\.scrollTop = 0;\s*if \(!touch\(\)\) field\?\.focus\(\);/);
+    assert.ok(file("docs/GUIDE.md").includes("ticking one of them puts it on the document, empties the field and shows it at the top of the list."));
+  });
+
+  it("walks the field and the rows with the arrow keys", () => {
+    assert.match(dialog, /dialog\?\.addEventListener\("keydown", \(event\) => walkTagList\(event, field, list\)\);/);
+    const walk = bodyOf(file("src/reader/tag-list.js"), "walkTagList");
+    assert.match(walk, /if \(event\.key !== "ArrowDown" && event\.key !== "ArrowUp"\) return;/);
+    assert.match(walk, /const next = stops\[at \+ \(event\.key === "ArrowDown" \? 1 : -1\)\];\s*if \(next === undefined\) return;\s*event\.preventDefault\(\);\s*next\.focus\(\);/);
   });
 
   it("does not raise the keyboard over the tags on a device a finger works", () => {
     assert.match(dialog, /const touch = \(\) => navigator\.maxTouchPoints > 0;/);
     const open = bodyOf(dialog, "openTagsDialog");
-    assert.match(open, /dialog\.showModal\(\);\s*if \(!touch\(\)\) field\.focus\(\);/);
-    // The document's own as they stand, every other tag to offer from.
-    assert.match(open, /own = tags;\s*worn = tags;\s*rest = all\.filter\(\(tag\) => !hasTag\(tags, tag\)\);/);
+    assert.match(open, /dialog\.showModal\(\);\s*if \(list !== null\) list\.scrollTop = 0;\s*if \(!touch\(\)\) field\.focus\(\);/);
   });
 });
 
@@ -496,10 +509,11 @@ describe("tags in the user guide and the privacy policy (D331)", () => {
 
   it("is promised in the user guide: what a tag is, how one is made, and that Enter adds only the typed name", () => {
     assert.ok(guide.includes("**Tags.** A tag is a name you put on a document to find it by later"));
-    // The window stays a few lines whatever the number of tags.
-    assert.ok(guide.includes("under the field up to eight tags that the document does not have"));
-    assert.ok(guide.includes("Typing in the field searches all your tags and shows up to eight that hold the typed letters"));
-    assert.ok(guide.includes("type its name and press `Enter` or a comma"));
+    // The window stays the same height whatever the number of tags.
+    assert.ok(guide.includes("a list of all your tags, each with a checkbox. The tags of the open document are first and ticked"));
+    assert.ok(guide.includes("The list scrolls, so the window has the same height however many tags you have."));
+    assert.ok(guide.includes("Typing in the field narrows the list to the tags that hold the typed letters"));
+    assert.ok(guide.includes("type its name and press `Enter` or a comma, or press **Create** at the end of the list"));
     assert.ok(guide.includes("`Enter` adds the name you typed and nothing else, also when other tags begin with the same letters."));
     assert.ok(guide.includes("Nothing is changed until you press **Save**, or `Enter` in the empty field"));
     assert.ok(guide.includes("Capital letters do not make a second tag: `AI` and `ai` are one tag."));

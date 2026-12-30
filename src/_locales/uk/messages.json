@@ -1748,14 +1748,12 @@
   },
   "reader_title_restore": { "message": "Відновити" },
   "reader_tags": { "message": "Теги" },
-  "reader_tags_field": { "message": "Введіть тег" },
+  "reader_tags_field": { "message": "Знайти або створити тег" },
   "reader_tags_create": {
     "message": "Створити «$NAME$»",
     "placeholders": { "name": { "content": "$1", "example": "to read later" } }
   },
   "reader_tags_empty": { "message": "У вас ще немає тегів. Введіть перший у полі вище." },
-  "reader_tags_offers": { "message": "Запропоновані теги" },
-  "reader_tags_more": { "message": "Введіть текст, щоб знайти інші теги." },
   "reader_tags_change": { "message": "Змінити теги цього документа" },
   "reader_marks_no_match": {
     "message": "Жодне позначення не відповідає «$QUERY$».",

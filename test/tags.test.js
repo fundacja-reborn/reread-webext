@@ -18,7 +18,7 @@ import {
   withTyped,
   withoutTag,
 } from "../src/lib/store/tags.js";
-import { TAG_OFFERS, commonTags, tagOffers } from "../src/lib/store/tags.js";
+import { commonTags, listOrder } from "../src/lib/store/tags.js";
 
 describe("a tag's name (D331)", () => {
   it("keeps a plain name, spaces inside it included", () => {
@@ -186,37 +186,42 @@ describe("the spelling a typed name takes", () => {
   });
 });
 
-describe("names typed into a dialog", () => {
-  const held = { own: ["work"], worn: ["work"], rest: ["AI", "travel"] };
+describe("the order a dialog lists the tags in", () => {
+  it("is the document's own first, as it has them, then the rest as handed", () => {
+    assert.deepEqual(listOrder(["work", "AI"], ["ai", "travel", "work", "art"]), ["work", "AI", "travel", "art"]);
+    assert.deepEqual(listOrder([], ["ai", "travel"]), ["ai", "travel"]);
+    assert.deepEqual(listOrder(["solo"], []), ["solo"]);
+  });
+});
 
-  it("put a known tag on the document in the spelling the reading list has, and among its own", () => {
-    assert.deepEqual(withTyped(held, "ai"), { own: ["work", "AI"], worn: ["work", "AI"], rest: ["travel"] });
+describe("names typed into a dialog", () => {
+  const held = { order: ["work", "AI", "travel"], worn: ["work"] };
+
+  it("put a known tag on the document in the spelling the reading list has, and bring it to the head", () => {
+    assert.deepEqual(withTyped(held, "ai"), { order: ["AI", "work", "travel"], worn: ["work", "AI"] });
   });
 
-  it("put a new name on the document, after the ones already there", () => {
-    assert.deepEqual(withTyped(held, "Rust"), { own: ["work", "Rust"], worn: ["work", "Rust"], rest: ["AI", "travel"] });
+  it("put a new name on the document, at the head of the list", () => {
+    assert.deepEqual(withTyped(held, "Rust"), { order: ["Rust", "work", "AI", "travel"], worn: ["work", "Rust"] });
   });
 
   it("take several names parted by commas, each once, in the order typed", () => {
     assert.deepEqual(withTyped(held, "ai, to read, #rust, To Read, WORK"), {
-      own: ["work", "AI", "to read", "rust"],
+      order: ["AI", "to read", "rust", "work", "travel"],
       worn: ["work", "AI", "to read", "rust"],
-      rest: ["travel"],
     });
   });
 
-  it("put a tag taken off since the dialog opened back on, where it stands", () => {
-    assert.deepEqual(withTyped({ own: ["work", "AI"], worn: ["AI"], rest: [] }, "Work"), {
-      own: ["work", "AI"],
+  it("put a tag taken off since the dialog opened back on", () => {
+    assert.deepEqual(withTyped({ order: ["work", "AI"], worn: ["AI"] }, "Work"), {
+      order: ["work", "AI"],
       worn: ["AI", "work"],
-      rest: [],
     });
   });
 
   it("change nothing for a text that names nothing", () => {
-    assert.deepEqual(withTyped(held, " , # "), held);
-    assert.equal(withTyped(held, "").own, held.own);
-    assert.equal(withTyped(held, "").rest, held.rest);
+    assert.equal(withTyped(held, " , # "), held);
+    assert.equal(withTyped(held, ""), held);
   });
 });
 
@@ -225,30 +230,6 @@ describe("the tags of the reading list, the most worn first", () => {
     const lists = [["zebra", "ai"], ["AI", "work"], ["ai", "work", "art"], undefined, []];
     assert.deepEqual(commonTags(lists, "en"), ["ai", "work", "art", "zebra"]);
     assert.deepEqual(commonTags([], "en"), []);
-  });
-});
-
-describe("what a dialog offers under its field", () => {
-  const rest = ["ai", "work", "art", "travel", "apart", "zebra"];
-
-  it("is the first few of the rest while nothing is typed, and says when there are more", () => {
-    assert.deepEqual(tagOffers(rest, [], "", 4), { tags: ["ai", "work", "art", "travel"], create: null, more: true });
-    assert.deepEqual(tagOffers(rest, [], "", 6), { tags: rest, create: null, more: false });
-    assert.equal(TAG_OFFERS, 8);
-    assert.deepEqual(tagOffers(rest, [], ""), { tags: rest, create: null, more: false });
-  });
-
-  it("is what the typed letters find among all of the rest, not among the first few", () => {
-    // "zebra" is past the limit of two, and found all the same.
-    assert.deepEqual(tagOffers(rest, [], "zeb", 2), { tags: ["zebra"], create: "zeb", more: false });
-    // The very name first, then the ones that begin with it, then the ones that hold it.
-    assert.deepEqual(tagOffers(rest, [], "art", 8), { tags: ["art", "apart"], create: null, more: false });
-    assert.deepEqual(tagOffers(rest, [], "a", 2), { tags: ["ai", "art"], create: "a", more: true });
-  });
-
-  it("does not offer as new a name the document already shows", () => {
-    assert.deepEqual(tagOffers(rest, ["Rust"], "rust"), { tags: [], create: null, more: false });
-    assert.deepEqual(tagOffers(rest, ["Rust"], "rus"), { tags: [], create: "rus", more: false });
   });
 });
 
