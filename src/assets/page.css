@@ -971,7 +971,7 @@ button.page-mark:hover {
 .nav-menu [data-group="files"]:not([hidden], [data-group="files"]:not([hidden]) ~ *),
 .nav-menu [data-group="remove"]:not([hidden], [data-group="remove"]:not([hidden]) ~ *),
 .nav-menu [data-group="pages"]:not([hidden], [data-group="pages"]:not([hidden]) ~ *) {
-  margin-top: 0.8rem;
+  margin-top: calc(0.8rem + 1px);
 }
 
 .nav-menu [data-group="document"]:not([hidden], [data-group="document"]:not([hidden]) ~ *)::before,
