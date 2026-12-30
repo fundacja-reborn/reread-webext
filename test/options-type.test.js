@@ -405,12 +405,13 @@ describe("the settings page's type", () => {
     const heading = rule(css, ".fold summary h3");
     assert.match(heading, /font-size: var\(--ui-text\)/, "a fold still reads at a subsection's size");
     assert.match(heading, /font-weight: var\(--ui-label-weight\)/, "a fold reads heavier than the rows around it");
-    // The page's own triangle, the one the row notes' More wears - never a
-    // chevron (D254 §2.6), and never a turn that an e-ink panel would smear.
-    // Drawn by the one rule the three doors share (below), turned by the
-    // fold's own `open`, and wearing the quiet grey here.
+    // The page's own mark, the one the row notes' More wears: a thin angle
+    // since D346 (Michał's choice of 2026-12-30, revising the triangle of
+    // D254 §2.6), and never a turn that an e-ink panel would smear. Drawn
+    // by the one rule the three doors share (below), turned by the fold's
+    // own `open`, and wearing the quiet grey here.
     assert.match(css, /button\.note-more\[aria-expanded\]::before,\n\.show-all::before,\n\.fold > summary::before \{/, "a fold wears no marker of the page's own");
-    assert.match(css, /button\.note-more\[aria-expanded="true"\]::before,\n\.show-all\[aria-expanded="true"\]::before,\n\.fold\[open\] > summary::before \{\n  clip-path:/, "an open fold keeps the closed marker");
+    assert.match(css, /button\.note-more\[aria-expanded="true"\]::before,\n\.show-all\[aria-expanded="true"\]::before,\n\.fold\[open\] > summary::before \{\n  transform: translateY\([^)]+\) rotate\(45deg\);/, "an open fold keeps the closed marker");
     assert.match(css, /\n\.fold > summary::before \{\n  color: var\(--page-muted\);\n\}/, "a fold's marker lost its grey");
     assert.match(css, /\n\.show-all::before \{\n  color: var\(--page-muted\);\n\}/, "the list's fold lost its marker's grey");
     // A fold is a row of its card since D265, so its floor is the rows'.
@@ -419,7 +420,7 @@ describe("the settings page's type", () => {
     // "Show all (N)" unfolds a list the way these unfold a form, so it is
     // dressed the same - the rows' own size and the rows' own weight.
     assert.match(rule(css, ".show-all"), /font-size: var\(--ui-text\)/, "the list's fold is dressed unlike the others");
-    assert.match(css, /\.show-all\[aria-expanded="true"\]::before/, "the list's fold never turns its triangle");
+    assert.match(css, /\.show-all\[aria-expanded="true"\]::before/, "the list's fold never turns its mark");
     // And nothing after the first fold opens a gap: they are a list of doors,
     // which since D265 means a list of rows in one card.
     assert.match(rule(css, ".fold"), /margin: 0;/, "a fold keeps an air of its own inside its card");
@@ -439,20 +440,28 @@ describe("the settings page's type", () => {
     assert.match(mark, /display: inline-block;/);
     // A flex summary would otherwise squeeze it.
     assert.match(mark, /flex: none;/);
-    // The height of the lowercase letters beside it: seen, and still smaller
-    // than the capitals - a mark, not an icon.
-    assert.match(mark, /width: 0\.54em;\n  height: 0\.54em;/);
-    assert.match(mark, /background: currentColor;/, "the marker no longer takes its door's ink");
-    assert.match(mark, /clip-path: polygon\(11% 0, 89% 50%, 11% 100%\);/, "closed does not point right");
+    // A thin angle since D346, sized by the words beside it: half an em
+    // square turned, so 0.71em from end to end - the capitals' height,
+    // 9.2px beside this page's 13px words where the triangle was 7px - in
+    // a line the weight of the letters' strokes, never under 1.5px.
+    assert.match(mark, /box-sizing: border-box;\n  width: 0\.5em;\n  height: 0\.5em;/, "the angle is not half an em square");
+    assert.match(mark, /border: solid currentColor;\n  border-width: 0 max\(1\.5px, 0\.09em\) max\(1\.5px, 0\.09em\) 0;/, "the marker no longer takes its door's ink, or its line is not the letters' weight");
+    assert.match(mark, /transform: translate\(-0\.107em, -0\.05em\) rotate\(-45deg\);/, "closed does not point right");
     const open = css.slice(css.indexOf('\nbutton.note-more[aria-expanded="true"]::before,'));
-    assert.match(open.slice(0, open.indexOf("\n}\n")), /clip-path: polygon\(0 11%, 100% 11%, 50% 89%\);/, "open does not point down");
-    // Never a turn an e-ink panel would smear.
-    assert.doesNotMatch(mark, /transition|transform|rotate/);
+    assert.match(open.slice(0, open.indexOf("\n}\n")), /transform: translateY\(-0\.227em\) rotate\(45deg\);/, "open does not point down");
+    // Never a turn an e-ink panel would smear: two still positions.
+    assert.doesNotMatch(mark, /transition|animation/);
+    // Sizes follow the text: nothing about the mark is in px but the floor
+    // of its line.
+    assert.doesNotMatch(mark.replace(/max\(1\.5px, 0\.09em\)/g, ""), /\dpx/, "a size of the mark stopped following its text");
+    // A fold's summary centres what it holds, so its mark starts from the
+    // line's middle and has positions of its own.
+    assert.match(css, /\n\.fold > summary::before \{\n  transform: translate\(-0\.107em, 0\.055em\) rotate\(-45deg\);\n\}\n\n\.fold\[open\] > summary::before \{\n  transform: translateY\(-0\.122em\) rotate\(45deg\);\n\}/, "a fold's mark stands off the middle of its words");
 
-    // A forced palette paints backgrounds in the window's paper; the mark
-    // keeps a fill of its own there.
-    const forced = css.slice(css.indexOf("@media (forced-colors: active) {\n  button.note-more[aria-expanded]::before"));
-    assert.match(forced.slice(0, forced.indexOf("\n}\n")), /forced-color-adjust: none;\n    background: CanvasText;/, "the marker vanishes under a forced palette");
+    // Borders keep their ink under a forced palette; the rule the filled
+    // triangle needed there is gone with it.
+    assert.doesNotMatch(css, /@media \(forced-colors: active\) \{\n  button\.note-more\[aria-expanded\]::before/, "a forced-palette rule still dresses a background the mark no longer has");
+    assert.doesNotMatch(mark, /background|clip-path/, "the filled triangle is back");
 
     // Only where something folds: the quiet buttons that borrow the More's
     // dress without folding anything carry no aria-expanded, so a triangle

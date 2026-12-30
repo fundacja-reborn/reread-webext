@@ -1322,11 +1322,11 @@ a.row-link:focus-visible {
 
    One whole sentence, always, with the rest of it behind the row's own More.
    The button is a word in the note's own voice, with the fold marker this
-   page uses everywhere (the triangle, never a chevron - D254 §2.6) drawn
-   before it. No transition on the turn: an e-ink panel draws a turning glyph
-   as a smear. */
+   page uses everywhere (the thin angle of D346; the triangle of D254 §2.6
+   until then) drawn before it. No transition on the turn: an e-ink panel
+   draws a turning glyph as a smear. */
 
-/* One trigger for every fold on this page (D259, K1): the same triangle at
+/* One trigger for every fold on this page (D259, K1): the same mark at
    the same size relative to whatever text it stands in, and no underline at
    rest - an underline is the promise of a link, and this one turns a view
    rather than going anywhere. It takes the underline on hover and on focus,
@@ -1347,20 +1347,29 @@ button.note-more {
    pair (U+25B8, U+25BE) are the "small" triangles, and small is what they
    were: measured 3.5px across beside 13px words, shaped by whatever font the
    system had - Michał, 2026-09-20: "microscopic, you can hardly see it change
-   direction on a press". A box clipped to a triangle is the same everywhere
-   and a size this sheet chooses: 0.54em, the height of the lowercase letters
-   beside it (7px beside 13px words, 8.6px beside 16px ones), so it stands on
-   the word's own line, the turn from right to down is plain to see, and it
-   stays smaller than the capitals - a mark, not an icon.
+   direction on a press". From then until D346 it was a box clipped to a
+   triangle, 0.54em - the same everywhere, at a size this sheet chose.
+
+   Since D346 it is a thin angle - the one mark of every page of the
+   extension (page.css draws the same one for the reading list and the
+   saved phrases, where its numbers are explained, and a test holds the two
+   sheets to each other): Michał's choice of 2026-12-30, which revises the
+   triangle of D254 2.6, on the condition that it is sized by the text it
+   stands in. 0.71em from end to end beside whatever words it stands with
+   (9.2px beside this page's 13px words - the triangle was 7px), in a
+   line the weight of the letters' own strokes, so the turn from right to
+   down is plainer than the triangle's was - and still a mark, not an icon.
 
    One rule for the three doors that wear it (D259, K1): the row notes' More,
    a list's Show all and a folded section's summary. Its ink is each door's
    own `color`, which is how the hover and the quiet greys below still reach
-   it. No transition on the turn (e-ink, as above).
+   it. Nothing eases the turn (e-ink, as above); the two states are two
+   still positions. Borders keep their ink under a forced palette, so the
+   mark needs no rule of its own there.
 
    On a More only where it folds something: the quiet buttons that borrow
    this dress without folding anything - Hide and Show the first steps, the
-   search line's Clear - carry no `aria-expanded`, and a triangle that can be
+   search line's Clear - carry no `aria-expanded`, and a mark that can be
    seen would promise a fold they do not have. */
 button.note-more[aria-expanded]::before,
 .show-all::before,
@@ -1368,30 +1377,32 @@ button.note-more[aria-expanded]::before,
   content: "";
   display: inline-block;
   flex: none;
-  width: 0.54em;
-  height: 0.54em;
-  margin-inline-end: 0.3em;
-  background: currentColor;
-  clip-path: polygon(11% 0, 89% 50%, 11% 100%);
+  box-sizing: border-box;
+  width: 0.5em;
+  height: 0.5em;
+  margin-inline: 0.11em 0.45em;
+  border: solid currentColor;
+  border-width: 0 max(1.5px, 0.09em) max(1.5px, 0.09em) 0;
+  transform: translate(-0.107em, -0.05em) rotate(-45deg);
   text-decoration: none;
 }
 
 button.note-more[aria-expanded="true"]::before,
 .show-all[aria-expanded="true"]::before,
 .fold[open] > summary::before {
-  clip-path: polygon(0 11%, 100% 11%, 50% 89%);
+  transform: translateY(-0.227em) rotate(45deg);
 }
 
-/* A forced palette paints every background in the window's paper, which
-   would erase a mark made of background alone - so there it keeps a fill of
-   its own, in the system's text colour. */
-@media (forced-colors: active) {
-  button.note-more[aria-expanded]::before,
-  .show-all::before,
-  .fold > summary::before {
-    forced-color-adjust: none;
-    background: CanvasText;
-  }
+/* A fold's summary is a flex row that centres what it holds, where the
+   other two doors stand their mark on the words' baseline: here the square
+   starts from the line's middle, a little over the letters' own, so it is
+   moved down to them instead of up. */
+.fold > summary::before {
+  transform: translate(-0.107em, 0.055em) rotate(-45deg);
+}
+
+.fold[open] > summary::before {
+  transform: translateY(-0.122em) rotate(45deg);
 }
 
 button.note-more:hover,
@@ -1400,7 +1411,7 @@ button.note-more:focus-visible {
   text-decoration: underline;
 }
 
-/* The trigger's glyph is never underlined with its word: a triangle with a
+/* The trigger's glyph is never underlined with its word: a mark with a
    line under it reads as a character somebody typed. */
 button.note-more:is(:hover, :focus-visible)::before {
   text-decoration: none;
@@ -1676,7 +1687,7 @@ ul.models {
 }
 
 /* The door to the details, on the name's own line and in the page's one fold
-   dress (it wears `note-more` too, so the triangle, the quiet ink and the
+   dress (it wears `note-more` too, so the fold's mark, the quiet ink and the
    underline under a pointer all come from there). It never wraps away from
    the name: a trigger alone on a line reads as a row of its own. */
 .dictionary-more {
@@ -1888,7 +1899,7 @@ button.model-delete {
   text-align: start;
 }
 
-/* The triangle is the page's one fold marker, drawn by the shared rule above
+/* The angle is the page's one fold marker, drawn by the shared rule above
    (`button.note-more[aria-expanded]::before`); here it only takes its grey. */
 .show-all::before {
   color: var(--page-muted);
@@ -1918,8 +1929,8 @@ button.model-delete {
    many sections as the page has.
 
    So: the row's own size, a half step of weight, the page's full ink, and the
-   triangle every fold on this page wears (D254 §2.6 - the triangle, never a
-   chevron). Its element stays a heading, for whoever walks the page by
+   mark every fold on this page wears (D254 §2.6 named a triangle; since
+   D346 it is the thin angle). Its element stays a heading, for whoever walks the page by
    headings; only its dress changes. */
 .fold {
   margin: 0;
@@ -1936,8 +1947,8 @@ button.model-delete {
   min-height: var(--row-min-h);
   padding: var(--row-pad-y) var(--row-pad-x);
   cursor: pointer;
-  /* The browser's own triangle goes, because the one below is the page's:
-     the same mark the row notes' More wears, in the same grey. */
+  /* The browser's own triangle goes, because the mark below is the page's:
+     the same one the row notes' More wears, in the same grey. */
   list-style: none;
 }
 
@@ -1961,7 +1972,7 @@ button.model-delete {
 }
 
 /* What the fold opens stands in the same card under its summary, indented to
-   the words after the triangle so the contents read as the door's own and not
+   the words after the fold's mark so the contents read as the door's own and not
    as the card continuing. No line between the two: a fold is one row that
    grew, not two. */
 .fold > *:not(summary) {
