@@ -3,10 +3,10 @@
  * `vocab/list-view.js`, for the same reason: a filter, an order and pages are
  * rules, rules can be wrong quietly, and so they live under `node --test`.
  *
- * The order and the segment split are the store's own (`listedRows`); this
- * module adds what a list on screen needs on top of them - the few started
- * documents that stand first (`startedFirst`), which rows match the filter
- * box, and which slice of those is the page in view.
+ * The segment split and the order the list starts from are the store's own
+ * (`listedRows`); this module adds what a list on screen needs on top of
+ * them - the order its reader chose (`orderedRows`), which rows match the
+ * filter box, and which slice of those is the page in view.
  *
  * Books share the list with articles by wearing the same fields: the entry
  * mappers below are the one place that decides how a book answers the
@@ -66,25 +66,18 @@ export const PAGE_SIZE = 50;
 export const DETAIL_JOIN = " · ";
 
 /**
- * How many documents the reader is in the middle of stand first in the
- * list (`startedFirst`).
- */
-export const STARTED_FIRST = 3;
-
-/**
- * The rows of the "to read" half with the documents the reader is in the
- * middle of standing first (D313): up to `STARTED_FIRST` of them, the one
- * read last on top, and under them everything else in the order it came
- * in - the store's own, by the latest of saving and reading (`listedRows`).
+ * The rows with the documents the reader is in the middle of standing
+ * first, the one read last on top, and under them everything else in the
+ * order it came in - the order called "In progress first" (D330).
  *
- * That one order alone let a started document sink: twenty pages saved
- * since the last reading stand over it, and the way back to it was a
- * search or a walk through the pages (a review of a list of 96 rows,
- * 2026-11-29: two started documents stood near the first page's end or
- * past it). A few rows, not a group: a page saved this morning
- * still stands on the first screen, right under what is being read - and a
- * document left at a few percent long ago is pushed out by the next three
- * the reader starts, rather than held on top for good.
+ * Until D330 this was a rule of the list itself (D313): up to three such
+ * documents stood over every "to read" list, so that twenty pages saved
+ * since the last reading would not bury the one being read. It also put a
+ * page added a moment ago on the fourth row - the page has no place in the
+ * reading yet - and a document just read to its end under three others,
+ * which is not where anybody looks for what they had open last (Michał,
+ * 2026-12-30). An order the reader picks by name can do this openly, and
+ * for every started document rather than three.
  *
  * In the middle means some of it read and not all: a row never opened has
  * no percent, one read to its end is finished whether or not it wears the
@@ -103,11 +96,64 @@ export function startedFirst(rows) {
         row.percentRead < 100 &&
         typeof row.lastReadAt === "number",
     )
-    .sort((a, b) => (b.lastReadAt ?? 0) - (a.lastReadAt ?? 0) || a.url.localeCompare(b.url))
-    .slice(0, STARTED_FIRST);
+    .sort((a, b) => (b.lastReadAt ?? 0) - (a.lastReadAt ?? 0) || a.url.localeCompare(b.url));
   if (started.length === 0) return rows;
   const first = new Set(started);
   return [...started, ...rows.filter((row) => !first.has(row))];
+}
+
+/**
+ * The rows in the order their reader chose (D330). They come in the order
+ * the store gives - whatever was opened or added last first (`listedRows`) -
+ * which is the order called `opened` and the one every other falls back on:
+ * the sorts here are stable, so two titles alike, two texts of one length
+ * and every text not counted yet stand among themselves as they came.
+ *
+ * A text with no count of words (a row from before the count, D226) stands
+ * after the counted ones in both orders by length: where it belongs is not
+ * known, and the end of the list is where an unknown is looked for. Titles
+ * are compared as the interface's language orders them, numbers by value -
+ * "Part 2" before "Part 10".
+ *
+ * @template {{ url: string, title: string, savedAt: number, words?: number, percentRead?: number | null, lastReadAt?: number | null }} T
+ * @param {T[]} rows in the store's order
+ * @param {import("../lib/config.js").LibrarySort} sort
+ * @param {string} [locale] the interface's language, for the titles; the runtime's own when left out
+ * @returns {T[]}
+ */
+export function orderedRows(rows, sort, locale) {
+  switch (sort) {
+    case "started":
+      return startedFirst(rows);
+    case "added":
+      return [...rows].sort((a, b) => b.savedAt - a.savedAt);
+    case "added-oldest":
+      return [...rows].sort((a, b) => a.savedAt - b.savedAt);
+    case "title": {
+      const collator = new Intl.Collator(locale, { sensitivity: "base", numeric: true });
+      return [...rows].sort((a, b) => collator.compare(a.title, b.title));
+    }
+    case "shortest":
+      return [...rows].sort((a, b) => byLength(a.words, b.words, 1));
+    case "longest":
+      return [...rows].sort((a, b) => byLength(a.words, b.words, -1));
+    default:
+      return rows;
+  }
+}
+
+/**
+ * Two counts of words in the order asked for, an uncounted text after a
+ * counted one whichever way the order runs.
+ *
+ * @param {number | undefined} a
+ * @param {number | undefined} b
+ * @param {1 | -1} way 1 for the shortest first
+ * @returns {number}
+ */
+function byLength(a, b, way) {
+  if (a === undefined || b === undefined) return a === b ? 0 : a === undefined ? 1 : -1;
+  return (a - b) * way;
 }
 
 /**
@@ -279,13 +325,20 @@ export function noteLead(note) {
  * "these", and a page is only how many fit on a screen. Articles and
  * books alike since D218: the selection's file carries both.
  *
- * The "to read" half opens with the documents the reader is in the middle
- * of (`startedFirst`); the read half keeps the store's order alone - there
- * the mark has said the reading is over.
+ * The rows stand in the order the reader chose (`orderedRows`, D330) -
+ * whatever was opened or added last first, unless they picked another. On
+ * the read half "In progress first" is that default again: there the mark
+ * has said the reading is over, whatever the percent.
  *
  * @template {SavedMeta & { lastReadAt?: number | null, percentRead?: number | null, kind?: "article" | "book" }} T
  * @param {T[]} metas as the stores answer, in any order
- * @param {{ segment: SegmentValue, query: string, page: number }} shown
+ * @param {{
+ *   segment: SegmentValue,
+ *   query: string,
+ *   page: number,
+ *   sort?: import("../lib/config.js").LibrarySort,
+ *   locale?: string,
+ * }} shown `sort` left out is the default order
  * @returns {{
  *   rows: T[],
  *   page: number,
@@ -297,9 +350,9 @@ export function noteLead(note) {
  *   selectable: string[],
  * }}
  */
-export function libraryView(metas, { segment, query, page }) {
+export function libraryView(metas, { segment, query, page, sort = "opened", locale }) {
   const ordered = listedRows(metas, segment);
-  const inSegment = segment === Segment.UNREAD ? startedFirst(ordered) : ordered;
+  const inSegment = orderedRows(ordered, segment === Segment.READ && sort === "started" ? "opened" : sort, locale);
   const matching = inSegment.filter((meta) => matchesFilter(searchableArticle(meta), query));
   const pages = Math.max(1, Math.ceil(matching.length / PAGE_SIZE));
   const current = Math.min(Math.max(1, page), pages);

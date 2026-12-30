@@ -1,17 +1,18 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { LIBRARY_SORTS } from "../src/lib/config.js";
 import { Segment } from "../src/lib/store/saved-article.js";
 import {
   DETAIL_JOIN,
   PAGE_SIZE,
-  STARTED_FIRST,
   articleEntry,
   bookEntry,
   keptPicks,
   NOTE_LEAD_LIMIT,
   libraryView,
   noteLead,
+  orderedRows,
   pickedState,
   searchButtonState,
   searchOptionsShown,
@@ -295,7 +296,7 @@ describe("libraryView", () => {
   });
 });
 
-describe("the documents the reader is in the middle of (D313)", () => {
+describe("the order the list stands in (D330)", () => {
   /**
    * A row as the list holds it: when it was saved, how far it is read and
    * when it was read last.
@@ -307,40 +308,46 @@ describe("the documents the reader is in the middle of (D313)", () => {
    */
   const row = (at, percent, read, rest = {}) => ({ ...meta(at, rest), percentRead: percent, lastReadAt: read });
 
-  it("stand first in the to-read half, the one read last on top, and the rest keep their order", () => {
+  /** @param {{ savedAt: number }[]} rows */
+  const saved = (rows) => rows.map((one) => one.savedAt);
+
+  it("is by default whatever was opened or added last - a page added a moment ago leads three started documents", () => {
+    const rows = [
+      row(100, 27, 500),
+      row(50, 5, 600),
+      row(30, 60, 700),
+      row(900, null, null), // added last, opened from its site: no place in it yet
+      row(20, 100, 800), // read to its end a moment before that
+    ];
+    const view = libraryView(rows, { segment: Segment.UNREAD, query: "", page: 1 });
+    assert.deepEqual(saved(view.rows), [900, 20, 30, 50, 100]);
+    // The order by name is the same order.
+    const named = libraryView(rows, { segment: Segment.UNREAD, query: "", page: 1, sort: "opened" });
+    assert.deepEqual(saved(named.rows), saved(view.rows));
+  });
+
+  it("is the default for a name it does not know", () => {
+    const rows = [row(1, 30, 3), row(900, null, null)];
+    const sort = /** @type {import("../src/lib/config.js").LibrarySort} */ (/** @type {unknown} */ ("by-colour"));
+    assert.deepEqual(saved(orderedRows(rows, sort)), [1, 900]);
+    assert.equal(orderedRows(rows, "opened"), rows, "the default order is the rows as they came");
+  });
+
+  it("'In progress first' puts every started document first, the one read last on top, and the rest keep their order", () => {
     const rows = [
       row(900, null, null), // saved last, never opened
       row(800, null, null),
       row(100, 27, 500), // started long ago
       row(700, null, null),
       row(50, 5, 600), // started, read later than the one above
+      row(40, 40, 400),
+      row(30, 40, 300), // a fourth started one: no three-row limit any more
     ];
-    const view = libraryView(rows, { segment: Segment.UNREAD, query: "", page: 1 });
-    assert.deepEqual(
-      view.rows.map((one) => one.savedAt),
-      [50, 100, 900, 800, 700],
-    );
+    const view = libraryView(rows, { segment: Segment.UNREAD, query: "", page: 1, sort: "started" });
+    assert.deepEqual(saved(view.rows), [50, 100, 40, 30, 900, 800, 700]);
   });
 
-  it("are three at the most - a fourth keeps the place the list's own order gives it", () => {
-    assert.equal(STARTED_FIRST, 3);
-    const rows = [
-      row(10, 40, 1000),
-      row(20, 40, 2000),
-      row(30, 40, 3000),
-      row(40, 40, 4000),
-      row(5000, null, null), // saved after every reading
-    ];
-    const view = libraryView(rows, { segment: Segment.UNREAD, query: "", page: 1 });
-    // The three read last lead; the fourth stands where its last reading
-    // puts it among the rest - under the row saved after it.
-    assert.deepEqual(
-      view.rows.map((one) => one.savedAt),
-      [40, 30, 20, 5000, 10],
-    );
-  });
-
-  it("are neither a row never opened, nor one read to its end, nor one with no reading on record", () => {
+  it("counts as started neither a row never opened, nor one read to its end, nor one with no reading on record", () => {
     const rows = [
       row(1, 0, 900), // opened, nothing read
       row(2, 100, 800), // read to the end, the mark not set
@@ -348,48 +355,89 @@ describe("the documents the reader is in the middle of (D313)", () => {
       row(4, 50, null), // a percent with no clock under it
       row(5, 12, 100),
     ];
-    assert.deepEqual(
-      startedFirst(rows).map((one) => one.savedAt),
-      [5, 1, 2, 3, 4],
-    );
+    assert.deepEqual(saved(startedFirst(rows)), [5, 1, 2, 3, 4]);
     // Nothing started: the very rows, untouched.
     const plain = [row(1, null, null), row(2, 100, 5)];
     assert.equal(startedFirst(plain), plain);
   });
 
-  it("lead the first page only, under a filter too, and never the read half", () => {
+  it("'In progress first' leads the first page only, under a filter too, and never the read half", () => {
     /** @type {ReturnType<typeof row>[]} */
     const many = [];
     for (let at = 1; at <= PAGE_SIZE + 5; at += 1) many.push(row(at * 10, null, null));
     many.push(row(1, 30, 3)); // the oldest row of all, in the middle of being read
-    const first = libraryView(many, { segment: Segment.UNREAD, query: "", page: 1 });
+    const first = libraryView(many, { segment: Segment.UNREAD, query: "", page: 1, sort: "started" });
     assert.equal(first.rows[0]?.savedAt, 1);
-    const second = libraryView(many, { segment: Segment.UNREAD, query: "", page: 2 });
+    const second = libraryView(many, { segment: Segment.UNREAD, query: "", page: 2, sort: "started" });
     assert.ok(!second.rows.some((one) => one.savedAt === 1), "the started row stands on two pages");
     assert.equal(first.rows.length + second.rows.length, many.length);
 
     const named = [row(900, null, null, { title: "Alpha" }), row(1, 30, 3, { title: "Alpha two" }), row(800, 60, 9, { title: "Beta" })];
-    const filtered = libraryView(named, { segment: Segment.UNREAD, query: "alpha", page: 1 });
-    assert.deepEqual(
-      filtered.rows.map((one) => one.savedAt),
-      [1, 900],
-    );
+    const filtered = libraryView(named, { segment: Segment.UNREAD, query: "alpha", page: 1, sort: "started" });
+    assert.deepEqual(saved(filtered.rows), [1, 900]);
 
-    // A read row's mark has said the reading is over: the read half keeps
-    // the store's order alone.
+    // A read row's mark has said the reading is over: the read half stands
+    // in the default order under this name.
     const read = [row(900, null, null, { readAt: 5 }), row(1, 30, 3, { readAt: 5 })];
     assert.deepEqual(
-      libraryView(read, { segment: Segment.READ, query: "", page: 1 }).rows.map((one) => one.savedAt),
+      saved(libraryView(read, { segment: Segment.READ, query: "", page: 1, sort: "started" }).rows),
       [900, 1],
     );
   });
 
-  it("count as rows like any other: the tabs, the pages and Select all see the same list", () => {
+  it("orders by the day of adding in both directions, whatever was read since", () => {
+    const rows = [row(200, 40, 9000), row(300, null, null), row(100, null, 8000)];
+    const newest = libraryView(rows, { segment: Segment.UNREAD, query: "", page: 1, sort: "added" });
+    assert.deepEqual(saved(newest.rows), [300, 200, 100]);
+    const oldest = libraryView(rows, { segment: Segment.UNREAD, query: "", page: 1, sort: "added-oldest" });
+    assert.deepEqual(saved(oldest.rows), [100, 200, 300]);
+  });
+
+  it("orders titles as the language does: case and accents aside, numbers by value, like titles as they came", () => {
+    const rows = [
+      row(1, null, null, { title: "Zebra" }),
+      row(2, null, null, { title: "część 10" }),
+      row(3, null, null, { title: "Część 2" }),
+      row(4, null, null, { title: "alfa" }),
+      row(5, null, null, { title: "Łódź" }),
+      row(6, null, null, { title: "Alfa" }), // the same title to the collator: added later, so it stands first
+    ];
+    const view = libraryView(rows, { segment: Segment.UNREAD, query: "", page: 1, sort: "title", locale: "pl" });
+    assert.deepEqual(
+      view.rows.map((one) => one.title),
+      ["Alfa", "alfa", "Część 2", "część 10", "Łódź", "Zebra"],
+    );
+  });
+
+  it("orders by length in both directions, a text not counted yet after the counted ones either way", () => {
+    const rows = [
+      row(1, null, null, { words: 5000 }),
+      row(2, null, null), // from before the count
+      row(3, null, null, { words: 300 }),
+      row(4, null, null, { words: 0 }), // pictures alone: counted, and nothing to read
+      row(5, null, null, { words: 300 }), // as long as another: added later, so it stands first
+    ];
+    const shortest = libraryView(rows, { segment: Segment.UNREAD, query: "", page: 1, sort: "shortest" });
+    assert.deepEqual(saved(shortest.rows), [4, 5, 3, 1, 2]);
+    const longest = libraryView(rows, { segment: Segment.UNREAD, query: "", page: 1, sort: "longest" });
+    assert.deepEqual(saved(longest.rows), [1, 5, 3, 4, 2]);
+  });
+
+  it("never rearranges the rows it was handed", () => {
+    const rows = [row(1, null, null, { title: "b", words: 2 }), row(2, 30, 5, { title: "a", words: 1 })];
+    const before = saved(rows);
+    for (const sort of LIBRARY_SORTS) orderedRows(rows, sort, "en");
+    assert.deepEqual(saved(rows), before);
+  });
+
+  it("counts the rows like any other order: the tabs, the pages and Select all see the same list", () => {
     const rows = [row(900, null, null), row(1, 30, 3), row(800, null, null, { readAt: 7 })];
     const view = libraryView(rows, { segment: Segment.UNREAD, query: "", page: 1 });
     assert.equal(view.unread, 2);
     assert.equal(view.read, 1);
-    assert.deepEqual(view.selectable, [meta(1).url, meta(900).url]);
+    assert.deepEqual(view.selectable, [meta(900).url, meta(1).url]);
+    const started = libraryView(rows, { segment: Segment.UNREAD, query: "", page: 1, sort: "started" });
+    assert.deepEqual(started.selectable, [meta(1).url, meta(900).url]);
   });
 });
 

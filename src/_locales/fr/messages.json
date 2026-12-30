@@ -1011,6 +1011,14 @@
       "count": { "content": "$1", "example": "12" }
     }
   },
+  "reader_sort_label": { "message": "Ordre de la liste" },
+  "reader_sort_opened": { "message": "Ouverts récemment" },
+  "reader_sort_started": { "message": "En cours d'abord" },
+  "reader_sort_added": { "message": "Ajoutés récemment" },
+  "reader_sort_added_oldest": { "message": "Les plus anciens d'abord" },
+  "reader_sort_title": { "message": "Titre (A-Z)" },
+  "reader_sort_shortest": { "message": "Les plus courts d'abord" },
+  "reader_sort_longest": { "message": "Les plus longs d'abord" },
   "reader_pick_start": { "message": "Sélectionner" },
   "reader_pick_close": { "message": "Fermer la sélection" },
   "reader_pick_all": { "message": "Tout sélectionner" },

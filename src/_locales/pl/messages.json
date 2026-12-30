@@ -1432,6 +1432,14 @@
       "count": { "content": "$1", "example": "12" }
     }
   },
+  "reader_sort_label": { "message": "Porządek listy" },
+  "reader_sort_opened": { "message": "Ostatnio otwierane" },
+  "reader_sort_started": { "message": "Zaczęte najpierw" },
+  "reader_sort_added": { "message": "Ostatnio dodane" },
+  "reader_sort_added_oldest": { "message": "Najdawniej dodane" },
+  "reader_sort_title": { "message": "Tytuł (A-Z)" },
+  "reader_sort_shortest": { "message": "Najkrótsze" },
+  "reader_sort_longest": { "message": "Najdłuższe" },
   "reader_pick_start": { "message": "Zaznacz" },
   "reader_pick_close": { "message": "Zamknij zaznaczanie" },
   "reader_pick_all": { "message": "Zaznacz wszystkie" },

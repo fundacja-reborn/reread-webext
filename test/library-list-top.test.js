@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { LIBRARY_SORTS } from "../src/lib/config.js";
 import { bodyOf } from "./openings.js";
 
 // The reading list's top and its selection after the review of 2026-11-29
@@ -89,26 +90,93 @@ describe("the lines over the reading list's rows", () => {
     assert.match(ruleOf("#library-how-top:empty"), /display: none/);
   });
 
-  it("keep the anchor to the transfer section on the list's line, giving its place to the filter's count", () => {
+  it("keep the anchor to the transfer section beside the page's name, on one line with it (D330)", () => {
+    const head = page.slice(page.indexOf('class="library-head"'), page.indexOf('id="library-segments"'));
+    const name = head.indexOf('id="library-title"');
+    const link = head.indexOf('id="library-transfer-link"');
+    assert.ok(name !== -1 && name < link, "the line is not the name, then the anchor");
+    assert.match(head, /<a href="#transfer" class="quiet-link" id="library-transfer-link" data-i18n="reader_transfer_link">/);
+    // One line whatever the width: the name keeps its own, the anchor gives
+    // way and breaks its words rather than step under the name.
+    assert.match(ruleOf(".library-head"), /display: flex/);
+    assert.doesNotMatch(ruleOf(".library-head"), /flex-wrap/, "the anchor may step under the name: a line more over the list");
+    assert.match(ruleOf(".library-head h1"), /flex: 0 0 auto/);
+    assert.match(ruleOf("#library-transfer-link"), /flex: 0 1 auto;\s*min-width: 0/);
+    // The anchor stands whatever the list is narrowed to: nothing takes its place now.
+    assert.doesNotMatch(script, /libraryTransferLink/);
+    // Quiet at rest: the pages' rule for links would dress an anchor in the
+    // accent, over the titles it leads past.
+    assert.match(ruleOf("a.quiet-link[href]"), /color: var\(--page-muted\)/);
+    assert.match(ruleOf("a.quiet-link[href]:hover"), /color: var\(--page-accent\)/);
+  });
+
+  it("hold the list's order and the door into the selection on the list's line (D330)", () => {
     const tools = page.slice(page.indexOf('id="library-tools"'), page.indexOf('id="library-pick-line"'));
-    const count = tools.indexOf('id="library-count"');
-    const link = tools.indexOf('id="library-transfer-link"');
+    const sort = tools.indexOf('id="library-sort"');
     const pick = tools.indexOf('id="library-pick"');
-    assert.ok(count !== -1 && count < link && link < pick, "the line is not count, anchor, Select");
-    assert.match(tools, /<p class="hint" id="library-count" role="status" hidden><\/p>/, "the count is not said as it changes");
-    assert.match(tools, /<a href="#transfer" class="quiet-link" id="library-transfer-link" data-i18n="reader_transfer_link">/);
+    assert.ok(sort !== -1 && sort < pick, "the line is not the order, then Select");
+    assert.match(tools, /<label for="library-sort" class="visually-hidden" data-i18n="reader_sort_label">/);
+    // Every order the settings can hold, by its name, the default first.
+    const options = [...tools.matchAll(/<option value="([^"]+)" data-i18n="(reader_sort_[a-z_]+)">/g)];
+    assert.deepEqual(
+      options.map((option) => option[1]),
+      [...LIBRARY_SORTS],
+    );
+    assert.deepEqual(
+      options.map((option) => option[2]),
+      LIBRARY_SORTS.map((sort) => `reader_sort_${sort.replace("-", "_")}`),
+    );
+    // The door is its glyph alone, named for a screen reader and a pointer at rest.
+    const door = tools.slice(pick);
+    assert.match(door, /title="Select"\s+data-i18n-title="reader_pick_start"\s+aria-label="Select"\s+data-i18n-aria-label="reader_pick_start"/);
+    assert.doesNotMatch(door, /<span/, "the door wears its word again");
+    assert.match(ruleOf(".pick-toggle"), /min-width: 44px;\s*min-height: 44px/);
+    assert.match(ruleOf(".list-sort"), /min-width: 0;[\s\S]*min-height: 44px/);
+  });
+
+  it("stand the list in the order the settings hold, read fresh before the page's own copy arrives", () => {
+    const chosen = bodyOf(script, "chosenSort");
+    assert.match(chosen, /settingsAdopted\s*\? settings\.librarySort\s*: await readConfig\(\)/);
+    assert.match(chosen, /if \(librarySort !== null\) librarySort\.value = sort;/);
     const refresh = bodyOf(script, "refreshLibrary");
-    assert.match(refresh, /if \(libraryTransferLink !== null\) libraryTransferLink\.hidden = filtering;/);
+    assert.match(refresh, /chosenSort\(\),\s*\]\);/);
+    assert.match(refresh, /libraryView\(entries, \{\s*segment,\s*query: libraryQuery,\s*page: libraryPage,\s*sort,\s*locale: uiLocale\(\),\s*\}\)/);
+    // The choice goes to the settings and comes back through them - the
+    // road an order chosen in another tab takes - from the first page.
+    assert.match(
+      script,
+      /librarySort\?\.addEventListener\("change", \(\) => \{\s*const sort = librarySort\.value;\s*if \(!isLibrarySort\(sort\) \|\| sort === settings\.librarySort\) return;\s*libraryPage = 1;\s*void writeConfig\(\{ librarySort: sort \}\)\.then\(adoptConfig,/,
+    );
+    const adopt = bodyOf(script, "adoptConfig");
+    assert.match(adopt, /const sortMoved = settingsAdopted && settings\.librarySort !== config\.librarySort;/);
+    assert.match(adopt, /if \(sortMoved && !paceMoved && document\.body\.dataset\["view"\] === "list"\) void refreshLibrary\(\);/);
+  });
+
+  it("say what the list is narrowed to on a line that stands only while it is (D330)", () => {
+    inOrder(['id="library-pick-line"', 'id="library-narrowed"', 'id="library-empty"', 'id="library-rows"'], "the narrowed line");
+    assert.match(
+      page,
+      /<div class="list-narrowed" id="library-narrowed" hidden>\s*<p class="hint" id="library-count" role="status"><\/p>\s*<\/div>/,
+      "the count is not said as it changes, or the line stands over a whole list",
+    );
+    const refresh = bodyOf(script, "refreshLibrary");
+    assert.match(refresh, /if \(libraryNarrowed !== null\) libraryNarrowed\.hidden = !filtering;/);
     assert.match(
       refresh,
       /plural\(view\.inSegment, "reader_filter_status", \[view\.matching\.toLocaleString\(\), libraryQuery\.trim\(\)\]\)/,
       "the count is not said in the saved phrases page's words",
     );
-    assert.match(ruleOf("#library-transfer-link"), /margin-inline-start: 0/);
-    // Quiet at rest: the pages' rule for links would dress an anchor in the
-    // accent, over the titles it leads past.
-    assert.match(ruleOf("a.quiet-link[href]"), /color: var\(--page-muted\)/);
-    assert.match(ruleOf("a.quiet-link[href]:hover"), /color: var\(--page-accent\)/);
+    // The texts' results stand in the rows' place, and the line goes with the rows.
+    assert.match(bodyOf(script, "applyLibrarySearchVisibility"), /libraryNarrowed,/);
+  });
+
+  it("wind the clock of a saved page opened again from its site, and of no other (D330)", () => {
+    const wind = bodyOf(script, "windOpened");
+    assert.match(wind, /if \(\(await getArticleMeta\(target\.url\)\) === null\) return;/, "a page the list does not hold gets a row of its own");
+    assert.match(wind, /openedAgain\(await getPosition\(target\.url\), target\.url, Date\.now\(\)\)/);
+    assert.match(wind, /if \(record !== null\) await putPosition\(record\);/);
+    // Before the default keep: a row that keep writes is new, and needs no winding.
+    assert.match(bodyOf(script, "openLiveActions"), /void windOpened\(target\);\s*try \{\s*const \{ keepArticles \} = await readConfig\(\);/);
   });
 
   it("offer the saved texts where the titles answered nothing", () => {
@@ -201,7 +269,10 @@ describe("the selection's bar", () => {
     assert.match(ruleOf(".pick-close"), /min-height: 44px/);
     // The deep search's results take the whole line away, and bring it back.
     const visible = bodyOf(script, "applyLibrarySearchVisibility");
-    assert.match(visible, /const plain = \[librarySegments, libraryTools, libraryEmpty, libraryRows, libraryPager, libraryPickLine\];/);
+    assert.match(
+      visible,
+      /const plain = \[\s*librarySegments,\s*libraryTools,\s*libraryNarrowed,\s*libraryEmpty,\s*libraryRows,\s*libraryPager,\s*libraryPickLine,\s*\];/,
+    );
     assert.match(visible, /if \(libraryTools !== null\) libraryTools\.hidden = picking;/);
   });
 
