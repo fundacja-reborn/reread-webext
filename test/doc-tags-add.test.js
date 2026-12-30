@@ -48,7 +48,9 @@ describe("the way to a document's first tag (D334) - the page", () => {
   it("wears the dress of the pictures line's press: the page's text color, underlined, flush with the block's edge", async () => {
     const css = (await source("src/reader/reader.css")).replace(/\/\*[\s\S]*?\*\//g, "");
     const rule = css.slice(css.indexOf("#doc-tags-add {"), css.indexOf("}", css.indexOf("#doc-tags-add {")));
-    assert.match(rule, /align-self: center;\s*margin-inline-start: calc\(-0\.6rem - 1px\);\s*padding: 0\.35rem 0\.6rem;/);
+    // Half the pictures press's padding at the sides: the frame under the
+    // pointer ends where the line's name does (the gap is 0.35em).
+    assert.match(rule, /align-self: center;\s*justify-content: flex-start;\s*margin-inline-start: calc\(-0\.3rem - 1px\);\s*padding: 0\.35rem 0\.3rem;/);
     assert.match(rule, /color: var\(--page-fg\);\s*font: inherit;\s*text-decoration: underline;/);
     assert.match(rule, /white-space: nowrap;/);
     // The finger-high box and the line's own height are the shared rule's.

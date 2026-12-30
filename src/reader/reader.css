@@ -1148,11 +1148,16 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
    block's edge. The box and the frame under the pointer are the shared
    rule's above; centred on the line, where that rule's press rides the
    first line of several, so the word stands at the height of the facts
-   above it (measured: 1px higher otherwise). */
+   above it (measured: 1px higher otherwise). The padding at the sides is
+   half the pictures press's: the frame under the pointer then ends where
+   the line's name does, instead of standing over its colon - and a word
+   shorter than the 44px box starts at the box's edge, not in its middle,
+   so the gap after the name is the same in every language. */
 #doc-tags-add {
   align-self: center;
-  margin-inline-start: calc(-0.6rem - 1px);
-  padding: 0.35rem 0.6rem;
+  justify-content: flex-start;
+  margin-inline-start: calc(-0.3rem - 1px);
+  padding: 0.35rem 0.3rem;
   color: var(--page-fg);
   font: inherit;
   text-decoration: underline;
