@@ -1809,12 +1809,14 @@ body.reader:has(#library:not([hidden])) {
   background-clip: padding-box;
 }
 
-/* On a phone two counted labels at the page's size broke into two lines
-   each, and the tabs stood 64px tall (the reading list's first row 20px
-   lower than it needs to be). A step smaller and closer to their edges
-   they keep one line at 360px. */
+/* On a phone the two tabs were equal halves of the line, and the longer
+   label broke into two lines in its half: the tabs stood 64px tall, and
+   the reading list's first row 20px lower than it needs to be. Each tab
+   now grows from its own label's width, a step smaller and closer to its
+   edges, so both labels keep one line at 360px. */
 @media (max-width: 30rem) {
   .library-segments button {
+    flex: 1 1 auto;
     padding-inline: 0.35rem;
     font-size: 0.95rem;
   }
@@ -2227,8 +2229,10 @@ body.reader:has(#library:not([hidden])) {
    on both sides - the mark's room is widened by as much in front, and a
    margin keeps the next fact clear behind. At a line's start the pill
    therefore begins exactly at the line's edge, where the clipping that
-   hides a leading mark would otherwise cut it. A thin frame on e-ink,
-   where the fill is transparent. */
+   hides a leading mark would otherwise cut it. Its edge is the separators'
+   line: barely there on glass, and the pill's whole shape on e-ink, where
+   the fill is transparent - in the lines' grey, not the controls', so a
+   tag does not outweigh the facts beside it. */
 .library-item-tag {
   --tag-pad: 0.45em;
   position: relative;
@@ -2246,7 +2250,7 @@ body.reader:has(#library:not([hidden])) {
   z-index: -1;
   inset-block: 0.05em;
   inset-inline: var(--fact-mark) calc(-1 * var(--tag-pad));
-  border: 1px solid var(--ui-outline);
+  border: 1px solid var(--ui-separator);
   border-radius: 999px;
   background: var(--ui-fill);
 }
