@@ -330,7 +330,7 @@ describe("the tags of the open document (D331) - the page", () => {
   it("has a row in the menu after the rename row, over a document the list holds", () => {
     const row = page.indexOf('id="nav-tags"');
     assert.ok(row > page.indexOf('id="nav-title"') && row < page.indexOf('id="nav-mark-read"'), "the row is not between the title and the read mark");
-    assert.match(page, /<button id="nav-tags" type="button" data-i18n="reader_tags" hidden>Tags<\/button>/);
+    assert.match(page, /<button id="nav-tags" type="button" data-group="document" data-i18n="reader_tags" hidden>Tags<\/button>/);
   });
 
   it("says the tags under the title, before the note, with the door to the dialog beside them", () => {

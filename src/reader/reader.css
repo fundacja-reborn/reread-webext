@@ -640,14 +640,16 @@ html {
 }
 
 /* Delete asking "Sure?": the changed words are the question, and their
-   weight says the row is waiting - no fill, for the pill's reason above,
-   and no accent on the words, which the row's hover already wears. The
-   line under the row takes the accent, as every armed Delete's frame does.
-   The hover is written in, so the asking row looks the same under a
-   pointer that has not moved since the first press. */
+   weight says the row is waiting. The row takes the accent as a frame, as
+   every armed Delete does (D342; until then the line under the row took
+   it, and a menu row has no line now). The padding hands the frame's pixel
+   back, so the row and its words stay where they were. No fill, for the
+   pill's reason above. The hover is written in, so the asking row looks
+   the same under a pointer that has not moved since the first press. */
 .nav-menu #nav-delete[data-armed],
 .nav-menu #nav-delete[data-armed]:hover {
-  border-color: var(--page-accent);
+  padding: calc(0.55rem - 1px) calc(0.6rem - 1px);
+  border: 1px solid var(--page-accent);
   background: none;
   color: var(--page-fg);
   font-weight: 600;
@@ -722,6 +724,40 @@ html {
   /* The air under the last row (page.css) moves into the foot strip here
      too, and for the same reason as the Aa panel's above. */
   padding-bottom: 0;
+}
+
+/* On a window with room for it the menu is a drop-down under its button
+   (D342), not a sheet from edge to edge: seventeen short rows on a sheet
+   the window's width left most of it empty, and dimmed the whole page for
+   a list read in a second. It hangs from the column's far edge, where the
+   button is; the page under it is not dimmed - the scrim still stands, to
+   take the press that closes the menu, and shows nothing. The Aa panel
+   stays a sheet. `chromeFold` (reader.js) still measures the open menu as
+   chrome: the voice parks no line under it and the bubble does not stand
+   beneath it, which holds for a drop-down as it did for the sheet. */
+@media (min-width: 48rem) {
+  .reader-chrome > .nav-menu {
+    inset-inline: auto 0;
+    width: 21rem;
+    max-width: 100%;
+    margin-top: 0.4rem;
+    max-height: calc(100dvh - var(--header-h) - 1.4rem);
+    padding: 0.4rem 1rem 0;
+    border: 1px solid var(--ui-outline);
+    border-radius: var(--ui-radius-l);
+    box-shadow: var(--ui-shadow-pop);
+  }
+
+  body.reader:has(#menu-panel:not([hidden])) .panel-scrim {
+    background: transparent;
+  }
+
+  /* And the bar casts no shadow for it: the shadow under the bar says a
+     sheet hangs from its whole edge over a dimmed page, and here neither
+     is so. */
+  body.reader:has(#menu-panel:not([hidden])) .reader-chrome::before {
+    box-shadow: none;
+  }
 }
 
 /* The foot of a panel that scrolls within itself (D246): at Firefox for
@@ -2886,9 +2922,12 @@ a.marks-act {
   width: min(28rem, calc(100vw - 2rem));
   max-height: min(80vh, 42rem);
   padding: 0;
-  border: 1px solid var(--page-line);
-  border-radius: 6px;
+  /* A surface raised over the page (D342): the shared ring and shadow, and
+     a frame only where the paper has no shadow to give - e-ink. */
+  border: 1px solid var(--ui-outline);
+  border-radius: var(--ui-radius-l);
   background: var(--page-bg);
+  box-shadow: var(--ui-shadow-pop);
   color: var(--page-fg);
 }
 
@@ -2900,7 +2939,7 @@ a.marks-act {
 /* One scrim for every theme: a dark veil reads as "behind" on paper and on
    ink alike, and the backdrop cannot reach the page's variables reliably. */
 .toc-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.3);
+  background: rgb(0 0 0 / 0.4);
 }
 
 .toc-head {
@@ -3722,9 +3761,10 @@ a.quiet-link[href]:focus-visible {
   margin: 4dvh auto auto;
   max-height: 88dvh;
   padding: 0;
-  border: 1px solid var(--page-line);
-  border-radius: 6px;
+  border: 1px solid var(--ui-outline);
+  border-radius: var(--ui-radius-l);
   background: var(--page-bg);
+  box-shadow: var(--ui-shadow-pop);
   color: var(--page-fg);
 }
 
@@ -3734,7 +3774,7 @@ a.quiet-link[href]:focus-visible {
 }
 
 .note-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.3);
+  background: rgb(0 0 0 / 0.4);
 }
 
 /* When the cap bites, the words yield and the frame stands: only the box

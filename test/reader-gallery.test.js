@@ -271,7 +271,7 @@ describe("a look through a document's pictures (D319) - the reader page", () => 
     // Gone with the document, in both places that take the pictures row away.
     assert.equal(reader.match(/if \(navGallery !== null\) navGallery\.hidden = true;/g)?.length, 2);
     const html = await source("src/reader/reader.html");
-    assert.match(html, /<button id="nav-gallery" type="button" hidden>Pictures<\/button>/);
+    assert.match(html, /<button id="nav-gallery" type="button" data-group="text" hidden>Pictures<\/button>/);
   });
 
   it("counts a picture once however often the text shows it, and only the ones that are shown", async () => {

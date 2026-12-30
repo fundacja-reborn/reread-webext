@@ -159,6 +159,12 @@ describe("the document's acts in the reader's menu", () => {
     assert.doesNotMatch(row, /data-i18n/);
     const css = await source("reader/reader.css");
     assert.match(css, /#nav-mark-read\[aria-pressed="false"\] \.nav-check \{\n  display: none;\n\}/);
-    assert.match(css, /\.nav-menu #nav-delete\[data-armed\],\n\.nav-menu #nav-delete\[data-armed\]:hover \{\n  border-color: var\(--page-accent\);\n  background: none;/);
+    // A frame in the accent, as every armed Delete wears - with the frame's
+    // pixel handed back by the padding, since a menu row has no border at
+    // rest (D342).
+    assert.match(
+      css,
+      /\.nav-menu #nav-delete\[data-armed\],\n\.nav-menu #nav-delete\[data-armed\]:hover \{\n  padding: calc\(0\.55rem - 1px\) calc\(0\.6rem - 1px\);\n  border: 1px solid var\(--page-accent\);\n  background: none;/,
+    );
   });
 });
