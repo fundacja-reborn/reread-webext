@@ -148,10 +148,11 @@ function asToc(value) {
  *   pictures?: import("../reader/pictures.js").PicturesSummary | null,
  *   cut?: number,
  *   words?: number,
+ *   tags?: readonly string[],
  * }} input
  * @returns {BookMeta | null}
  */
-export function bookRecord({ id, title, author, lang, segmentCount, totalChars, addedAt, toc, pictures, cut, words }) {
+export function bookRecord({ id, title, author, lang, segmentCount, totalChars, addedAt, toc, pictures, cut, words, tags }) {
   if (typeof id !== "string" || id.length === 0) return null;
   const shown = typeof title === "string" ? title.trim() : "";
   if (shown.length === 0) return null;
@@ -159,6 +160,7 @@ export function bookRecord({ id, title, author, lang, segmentCount, totalChars, 
   if (typeof totalChars !== "number" || !Number.isFinite(totalChars) || totalChars <= 0) return null;
   if (typeof addedAt !== "number" || !Number.isFinite(addedAt)) return null;
   const kept = asPicturesSummary(pictures);
+  const tagged = asTags(tags);
 
   return {
     id,
@@ -179,6 +181,9 @@ export function bookRecord({ id, title, author, lang, segmentCount, totalChars, 
     ...(isCount(cut) ? { cut } : {}),
     // The words as the import summed them (D226); zero is a count too.
     ...(asWordCount(words) === null ? {} : { words }),
+    // The tags a text came with (D333: a Markdown file's front matter), by
+    // the store's own rule; the field stands only on a book that has some.
+    ...(tagged.length === 0 ? {} : { tags: tagged }),
   };
 }
 

@@ -3655,6 +3655,142 @@ a.quiet-link[href]:focus-visible {
   margin: 0.8rem 1rem 0;
 }
 
+/* --- the window that renames and deletes tags (D333) --- */
+
+/* The way to it: the foot of the list the filter drops, under a line, in
+   the hint's voice - a finger high, the whole width its target. */
+.tag-panel-manage {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 0.75rem;
+  border: 0;
+  border-top: 1px solid var(--page-line);
+  border-radius: 0;
+  color: var(--page-muted);
+  font-size: 0.9rem;
+  text-align: start;
+}
+
+.tag-panel-manage:hover,
+.tag-panel-manage:focus-visible {
+  background: color-mix(in srgb, var(--page-accent) 12%, transparent);
+  color: var(--page-fg);
+}
+
+/* The keyboard's ring inside the row's own box: the drop-down clips what
+   is drawn outside it. */
+.tag-panel-manage:focus-visible {
+  outline-offset: -2px;
+}
+
+/* A row: the name on one line, the number of documents that have the tag,
+   and the two acts, each a finger's square. The row is not a target - its
+   acts are - so it wears no hover. It wraps: the line that says what a
+   deletion takes, and a rename's field with its acts, stand under the
+   name in the row's own box. */
+.tag-manage-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.15rem;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 0.25rem 0 0.75rem;
+  font-size: 0.95rem;
+}
+
+.tag-manage-row > .tag-row-count {
+  margin-inline: 0.5rem 0.35rem;
+}
+
+.tag-manage-act {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  color: var(--page-muted);
+}
+
+.tag-manage-act:hover,
+.tag-manage-act:focus-visible {
+  background: color-mix(in srgb, var(--page-accent) 12%, transparent);
+  color: var(--page-fg);
+}
+
+/* A row that is being changed stands out of the list: the page's tint
+   behind it, so the field or the question is seen to belong to one tag. */
+.tag-manage-row[data-state] {
+  padding-block: 0.25rem 0.5rem;
+  background: color-mix(in srgb, var(--page-accent) 7%, transparent);
+}
+
+/* The question of a deletion, where the bin stood: the asking dress of
+   every Delete on this page. */
+.tag-manage-sure {
+  flex: none;
+  min-height: 36px;
+  margin-inline: 0.15rem 0.35rem;
+  padding: 0.2rem 0.7rem;
+  border-color: var(--page-accent);
+  background: color-mix(in srgb, var(--page-accent) 12%, transparent);
+  white-space: nowrap;
+}
+
+/* What the change will do, or how far its write is: a line of its own
+   under the name, in the hint's voice. */
+.tag-manage-hint {
+  flex: 0 0 100%;
+  margin: 0;
+  padding-inline-end: 0.5rem;
+  color: var(--page-muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* A rename: the field takes the row's width, the line about joining two
+   tags stands under it, and the two acts end the row. The field wears the
+   dialog's own field dress at the size that keeps a phone from zooming
+   into it. */
+.tag-manage-field {
+  flex: 1 1 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 40px;
+  margin: 0.25rem 0.5rem 0.4rem 0;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--page-border);
+  border-radius: 4px;
+  background: var(--page-bg);
+  color: var(--page-fg);
+  font: inherit;
+}
+
+.tag-manage-acts {
+  display: flex;
+  flex: 1 1 100%;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+  padding-inline-end: 0.5rem;
+}
+
+.tag-manage-acts > button {
+  min-height: 36px;
+}
+
+/* The line that says what was done takes no room while it says nothing. */
+.tags-manage-status:empty {
+  margin: 0;
+}
+
 /* --- the transfer section: import and export, under the list --- */
 
 /* Its own quiet area below the pager, reached by the anchor beside the fold;

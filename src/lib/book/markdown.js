@@ -32,16 +32,18 @@
  * Pure over strings, so that every rule runs under `node --test`.
  */
 
+import { asTags } from "../store/tags.js";
 import { cleanNoteText } from "./notes.js";
 
 /**
  * What a text came to: its markup, and what its front matter or its first
  * heading said about it - a title (the first block, when it is a level-one
  * heading, is the title and leaves the text: the reader shows the title
- * over the text already), an author, a language. Null where the text said
- * nothing; the caller has the file's name for the title.
+ * over the text already), an author, a language, and the tags its front
+ * matter lists (D333). Null where the text said nothing; the caller has
+ * the file's name for the title. No tags is an empty list.
  *
- * @typedef {{ html: string, title: string | null, author: string | null, lang: string | null }} ParsedMarkdown
+ * @typedef {{ html: string, title: string | null, author: string | null, lang: string | null, tags: string[] }} ParsedMarkdown
  */
 
 /**
@@ -106,7 +108,14 @@ const LINK_DEFINITION =
   /^ {0,3}\[((?:[^\]\\]|\\.){1,999})\]:[ \t]*(?:<([^<>\n]*)>|(\S+))(?:[ \t]+(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\((?:[^)\\]|\\.)*\)))?[ \t]*$/;
 const TABLE_DELIMITER = /^ {0,3}\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$/;
 const FRONT_MATTER_END = /^(?:---|\.\.\.)[ \t]*$/;
+/**
+ * How far down a front matter block may close. Sixty lines held the three
+ * fields; a note with a list of tags, one a line, may be longer (D333).
+ */
+const FRONT_MATTER_LINES = 120;
 const FRONT_MATTER_FIELD = /^(title|author|lang|language):[ \t]*(.+?)[ \t]*$/i;
+const FRONT_MATTER_TAGS = /^tags?:[ \t]*(.*?)[ \t]*$/i;
+const FRONT_MATTER_ITEM = /^[ \t]*-[ \t]+(.+?)[ \t]*$/;
 
 /**
  * A line that opens a block of its own - what ends a paragraph, and what a
@@ -158,32 +167,61 @@ export function parseMarkdown(text) {
     title,
     author: front?.author ?? null,
     lang: front?.lang ?? null,
+    tags: front?.tags ?? [],
   };
 }
 
 /**
  * The front matter the notes apps and the site generators put first: a
  * `---` fence on the first line, `key: value` lines, a closing fence -
- * read for the three fields worth a book's row, and left out of the text
- * (a reader wants the note, not its metadata). A text that opens with a
- * rule and never closes one, or closes it over no field at all, has no
- * front matter: the lines are content.
+ * read for the fields worth a book's row, and left out of the text (a
+ * reader wants the note, not its metadata). A text that opens with a rule
+ * and never closes one, or closes it over no field at all, has no front
+ * matter: the lines are content.
+ *
+ * The tags (D333) are read in the three ways the notes apps write them: a
+ * list in brackets on the field's own line (`tags: [a, "b c"]`), names
+ * with commas between them (`tags: a, b`), and one name a line under the
+ * field, each after a dash. `tag:` is the same field under its older
+ * name. Each name is taken by the store's own rule (`tags.js`), so a `#`
+ * it was written with is dropped.
  *
  * @param {string[]} lines
- * @returns {{ title: string | null, author: string | null, lang: string | null, end: number } | null}
+ * @returns {{ title: string | null, author: string | null, lang: string | null, tags: string[], end: number } | null}
  *   `end` is the index of the first line after the block
  */
 function frontMatter(lines) {
   if (lines[0]?.trim() !== "---") return null;
   const found = { title: /** @type {string | null} */ (null), author: /** @type {string | null} */ (null), lang: /** @type {string | null} */ (null) };
+  /** @type {string[]} */
+  let names = [];
   let fields = 0;
-  for (let at = 1; at < Math.min(lines.length, 60); at += 1) {
+  for (let at = 1; at < Math.min(lines.length, FRONT_MATTER_LINES); at += 1) {
     const line = lines[at] ?? "";
-    if (FRONT_MATTER_END.test(line)) return fields === 0 ? null : { ...found, end: at + 1 };
+    if (FRONT_MATTER_END.test(line)) return fields === 0 ? null : { ...found, tags: asTags(names), end: at + 1 };
+    const tagged = FRONT_MATTER_TAGS.exec(line);
+    if (tagged !== null) {
+      fields += 1;
+      const value = tagged[1] ?? "";
+      if (value.length > 0) {
+        names = value.replace(/^\[(.*)\]$/, "$1").split(",").map(unquoted);
+        continue;
+      }
+      // One name a line under the field; the block's last line is never
+      // taken here, so the fence that closes it is still met above.
+      names = [];
+      while (at + 1 < Math.min(lines.length, FRONT_MATTER_LINES)) {
+        const item = FRONT_MATTER_ITEM.exec(lines[at + 1] ?? "");
+        if (item === null) break;
+        names.push(unquoted(item[1] ?? ""));
+        at += 1;
+      }
+      continue;
+    }
     const field = FRONT_MATTER_FIELD.exec(line);
     if (field === null) continue;
     fields += 1;
-    const value = (field[2] ?? "").replace(/^(["'])(.*)\1$/, "$2").trim();
+    const value = unquoted(field[2] ?? "");
     if (value.length === 0) continue;
     const key = (field[1] ?? "").toLowerCase();
     if (key === "title") found.title = value;
@@ -191,6 +229,24 @@ function frontMatter(lines) {
     else found.lang = value;
   }
   return null;
+}
+
+/**
+ * A front matter value without the quotes it was written in. Inside double
+ * quotes a backslash stands before a character it protects - a quote in a
+ * name, as this reader's own export writes it (`markdown-file.js`) - and
+ * inside single quotes a quote is written twice; both read back as the
+ * character.
+ *
+ * @param {string} value
+ * @returns {string}
+ */
+function unquoted(value) {
+  const said = value.trim();
+  const quoted = /^(["'])(.*)\1$/.exec(said);
+  if (quoted === null) return said;
+  const inner = quoted[2] ?? "";
+  return (quoted[1] === '"' ? inner.replace(/\\(.)/g, "$1") : inner.replace(/''/g, "'")).trim();
 }
 
 /**

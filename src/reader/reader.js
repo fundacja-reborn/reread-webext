@@ -239,6 +239,7 @@ import { captionActPicture, dressCaptions } from "./caption-acts.js";
 import { rowFacts } from "./row-facts.js";
 import { rowNote } from "./row-note.js";
 import { openTagsDialog, tagsDialogOpen } from "./tags-dialog.js";
+import { openTagsManage, tagsManageOpen } from "./tags-manage.js";
 import { exportDocument } from "./export-doc.js";
 import { importMarkdown } from "./import-markdown.js";
 import {
@@ -309,7 +310,13 @@ import {
   isNewerBackup,
 } from "../lib/store/backup-file.js";
 import { backupFilename } from "../lib/store/backup-name.js";
-import { fromProgressFile, plannedDocuments, progressOfIndex, progressPlan } from "../lib/store/progress-file.js";
+import {
+  fromProgressFile,
+  plannedDocuments,
+  plannedTagged,
+  progressOfIndex,
+  progressPlan,
+} from "../lib/store/progress-file.js";
 import { backupReminder, readExportStamp, stampOf, writeExportStamp } from "../lib/store/export-stamp.js";
 import { booksOf, fromMarksCopy, isMarksCopy, marksImportPlan, missingByKind } from "../lib/store/marks-copy.js";
 import { MARKS_FILENAME, toMarksFile } from "../lib/store/marks-file.js";
@@ -332,7 +339,18 @@ import {
 } from "../lib/store/marks.js";
 import { keptTitles, readMarksBackup } from "../lib/store/marks-backup.js";
 import { Segment, emptySentence, savedArticle } from "../lib/store/saved-article.js";
-import { commonTags, sameTags, sharedTags, tagKey, tagLabel, withShared } from "../lib/store/tags.js";
+import {
+  commonTags,
+  hasTag,
+  renamedTags,
+  sameTags,
+  sharedTags,
+  tagKey,
+  tagLabel,
+  tagUse,
+  withShared,
+  withoutTag,
+} from "../lib/store/tags.js";
 import { identityTitle, liveTitle } from "../lib/store/title.js";
 import { watchToolbarScheme } from "../lib/theme-icon.js";
 import {
@@ -610,6 +628,7 @@ const libraryTagFind = /** @type {HTMLInputElement | null} */ (document.getEleme
 const libraryTagList = document.getElementById("library-tag-list");
 const libraryChosen = document.getElementById("library-chosen");
 const libraryTagsClear = document.getElementById("library-tags-clear");
+const libraryTagManage = document.getElementById("library-tag-manage");
 const libraryPickTags = /** @type {HTMLButtonElement | null} */ (document.getElementById("library-pick-tags"));
 const librarySort = /** @type {HTMLSelectElement | null} */ (document.getElementById("library-sort"));
 const libraryPickToggle = /** @type {HTMLButtonElement | null} */ (
@@ -1411,7 +1430,12 @@ let pendingImport = null;
  *   highlights: import("../lib/store/marks-copy.js").CopyDoc[],
  *   settings: import("../lib/config.js").ConfigPatch | null,
  *   settingsTicked: boolean,
- *   progress: { books: import("../lib/store/progress-file.js").BookProgress[], documents: number, learned: number } | null,
+ *   progress: {
+ *     books: import("../lib/store/progress-file.js").BookProgress[],
+ *     documents: number,
+ *     tagged: number,
+ *     learned: number,
+ *   } | null,
  *   books: {
  *     rows: import("../lib/store/books-file.js").FileBook[],
  *     plan: { toAdd: import("../lib/store/books-file.js").FileBook[], skipped: number },
@@ -5725,7 +5749,7 @@ document.addEventListener("pointerdown", (event) => {
 // while the engine closes it): one Esc, one step. The rename dialog (D307)
 // and the tags dialog (D331) answer the same press the same way.
 document.addEventListener("keydown", (event) => {
-  if (tagsDialogOpen()) return;
+  if (tagsDialogOpen() || tagsManageOpen()) return;
   if (event.key === "Escape" && markerOn && noteDialog?.open !== true && titleDialog?.open !== true) stepOut();
 });
 
@@ -8034,6 +8058,106 @@ function startListOver() {
 }
 
 /**
+ * Every tag of the reading list with the number of documents that have it,
+ * read from the stores as they stand (D333).
+ *
+ * @returns {Promise<import("./tags-manage.js").TagUse[]>}
+ */
+async function readingListTags() {
+  const [metas, books] = await Promise.all([listArticles(), listBooks()]);
+  return tagUse(
+    [...metas, ...books].map((row) => row.tags),
+    uiLocale(),
+  );
+}
+
+/**
+ * A change to one tag written to every document that has it (D333): a new
+ * name, or no tag. One write a document, through the writers the Tags
+ * window has, which also patch the list's copy - so on a reading list of
+ * hundreds of tagged documents this takes a moment, and `onStep` says how
+ * far it is. A write that does not land stops the rest and throws: the
+ * documents already written keep the change, the others keep the tag, and
+ * the same act made again finishes the job.
+ *
+ * @param {string} name the tag
+ * @param {(tags: readonly string[]) => readonly string[]} change a document's tags after the change
+ * @param {(done: number, all: number) => void} onStep
+ * @returns {Promise<void>}
+ */
+async function retagDocuments(name, change, onStep) {
+  const [metas, books] = await Promise.all([listArticles(), listBooks()]);
+  const docs = [
+    ...metas
+      .filter((meta) => hasTag(meta.tags ?? [], name))
+      .map((meta) => ({ kind: /** @type {const} */ ("article"), id: meta.url, tags: meta.tags ?? [] })),
+    ...books
+      .filter((book) => hasTag(book.tags ?? [], name))
+      .map((book) => ({ kind: /** @type {const} */ ("book"), id: book.id, tags: book.tags ?? [] })),
+  ];
+  let done = 0;
+  for (const doc of docs) {
+    const next = change(doc.tags);
+    if (doc.kind === "book") await setBookTags(doc.id, next);
+    else await setArticleTags(doc.id, next);
+    done += 1;
+    onStep(done, docs.length);
+  }
+}
+
+/**
+ * The window that renames and deletes tags (D333), opened from the foot of
+ * the filter's list. Each act writes to the documents, then the list under
+ * the window is drawn again from what the stores hold - whether or not
+ * every write landed - and the window is handed the tags as they now
+ * stand, with whether the whole change was written. The filter follows a
+ * rename: a chosen tag keeps being chosen under
+ * its new name; a deleted one leaves the filter by the rule of every tag
+ * that no document has (`keptTagFilter`).
+ */
+async function onTagManagePress() {
+  closeTagPanel();
+  /** @type {import("./tags-manage.js").TagUse[]} */
+  let tags;
+  try {
+    tags = await readingListTags();
+  } catch {
+    showNotice(t("reader_list_write_failed"));
+    return;
+  }
+  if (tags.length === 0) return;
+  /**
+   * @param {() => Promise<void>} write
+   * @param {() => void} [after] what follows a write that landed
+   */
+  const settled = async (write, after) => {
+    let landed = true;
+    try {
+      await write();
+      after?.();
+    } catch {
+      landed = false;
+    }
+    await refreshLibrary();
+    return { tags: await readingListTags(), landed };
+  };
+  openTagsManage({
+    tags,
+    acts: {
+      rename: (from, to, onStep) =>
+        settled(
+          () => retagDocuments(from, (worn) => renamedTags(worn, from, to), onStep),
+          () => {
+            if (!hasTag(libraryTags.tags, from)) return;
+            libraryTags = { ...libraryTags, tags: [...renamedTags(libraryTags.tags, from, to)] };
+          },
+        ),
+      remove: (name, onStep) => settled(() => retagDocuments(name, (worn) => withoutTag(worn, name), onStep)),
+    },
+  });
+}
+
+/**
  * The selection bar's Tags (D332): the tags dialog over the ticked
  * documents. A tag all of them have stands pressed, a tag some of them
  * have stands half filled and is left as each document has it unless it
@@ -10149,7 +10273,7 @@ async function offerParts(name, parts) {
   // be taken would be offered again at every import. The press makes the
   // plan again.
   const bookProgress = parts.progress?.books ?? progressOfIndex(filed);
-  /** @type {{ books: typeof bookProgress, documents: number, learned: number } | null} */
+  /** @type {{ books: typeof bookProgress, documents: number, tagged: number, learned: number } | null} */
   let progress = null;
   if (parts.manifest?.scope === "everything" && (articles.length > 0 || bookProgress.length > 0 || phrases.length > 0)) {
     const plan = progressPlan(
@@ -10167,7 +10291,13 @@ async function offerParts(name, parts) {
     const learned = phrases.some((row) => row.learnedAt !== undefined)
       ? learnedElsewhere(phrases, await allPhrases().catch(() => []))
       : 0;
-    progress = { books: bookProgress, documents: plannedDocuments({ ...plan, articlePlaces: same }), learned };
+    progress = {
+      books: bookProgress,
+      documents: plannedDocuments({ ...plan, articlePlaces: same }),
+      // The documents already here that the file has a tag more for (D333).
+      tagged: plannedTagged(plan),
+      learned,
+    };
   }
   pendingImport = null;
   pendingBackup = {
@@ -10256,6 +10386,9 @@ function renderBackupOffer() {
     if (offer.progress !== null && offer.progress.documents > 0) {
       lines.push(plural(offer.progress.documents, "reader_backup_part_progress"));
     }
+    if (offer.progress !== null && offer.progress.tagged > 0) {
+      lines.push(plural(offer.progress.tagged, "reader_backup_part_tags"));
+    }
     if (offer.progress !== null && offer.progress.learned > 0) {
       lines.push(plural(offer.progress.learned, "reader_backup_part_learned"));
     }
@@ -10297,7 +10430,8 @@ function renderBackupOffer() {
   // take nothing back. One press leaves the import as it always was.
   if (importReadingProgressRow !== null) {
     importReadingProgressRow.hidden =
-      offer.progress === null || (offer.progress.documents === 0 && offer.progress.learned === 0);
+      offer.progress === null ||
+      (offer.progress.documents === 0 && offer.progress.tagged === 0 && offer.progress.learned === 0);
   }
   if (importReadingProgress !== null) importReadingProgress.checked = true;
 }
@@ -10424,6 +10558,7 @@ async function runBackup() {
       // Said only when something moved: the box may stand for the phrases
       // alone, and "0 documents" would read as a failure.
       if (report.documents > 0) sentences.push(plural(report.documents, "reader_backup_progress_done"));
+      if (report.tagged > 0) sentences.push(plural(report.tagged, "reader_backup_tags_done"));
       if (report.kept > 0) sentences.push(plural(report.kept, "reader_backup_progress_kept"));
     }
     if (offered.settings !== null && importSettings !== null && importSettings.checked) {
@@ -10475,10 +10610,15 @@ async function placesInSameText(places) {
  * is written only where the file's text is the text stored here
  * (`placesInSameText`). A document counts once however much of it moved.
  *
+ * The file's tags are added the same way (D333), through the writers the
+ * Tags window has, and counted on their own: a tag is not reading progress,
+ * and the report says each in its own sentence.
+ *
  * @param {import("../lib/store/articles-file.js").FileArticle[]} articles the file's
  * @param {import("../lib/store/progress-file.js").BookProgress[]} books the file's
- * @returns {Promise<{ documents: number, kept: number }>} how many documents took something,
- *   and how many kept their place because their text is not the file's
+ * @returns {Promise<{ documents: number, kept: number, tagged: number }>} how many documents took
+ *   a place or a read mark, how many kept their place because their text is not the file's,
+ *   and how many took tags
  */
 async function takeProgress(articles, books) {
   const [metas, shelf, positions] = await Promise.all([listArticles(), listBooks(), allPositions()]);
@@ -10500,7 +10640,14 @@ async function takeProgress(articles, books) {
   for (const { id, readAt } of plan.booksRead) {
     if ((await setBookReadAt(id, readAt)) !== null) moved.add(id);
   }
-  return { documents: moved.size, kept };
+  let tagged = 0;
+  for (const { url, tags } of plan.articleTags) {
+    if ((await setArticleTags(url, tags)) !== null) tagged += 1;
+  }
+  for (const { id, tags } of plan.bookTags) {
+    if ((await setBookTags(id, tags)) !== null) tagged += 1;
+  }
+  return { documents: moved.size, kept, tagged };
 }
 
 /**
@@ -12987,6 +13134,7 @@ libraryTagPanel?.addEventListener("focusout", (event) => {
   closeTagPanel();
 });
 libraryTagsClear?.addEventListener("click", () => void pressTagFilter(NO_TAG_FILTER, null));
+libraryTagManage?.addEventListener("click", () => void onTagManagePress());
 libraryPickTags?.addEventListener("click", () => void onPickTagsPress());
 
 // The selection (D152): Select opens it, the bar's cross closes it, and the

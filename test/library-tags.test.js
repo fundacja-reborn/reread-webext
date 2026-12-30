@@ -435,7 +435,7 @@ describe("the tags of the open document (D331) - the reader page", () => {
 
   it("leaves a press on the tags' line out of the text's selection, and Escape to the dialog", () => {
     assert.match(script, /docTagsLine\?\.contains\(target\) === true \|\|/);
-    assert.match(script, /if \(tagsDialogOpen\(\)\) return;\s*if \(event\.key === "Escape" && markerOn/);
+    assert.match(script, /if \(tagsDialogOpen\(\) \|\| tagsManageOpen\(\)\) return;\s*if \(event\.key === "Escape" && markerOn/);
   });
 
   it("holds the tags until Save: one write for a whole session of pressing", () => {

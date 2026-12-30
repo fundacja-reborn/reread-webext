@@ -280,6 +280,28 @@ export function pressedNext(state, began) {
 }
 
 /**
+ * Every tag of the reading list with the number of documents that wear it,
+ * the ones more documents wear first, and the alphabet's order among the
+ * ones worn equally (D333): what the window that renames and deletes tags
+ * lists, and the order every other list of tags is in.
+ *
+ * @param {readonly (readonly string[] | undefined)[]} lists one list a document
+ * @param {string} [locale]
+ * @returns {{ name: string, count: number }[]}
+ */
+export function tagUse(lists, locale) {
+  /** @type {Map<string, number>} */
+  const worn = new Map();
+  for (const list of lists) {
+    for (const name of asTags(list)) worn.set(tagKey(name), (worn.get(tagKey(name)) ?? 0) + 1);
+  }
+  return allTags(lists, locale)
+    .map((name, place) => ({ name, place, count: worn.get(tagKey(name)) ?? 0 }))
+    .sort((one, other) => other.count - one.count || one.place - other.place)
+    .map(({ name, count }) => ({ name, count }));
+}
+
+/**
  * Every tag of the reading list with the ones more documents wear first,
  * and the alphabet's order among the ones worn equally: the order a dialog
  * lists them in, under the document's own.
@@ -289,16 +311,70 @@ export function pressedNext(state, began) {
  * @returns {string[]}
  */
 export function commonTags(lists, locale) {
-  /** @type {Map<string, number>} */
-  const worn = new Map();
-  for (const list of lists) {
-    for (const name of asTags(list)) worn.set(tagKey(name), (worn.get(tagKey(name)) ?? 0) + 1);
+  return tagUse(lists, locale).map(({ name }) => name);
+}
+
+/**
+ * A document's tags after a tag was given another name (D333): the new name
+ * stands where the old one stood. A document that has the new name already
+ * loses the old one - renaming a tag to the name of another makes the two
+ * one tag, on every document. A name that differs only in its letters' case
+ * is a new spelling of the same tag. The same list when the document does
+ * not have the tag.
+ *
+ * @param {readonly string[]} tags the document's
+ * @param {string} from the tag's name
+ * @param {string} to its new name, already taken by `tagName`
+ * @returns {readonly string[]}
+ */
+export function renamedTags(tags, from, to) {
+  if (!hasTag(tags, from)) return tags;
+  const fromKey = tagKey(from);
+  const toKey = tagKey(to);
+  if (fromKey !== toKey && tags.some((tag) => tagKey(tag) === toKey)) {
+    return tags.filter((tag) => tagKey(tag) !== fromKey);
   }
-  const count = (/** @type {string} */ name) => worn.get(tagKey(name)) ?? 0;
-  return allTags(lists, locale)
-    .map((name, place) => ({ name, place }))
-    .sort((one, other) => count(other.name) - count(one.name) || one.place - other.place)
-    .map(({ name }) => name);
+  return tags.map((tag) => (tagKey(tag) === fromKey ? to : tag));
+}
+
+/**
+ * What a name typed over a tag would do (D333): nothing, when it is no name
+ * at all or the tag's own as it stands; give the tag another name - a name
+ * that differs only in its letters' case included, which is a new spelling
+ * of the same tag; or make it one with another tag of the reading list,
+ * named here in that tag's own spelling. The window that renames tags asks
+ * this at every letter, to say before the press what the press will do.
+ *
+ * @param {string} from the tag's name
+ * @param {string} typed what stands in the field
+ * @param {readonly string[]} all every tag of the reading list
+ * @returns {{ kind: "none" } | { kind: "rename", to: string } | { kind: "join", to: string }}
+ */
+export function renameVerdict(from, typed, all) {
+  const to = tagName(typed);
+  if (to === null || to === from) return { kind: "none" };
+  const key = tagKey(to);
+  if (key === tagKey(from)) return { kind: "rename", to };
+  const other = all.find((tag) => tagKey(tag) === key);
+  return other === undefined ? { kind: "rename", to } : { kind: "join", to: other };
+}
+
+/**
+ * A document's tags with a file's added to them (D333): the file's names
+ * after the document's own, each in the spelling the reading list has for
+ * it. Nothing is taken off - a file adds, as every import here does - and
+ * the limit of tags on one document holds. The same list when the file adds
+ * nothing, which is how the caller knows there is nothing to write.
+ *
+ * @param {readonly string[]} own the document's tags here
+ * @param {unknown} theirs the file's tags for the same document
+ * @param {readonly string[]} known every tag of the reading list here
+ * @returns {readonly string[]}
+ */
+export function addedTags(own, theirs, known) {
+  let tags = own;
+  for (const name of asTags(theirs)) tags = withTag(tags, spelledAs(name, known));
+  return tags;
 }
 
 /**

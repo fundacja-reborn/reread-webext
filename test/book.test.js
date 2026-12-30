@@ -26,6 +26,11 @@ describe("bookRecord", () => {
     assert.equal(bookRecord({ ...whole, words: 0 })?.words, 0);
     assert.equal("words" in (bookRecord(whole) ?? {}), false);
     assert.equal("words" in (bookRecord({ ...whole, words: 1.5 }) ?? {}), false);
+    // The tags a text came with (D333), by the store's own rule; the field
+    // stands only on a book that has some.
+    assert.deepEqual(bookRecord({ ...whole, tags: ["#ai", "AI", " to read "] })?.tags, ["ai", "to read"]);
+    assert.equal("tags" in (bookRecord(whole) ?? {}), false);
+    assert.equal("tags" in (bookRecord({ ...whole, tags: [] }) ?? {}), false);
   });
 
   it("builds the row an import writes", () => {
