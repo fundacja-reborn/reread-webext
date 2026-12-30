@@ -469,7 +469,7 @@ describe("the tags of the open document (D331) - the reader page", () => {
     assert.match(draw, /const offers = tagOffers\(rest, own, typed\);/);
     assert.match(draw, /const create = chip\(t\("reader_tags_create", offers\.create\), \(\) => pick\(typed\)\);\s*create\.classList\.add\("tag-chip-new"\);/);
     assert.match(draw, /for \(const tag of offers\.tags\) \{\s*const button = chip\(tag, \(\) => pick\(tag\)\);/);
-    assert.match(draw, /more\.hidden = !\(offers\.more && typed\.trim\(\)\.length === 0\);/);
+    assert.match(draw, /more\.hidden = !\(offers\.more && typed\.trim\(\)\.length === 0\) \|\| unseen > 0;/);
     assert.match(draw, /empty\.hidden = own\.length > 0 \|\| rest\.length > 0 \|\| offers\.create !== null;/);
     assert.match(bodyOf(dialog, "chip"), /button\.className = "tag-chip";\s*button\.textContent = label;/);
     assert.doesNotMatch(dialog, /innerHTML/);

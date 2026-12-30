@@ -232,14 +232,15 @@ function draw() {
   }
   // Over several documents: how many tags only some of them wear are not
   // among the buttons. They are left as they are, and typing finds them.
+  const unseen = mixed.filter((tag) => !hasTag(own, tag)).length;
   if (mixedMore !== null) {
-    const unseen = mixed.filter((tag) => !hasTag(own, tag)).length;
     mixedMore.hidden = unseen === 0;
     mixedMore.textContent = unseen === 0 ? "" : t("reader_tags_mixed_more", unseen.toLocaleString());
   }
   // That there are more tags than the dialog offers is said while nothing
-  // is typed: typing is the way to them.
-  if (more !== null) more.hidden = !(offers.more && typed.trim().length === 0);
+  // is typed: typing is the way to them. Not twice: the sentence above
+  // says the same of the tags it counts.
+  if (more !== null) more.hidden = !(offers.more && typed.trim().length === 0) || unseen > 0;
   // The sentence about having no tags stands only over a reading list
   // with none, and gives way to the offer the first typed letter brings.
   if (empty !== null) empty.hidden = own.length > 0 || rest.length > 0 || offers.create !== null;

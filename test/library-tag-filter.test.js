@@ -307,7 +307,10 @@ describe("the filter by tags (D332) - the page", () => {
 
   it("draws a tag only some of several documents have half filled, and says what that is", () => {
     assert.match(css, /\.tag-chip\[aria-pressed="mixed"\] \{\s*border-color: var\(--page-pressed-frame\);\s*background: linear-gradient\(to right, var\(--page-pressed-bg\) 50%, transparent 50%\);/);
-    assert.match(page, /<p id="tags-mixed-hint" class="hint tags-empty" data-i18n="reader_tags_mixed_hint" hidden>\s*A half-filled tag is on some of the selected documents\. It stays as it is until you press it\.\s*<\/p>/);
+    assert.match(
+      page,
+      /<p id="tags-mixed-hint" class="hint tags-empty" hidden>\s*<span data-i18n="reader_tags_mixed_hint"\s*>A half-filled tag is on some of the selected documents\. It stays as it is until you press it\.<\/span\s*>\s*<span id="tags-mixed-more" hidden><\/span>\s*<\/p>/,
+    );
   });
 });
 
@@ -417,9 +420,12 @@ describe("the filter by tags (D332) - the reader page", () => {
     assert.match(open, /own = \[\.\.\.tags, \.\.\.some\.slice\(0, SOME_SHOWN\)\];\s*worn = tags;\s*mixed = some;\s*beganMixed = some;\s*rest = all\.filter\(\(tag\) => !hasTag\(own, tag\)\);/);
     assert.match(
       bodyOf(dialog, "draw"),
-      /const unseen = mixed\.filter\(\(tag\) => !hasTag\(own, tag\)\)\.length;\s*mixedMore\.hidden = unseen === 0;\s*mixedMore\.textContent = unseen === 0 \? "" : t\("reader_tags_mixed_more", unseen\.toLocaleString\(\)\);/,
+      /const unseen = mixed\.filter\(\(tag\) => !hasTag\(own, tag\)\)\.length;\s*if \(mixedMore !== null\) \{\s*mixedMore\.hidden = unseen === 0;\s*mixedMore\.textContent = unseen === 0 \? "" : t\("reader_tags_mixed_more", unseen\.toLocaleString\(\)\);/,
     );
-    assert.match(file("src/reader/reader.html"), /<p id="tags-mixed-more" class="hint tags-empty" hidden><\/p>/);
+    // One sentence about typing, not two; and in a low window the offers
+    // give way before the tags the documents have.
+    assert.match(bodyOf(dialog, "draw"), /more\.hidden = !\(offers\.more && typed\.trim\(\)\.length === 0\) \|\| unseen > 0;/);
+    assert.match(file("src/reader/reader.css"), /#tags-cloud \{\s*flex-shrink: 100;\s*\}/);
     // A tag that is not shown is still held as mixed, so Save leaves it on
     // the documents that have it.
     assert.deepEqual(withShared(["hidden", "x"], ["new"], ["hidden"]), ["hidden", "new"]);

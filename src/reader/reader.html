@@ -2644,13 +2644,17 @@
       </p>
       <!-- Over several documents (D332) a tag only some of them have is
            drawn half filled; this says what that is, and only then. -->
-      <p id="tags-mixed-hint" class="hint tags-empty" data-i18n="reader_tags_mixed_hint" hidden>
-        A half-filled tag is on some of the selected documents. It stays as it is until you press it.
-      </p>
       <!-- At most eight half-filled tags are shown, the ones most of the
-           selected documents have. How many others there are is said here,
-           by script: they stay on each document as they are. -->
-      <p id="tags-mixed-more" class="hint tags-empty" hidden></p>
+           selected documents have. How many others there are is said by
+           script in the second span - the same paragraph, since a low
+           window has no room for two (463x616: three paragraphs of hints
+           left each group of buttons one line). -->
+      <p id="tags-mixed-hint" class="hint tags-empty" hidden>
+        <span data-i18n="reader_tags_mixed_hint"
+          >A half-filled tag is on some of the selected documents. It stays as it is until you press it.</span
+        >
+        <span id="tags-mixed-more" hidden></span>
+      </p>
       <p class="note-acts">
         <button type="button" id="tags-cancel" data-i18n="action_cancel">Cancel</button>
         <button type="button" id="tags-save" class="note-save" data-i18n="action_save">Save</button>

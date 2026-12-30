@@ -3529,6 +3529,13 @@ a.quiet-link[href]:focus-visible {
   display: none;
 }
 
+/* In a window too low for both groups the offers give way first: the tags
+   the document has - or the ticked documents have - are what the dialog
+   is about, and an offer is found again by typing. */
+#tags-cloud {
+  flex-shrink: 100;
+}
+
 .tag-chip {
   min-height: 44px;
   max-width: 100%;

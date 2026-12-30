@@ -1262,7 +1262,7 @@
   "reader_tags_no_match": { "message": "Ningún documento coincide con el filtro de etiquetas." },
   "reader_tags_mixed_hint": { "message": "Una etiqueta rellena a medias solo está en algunos de los documentos seleccionados. Se queda como está hasta que la pulses." },
   "reader_tags_mixed_more": {
-    "message": "Otras etiquetas que solo tienen algunos de ellos, no mostradas aquí: $COUNT$. Se quedan como están. Para cambiar una, escribe su nombre.",
+    "message": "Las demás etiquetas de este tipo ($COUNT$) se encuentran escribiendo un nombre.",
     "placeholders": { "count": { "content": "$1", "example": "95" } }
   },
   "reader_tag_count": {

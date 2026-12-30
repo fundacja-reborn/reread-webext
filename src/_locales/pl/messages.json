@@ -1792,7 +1792,7 @@
   "reader_tags_no_match": { "message": "Brak dokumentów pasujących do filtra tagów." },
   "reader_tags_mixed_hint": { "message": "Tag wypełniony do połowy mają tylko niektóre z zaznaczonych dokumentów. Zostaje bez zmian, dopóki go nie naciśniesz." },
   "reader_tags_mixed_more": {
-    "message": "Inne tagi, które mają tylko niektóre z nich, niepokazane tutaj: $COUNT$. Zostają bez zmian. Żeby któryś zmienić, wpisz jego nazwę.",
+    "message": "Pozostałe takie tagi ($COUNT$) znajdziesz, wpisując nazwę.",
     "placeholders": { "count": { "content": "$1", "example": "95" } }
   },
   "reader_tag_count": {
