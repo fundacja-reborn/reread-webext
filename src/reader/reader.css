@@ -4586,6 +4586,16 @@ body.reader:has(#mark-bar:not([hidden])) {
   cursor: pointer;
 }
 
+/* Framed on every paper: they stand on a picture's own page, not in a row
+   of controls. Under the pointer the frame darkens - left to the base rule
+   it would vanish, since that rule clears a button's frame on glass
+   (D338). */
+.picture-step:hover,
+.picture-in-text:hover,
+.picture-close:hover {
+  border-color: var(--page-border);
+}
+
 .picture-step {
   display: inline-flex;
   align-items: center;
