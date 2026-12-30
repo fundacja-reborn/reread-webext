@@ -16,7 +16,10 @@
  *   compare) and a book cut the same way (its cut's version, its parts and
  *   its length);
  * - the read mark: the file's, where the document is unread here. Never the
- *   other way: a mark is a moment, and "unread" has none to compare.
+ *   other way: a mark is a moment, and "unread" has none to compare;
+ * - the tags (D333): the file's, added to the document's own. Never taken
+ *   off: a tag has no moment either, so a tag missing from the file may be
+ *   one that was put on here since.
  *
  * Nothing else about a document already here follows the file - not its
  * text, its title, its highlights' rule, nor whether a phrase is learned
@@ -26,15 +29,18 @@
  * row carries its read mark and its position). The books' is not, unless
  * the books themselves were ticked into the file - so the backup of
  * everything carries one light entry more, `progress.json`: every book on
- * the shelf that has a place or a read mark, named the way the highlights'
- * file names a book (title and author, D168) and with the three numbers
- * that say how it is cut. An older re/read skips an entry it does not
- * know; this one reads a backup without the entry by its books' index.
+ * the shelf that has a place, a read mark or tags, named the way the
+ * highlights' file names a book (title and author, D168) and with the
+ * three numbers that say how it is cut. An older re/read skips an entry it
+ * does not know, and in an entry a field it does not know (a book that has
+ * only tags is, to it, a book with nothing to say, and is left out without
+ * a word); this one reads a backup without the entry by its books' index.
  *
  * Everything here is a value in and a value out; the stores are the page's.
  */
 
 import { asPosition } from "../reader/position.js";
+import { addedTags, allTags, asTags } from "./tags.js";
 import { identityTitle } from "./title.js";
 
 /**
@@ -68,6 +74,7 @@ const VERSION = 1;
  *   totalChars: number,
  *   readAt: number | null,
  *   position?: ReadingPosition,
+ *   tags?: string[],
  * }} BookProgress
  */
 
@@ -97,6 +104,7 @@ function momentOf(value) {
  * @returns {BookProgress}
  */
 export function bookProgress(meta, position) {
+  const tags = asTags(meta.tags);
   return {
     id: meta.id,
     title: identityTitle(meta),
@@ -106,13 +114,24 @@ export function bookProgress(meta, position) {
     totalChars: meta.totalChars,
     readAt: meta.readAt,
     ...(position === undefined ? {} : { position }),
+    ...(tags.length === 0 ? {} : { tags }),
   };
 }
 
 /**
- * The whole file, as one string: every book that has a place or a read
- * mark, in the shelf's order. A book nobody opened says nothing, and is
- * left out. Indented like every file here, because the point of the files
+ * Whether a book's progress says anything: a place, a read mark, or tags.
+ *
+ * @param {BookProgress} book
+ * @returns {boolean}
+ */
+function saysSomething(book) {
+  return book.position !== undefined || book.readAt !== null || book.tags !== undefined;
+}
+
+/**
+ * The whole file, as one string: every book that has a place, a read mark
+ * or tags, in the shelf's order. A book nobody opened or tagged says
+ * nothing, and is left out. Indented like every file here, because the point of the files
  * is that somebody can open them and see their reading.
  *
  * @param {BookMeta[]} shelf every book in the list, whatever the export's box said
@@ -122,7 +141,7 @@ export function bookProgress(meta, position) {
 export function toProgressFile(shelf, positions) {
   const books = shelf
     .map((meta) => bookProgress(meta, positions.get(meta.id)))
-    .filter((book) => book.position !== undefined || book.readAt !== null)
+    .filter(saysSomething)
     .map(({ position, ...row }) => {
       if (position === undefined) return row;
       const { segmentIndex, blockIndex, updatedAt, percent, offset } = position;
@@ -143,16 +162,15 @@ export function toProgressFile(shelf, positions) {
 /**
  * One entry of the file as a book's progress, or null: a name to find the
  * book by, the three numbers of its cut, and at least one thing the reader
- * did - an entry with neither a place nor a mark says nothing.
+ * did - an entry with no place, no mark and no tags says nothing.
  *
  * @param {unknown} value
  * @returns {BookProgress | null}
  */
 function asBookProgress(value) {
   if (typeof value !== "object" || value === null) return null;
-  const { id, title, author, cut, segmentCount, totalChars, readAt, position } = /** @type {Record<string, unknown>} */ (
-    value
-  );
+  const { id, title, author, cut, segmentCount, totalChars, readAt, position, tags } =
+    /** @type {Record<string, unknown>} */ (value);
   if (typeof id !== "string" || id.length === 0) return null;
   if (typeof title !== "string" || title.length === 0) return null;
   if (!isCount(cut) || !isCount(segmentCount) || !isCount(totalChars)) return null;
@@ -161,7 +179,8 @@ function asBookProgress(value) {
       ? asPosition({ .../** @type {Record<string, unknown>} */ (position), docId: id })
       : null;
   const read = momentOf(readAt);
-  if (where === null && read === null) return null;
+  const named = asTags(tags);
+  if (where === null && read === null && named.length === 0) return null;
   return {
     id,
     title,
@@ -171,6 +190,7 @@ function asBookProgress(value) {
     totalChars,
     readAt: read,
     ...(where === null ? {} : { position: where }),
+    ...(named.length === 0 ? {} : { tags: named }),
   };
 }
 
@@ -223,14 +243,14 @@ export function fromProgressFile(text) {
 export function progressOfIndex(books) {
   return books
     .map(({ meta, position }) => bookProgress(meta, position))
-    .filter((book) => book.position !== undefined || book.readAt !== null);
+    .filter(saysSomething);
 }
 
 /**
  * What the file knows of the reader's progress.
  *
  * @typedef {object} FileProgress
- * @property {{ url: string, readAt: number | null, content: string, position?: ReadingPosition }[]} articles
+ * @property {{ url: string, readAt: number | null, content: string, position?: ReadingPosition, tags?: readonly string[] }[]} articles
  *   the file's articles, as `articles-file.js` reads them
  * @property {BookProgress[]} books
  */
@@ -239,7 +259,7 @@ export function progressOfIndex(books) {
  * What the device holds, in the light rows alone.
  *
  * @typedef {object} ProgressLibrary
- * @property {{ url: string, readAt: number | null }[]} articles
+ * @property {{ url: string, readAt: number | null, tags?: readonly string[] }[]} articles
  * @property {BookMeta[]} books
  * @property {Map<string, ReadingPosition>} positions keyed by `docId`
  */
@@ -258,6 +278,10 @@ export function progressOfIndex(books) {
  * @property {{ id: string, readAt: number }[]} booksRead under this device's own id
  * @property {number} recut books whose later place stays in the file, because the book is cut
  *   otherwise here
+ * @property {{ url: string, tags: readonly string[] }[]} articleTags articles already here that
+ *   the file has a tag more for - each with its whole set as it will stand (D333)
+ * @property {{ id: string, tags: readonly string[] }[]} bookTags the same for books, under this
+ *   device's own id
  */
 
 /**
@@ -283,8 +307,8 @@ function isLater(theirs, mine) {
 }
 
 /**
- * Which of the file's places and read marks the device takes (the rules
- * are the module's opening). Pure, so the offer can say how many documents
+ * Which of the file's places, read marks and tags the device takes (the
+ * rules are the module's opening). Pure, so the offer can say how many documents
  * the box is about before the press, and the press writes that plan made
  * again against the library as it then stands.
  *
@@ -300,7 +324,18 @@ function isLater(theirs, mine) {
  */
 export function progressPlan(file, library) {
   /** @type {ProgressPlan} */
-  const plan = { articlePlaces: [], bookPlaces: [], articlesRead: [], booksRead: [], recut: 0 };
+  const plan = {
+    articlePlaces: [],
+    bookPlaces: [],
+    articlesRead: [],
+    booksRead: [],
+    recut: 0,
+    articleTags: [],
+    bookTags: [],
+  };
+  // A tag the file spells in other letters than the list here is put on in
+  // the list's spelling, like a tag typed in the window (D331).
+  const known = allTags([...library.articles.map((article) => article.tags), ...library.books.map((book) => book.tags)]);
 
   const here = new Map(library.articles.map((article) => [article.url, article]));
   const spoken = new Set();
@@ -314,6 +349,9 @@ export function progressPlan(file, library) {
     if (article.readAt !== null && mine.readAt === null) {
       plan.articlesRead.push({ url: article.url, readAt: article.readAt });
     }
+    const own = asTags(mine.tags);
+    const tags = addedTags(own, article.tags, known);
+    if (tags !== own) plan.articleTags.push({ url: article.url, tags });
   }
 
   const byId = new Map(library.books.map((book) => [book.id, book]));
@@ -338,16 +376,21 @@ export function progressPlan(file, library) {
     if (book.readAt !== null && mine.readAt === null) {
       plan.booksRead.push({ id: mine.id, readAt: book.readAt });
     }
+    const own = asTags(mine.tags);
+    const tags = addedTags(own, book.tags, known);
+    if (tags !== own) plan.bookTags.push({ id: mine.id, tags });
   }
   return plan;
 }
 
 /**
- * How many documents a plan is about - a document whose place and whose
- * mark both move is one document. The number the offer shows beside the
- * box; the report counts what was actually written.
+ * How many documents a plan's places and read marks are about - a document
+ * whose place and whose mark both move is one document. The number the
+ * offer shows beside the box; the report counts what was actually written.
+ * The tags are counted on their own (`plannedTagged`): the offer's line
+ * speaks of reading progress, and a tag is not that.
  *
- * @param {ProgressPlan} plan
+ * @param {Pick<ProgressPlan, "articlePlaces" | "bookPlaces" | "articlesRead" | "booksRead">} plan
  * @returns {number}
  */
 export function plannedDocuments(plan) {
@@ -357,4 +400,14 @@ export function plannedDocuments(plan) {
     ...plan.articlesRead.map((read) => read.url),
     ...plan.booksRead.map((read) => read.id),
   ]).size;
+}
+
+/**
+ * How many documents already here a plan adds tags to (D333).
+ *
+ * @param {Pick<ProgressPlan, "articleTags" | "bookTags">} plan
+ * @returns {number}
+ */
+export function plannedTagged(plan) {
+  return plan.articleTags.length + plan.bookTags.length;
 }

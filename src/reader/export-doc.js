@@ -99,7 +99,7 @@ async function exportArticle(url, format, onProgress) {
   const progress = documentProgress(1, format, onProgress);
   const writer =
     format === "markdown"
-      ? markdownWriter({ title: article.title, source: url, at: article.savedAt }, article.title)
+      ? markdownWriter({ title: article.title, source: url, at: article.savedAt, tags: article.tags }, article.title)
       : epubWriter(
           {
             identifier: documentIdentifier("article", url),
@@ -132,7 +132,7 @@ async function exportBook(id, format, onProgress) {
   const progress = documentProgress(segments.length, format, onProgress);
   const writer =
     format === "markdown"
-      ? markdownWriter({ title: book.title, source: book.author, at: book.addedAt }, book.title)
+      ? markdownWriter({ title: book.title, source: book.author, at: book.addedAt, tags: book.tags }, book.title)
       : epubWriter(
           {
             identifier: documentIdentifier("book", id),

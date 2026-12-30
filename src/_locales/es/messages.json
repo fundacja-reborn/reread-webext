@@ -817,11 +817,11 @@
     "message": "Ajustes restaurados."
   },
   "reader_backup_progress_take": {
-    "message": "Tomar también el progreso de lectura más reciente y las frases aprendidas",
+    "message": "Tomar también el progreso de lectura más reciente, las etiquetas y las frases aprendidas",
     "description": "The checkbox under a backup's offer, below reader_backup_settings_restore (D311): whether the place the reader stopped at and the read mark of documents already here follow the file where the file's are newer, and phrases learned in the file are marked learned here. Ticked by default."
   },
   "reader_transfer_progress": {
-    "message": "Con «Tomar también el progreso de lectura más reciente y las frases aprendidas» marcado, un documento que está en los dos dispositivos toma del archivo el lugar donde dejaste de leer, si se dejó más tarde que el de aquí, y su marca de leído, y una frase marcada como aprendida en el archivo se marca como aprendida también aquí. La casilla se muestra, ya marcada, cuando una copia de todo tiene ese progreso para lo que ya está aquí; desmárcala para que todo quede aquí como está.",
+    "message": "Con «Tomar también el progreso de lectura más reciente, las etiquetas y las frases aprendidas» marcado, un documento que está en los dos dispositivos toma del archivo el lugar donde dejaste de leer, si se dejó más tarde que el de aquí, y su marca de leído, las etiquetas que tiene en el archivo se añaden a las que tiene aquí, y una frase marcada como aprendida en el archivo se marca como aprendida también aquí. La casilla se muestra, ya marcada, cuando una copia de todo tiene ese progreso o esas etiquetas para lo que ya está aquí; desmárcala para que todo quede aquí como está.",
     "description": "Third paragraph of the .zip entry in the File format notes: the progress box, named by its own label (reader_backup_progress_take)."
   },
   "reader_backup_part_progress_one": {
@@ -831,6 +831,15 @@
   },
   "reader_backup_part_progress_other": {
     "message": "Progreso de lectura más reciente para $COUNT$ documentos que ya están aquí",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_tags_one": {
+    "message": "Etiquetas nuevas para $COUNT$ documento que ya está aquí",
+    "description": "One line of the backup offer's list of parts (D333): how many documents already here the file has a tag more for. Shown with the box reader_backup_progress_take.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_tags_other": {
+    "message": "Etiquetas nuevas para $COUNT$ documentos que ya están aquí",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_learned_one": {
@@ -858,6 +867,15 @@
   },
   "reader_backup_progress_done_other": {
     "message": "Progreso de lectura tomado para $COUNT$ documentos.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_tags_done_one": {
+    "message": "Etiquetas añadidas a $COUNT$ documento.",
+    "description": "The import report's sentence after the file's tags were added to documents already here (D333).",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_tags_done_other": {
+    "message": "Etiquetas añadidas a $COUNT$ documentos.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_progress_kept_one": {
@@ -1261,6 +1279,59 @@
   "reader_tags_mixed_hint": { "message": "Una raya marca una etiqueta que solo tienen algunos de los documentos seleccionados. Se queda como está hasta que la pulses." },
   "reader_tags_unchoose": {
     "message": "Quitar la etiqueta «$NAME$» del filtro",
+    "placeholders": { "name": { "content": "$1", "example": "work" } }
+  },
+  "reader_tags_manage": {
+    "message": "Renombrar o eliminar etiquetas"
+  },
+  "reader_tags_manage_none": {
+    "message": "Ninguna etiqueta contiene estas letras."
+  },
+  "reader_tags_manage_rename": {
+    "message": "Renombrar la etiqueta «$NAME$»",
+    "placeholders": { "name": { "content": "$1", "example": "work" } }
+  },
+  "reader_tags_manage_delete": {
+    "message": "Eliminar la etiqueta «$NAME$»",
+    "placeholders": { "name": { "content": "$1", "example": "work" } }
+  },
+  "reader_tags_manage_delete_confirm": {
+    "message": "Confirmar la eliminación de la etiqueta «$NAME$»",
+    "placeholders": { "name": { "content": "$1", "example": "work" } }
+  },
+  "reader_tags_manage_delete_ask_one": {
+    "message": "La etiqueta se quitará de $COUNT$ documento. El documento se queda.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_tags_manage_delete_ask_other": {
+    "message": "La etiqueta se quitará de $COUNT$ documentos. Los documentos se quedan.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_tags_manage_name": {
+    "message": "Nombre nuevo de la etiqueta «$NAME$»",
+    "placeholders": { "name": { "content": "$1", "example": "work" } }
+  },
+  "reader_tags_manage_join": {
+    "message": "Unir"
+  },
+  "reader_tags_manage_join_hint": {
+    "message": "«$NAME$» ya es una etiqueta. Las dos pasarán a ser una.",
+    "placeholders": { "name": { "content": "$1", "example": "work" } }
+  },
+  "reader_tags_manage_busy": {
+    "message": "Guardando: $DONE$ de $ALL$",
+    "placeholders": { "done": { "content": "$1", "example": "3" }, "all": { "content": "$2", "example": "12" } }
+  },
+  "reader_tags_manage_renamed": {
+    "message": "La etiqueta «$FROM$» ahora se llama «$TO$».",
+    "placeholders": { "from": { "content": "$1", "example": "ai" }, "to": { "content": "$2", "example": "AI" } }
+  },
+  "reader_tags_manage_joined": {
+    "message": "La etiqueta «$FROM$» ahora forma parte de «$TO$».",
+    "placeholders": { "from": { "content": "$1", "example": "ai" }, "to": { "content": "$2", "example": "AI" } }
+  },
+  "reader_tags_manage_deleted": {
+    "message": "La etiqueta «$NAME$» se ha eliminado.",
     "placeholders": { "name": { "content": "$1", "example": "work" } }
   },
   "reader_pick_tags": {

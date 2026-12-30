@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { parseMarkdown } from "../src/lib/book/markdown.js";
 import { MARKDOWN_MIME, markdownDocument } from "../src/lib/store/markdown-file.js";
 
 /**
@@ -50,6 +51,33 @@ describe("markdownDocument", () => {
     });
     page.part(/** @type {import("../src/lib/store/export-tree.js").ExportNode} */ (el("div", {}, [el("p", {}, [text("Body")])])));
     assert.equal(page.text(), "# A long article\n\nhttps://example.test/long - 2026-08-17\n\nBody\n");
+  });
+
+  it("opens a tagged document with a front matter block of its tags, every name in quotes (D333)", () => {
+    const page = markdownDocument({ title: "Tagged", source: null, at: 0, tags: ["ai", "to read", 'a "quoted": name', "[x]"] });
+    page.part(/** @type {import("../src/lib/store/export-tree.js").ExportNode} */ (el("div", {}, [el("p", {}, [text("Body")])])));
+    assert.equal(
+      page.text(),
+      '---\ntags: ["ai", "to read", "a \\"quoted\\": name", "[x]"]\n---\n\n# Tagged\n\nBody\n',
+    );
+  });
+
+  it("writes no block for a document with no tags: the file is what it always was", () => {
+    for (const tags of [undefined, []]) {
+      const page = markdownDocument({ title: "Bare", source: null, at: 0, ...(tags === undefined ? {} : { tags }) });
+      page.part(/** @type {import("../src/lib/store/export-tree.js").ExportNode} */ (el("div", {}, [el("p", {}, [text("Body")])])));
+      assert.equal(page.text(), "# Bare\n\nBody\n");
+    }
+  });
+
+  it("is read back by this reader's own import with the tags it was written with", () => {
+    const tags = ["ai", "to read", "żegluga - do przeczytania", "nested/tag", "C++", 'said "so"', "back\\slash", "it's: [odd]"];
+    const page = markdownDocument({ title: "There and back", source: "An Author", at: 0, tags });
+    page.part(/** @type {import("../src/lib/store/export-tree.js").ExportNode} */ (el("div", {}, [el("p", {}, [text("Body")])])));
+    const parsed = parseMarkdown(page.text());
+    assert.deepEqual(parsed.tags, tags);
+    assert.equal(parsed.title, "There and back");
+    assert.equal(parsed.html, "<p>An Author</p><p>Body</p>");
   });
 
   it("says nothing about a source or a day it does not have", () => {

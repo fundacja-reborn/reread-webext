@@ -1061,6 +1061,12 @@
               hidden
             />
             <div class="tag-list" id="library-tag-list"></div>
+            <!-- The way to the window that renames and deletes tags (D333):
+                 the foot of the list of tags, where a desktop and a phone
+                 keep "edit labels". -->
+            <button type="button" id="library-tag-manage" class="tag-panel-manage" data-i18n="reader_tags_manage">
+              Rename or delete tags
+            </button>
           </div>
         </div>
         <!-- Inside the selection, its bar stands where the line above stood,
@@ -1303,7 +1309,7 @@
             <p class="hint transfer-option" id="library-import-reading-progress-row" hidden>
               <label>
                 <input type="checkbox" id="library-import-reading-progress" />
-                <span data-i18n="reader_backup_progress_take">Take the newer reading progress and learned phrases too</span>
+                <span data-i18n="reader_backup_progress_take">Take the newer reading progress, tags and learned phrases too</span>
               </label>
             </p>
             <p class="transfer">
@@ -1386,7 +1392,7 @@
                   The settings are restored only when you tick "Restore the settings too".
                 </p>
                 <p data-i18n="reader_transfer_progress">
-                  With "Take the newer reading progress and learned phrases too" ticked, a document that is on both devices takes from the file the place you stopped at, when it was left later than the one here, and its read mark, and a phrase marked as learned in the file is marked as learned here. The box is shown, already ticked, when a backup of everything has such progress for what is already here; untick it to leave everything here as it is.
+                  With "Take the newer reading progress, tags and learned phrases too" ticked, a document that is on both devices takes from the file the place you stopped at, when it was left later than the one here, and its read mark; the tags it has in the file are added to the ones it has here; and a phrase marked as learned in the file is marked as learned here. The box is shown, already ticked, when a backup of everything has such progress or tags for what is already here; untick it to leave everything here as it is.
                 </p>
               </li>
               <li>
@@ -2646,6 +2652,90 @@
         <button type="button" id="tags-cancel" data-i18n="action_cancel">Cancel</button>
         <button type="button" id="tags-save" class="note-save" data-i18n="action_save">Save</button>
       </p>
+    </dialog>
+
+    <!--
+      The window that renames and deletes tags (D333), opened from the foot
+      of the list the filter drops: every tag of the reading list as a row
+      with its number of documents and two acts. Each act is written at its
+      own press - a rename at Save in its row, a deletion at the second
+      press on the bin's spot - so the window has no Save of its own, only
+      the way out. The rows are built by `tags-manage.js`.
+    -->
+    <dialog id="tags-manage-dialog" class="note-dialog tags-dialog" aria-labelledby="tags-manage-heading">
+      <header class="toc-head">
+        <h2 id="tags-manage-heading" data-i18n="reader_tags_manage">Rename or delete tags</h2>
+        <button
+          type="button"
+          id="tags-manage-close"
+          class="toc-close"
+          title="Close"
+          data-i18n-title="close"
+          aria-label="Close"
+          data-i18n-aria-label="close"
+        >
+          <svg class="reader-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path
+          d="M4.25 4.25l7.5 7.5M11.75 4.25l-7.5 7.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.3"
+          stroke-linecap="round"
+          />
+        </svg>
+        </button>
+      </header>
+      <input
+        id="tags-manage-find"
+        class="title-field"
+        type="text"
+        maxlength="100"
+        autocomplete="off"
+        autocapitalize="off"
+        placeholder="Find a tag"
+        data-i18n-placeholder="reader_tags_find"
+        aria-label="Find a tag"
+        data-i18n-aria-label="reader_tags_find"
+        hidden
+      />
+      <div
+        id="tags-manage-list"
+        class="tag-list"
+        role="group"
+        aria-label="Tags"
+        data-i18n-aria-label="reader_tags"
+      ></div>
+      <p id="tags-manage-none" class="hint tags-empty" data-i18n="reader_tags_manage_none" hidden>
+        No tag has these letters.
+      </p>
+      <!-- What the last act did, or that it could not be written. -->
+      <p id="tags-manage-status" class="hint tags-empty tags-manage-status" role="status"></p>
+      <p class="note-acts">
+        <button type="button" id="tags-manage-done" data-i18n="close">Close</button>
+      </p>
+      <template id="tag-rename-icon">
+        <svg class="reader-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path
+            d="M10.9 2.7a1.2 1.2 0 0 1 1.7 0l.7.7a1.2 1.2 0 0 1 0 1.7l-7.6 7.6-3 .6.6-3z"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.3"
+            stroke-linejoin="round"
+          />
+          <path d="M9.6 4l2.4 2.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+        </svg>
+      </template>
+      <template id="tag-cancel-icon">
+        <svg class="reader-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path
+            d="M4.25 4.25l7.5 7.5M11.75 4.25l-7.5 7.5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.3"
+            stroke-linecap="round"
+          />
+        </svg>
+      </template>
     </dialog>
 
     <!--

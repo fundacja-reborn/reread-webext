@@ -22,9 +22,51 @@ describe("parseMarkdown", () => {
 
     it("reads a front matter block for the title, the author and the language, and drops it", () => {
       const parsed = parseMarkdown('---\ntitle: "Notes on X"\nauthor: Someone\nlanguage: en\ntags: [a, b]\n---\n\nBody.\n');
-      assert.deepEqual(parsed, { html: "<p>Body.</p>", title: "Notes on X", author: "Someone", lang: "en" });
+      assert.deepEqual(parsed, { html: "<p>Body.</p>", title: "Notes on X", author: "Someone", lang: "en", tags: ["a", "b"] });
       // The heading wins over the front matter: it is what the reader sees.
       assert.equal(parseMarkdown("---\ntitle: Meta\n---\n# Shown\n\nBody.").title, "Shown");
+    });
+
+    it("reads the tags of a front matter block in the three ways the notes apps write them (D333)", () => {
+      const tags = (/** @type {string} */ block) => parseMarkdown(`---\n${block}\n---\n\nBody.\n`).tags;
+      // A list in brackets, names quoted or not.
+      assert.deepEqual(tags('tags: [ai, "to read", \'travel\']'), ["ai", "to read", "travel"]);
+      // Names with commas between them; one name alone.
+      assert.deepEqual(tags("tags: ai, to read"), ["ai", "to read"]);
+      assert.deepEqual(tags("tags: ai"), ["ai"]);
+      // One name a line, each after a dash, with other fields around.
+      assert.deepEqual(tags('title: T\ntags:\n  - ai\n  - "to read"\n- travel\nauthor: A'), ["ai", "to read", "travel"]);
+      // The field's older name, and letters of any case in it.
+      assert.deepEqual(tags("tag: ai"), ["ai"]);
+      assert.deepEqual(tags("Tags: [ai]"), ["ai"]);
+    });
+
+    it("takes each tag by the rule of every name: no sign, one of each, nothing empty", () => {
+      const tags = (/** @type {string} */ block) => parseMarkdown(`---\n${block}\n---\n\nBody.\n`).tags;
+      assert.deepEqual(tags("tags: [#ai, AI, '', \"  spaced  out \"]"), ["ai", "spaced out"]);
+      assert.deepEqual(tags("tags:\n  - '#nested/tag'\n  - nested/tag"), ["nested/tag"]);
+      // A quote inside quotes, written the way each kind of quote allows.
+      assert.deepEqual(tags('tags: ["said \\"so\\"", \'it\'\'s\']'), ['said "so"', "it's"]);
+      assert.deepEqual(tags("tags: []"), []);
+      assert.deepEqual(tags("tags:"), []);
+      assert.deepEqual(tags("title: T"), []);
+    });
+
+    it("drops the block of a text that has only tags in it, and keeps the fields beside a list of tags", () => {
+      const parsed = parseMarkdown("---\ntags:\n  - a\n  - b\n---\n\nBody.\n");
+      assert.deepEqual(parsed, { html: "<p>Body.</p>", title: null, author: null, lang: null, tags: ["a", "b"] });
+      const full = parseMarkdown("---\ntags:\n  - a\ntitle: After the list\nlang: pl\n---\nBody.\n");
+      assert.deepEqual(full, { html: "<p>Body.</p>", title: "After the list", author: null, lang: "pl", tags: ["a"] });
+    });
+
+    it("lets the later of two tag fields speak, and reads a long list to its end", () => {
+      assert.deepEqual(parseMarkdown("---\ntags: [a]\ntags: [b]\n---\nBody.\n").tags, ["b"]);
+      const many = Array.from({ length: 80 }, (_, n) => `  - tag ${n}`).join("\n");
+      const parsed = parseMarkdown(`---\ntags:\n${many}\n---\nBody.\n`);
+      // A document holds fifty tags (the store's limit); the block is read
+      // whole, so the text under it is the text.
+      assert.equal(parsed.tags.length, 50);
+      assert.equal(parsed.html, "<p>Body.</p>");
     });
 
     it("reads a rule at the top as a rule when no front matter closes it, or nothing stands in it", () => {
@@ -33,7 +75,7 @@ describe("parseMarkdown", () => {
     });
 
     it("reads nothing as nothing", () => {
-      assert.deepEqual(parseMarkdown(""), { html: "", title: null, author: null, lang: null });
+      assert.deepEqual(parseMarkdown(""), { html: "", title: null, author: null, lang: null, tags: [] });
       assert.equal(html("\n\n   \n"), "");
     });
   });

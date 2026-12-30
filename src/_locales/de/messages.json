@@ -786,11 +786,11 @@
     "message": "Einstellungen wiederhergestellt."
   },
   "reader_backup_progress_take": {
-    "message": "Auch den neueren Lesefortschritt und gelernte Phrasen übernehmen",
+    "message": "Auch den neueren Lesefortschritt, Tags und gelernte Phrasen übernehmen",
     "description": "The checkbox under a backup's offer, below reader_backup_settings_restore (D311): whether the place the reader stopped at and the read mark of documents already here follow the file where the file's are newer, and phrases learned in the file are marked learned here. Ticked by default."
   },
   "reader_transfer_progress": {
-    "message": "Ist „Auch den neueren Lesefortschritt und gelernte Phrasen übernehmen“ angekreuzt, übernimmt ein Dokument, das auf beiden Geräten vorhanden ist, aus der Datei die Stelle, an der Sie aufgehört haben, wenn sie später verlassen wurde als die hiesige, und die Markierung als gelesen; eine Phrase, die in der Datei als gelernt markiert ist, wird auch hier als gelernt markiert. Das Feld erscheint bereits angekreuzt, wenn eine Sicherung von allem einen solchen Fortschritt für hier Vorhandenes enthält; entfernen Sie das Kreuz, damit hier alles bleibt, wie es ist.",
+    "message": "Ist „Auch den neueren Lesefortschritt, Tags und gelernte Phrasen übernehmen“ angekreuzt, übernimmt ein Dokument, das auf beiden Geräten vorhanden ist, aus der Datei die Stelle, an der Sie aufgehört haben, wenn sie später verlassen wurde als die hiesige, und die Markierung als gelesen; die Tags, die es in der Datei hat, kommen zu denen hinzu, die es hier hat; eine Phrase, die in der Datei als gelernt markiert ist, wird auch hier als gelernt markiert. Das Feld erscheint bereits angekreuzt, wenn eine Sicherung von allem einen solchen Fortschritt oder solche Tags für hier Vorhandenes enthält; entfernen Sie das Kreuz, damit hier alles bleibt, wie es ist.",
     "description": "Third paragraph of the .zip entry in the File format notes: the progress box, named by its own label (reader_backup_progress_take)."
   },
   "reader_backup_part_progress_one": {
@@ -800,6 +800,15 @@
   },
   "reader_backup_part_progress_other": {
     "message": "Neuerer Lesefortschritt für $COUNT$ hier vorhandene Dokumente",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_tags_one": {
+    "message": "Neue Tags für $COUNT$ hier vorhandenes Dokument",
+    "description": "One line of the backup offer's list of parts (D333): how many documents already here the file has a tag more for. Shown with the box reader_backup_progress_take.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_tags_other": {
+    "message": "Neue Tags für $COUNT$ hier vorhandene Dokumente",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_learned_one": {
@@ -827,6 +836,15 @@
   },
   "reader_backup_progress_done_other": {
     "message": "Lesefortschritt für $COUNT$ Dokumente übernommen.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_tags_done_one": {
+    "message": "Tags zu $COUNT$ Dokument hinzugefügt.",
+    "description": "The import report's sentence after the file's tags were added to documents already here (D333).",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_tags_done_other": {
+    "message": "Tags zu $COUNT$ Dokumenten hinzugefügt.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_progress_kept_one": {
@@ -1207,6 +1225,59 @@
   "reader_tags_mixed_hint": { "message": "Ein Strich kennzeichnet ein Tag, das nur einige der ausgewählten Dokumente haben. Es bleibt unverändert, bis Sie es drücken." },
   "reader_tags_unchoose": {
     "message": "Tag „$NAME$“ aus dem Filter entfernen",
+    "placeholders": { "name": { "content": "$1", "example": "work" } }
+  },
+  "reader_tags_manage": {
+    "message": "Tags umbenennen oder löschen"
+  },
+  "reader_tags_manage_none": {
+    "message": "Kein Tag enthält diese Buchstaben."
+  },
+  "reader_tags_manage_rename": {
+    "message": "Tag „$NAME$“ umbenennen",
+    "placeholders": { "name": { "content": "$1", "example": "work" } }
+  },
+  "reader_tags_manage_delete": {
+    "message": "Tag „$NAME$“ löschen",
+    "placeholders": { "name": { "content": "$1", "example": "work" } }
+  },
+  "reader_tags_manage_delete_confirm": {
+    "message": "Löschen des Tags „$NAME$“ bestätigen",
+    "placeholders": { "name": { "content": "$1", "example": "work" } }
+  },
+  "reader_tags_manage_delete_ask_one": {
+    "message": "Das Tag wird von $COUNT$ Dokument entfernt. Das Dokument bleibt.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_tags_manage_delete_ask_other": {
+    "message": "Das Tag wird von $COUNT$ Dokumenten entfernt. Die Dokumente bleiben.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_tags_manage_name": {
+    "message": "Neuer Name für das Tag „$NAME$“",
+    "placeholders": { "name": { "content": "$1", "example": "work" } }
+  },
+  "reader_tags_manage_join": {
+    "message": "Zusammenführen"
+  },
+  "reader_tags_manage_join_hint": {
+    "message": "„$NAME$“ ist bereits ein Tag. Beide werden zu einem Tag.",
+    "placeholders": { "name": { "content": "$1", "example": "work" } }
+  },
+  "reader_tags_manage_busy": {
+    "message": "Speichern: $DONE$ von $ALL$",
+    "placeholders": { "done": { "content": "$1", "example": "3" }, "all": { "content": "$2", "example": "12" } }
+  },
+  "reader_tags_manage_renamed": {
+    "message": "Das Tag „$FROM$“ heißt jetzt „$TO$“.",
+    "placeholders": { "from": { "content": "$1", "example": "ai" }, "to": { "content": "$2", "example": "AI" } }
+  },
+  "reader_tags_manage_joined": {
+    "message": "Das Tag „$FROM$“ gehört jetzt zu „$TO$“.",
+    "placeholders": { "from": { "content": "$1", "example": "ai" }, "to": { "content": "$2", "example": "AI" } }
+  },
+  "reader_tags_manage_deleted": {
+    "message": "Das Tag „$NAME$“ wurde gelöscht.",
     "placeholders": { "name": { "content": "$1", "example": "work" } }
   },
   "reader_pick_tags": {

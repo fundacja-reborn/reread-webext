@@ -28,8 +28,10 @@ import { parseMarkdown } from "../lib/book/markdown.js";
 import { packedChars } from "../lib/book/pictures.js";
 import { BOOK_CUT_VERSION, isHeadingTag, segmenter } from "../lib/book/segment.js";
 import { NO_BASE, buildArticle } from "../lib/reader/article.js";
+import { listArticles } from "../lib/store/articles.js";
 import { bookRecord } from "../lib/store/book.js";
-import { deleteBook, putBook } from "../lib/store/books.js";
+import { deleteBook, listBooks, putBook } from "../lib/store/books.js";
+import { allTags, asTags, spelledAs } from "../lib/store/tags.js";
 import { partWriter } from "./book-parts.js";
 
 /** @typedef {import("./book-parts.js").PackedBlock} PackedBlock */
@@ -73,6 +75,27 @@ function yieldToUi() {
 export function titleFromFilename(filename) {
   const bare = filename.replace(/\.(?:md|markdown)$/i, "").trim();
   return bare.length > 0 ? bare : filename.trim();
+}
+
+/**
+ * The tags a text's front matter lists (D333), each in the spelling the
+ * reading list already has for it - what the Tags window does with a typed
+ * name (D331), so a note tagged `AI` joins the documents tagged `ai`
+ * rather than starting a second tag. A list that cannot be read leaves
+ * the names as the file wrote them.
+ *
+ * @param {readonly string[]} tags
+ * @returns {Promise<string[]>}
+ */
+async function inTheListsSpelling(tags) {
+  if (tags.length === 0) return [];
+  try {
+    const [metas, books] = await Promise.all([listArticles(), listBooks()]);
+    const known = allTags([...metas, ...books].map((row) => row.tags));
+    return asTags(tags.map((name) => spelledAs(name, known)));
+  } catch {
+    return asTags(tags);
+  }
 }
 
 /**
@@ -137,6 +160,9 @@ export async function importMarkdown(file, onProgress) {
       addedAt: Date.now(),
       toc: parts.toc(),
       pictures: null,
+      // The text's own tags (D333): a note from another app, or a document
+      // this reader exported, comes with the tags it had there.
+      tags: await inTheListsSpelling(parsed.tags),
       cut: BOOK_CUT_VERSION,
       words: parts.words(),
     });

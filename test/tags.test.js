@@ -18,7 +18,7 @@ import {
   withTyped,
   withoutTag,
 } from "../src/lib/store/tags.js";
-import { commonTags, listOrder } from "../src/lib/store/tags.js";
+import { addedTags, commonTags, listOrder, renamedTags, tagUse } from "../src/lib/store/tags.js";
 
 describe("a tag's name (D331)", () => {
   it("keeps a plain name, spaces inside it included", () => {
@@ -264,5 +264,84 @@ describe("a tag written out", () => {
   it("is the sign and the name", () => {
     assert.equal(tagLabel("ai"), "#ai");
     assert.equal(tagLabel("to read later"), "#to read later");
+  });
+});
+
+describe("the tags of the reading list with how many documents wear each (D333)", () => {
+  it("counts a tag once a document, whatever its letters' case, the most worn first", () => {
+    assert.deepEqual(tagUse([["ai", "work"], ["AI"], ["ai", "travel"], undefined, []], "en"), [
+      { name: "ai", count: 3 },
+      { name: "travel", count: 1 },
+      { name: "work", count: 1 },
+    ]);
+  });
+
+  it("is the order the dialogs list the tags in", () => {
+    const lists = [["b", "a"], ["b"], ["c", "a"], ["c"], ["d"]];
+    assert.deepEqual(
+      tagUse(lists, "en").map(({ name }) => name),
+      commonTags(lists, "en"),
+    );
+  });
+
+  it("is empty over a reading list with no tags", () => {
+    assert.deepEqual(tagUse([undefined, []], "en"), []);
+  });
+});
+
+describe("a document's tags after a tag was renamed (D333)", () => {
+  it("puts the new name where the old one stood", () => {
+    assert.deepEqual(renamedTags(["a", "old", "z"], "old", "new"), ["a", "new", "z"]);
+  });
+
+  it("finds the tag whatever its letters' case", () => {
+    assert.deepEqual(renamedTags(["a", "Old"], "old", "new"), ["a", "new"]);
+  });
+
+  it("drops the old name where the document has the new one already: two tags become one", () => {
+    assert.deepEqual(renamedTags(["a", "old", "new"], "old", "new"), ["a", "new"]);
+    assert.deepEqual(renamedTags(["New", "old"], "old", "new"), ["New"]);
+  });
+
+  it("takes a name that differs only in its letters' case as a new spelling", () => {
+    assert.deepEqual(renamedTags(["ai", "work"], "ai", "AI"), ["AI", "work"]);
+  });
+
+  it("is the list itself when the document does not have the tag", () => {
+    const tags = ["a", "b"];
+    assert.equal(renamedTags(tags, "old", "new"), tags);
+  });
+});
+
+describe("a document's tags with a file's added (D333)", () => {
+  it("puts the file's names after the document's own", () => {
+    assert.deepEqual(addedTags(["here"], ["there", "here", "more"], ["here"]), ["here", "there", "more"]);
+  });
+
+  it("takes nothing off: a tag the file does not have stays", () => {
+    assert.deepEqual(addedTags(["only here"], ["there"], []), ["only here", "there"]);
+  });
+
+  it("puts a tag on in the spelling the reading list has for it", () => {
+    assert.deepEqual(addedTags([], ["ai", "Travel"], ["AI", "travel"]), ["AI", "travel"]);
+  });
+
+  it("is the list itself when the file adds nothing", () => {
+    const own = ["a", "B"];
+    assert.equal(addedTags(own, ["b", "A"], ["a", "B"]), own);
+    assert.equal(addedTags(own, undefined, []), own);
+    assert.equal(addedTags(own, "a, b", []), own);
+    assert.equal(addedTags(own, [], []), own);
+  });
+
+  it("reads the file's names by the rule of every name", () => {
+    assert.deepEqual(addedTags([], ["  #spaced  ", "", 7, "a,b"], []), ["spaced", "a b"]);
+  });
+
+  it("holds the limit of tags on one document", () => {
+    const full = Array.from({ length: TAGS_LIMIT }, (_, n) => `t${n}`);
+    assert.equal(addedTags(full, ["one more"], []), full);
+    const almost = full.slice(1);
+    assert.deepEqual(addedTags(almost, ["x", "y"], []), [...almost, "x"]);
   });
 });

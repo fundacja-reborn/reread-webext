@@ -30,6 +30,7 @@
 import { SOURCE_ATTRIBUTE } from "../reader/pictures.js";
 import { decide } from "../reader/sanitize.js";
 import { attributeOf, childrenOf, isElement, isText, nameOf, oneLine, textOf } from "./export-tree.js";
+import { asTags } from "./tags.js";
 
 /** @typedef {import("./export-tree.js").ExportNode} ExportNode */
 
@@ -91,6 +92,7 @@ const LINE_MARKUP = /^(?:[#>+\-|]|\d+[.)])(?=\s|$)/;
  * @property {string} title
  * @property {string | null} source an article's address, a book's author - whichever it has
  * @property {number} at when the document entered the list
+ * @property {readonly string[]} [tags] the reader's tags on the document (D333)
  */
 
 /**
@@ -105,6 +107,15 @@ const LINE_MARKUP = /^(?:[#>+\-|]|\d+[.)])(?=\s|$)/;
  * reader page rebuilds them, and the text comes out at the end. The header
  * is written first; a footnote's line stands at the very end, after the
  * last part.
+ *
+ * A document that has tags opens with a front matter block of one field
+ * (D333): the form the notes apps read tags from, and the one this
+ * reader's own import reads (`lib/book/markdown.js`), so a document
+ * exported here and imported on another device, or into a notes app,
+ * arrives with its tags. Every name is written in quotes, as a JSON
+ * string - which a YAML reader takes as it stands - because a name may
+ * hold a colon, a bracket or a quote. A document with no tags has no
+ * block: its file is what it always was.
  *
  * @param {MarkdownMeta} meta
  * @returns {{ part: (root: ExportNode) => void, text: () => string }}
@@ -125,7 +136,9 @@ export function markdownDocument(meta) {
       const detail = [...where, ...when].join(" - ");
       if (detail.length > 0) head.push(detail);
       const notes = context.notes.map((note, at) => `[^${at + 1}]: ${escapeText(oneLine(note))}`);
-      return [...head, ...blocks, ...(notes.length > 0 ? [notes.join("\n")] : [])].join("\n\n") + "\n";
+      const tags = asTags(meta.tags);
+      const front = tags.length === 0 ? [] : [`---\ntags: [${tags.map((tag) => JSON.stringify(tag)).join(", ")}]\n---`];
+      return [...front, ...head, ...blocks, ...(notes.length > 0 ? [notes.join("\n")] : [])].join("\n\n") + "\n";
     },
   };
 }
