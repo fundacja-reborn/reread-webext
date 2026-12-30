@@ -1261,6 +1261,10 @@
   "reader_tags_filter_clear": { "message": "Quitar el filtro" },
   "reader_tags_no_match": { "message": "Ningún documento coincide con el filtro de etiquetas." },
   "reader_tags_mixed_hint": { "message": "Una etiqueta rellena a medias solo está en algunos de los documentos seleccionados. Se queda como está hasta que la pulses." },
+  "reader_tags_mixed_more": {
+    "message": "Otras etiquetas que solo tienen algunos de ellos, no mostradas aquí: $COUNT$. Se quedan como están. Para cambiar una, escribe su nombre.",
+    "placeholders": { "count": { "content": "$1", "example": "95" } }
+  },
   "reader_tag_count": {
     "message": "$NAME$ ($COUNT$)",
     "placeholders": { "name": { "content": "$1", "example": "work" }, "count": { "content": "$2", "example": "3" } }

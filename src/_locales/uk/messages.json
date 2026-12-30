@@ -1791,6 +1791,10 @@
   "reader_tags_filter_clear": { "message": "Скинути фільтр" },
   "reader_tags_no_match": { "message": "Немає документів, що відповідають фільтру тегів." },
   "reader_tags_mixed_hint": { "message": "Наполовину заповнений тег мають лише деякі з вибраних документів. Він залишається без змін, доки ви його не натиснете." },
+  "reader_tags_mixed_more": {
+    "message": "Інші теги, які мають лише деякі з них, не показані тут: $COUNT$. Вони залишаються без змін. Щоб змінити якийсь, введіть його назву.",
+    "placeholders": { "count": { "content": "$1", "example": "95" } }
+  },
   "reader_tag_count": {
     "message": "$NAME$ ($COUNT$)",
     "placeholders": { "name": { "content": "$1", "example": "work" }, "count": { "content": "$2", "example": "3" } }

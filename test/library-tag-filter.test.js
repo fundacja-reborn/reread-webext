@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { pressedNext, sharedTags, withShared } from "../src/lib/store/tags.js";
+import { SOME_SHOWN, pressedNext, sharedTags, withShared } from "../src/lib/store/tags.js";
 import {
   NO_TAG_FILTER,
   PANEL_TAGS,
@@ -216,6 +216,9 @@ describe("tags over several documents (D332)", () => {
     assert.deepEqual(sharedTags([["ai"], undefined]), { all: [], some: ["ai"] });
     assert.deepEqual(sharedTags([undefined, []]), { all: [], some: [] });
     assert.deepEqual(sharedTags([["ai", "work"]]), { all: ["ai", "work"], some: [] });
+    // The ones only some wear: the more documents first, the order met among equals.
+    assert.deepEqual(sharedTags([["rare", "b", "often"], ["often", "c"], ["often"], []]).some, ["often", "rare", "b", "c"]);
+    assert.equal(SOME_SHOWN, 8);
   });
 
   it("puts on what the dialog left on, leaves what it left half on, and takes the rest off", () => {
@@ -407,6 +410,20 @@ describe("the filter by tags (D332) - the reader page", () => {
     assert.match(bodyOf(dialog, "stateOf"), /if \(hasTag\(worn, tag\)\) return "true";\s*return hasTag\(mixed, tag\) \? "mixed" : "false";/);
     assert.match(bodyOf(dialog, "takeTyped"), /mixed = mixed\.filter\(\(tag\) => !hasTag\(worn, tag\)\);/);
     assert.match(bodyOf(dialog, "openTagsDialog"), /if \(mixedHint !== null\) mixedHint\.hidden = some\.length === 0;/);
+  });
+
+  it("shows a few of the tags only some of the documents have, and counts the others, which stay as they are", () => {
+    const open = bodyOf(dialog, "openTagsDialog");
+    assert.match(open, /own = \[\.\.\.tags, \.\.\.some\.slice\(0, SOME_SHOWN\)\];\s*worn = tags;\s*mixed = some;\s*beganMixed = some;\s*rest = all\.filter\(\(tag\) => !hasTag\(own, tag\)\);/);
+    assert.match(
+      bodyOf(dialog, "draw"),
+      /const unseen = mixed\.filter\(\(tag\) => !hasTag\(own, tag\)\)\.length;\s*mixedMore\.hidden = unseen === 0;\s*mixedMore\.textContent = unseen === 0 \? "" : t\("reader_tags_mixed_more", unseen\.toLocaleString\(\)\);/,
+    );
+    assert.match(file("src/reader/reader.html"), /<p id="tags-mixed-more" class="hint tags-empty" hidden><\/p>/);
+    // A tag that is not shown is still held as mixed, so Save leaves it on
+    // the documents that have it.
+    assert.deepEqual(withShared(["hidden", "x"], ["new"], ["hidden"]), ["hidden", "new"]);
+    assert.deepEqual(withShared(["x"], ["new"], ["hidden"]), ["new"]);
   });
 });
 

@@ -1634,6 +1634,11 @@
     "message": "A half-filled tag is on some of the selected documents. It stays as it is until you press it.",
     "description": "In the tags dialog opened over several selected documents (D332), shown only when a tag is on some of them: such a tag's button is drawn half filled."
   },
+  "reader_tags_mixed_more": {
+    "message": "Other tags on only some of them, not shown here: $COUNT$. They stay as they are. To change one, type its name.",
+    "description": "In the tags dialog opened over several selected documents (D332), under the sentence about half-filled tags: how many tags that only some of the documents have are not shown as buttons (the dialog shows at most eight). COUNT is a number; the wording after a colon avoids plural forms.",
+    "placeholders": { "count": { "content": "$1", "example": "95" } }
+  },
   "reader_tag_count": {
     "message": "$NAME$ ($COUNT$)",
     "description": "A button of the panel of tags over the reading list (D332): the tag's name and how many documents a press on it would leave.",

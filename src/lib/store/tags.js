@@ -213,7 +213,9 @@ export function spelledAs(name, known) {
 /**
  * How the tags of several documents stand together (D332): the ones every
  * document wears, and the ones only some do - each once, in the spelling
- * it is first met in, in the order it is first met.
+ * it is first met in. The first in the order met; the second by how many
+ * of the documents wear them, the most first, which is the order the
+ * dialog cuts short (`SOME_SHOWN`).
  *
  * @param {readonly (readonly string[] | undefined)[]} lists one list a document
  * @returns {{ all: string[], some: string[] }}
@@ -231,11 +233,26 @@ export function sharedTags(lists) {
   }
   /** @type {string[]} */
   const all = [];
-  /** @type {string[]} */
+  /** @type {{ name: string, count: number }[]} */
   const some = [];
-  for (const { name, count } of met.values()) (count === lists.length ? all : some).push(name);
-  return { all, some };
+  for (const one of met.values()) {
+    if (one.count === lists.length) all.push(one.name);
+    else some.push(one);
+  }
+  // The sort is stable: among equals, the order met.
+  some.sort((a, b) => b.count - a.count);
+  return { all, some: some.map((one) => one.name) };
 }
+
+/**
+ * How many of the tags only some of several documents wear the dialog
+ * shows (D332). Twenty documents can wear a hundred tags between them, and
+ * a reader who came to put one tag on all of them would find the field
+ * under a wall of half-filled buttons - the wall the dialog over one
+ * document was rid of (Michał, 2026-12-30). The others are counted in a
+ * sentence, stay on each document as they are, and are found by typing.
+ */
+export const SOME_SHOWN = 8;
 
 /**
  * One document's tags after a dialog over several documents (D332): a tag

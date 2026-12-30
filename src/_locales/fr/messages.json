@@ -1261,6 +1261,10 @@
   "reader_tags_filter_clear": { "message": "Effacer le filtre" },
   "reader_tags_no_match": { "message": "Aucun document ne correspond au filtre d'étiquettes." },
   "reader_tags_mixed_hint": { "message": "Une étiquette à moitié remplie n'est présente que sur certains des documents sélectionnés. Elle reste telle quelle tant que vous n'appuyez pas dessus." },
+  "reader_tags_mixed_more": {
+    "message": "Autres étiquettes présentes sur certains d'entre eux seulement, non affichées ici : $COUNT$. Elles restent inchangées. Pour en modifier une, saisissez son nom.",
+    "placeholders": { "count": { "content": "$1", "example": "95" } }
+  },
   "reader_tag_count": {
     "message": "$NAME$ ($COUNT$)",
     "placeholders": { "name": { "content": "$1", "example": "work" }, "count": { "content": "$2", "example": "3" } }

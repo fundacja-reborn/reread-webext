@@ -31,7 +31,15 @@
  */
 
 import { t } from "../lib/i18n.js";
-import { hasTag, pressedNext, tagOffers, withTag, withTyped, withoutTag } from "../lib/store/tags.js";
+import {
+  SOME_SHOWN,
+  hasTag,
+  pressedNext,
+  tagOffers,
+  withTag,
+  withTyped,
+  withoutTag,
+} from "../lib/store/tags.js";
 
 const dialog = /** @type {HTMLDialogElement | null} */ (document.getElementById("tags-dialog"));
 const about = document.getElementById("tags-about");
@@ -41,6 +49,7 @@ const offersGroup = document.getElementById("tags-cloud");
 const more = document.getElementById("tags-more");
 const empty = document.getElementById("tags-empty");
 const mixedHint = document.getElementById("tags-mixed-hint");
+const mixedMore = document.getElementById("tags-mixed-more");
 const saveButton = document.getElementById("tags-save");
 const cancelButton = document.getElementById("tags-cancel");
 const closeButton = document.getElementById("tags-close");
@@ -99,7 +108,10 @@ const touch = () => navigator.maxTouchPoints > 0;
  */
 export function openTagsDialog({ title, tags, mixed: some = [], all, save }) {
   if (dialog === null || field === null) return;
-  own = [...tags, ...some];
+  // A few of the tags only some of the documents wear, the most worn of
+  // them; the others are held all the same - left as each document has
+  // them - and counted under the buttons (`draw`).
+  own = [...tags, ...some.slice(0, SOME_SHOWN)];
   worn = tags;
   mixed = some;
   beganMixed = some;
@@ -217,6 +229,13 @@ function draw() {
       buttons.push(button);
     }
     offersGroup.replaceChildren(...buttons);
+  }
+  // Over several documents: how many tags only some of them wear are not
+  // among the buttons. They are left as they are, and typing finds them.
+  if (mixedMore !== null) {
+    const unseen = mixed.filter((tag) => !hasTag(own, tag)).length;
+    mixedMore.hidden = unseen === 0;
+    mixedMore.textContent = unseen === 0 ? "" : t("reader_tags_mixed_more", unseen.toLocaleString());
   }
   // That there are more tags than the dialog offers is said while nothing
   // is typed: typing is the way to them.

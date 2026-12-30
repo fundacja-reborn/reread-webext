@@ -486,7 +486,7 @@ describe("the tags of the open document (D331) - the reader page", () => {
     const open = bodyOf(dialog, "openTagsDialog");
     assert.match(open, /dialog\.showModal\(\);\s*if \(!touch\(\)\) field\.focus\(\);/);
     // The document's own as they stand, every other tag to offer from.
-    assert.match(open, /own = \[\.\.\.tags, \.\.\.some\];\s*worn = tags;\s*mixed = some;\s*beganMixed = some;\s*rest = all\.filter\(\(tag\) => !hasTag\(own, tag\)\);/);
+    assert.match(open, /own = \[\.\.\.tags, \.\.\.some\.slice\(0, SOME_SHOWN\)\];\s*worn = tags;\s*mixed = some;\s*beganMixed = some;\s*rest = all\.filter\(\(tag\) => !hasTag\(own, tag\)\);/);
   });
 });
 

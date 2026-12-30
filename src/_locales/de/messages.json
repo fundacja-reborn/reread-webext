@@ -1207,6 +1207,10 @@
   "reader_tags_filter_clear": { "message": "Filter aufheben" },
   "reader_tags_no_match": { "message": "Keine Dokumente passen zum Tag-Filter." },
   "reader_tags_mixed_hint": { "message": "Ein halb gefülltes Tag haben nur einige der ausgewählten Dokumente. Es bleibt unverändert, bis Sie es drücken." },
+  "reader_tags_mixed_more": {
+    "message": "Weitere Tags, die nur einige davon haben und hier nicht angezeigt werden: $COUNT$. Sie bleiben unverändert. Um einen zu ändern, geben Sie seinen Namen ein.",
+    "placeholders": { "count": { "content": "$1", "example": "95" } }
+  },
   "reader_tag_count": {
     "message": "$NAME$ ($COUNT$)",
     "placeholders": { "name": { "content": "$1", "example": "work" }, "count": { "content": "$2", "example": "3" } }
