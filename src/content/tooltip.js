@@ -780,7 +780,7 @@ export const STYLE = `
 
   /* The dictionaries' shelf (Michał's fifth brief): the same rows as the
      saved-phrases page's (lib/lookup-shelf.js), in the bubble's own dress -
-     a book per fold with the browser's own triangle and the count of its
+     a book per fold with the pages' fold mark and the count of its
      meanings, a native checkbox per line that saves at once, the labels
      over their meanings, "More about the word" folded at the book's end.
      No "Show all": the box this list scrolls in is the fold a long book
@@ -795,9 +795,9 @@ export const STYLE = `
 
   /* The fold's line is the book's name with its count, and "More about the
      word" a fold under it: small uppercase at three quarters (six tenths was
-     too faint to read - mobileread report), the browser's own triangle
-     before the name as a list item, the whole line the press, 40px tall in
-     the bubble's compact measure. */
+     too faint to read - mobileread report), the fold's mark before the
+     name (below), the whole line the press, 40px tall in the bubble's
+     compact measure. */
   .lookup-group-label,
   .lookup-about-label {
     display: list-item;
@@ -817,6 +817,46 @@ export const STYLE = `
      list by, so it is the half with weight. */
   .lookup-group-label .lookup-entry-dict { font-weight: 600; }
   .lookup-about-label { padding-left: calc(5px + var(--lookup-box-size) + var(--lookup-line-gap)); }
+
+  /* The fold's mark (D347): the thin angle every fold on the extension's
+     pages wears (page.css and options.css, D346), pointing at the name
+     while the book is closed and down when it is open - the same shelf
+     stands on the saved-phrases page, and until D347 it wore the angle
+     there and the browser's own triangle here. The numbers are the pages',
+     and a test holds the three sheets to each other: half an em square
+     turned, so as tall as the capitals beside it at every tier and under
+     --bubble-scale; a line the weight of the letters' strokes and never
+     under 1.5px; each state moved so that the middle of what is drawn
+     stays at the middle of the letters - higher beside a book's name, which
+     is set in capitals. Two still positions with nothing eased: one
+     repaint on an e-ink panel. The browser's triangle is a list item's
+     marker, so the marker is what goes (and WebKit's older name for it). */
+  .lookup-group-label,
+  .lookup-about-label { list-style: none; }
+  .lookup-group-label::-webkit-details-marker,
+  .lookup-about-label::-webkit-details-marker { display: none; }
+  .lookup-group-label::before,
+  .lookup-about-label::before {
+    content: "";
+    display: inline-block;
+    box-sizing: border-box;
+    width: 0.5em;
+    height: 0.5em;
+    margin-inline: 0.11em 0.45em;
+    border: solid currentColor;
+    border-width: 0 max(1.5px, 0.09em) max(1.5px, 0.09em) 0;
+    transform: translate(-0.107em, -0.05em) rotate(-45deg);
+  }
+  details[open] > .lookup-group-label::before,
+  details[open] > .lookup-about-label::before {
+    transform: translateY(-0.227em) rotate(45deg);
+  }
+  .lookup-group-label::before {
+    transform: translate(-0.107em, -0.105em) rotate(-45deg);
+  }
+  details[open] > .lookup-group-label::before {
+    transform: translateY(-0.282em) rotate(45deg);
+  }
   :is(.lookup-group-label, .lookup-about-label):focus-visible {
     opacity: 1;
     outline: 1px solid currentColor;

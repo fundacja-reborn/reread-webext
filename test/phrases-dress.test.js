@@ -162,6 +162,28 @@ describe("the mark before a fold's name (D344-D346)", () => {
     assert.equal(bodyOf(page, OPEN).trim(), theirOpen.trim(), "an open fold's mark is not the settings' open mark");
   });
 
+  it("is the bubble's mark too, number for number", () => {
+    // The dictionaries' shelf stands on the saved-phrases page and in the
+    // bubble on a page (D347): one shelf, one mark. The bubble's sheet is a
+    // string in tooltip.js with rules of its own, so the declarations are
+    // read out of it and compared with this page's.
+    const bubble = bare(file("content/tooltip.js"));
+    /** @param {string} selector as the bubble's sheet writes it */
+    const theirs = (selector) => {
+      const at = bubble.indexOf(`${selector} {`);
+      assert.notEqual(at, -1, `the bubble's sheet has no rule for ${selector}`);
+      return bubble.slice(bubble.indexOf("{", at) + 1, bubble.indexOf("}", at)).replace(/\s+/g, " ").trim();
+    };
+    /** @param {string} css */
+    const flat = (css) => css.replace(/\s+/g, " ").trim();
+    const mine = flat(bodyOf(page, marks));
+    assert.equal(theirs(".lookup-group-label::before,\n  .lookup-about-label::before"), mine, "the bubble's mark is not the pages'");
+    assert.equal(theirs("details[open] > .lookup-group-label::before,\n  details[open] > .lookup-about-label::before"), flat(bodyOf(page, OPEN)), "the bubble's open mark is not the pages'");
+    // Beside a book's name in capitals, closed and open.
+    assert.equal(theirs("\n  .lookup-group-label::before"), flat(bodyOf(page, ".lookup-group-label::before")), "the bubble's mark beside capitals is not the pages'");
+    assert.equal(theirs("\n  details[open] > .lookup-group-label::before"), flat(bodyOf(page, "details[open] > .lookup-group-label::before")), "the bubble's open mark beside capitals is not the pages'");
+  });
+
   it("leaves no rule dressing the triangle that is gone", () => {
     for (const [name, css] of /** @type {const} */ ([["page.css", page], ["reader.css", reader], ["vocab.css", phrases]])) {
       const stale = rules(css).filter((rule) => /summary::marker|lookup-(group|about)-label::marker/.test(rule.selector));
