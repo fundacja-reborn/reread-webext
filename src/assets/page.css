@@ -76,6 +76,11 @@
        accent is 3.6:1, and the accent already says "on".
      - `--ui-radius-s`, `-m`, `-l`: a part of a control, a control, a
        surface raised over the page.
+     - `--ui-shadow-pop`: what lifts such a surface - a drop-down, a
+       dialog - off the page: a hairline ring and a soft shadow. The ring
+       is the stronger half in the dark, where a shadow has nothing to
+       darken. None on e-ink, where the surface wears `--ui-outline` as a
+       frame instead (a shadow greys the edge and says nothing there).
      The settings page keeps its type scale under the same prefix in its
      own sheet; these are the shared ones. */
   --ui-fill: color-mix(in srgb, var(--page-fg) 6%, transparent);
@@ -90,6 +95,7 @@
   --ui-radius-s: 6px;
   --ui-radius-m: 8px;
   --ui-radius-l: 12px;
+  --ui-shadow-pop: 0 0 0 1px var(--ui-separator), 0 6px 24px rgb(0 0 0 / 0.16);
 }
 
 /* Dark ink is dimmed on purpose: near-white on near-black (#f2f4f8 measured
@@ -114,6 +120,7 @@
     --ui-fill: color-mix(in srgb, var(--page-fg) 9%, transparent);
     --ui-fill-hover: color-mix(in srgb, var(--page-fg) 15%, transparent);
     --ui-fill-solid: color-mix(in srgb, var(--page-fg) 9%, var(--page-bg));
+    --ui-shadow-pop: 0 0 0 1px color-mix(in srgb, var(--page-fg) 24%, var(--page-bg)), 0 8px 28px rgb(0 0 0 / 0.5);
   }
 }
 
@@ -141,6 +148,7 @@
   --ui-fill: color-mix(in srgb, var(--page-fg) 6%, transparent);
   --ui-fill-hover: color-mix(in srgb, var(--page-fg) 11%, transparent);
   --ui-fill-solid: color-mix(in srgb, var(--page-fg) 6%, var(--page-bg));
+  --ui-shadow-pop: 0 0 0 1px var(--ui-separator), 0 6px 24px rgb(0 0 0 / 0.16);
 }
 
 :root[data-reader-theme="dark"] {
@@ -158,6 +166,7 @@
   --ui-fill: color-mix(in srgb, var(--page-fg) 9%, transparent);
   --ui-fill-hover: color-mix(in srgb, var(--page-fg) 15%, transparent);
   --ui-fill-solid: color-mix(in srgb, var(--page-fg) 9%, var(--page-bg));
+  --ui-shadow-pop: 0 0 0 1px color-mix(in srgb, var(--page-fg) 24%, var(--page-bg)), 0 8px 28px rgb(0 0 0 / 0.5);
 }
 
 /* Paper rather than a dimmed white: the point of sepia is less blue light at
@@ -178,6 +187,7 @@
   --ui-fill: color-mix(in srgb, var(--page-fg) 6%, transparent);
   --ui-fill-hover: color-mix(in srgb, var(--page-fg) 11%, transparent);
   --ui-fill-solid: color-mix(in srgb, var(--page-fg) 6%, var(--page-bg));
+  --ui-shadow-pop: 0 0 0 1px var(--ui-separator), 0 6px 24px rgb(0 0 0 / 0.16);
 }
 
 /* E-ink (D234): the light theme's shape in the sixteen greys an e-ink
@@ -224,6 +234,7 @@
   --ui-outline-hover: var(--page-accent);
   --ui-edge: var(--page-border);
   --ui-separator: var(--page-line);
+  --ui-shadow-pop: none;
 }
 
 /* The window's own high-contrast mode replaces every colour the pages
@@ -661,7 +672,7 @@ input[type="radio"] {
 .note {
   margin-top: 2rem;
   padding: calc(0.9rem - 1px) calc(1rem - 1px) calc(0.9rem - 1px) 1rem;
-  border: 1px solid var(--page-line);
+  border: 1px solid var(--ui-separator);
   border-left: 3px solid var(--page-accent);
   background: color-mix(in srgb, var(--page-accent) 10%, transparent);
   color: var(--page-muted);

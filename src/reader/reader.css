@@ -241,14 +241,24 @@ summary {
    dialogs' own dress (`.toc-close`), and the act a sentence may offer on a
    line of its own under it - the missing-document note's framed text act
    (`.marks-delete-all`), accent when armed like every Delete. The sentence
-   keeps clear of the close by its own right padding. */
+   keeps clear of the close by flowing round it: an empty box floated in
+   the paragraph's corner holds the close's place for the first two lines,
+   and the lines under them run the notice's whole width (D339). A column
+   kept clear down the whole notice took 33px from every line - a tenth of
+   a phone's - for a glyph that stands beside two. */
 .notice {
   position: relative;
-  padding-right: 3rem;
 }
 
 .notice p {
   margin: 0;
+}
+
+.notice p::before {
+  content: "";
+  float: right;
+  width: 2.2rem;
+  height: 2.05rem;
 }
 
 .notice-close {
@@ -1757,13 +1767,35 @@ body.reader:has(#library:not([hidden])) {
   flex-wrap: wrap;
   gap: 0.5rem;
   margin: 0.75rem 0 0;
+  /* The two tabs are one control (D339): one fill behind both, and the tab
+     in view lit inside it. Two filled buttons side by side read as two
+     acts; this reads as a choice of one. */
+  border-radius: calc(var(--ui-radius-m) + 3px);
+  background: var(--ui-fill);
 }
 
-/* Two equal halves of the line on a phone; their own width on a desktop. */
+/* Two equal halves of the line on a phone; their own width on a desktop.
+   A tab is 44px to the finger as before; its own fill stops 3px inside,
+   at the padding's edge, so the group's fill shows around the tab in view
+   - the 3px is the tab's border, transparent, which is also why the radius
+   is three more than a control's. */
 .library-segments button {
   flex: 1 1 0;
   min-height: 44px;
-  padding: 0.35rem 1rem;
+  padding: 0.35rem calc(1rem - 2px);
+  border-width: 3px;
+  border-radius: calc(var(--ui-radius-m) + 3px);
+  background: none;
+}
+
+.library-segments button:hover {
+  background: var(--ui-fill-hover) padding-box;
+}
+
+/* E-ink keeps its framed tabs: the group's fill is transparent there, and
+   a frame is one line wide. */
+:root[data-reader-theme="eink"] .library-segments button {
+  border-width: 1px;
 }
 
 /* The tab in view: the accent as a border and a wash behind the page's own
@@ -1774,6 +1806,18 @@ body.reader:has(#library:not([hidden])) {
 .library-segments button[aria-pressed="true"] {
   border-color: var(--page-pressed-frame);
   background: var(--page-pressed-bg);
+  background-clip: padding-box;
+}
+
+/* On a phone two counted labels at the page's size broke into two lines
+   each, and the tabs stood 64px tall (the reading list's first row 20px
+   lower than it needs to be). A step smaller and closer to their edges
+   they keep one line at 360px. */
+@media (max-width: 30rem) {
+  .library-segments button {
+    padding-inline: 0.35rem;
+    font-size: 0.95rem;
+  }
 }
 
 /* --- disclosure lines: the offline promise and the file-format note --- */
@@ -2174,6 +2218,37 @@ body.reader:has(#library:not([hidden])) {
    them, and the room keeps the line's clipping true. */
 .library-item-tag + .library-item-tag::before {
   content: "";
+}
+
+/* A tag is a pill (D339): a word in the muted ink of the line read as one
+   more fact, and a tag of two words as two tags. The pill is drawn behind
+   the word and takes no room of its own, so the line keeps its height: it
+   starts where the mark's room ends and reaches `--tag-pad` past the word
+   on both sides - the mark's room is widened by as much in front, and a
+   margin keeps the next fact clear behind. At a line's start the pill
+   therefore begins exactly at the line's edge, where the clipping that
+   hides a leading mark would otherwise cut it. A thin frame on e-ink,
+   where the fill is transparent. */
+.library-item-tag {
+  --tag-pad: 0.45em;
+  position: relative;
+  isolation: isolate;
+  margin-inline-end: var(--tag-pad);
+}
+
+.library-item-tag::before {
+  padding-inline-end: var(--tag-pad);
+}
+
+.library-item-tag::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block: 0.05em;
+  inset-inline: var(--fact-mark) calc(-1 * var(--tag-pad));
+  border: 1px solid var(--ui-outline);
+  border-radius: 999px;
+  background: var(--ui-fill);
 }
 
 /* The reader's note on the document under its row (D283, D308): its first
@@ -3048,10 +3123,10 @@ a.marks-act {
   left: 0;
   box-sizing: border-box;
   width: min(22rem, 100%);
-  border: 1px solid var(--page-line);
-  border-radius: 8px;
+  border: 1px solid var(--ui-outline);
+  border-radius: var(--ui-radius-l);
   background: var(--page-bg);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+  box-shadow: var(--ui-shadow-pop);
   overflow: hidden;
 }
 
@@ -5071,7 +5146,12 @@ body.reader:has(#mark-bar:not([hidden])) {
     padding: 0.35rem 0.7rem;
   }
 
-  /* The tabs keep their own width instead of splitting the line. */
+  /* The tabs keep their own width instead of splitting the line, and the
+     fill behind them ends where they do. */
+  .library-segments {
+    width: fit-content;
+  }
+
   .library-segments button {
     flex: none;
   }
