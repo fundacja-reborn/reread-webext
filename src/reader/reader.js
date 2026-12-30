@@ -786,11 +786,10 @@ const tocCloseButton = document.getElementById("toc-close");
 const actions = document.getElementById("actions");
 const toLibraryButton = document.getElementById("to-library");
 const keepButton = document.getElementById("keep");
-const removeButton = document.getElementById("remove");
-const markReadButton = document.getElementById("mark-read");
-// The finishing acts again under the article's last line - a long article
-// ends far from the bar above, and finishing is done where the finishing
-// happens: the read mark, and since D185 Delete beside it.
+// The finishing acts under the article's last line - finishing is done
+// where the finishing happens: the read mark, and since D185 Delete beside
+// it. Their twins are the menu's rows (D272); the pair that stood over the
+// title as well is gone since D341.
 const actionsEnd = document.getElementById("actions-end");
 const toLibraryEndButton = document.getElementById("to-library-end");
 const markReadEndButton = document.getElementById("mark-read-end");
@@ -9337,15 +9336,15 @@ function stopMarkSpeech() {
  */
 
 /**
- * The title a Delete would take with it: the article's own for the buttons
- * over and under the article and the menu's row, a quote row's document
- * for a quote row's.
+ * The title a Delete would take with it: the article's own for the button
+ * under the article and the menu's row, a quote row's document for a quote
+ * row's.
  *
  * @param {HTMLElement} button
  * @returns {string}
  */
 function deleteTitle(button) {
-  if (button === removeButton || button === removeEndButton || button === navDelete) {
+  if (button === removeEndButton || button === navDelete) {
     return titleElement?.textContent ?? "";
   }
   // A quote row's acts carry their document's title themselves (D150): the
@@ -9400,7 +9399,7 @@ function disarmDelete() {
   // Every other Delete stands down to the same pair of words - the bare verb
   // to see, the act with its title to hear; only the held width was the
   // article buttons' own.
-  if (armed === removeButton || armed === removeEndButton) armed.style.removeProperty("min-width");
+  if (armed === removeEndButton) armed.style.removeProperty("min-width");
   armed.textContent = t("action_delete");
   armed.setAttribute("aria-label", t("reader_delete_aria", deleteTitle(armed)));
 }
@@ -10998,35 +10997,37 @@ async function refreshActions() {
     ? bookFrame({ index: target.segmentIndex, count: target.segmentCount })
     : { head: true, ending: true };
 
-  actions.hidden = !frame.head;
+  // Save is an offer to a live page the list does not have yet - a plain
+  // verb, one press; the copy it writes is undone by Delete, not by a second
+  // press here.
+  const offerSave = target.origin === "live" && row === null;
+  if (keepButton !== null) {
+    keepButton.hidden = !offerSave;
+    keepButton.textContent = t("reader_save");
+  }
+
+  // The box over the title holds that one offer (D341): over a document the
+  // list holds it has nothing to say, and takes no room before the title.
+  actions.hidden = !frame.head || !offerSave;
   if (actionsEnd !== null) actionsEnd.hidden = !frame.ending;
   if (toLibraryButton !== null) toLibraryButton.hidden = false;
   if (toLibraryEndButton !== null) toLibraryEndButton.hidden = false;
 
-  // Save is an offer to a live page the list does not have yet - a plain
-  // verb, one press; the copy it writes is undone by Delete, not by a second
-  // press here.
-  if (keepButton !== null) {
-    keepButton.hidden = target.origin !== "live" || row !== null;
-    keepButton.textContent = t("reader_save");
-  }
-
-  // The twins under the text stand only where the document finishes: under
+  // The acts under the text stand only where the document finishes: under
   // an article's last line, and under a book's last one.
   const lastPart = frame.ending;
 
-  // Delete stands over everything that lives only in this database - a
-  // saved article, whichever door it came through, and a book - and under
-  // the last line as the other way of being done with a document (D185).
-  for (const button of [removeButton, removeEndButton]) {
-    if (button === null) continue;
-    button.hidden = row === null || (button === removeEndButton && !lastPart);
-    button.removeAttribute("data-armed");
-    button.style.removeProperty("min-width");
+  // Delete stands under the last line of everything that lives only in this
+  // database - a saved article, whichever door it came through, and a book
+  // - as the other way of being done with a document (D185).
+  if (removeEndButton !== null) {
+    removeEndButton.hidden = row === null || !lastPart;
+    removeEndButton.removeAttribute("data-armed");
+    removeEndButton.style.removeProperty("min-width");
     // The rows' pair of words: one visible verb, the act with its title as
     // the accessible name - a bare "Delete" names nothing over a whole page.
-    button.textContent = t("action_delete");
-    button.setAttribute("aria-label", t("reader_delete_aria", deleteTitle(button)));
+    removeEndButton.textContent = t("action_delete");
+    removeEndButton.setAttribute("aria-label", t("reader_delete_aria", deleteTitle(removeEndButton)));
   }
 
   const read = row !== null && row.readAt !== null;
@@ -11037,18 +11038,17 @@ async function refreshActions() {
   const label = book
     ? (read ? t("reader_book_marked_read") : t("reader_mark_book_read"))
     : (read ? t("reader_marked_read") : t("reader_mark_read"));
-  for (const button of [markReadButton, markReadEndButton]) {
-    if (button === null) continue;
-    button.hidden = row === null || (button === markReadEndButton && !lastPart);
-    button.textContent = label;
-    button.setAttribute("aria-pressed", String(read));
+  if (markReadEndButton !== null) {
+    markReadEndButton.hidden = row === null || !lastPart;
+    markReadEndButton.textContent = label;
+    markReadEndButton.setAttribute("aria-pressed", String(read));
   }
 
   // The same two acts in the menu (D272), over every document the list
-  // holds and wherever in it the reading stands: the rows around a book's
-  // text show only at its beginning and its end (D270), and the middle of a
-  // long article is a long scroll from either row. Drawn here with the rows
-  // they repeat, so the three places cannot disagree.
+  // holds and wherever in it the reading stands: the row under a book's
+  // text shows only at its end (D270), and the middle of a long article is
+  // a long scroll from it. Drawn here with the row they repeat, so the two
+  // places cannot disagree.
   if (navMarkRead !== null) {
     navMarkRead.hidden = row === null;
     if (navMarkReadLabel !== null) navMarkReadLabel.textContent = label;
@@ -14404,10 +14404,7 @@ navFullscreen?.addEventListener("click", () => {
 refreshFullscreenTool = armFullscreenTool(fullscreenTool, closePanels);
 
 keepButton?.addEventListener("click", () => void onKeepPress());
-for (const button of [removeButton, removeEndButton]) {
-  button?.addEventListener("click", () => void onRemovePress(button));
-}
-markReadButton?.addEventListener("click", () => void onMarkReadPress());
+removeEndButton?.addEventListener("click", () => void onRemovePress(removeEndButton));
 markReadEndButton?.addEventListener("click", () => void onMarkReadPress());
 // The menu's two acts on the document (D272) are the buttons' own handlers.
 // Neither press puts the menu away: the read mark's changed row is its

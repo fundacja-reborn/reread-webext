@@ -151,6 +151,9 @@ describe("the dress of the controls (D338)", () => {
         const selector = String(match[1]).trim().replace(/\s+/g, " ");
         const body = String(match[2]);
         if (!/\bbutton\b/.test(selector) || /:(hover|focus-visible|disabled|active)|\[(aria|data)-/.test(selector)) continue;
+        // A box drawn inside a button (the wash under the pointer, D341) is
+        // not the button: the base rule fills nothing there.
+        if (selector.split(",").every((member) => /::(before|after)\s*$/.test(member))) continue;
         const bare =
           /(?:^|\s)border:\s*(?:none|0|[^;]*transparent)\s*;/.test(body) || /(?:^|\s)border-color:\s*transparent\s*;/.test(body);
         if (!bare) continue;

@@ -376,7 +376,13 @@ summary {
 .chrome-tab {
   position: absolute;
   top: 100%;
-  inset-inline-end: 0.75rem;
+  /* Inside the column's far edge on a narrow window, where it covers the
+     end of the first line under the bar - and outside the column wherever
+     the window has 4rem of margin beside it (D341): the ribbon and its own
+     gap, with room for a scrollbar the viewport's width counts in. The
+     multiplier turns the margin's width into a switch: under 4rem the
+     value runs off the top of the clamp, over it off the bottom. */
+  inset-inline-end: clamp(-3.15rem, calc((4rem - (100vw - 100%) / 2) * 9999), 0.75rem);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -398,6 +404,19 @@ summary {
   content: "";
   position: absolute;
   inset: -0.5rem;
+}
+
+/* The ribbon hangs from the bar's rule, and outside the column there is no
+   rule over it: this is the rule's own line carried on from the column's
+   edge to the ribbon's far side, in the rule's ink. Inside the column it
+   lies on the rule and shows nothing. */
+.chrome-tab::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  inset-inline: calc(-0.75rem - 1px) -1px;
+  border-top: 1px solid var(--ui-separator);
+  pointer-events: none;
 }
 
 .chrome-tab:hover {
@@ -1091,6 +1110,8 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
 .reader-tags button,
 .reader-source a,
 .reader-note button {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1105,7 +1126,28 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
   background: none;
   color: var(--page-muted);
   text-decoration: none;
-  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+  transition: color 120ms ease;
+}
+
+/* What shows under the pointer or the keyboard is drawn 8px inside the
+   44px box (D341): the box is the finger's, and it reaches over the end of
+   the line's text - the negative margin that stands the icon near the
+   words pulls the whole box with it - so a frame round the box crossed the
+   last letters by 6px. The wash is 28px round a 19px icon and begins after
+   the text; the icon and the target stay where they were. Under the icon,
+   not over it: the press is its own stacking context. The keyboard's ring
+   is drawn on the same box, so the two never disagree about where the
+   press is. */
+.reader-tags button::before,
+.reader-source a::before,
+.reader-note button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 7px;
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-s);
+  transition: border-color 120ms ease, background-color 120ms ease;
 }
 
 .reader-tags button:hover,
@@ -1114,9 +1156,31 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
 .reader-source a:focus-visible,
 .reader-note button:hover,
 .reader-note button:focus-visible {
-  border-color: var(--page-border);
-  background: var(--ui-fill-hover);
   color: var(--page-fg);
+}
+
+.reader-tags button:hover::before,
+.reader-tags button:focus-visible::before,
+.reader-source a:hover::before,
+.reader-source a:focus-visible::before,
+.reader-note button:hover::before,
+.reader-note button:focus-visible::before {
+  border-color: var(--ui-outline);
+  background: var(--ui-fill-hover);
+}
+
+.reader-tags button:focus-visible,
+.reader-source a:focus-visible,
+.reader-note button:focus-visible {
+  outline: none;
+}
+
+.reader-tags button:focus-visible::before,
+.reader-source a:focus-visible::before,
+.reader-note button:focus-visible::before {
+  outline: 2px solid var(--page-accent);
+  /* Inside the box: round it the ring stood on the last tag's pill. */
+  outline-offset: -2px;
 }
 
 /* The reader's note under the title (D284): the block's dress, the words
@@ -1152,9 +1216,30 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
 #doc-tags-text {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 0.7em;
+  gap: 0 0.4em;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+/* A tag is a pill here as in the list's rows (D339, D341): drawn behind the
+   name and a little shorter than the line, so two lines of tags do not
+   touch and the line keeps its height. The pills part the names, so the
+   gap between them is a pill's own padding narrower than the bare names
+   needed. */
+.doc-tag {
+  position: relative;
+  isolation: isolate;
+  padding-inline: 0.45em;
+}
+
+.doc-tag::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0.1em 0;
+  border: 1px solid var(--ui-separator);
+  border-radius: 999px;
+  background: var(--ui-fill);
 }
 
 /* The line's own name (D334): "Tags:" before the names, and before the
@@ -1194,6 +1279,32 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
   text-decoration: underline;
   text-underline-offset: 0.2em;
   white-space: nowrap;
+}
+
+/* Under a word the wash is as wide as the word's own box and the same
+   28px tall. */
+#doc-tags-add::before,
+#doc-note-add::before {
+  inset-inline: -1px;
+}
+
+/* A document with no note says both of its empty lines in one (D341):
+   "Tags: add" and "Note: add" stood on a line each, 65px of the first
+   screen for two offers. While the note's line is the offer, the two lines
+   are set as two boxes of one line of text - side by side where they fit,
+   the note's under the tags' where they do not (many tags, a phone, the
+   longer words of German). A note once written takes its own line, as
+   before; that first note moves the text by a line, once, on the reader's
+   own act. */
+.reader-tags:not([hidden]):has(+ .reader-note:not([hidden]) > #doc-note-add:not([hidden])),
+.reader-note:not([hidden]):has(> #doc-note-add:not([hidden])) {
+  display: inline-flex;
+  max-width: 100%;
+  vertical-align: top;
+}
+
+.reader-tags:not([hidden]):has(+ .reader-note:not([hidden]) > #doc-note-add:not([hidden])) {
+  margin-inline-end: 1.25em;
 }
 
 /* No note, no hairline (D336): the line now stands without one, and the
