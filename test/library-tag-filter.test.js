@@ -280,7 +280,7 @@ describe("the filter by tags (D332) - the page", () => {
     // box of its own that scrolls, and ends on screen in a low window.
     assert.match(css, /\.tag-panel-anchor \{\s*position: relative;\s*\}/);
     assert.match(css, /\.tag-panel \{\s*position: absolute;\s*z-index: 3;\s*top: 0\.25rem;\s*left: 0;\s*box-sizing: border-box;\s*width: min\(22rem, 100%\);/);
-    assert.match(css, /\.tag-panel > \.tag-list \{\s*max-height: min\(calc\(7\.5 \* 44px\), 40dvh\);\s*margin: 0;\s*border: 0;/);
+    assert.match(css, /\.tag-panel > \.tag-list \{\s*max-height: min\(calc\(7\.5 \* 44px\), calc\(40dvh - 44px\)\);\s*margin: 0;\s*border: 0;/);
     // The search box's face: a field in the browser's default one is 13px,
     // which a phone zooms into on focus.
     assert.match(css, /\.tag-find \{[^}]*min-height: 44px;[^}]*font: inherit;/);

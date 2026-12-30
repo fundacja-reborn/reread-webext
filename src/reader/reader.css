@@ -2981,9 +2981,11 @@ a.marks-act {
 
 /* Its rows are the tags dialog's (`.tag-list`, `.tag-row`), without the
    dialog's frame and margin - the drop-down is the frame. Seven rows and
-   a half at most, and less in a low window, so it ends on screen. */
+   a half at most, and less in a low window, so it ends on screen: the
+   row at its foot (D333) is taken out of the rows' share, or it would
+   end under the edge of a 616px window. */
 .tag-panel > .tag-list {
-  max-height: min(calc(7.5 * 44px), 40dvh);
+  max-height: min(calc(7.5 * 44px), calc(40dvh - 44px));
   margin: 0;
   border: 0;
   border-radius: 0;
@@ -3700,6 +3702,14 @@ a.quiet-link[href]:focus-visible {
   min-height: 44px;
   padding: 0 0.25rem 0 0.75rem;
   font-size: 0.95rem;
+}
+
+/* The name takes the room the number and the acts leave, on their line: a
+   long name is cut with an ellipsis, not sent to a line of its own (the
+   row wraps for the lines under the name, and a basis of the name's own
+   width would wrap the name too). */
+.tag-manage-row > .tag-row-name {
+  flex: 1 1 0;
 }
 
 .tag-manage-row > .tag-row-count {

@@ -78,6 +78,8 @@ describe("renaming and deleting tags (D333) - the page", () => {
     assert.ok(list !== -1 && door > list, "the way in is not under the rows");
     assert.match(panel, /<button type="button" id="library-tag-manage" class="tag-panel-manage" data-i18n="reader_tags_manage">\s*Rename or delete tags\s*<\/button>/);
     assert.match(css, /\.tag-panel-manage \{[^}]*min-height: 44px;[^}]*border-top: 1px solid var\(--page-line\);/);
+    // The foot's row is taken out of the rows' share of a low window.
+    assert.match(css, /\.tag-panel > \.tag-list \{\s*max-height: min\(calc\(7\.5 \* 44px\), calc\(40dvh - 44px\)\);/);
     // The drop-down clips what is drawn outside it: the keyboard's ring is inside.
     assert.match(css, /\.tag-panel-manage:focus-visible \{\s*outline-offset: -2px;/);
   });
@@ -105,6 +107,8 @@ describe("renaming and deleting tags (D333) - the page", () => {
     assert.match(css, /\.tag-manage-act \{[^}]*width: 44px;\s*height: 44px;/);
     assert.match(css, /\.tag-manage-row \{[^}]*flex-wrap: wrap;[^}]*min-height: 44px;/);
     assert.doesNotMatch(css, /\.tag-manage-row:hover/);
+    // A long name is cut on the acts' line, not sent to a line of its own.
+    assert.match(css, /\.tag-manage-row > \.tag-row-name \{\s*flex: 1 1 0;/);
     // What a change will do stands on a line of its own under the name.
     assert.match(css, /\.tag-manage-hint \{\s*flex: 0 0 100%;/);
     assert.match(css, /\.tag-manage-field \{\s*flex: 1 1 100%;/);
@@ -158,10 +162,23 @@ describe("renaming and deleting tags (D333) - the window's hands", () => {
   it("changes one row at a time, and puts the focus where the next press is", () => {
     const changing = bodyOf(script, "change");
     assert.match(changing, /if \(writing\) return;/);
-    assert.match(changing, /field\.focus\(\);\s*field\.select\(\);/);
-    assert.match(changing, /const sure = row\?\.querySelector\('\[data-act="confirm"\]'\);\s*if \(sure instanceof HTMLElement\) sure\.focus\(\);/);
+    assert.match(changing, /field\.focus\(\{ preventScroll: true \}\);\s*field\.select\(\);/);
+    assert.match(changing, /const sure = row\?\.querySelector\('\[data-act="confirm"\]'\);\s*if \(sure instanceof HTMLElement\) sure\.focus\(\{ preventScroll: true \}\);/);
     // Typing in the field that finds a tag lets an open change go.
     assert.match(script, /find\?\.addEventListener\("input", \(\) => \{[\s\S]*?changing = null;\s*draw\(\);/);
+  });
+
+  it("shows a row that is being changed whole: the box scrolls to it, and nothing else does", () => {
+    // Chrome: the acts of a rename and the sentence of a deletion were cut
+    // at the box's foot, because the row grows where it stands.
+    const keep = bodyOf(script, "keepInView");
+    assert.match(keep, /if \(list === null \|\| row === null \|\| !row\.isConnected\) return;/);
+    assert.match(keep, /if \(own\.bottom > bottom\) list\.scrollTop \+= Math\.min\(own\.bottom - bottom, own\.top - top\);\s*else if \(own\.top < top\) list\.scrollTop -= top - own\.top;/);
+    assert.doesNotMatch(script, /scrollIntoView/);
+    assert.match(bodyOf(script, "change"), /const row = rowOf\(next\.name\);\s*keepInView\(row\);/);
+    // The line about joining two tags appears under the typing hand.
+    assert.match(bodyOf(script, "renamingRow"), /joins\.textContent = [^;]+;\s*(?:\/\/[^\n]*\n\s*)*keepInView\(row\);/);
+    assert.match(bodyOf(script, "busy"), /line\.textContent = t\("reader_tags_manage_busy", [^;]+;\s*keepInView\(row\);/);
   });
 
   it("lets Escape take back an open change before it closes the window", () => {

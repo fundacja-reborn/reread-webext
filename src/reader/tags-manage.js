@@ -237,6 +237,8 @@ function renamingRow(tag) {
     save.textContent = verdict.kind === "join" ? t("reader_tags_manage_join") : t("action_save");
     joins.hidden = verdict.kind !== "join";
     joins.textContent = verdict.kind === "join" ? t("reader_tags_manage_join_hint", verdict.to) : "";
+    // The line about joining makes the row taller under the typing hand.
+    keepInView(row);
     return verdict;
   };
   const take = () => {
@@ -302,6 +304,25 @@ function rowOf(name) {
 }
 
 /**
+ * A row that is being changed is taller than it was - a field over its two
+ * acts, or the line that says what a deletion takes - and may end under
+ * the box's edge. The box is scrolled just far enough to show the row
+ * whole (in Chrome the acts of a rename and the sentence of a deletion
+ * were cut at the box's foot). Only the box moves: nothing outside it is
+ * asked to scroll.
+ *
+ * @param {Element | null} row
+ */
+function keepInView(row) {
+  if (list === null || row === null || !row.isConnected) return;
+  const top = list.getBoundingClientRect().top + list.clientTop;
+  const bottom = top + list.clientHeight;
+  const own = row.getBoundingClientRect();
+  if (own.bottom > bottom) list.scrollTop += Math.min(own.bottom - bottom, own.top - top);
+  else if (own.top < top) list.scrollTop -= top - own.top;
+}
+
+/**
  * A row starts being changed, or stops. The focus follows the hand: into
  * the field of a rename with the name selected, onto the question of a
  * deletion - the second press of a keyboard is then on the first one's
@@ -317,15 +338,16 @@ function change(next, from) {
   draw();
   if (next !== null) {
     const row = rowOf(next.name);
+    keepInView(row);
     if (next.kind === "rename") {
       const field = row?.querySelector("input");
       if (field instanceof HTMLInputElement) {
-        field.focus();
+        field.focus({ preventScroll: true });
         field.select();
       }
     } else {
       const sure = row?.querySelector('[data-act="confirm"]');
-      if (sure instanceof HTMLElement) sure.focus();
+      if (sure instanceof HTMLElement) sure.focus({ preventScroll: true });
     }
     return;
   }
@@ -355,6 +377,7 @@ function busy(row) {
     }
     if (line instanceof HTMLElement) line.hidden = false;
     line.textContent = t("reader_tags_manage_busy", [done.toLocaleString(), all.toLocaleString()]);
+    keepInView(row);
   };
 }
 
