@@ -3767,8 +3767,7 @@ a.quiet-link[href]:focus-visible {
 
 /* A rename: the field takes the row's width, the line about joining two
    tags stands under it, and the two acts end the row. The field wears the
-   dialog's own field dress at the size that keeps a phone from zooming
-   into it. */
+   dialog's own field dress, at a size no phone zooms into (16px). */
 .tag-manage-field {
   flex: 1 1 100%;
   box-sizing: border-box;
@@ -3781,13 +3780,18 @@ a.quiet-link[href]:focus-visible {
   background: var(--page-bg);
   color: var(--page-fg);
   font: inherit;
+  font-size: 1rem;
 }
 
+/* The two acts wrap when a language's words are wider than the row (in a
+   360px window the German for Cancel and Join were 17px too wide), each
+   on its own line at the row's end. */
 .tag-manage-acts {
   display: flex;
   flex: 1 1 100%;
+  flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 0.5rem;
+  gap: 0.4rem 0.5rem;
   margin-top: 0.35rem;
   padding-inline-end: 0.5rem;
 }

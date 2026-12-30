@@ -111,7 +111,9 @@ describe("renaming and deleting tags (D333) - the page", () => {
     assert.match(css, /\.tag-manage-row > \.tag-row-name \{\s*flex: 1 1 0;/);
     // What a change will do stands on a line of its own under the name.
     assert.match(css, /\.tag-manage-hint \{\s*flex: 0 0 100%;/);
-    assert.match(css, /\.tag-manage-field \{\s*flex: 1 1 100%;/);
+    assert.match(css, /\.tag-manage-field \{\s*flex: 1 1 100%;[^}]*font: inherit;\s*font-size: 1rem;/);
+    // Two acts wider than the row stand one under the other, not past its edge.
+    assert.match(css, /\.tag-manage-acts \{[^}]*flex-wrap: wrap;\s*justify-content: flex-end;/);
     // The question wears the asking dress of the page's other deletions.
     assert.match(css, /\.tag-manage-sure \{[^}]*border-color: var\(--page-accent\);\s*background: color-mix\(in srgb, var\(--page-accent\) 12%, transparent\);/);
     assert.match(css, /\.tags-manage-status:empty \{\s*margin: 0;/);
