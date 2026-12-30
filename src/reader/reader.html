@@ -2509,16 +2509,21 @@
     </dialog>
 
     <!--
-      The document's tags (D331): the note dialog's dress on one field and
-      the tags of the whole reading list under it, each a button that is
-      pressed while the document wears the tag - the document's own first.
-      Typing narrows the list and offers a name no tag has as a new one;
-      Enter or a comma adds what was typed and empties the field for the
-      next, and never presses a tag that merely begins like it. Nothing is
-      written until Save - one write and one repaint for a whole session of
-      pressing, which is what an e-ink screen wants - and every other way
-      out leaves the document as it was. The names are the reader's own
-      words, or came out of a file: textContent only.
+      The document's tags (D331): the note dialog's dress on the document's
+      own tags, one field under them, and a few tags offered under the
+      field. The own are buttons that are pressed while the document wears
+      the tag. The offers are at most eight of the reading list's other
+      tags - the ones most documents wear, and while letters are typed the
+      ones the letters find, with a name no tag has offered as a new one -
+      so the dialog is the same few lines over a reading list of ten tags
+      and of three hundred (Michał, 2026-12-30: every tag as a button
+      would be a wall dozens of lines high). Enter or a comma adds what
+      was typed and empties the field for the next, and never presses a
+      tag that merely begins like it. Nothing is written until Save - one
+      write and one repaint for a whole session of pressing, which is what
+      an e-ink screen wants - and every other way out leaves the document
+      as it was. The names are the reader's own words, or came out of a
+      file: textContent only.
     -->
     <dialog id="tags-dialog" class="note-dialog tags-dialog" aria-labelledby="tags-dialog-heading">
       <header class="toc-head">
@@ -2544,6 +2549,7 @@
         </button>
       </header>
       <p id="tags-about" class="note-quote"></p>
+      <div id="tags-own" class="tags-cloud" role="group" aria-label="Tags" data-i18n-aria-label="reader_tags"></div>
       <input
         id="tags-field"
         class="title-field"
@@ -2557,7 +2563,16 @@
         aria-label="Type a tag"
         data-i18n-aria-label="reader_tags_field"
       />
-      <div id="tags-cloud" class="tags-cloud" role="group" aria-label="Tags" data-i18n-aria-label="reader_tags"></div>
+      <div
+        id="tags-cloud"
+        class="tags-cloud"
+        role="group"
+        aria-label="Suggested tags"
+        data-i18n-aria-label="reader_tags_offers"
+      ></div>
+      <p id="tags-more" class="hint tags-empty" data-i18n="reader_tags_more" hidden>
+        Type to find your other tags.
+      </p>
       <p id="tags-empty" class="hint tags-empty" data-i18n="reader_tags_empty" hidden>
         You have no tags yet. Type the first one in the field above.
       </p>

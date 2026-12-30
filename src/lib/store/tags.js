@@ -211,28 +211,82 @@ export function spelledAs(name, known) {
 }
 
 /**
- * What typing names does to the tags a dialog holds: every name in the
- * text is put on the document - in the spelling the reading list has for
- * it, where it has one - and a name nobody wears yet joins the known tags
- * at their head, where it is seen: several typed at once in the order they
- * were typed.
+ * How many tags a dialog offers under its field at most (D331). A reading
+ * list may hold hundreds of tags; the dialog shows the document's own and
+ * this many of the others - the ones worn most, or the ones the typed
+ * letters find - so its height does not grow with the reading list.
+ */
+export const TAG_OFFERS = 8;
+
+/**
+ * Every tag of the reading list with the ones more documents wear first,
+ * and the alphabet's order among the ones worn equally: what a dialog
+ * offers before anything is typed.
  *
- * @param {{ worn: readonly string[], known: readonly string[] }} held the
- *   document's tags and the reading list's, as the dialog stands them
- * @param {string} text what was typed or pasted: one name, or several
- *   parted by commas
- * @returns {{ worn: readonly string[], known: readonly string[] }}
+ * @param {readonly (readonly string[] | undefined)[]} lists one list a document
+ * @param {string} [locale]
+ * @returns {string[]}
+ */
+export function commonTags(lists, locale) {
+  /** @type {Map<string, number>} */
+  const worn = new Map();
+  for (const list of lists) {
+    for (const name of asTags(list)) worn.set(tagKey(name), (worn.get(tagKey(name)) ?? 0) + 1);
+  }
+  const count = (/** @type {string} */ name) => worn.get(tagKey(name)) ?? 0;
+  return allTags(lists, locale)
+    .map((name, place) => ({ name, place }))
+    .sort((one, other) => count(other.name) - count(one.name) || one.place - other.place)
+    .map(({ name }) => name);
+}
+
+/**
+ * What a name does to the tags a dialog holds, typed or picked from the
+ * offers: it is put on the document - in the spelling the reading list has
+ * for it, where it has one - and stands among the document's own from then
+ * on, after the ones already there; it is no longer one of the rest, which
+ * the dialog offers from.
+ *
+ * @param {{ own: readonly string[], worn: readonly string[], rest: readonly string[] }} held
+ *   `own`: the tags the dialog shows as the document's, in their order -
+ *   on or taken off since it opened; `worn`: the ones that are on; `rest`:
+ *   every other tag of the reading list
+ * @param {string} text what was typed, pasted or picked: one name, or
+ *   several parted by commas
+ * @returns {{ own: readonly string[], worn: readonly string[], rest: readonly string[] }}
  */
 export function withTyped(held, text) {
-  let { worn } = held;
-  /** @type {string[]} */
-  const fresh = [];
+  let { own, worn, rest } = held;
   for (const typed of typedTags(text)) {
-    const name = spelledAs(typed, [...fresh, ...held.known]);
-    if (!hasTag(held.known, name) && !hasTag(fresh, name)) fresh.push(name);
+    const name = spelledAs(typed, [...own, ...rest]);
+    if (!hasTag(own, name)) own = [...own, name];
+    if (hasTag(rest, name)) rest = withoutTag(rest, name);
     worn = withTag(worn, name);
   }
-  return { worn, known: fresh.length === 0 ? held.known : [...fresh, ...held.known] };
+  return { own, worn, rest };
+}
+
+/**
+ * What a dialog offers under its field: at most `limit` of the tags the
+ * document does not show as its own - as they stand (the most worn first)
+ * while nothing is typed, and the ones the typed letters find otherwise
+ * (`tagCloud`) - and the typed name as a new tag, where no tag has it.
+ * `more` says that there are tags the limit left out.
+ *
+ * @param {readonly string[]} rest the tags to offer from, in their order
+ * @param {readonly string[]} own the tags the dialog shows as the document's
+ * @param {string} typed what the field holds
+ * @param {number} [limit]
+ * @returns {{ tags: string[], create: string | null, more: boolean }}
+ */
+export function tagOffers(rest, own, typed, limit = TAG_OFFERS) {
+  const { tags, create } = tagCloud(rest, typed);
+  return {
+    tags: tags.slice(0, limit),
+    // A name the document already shows is that tag, not a new one.
+    create: create !== null && hasTag(own, create) ? null : create,
+    more: tags.length > limit,
+  };
 }
 
 /**

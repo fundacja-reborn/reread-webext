@@ -1183,7 +1183,9 @@
     "message": "„$NAME$“ erstellen",
     "placeholders": { "name": { "content": "$1", "example": "to read later" } }
   },
-  "reader_tags_empty": { "message": "Sie haben noch keine Tags. Geben Sie den ersten in das Feld oben ein." },
+  "reader_tags_empty": { "message": "Sie haben noch keine Tags. Geben Sie das erste in das Feld oben ein." },
+  "reader_tags_offers": { "message": "Vorgeschlagene Tags" },
+  "reader_tags_more": { "message": "Tippen Sie, um Ihre anderen Tags zu finden." },
   "reader_tags_change": { "message": "Tags dieses Dokuments ändern" },
   "reader_marks_no_match": {
     "message": "Keine Markierung passt zu „$QUERY$“.",

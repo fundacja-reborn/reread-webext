@@ -1754,6 +1754,8 @@
     "placeholders": { "name": { "content": "$1", "example": "to read later" } }
   },
   "reader_tags_empty": { "message": "Nie masz jeszcze tagów. Wpisz pierwszy w polu powyżej." },
+  "reader_tags_offers": { "message": "Podpowiedzi tagów" },
+  "reader_tags_more": { "message": "Wpisz, żeby znaleźć pozostałe tagi." },
   "reader_tags_change": { "message": "Zmień tagi tego dokumentu" },
   "reader_marks_no_match": {
     "message": "Żadne zakreślenie nie pasuje do „$QUERY$”.",
