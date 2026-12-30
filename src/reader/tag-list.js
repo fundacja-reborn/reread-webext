@@ -12,25 +12,48 @@
  */
 
 /**
+ * A box set to one of its three states: ticked, clear, or - over several
+ * documents, for a tag only some of them wear (D332) - the dash every
+ * list of boxes has for "some".
+ *
+ * @param {HTMLInputElement} box
+ * @param {"true" | "false" | "mixed"} state
+ */
+export function setBox(box, state) {
+  box.checked = state === "true";
+  box.indeterminate = state === "mixed";
+}
+
+/**
  * A row for a tag.
  *
  * @param {string} name
- * @param {boolean} on whether the box is ticked
+ * @param {"true" | "false" | "mixed"} state what the box shows
  * @param {(box: HTMLInputElement) => void} onPress the box was pressed; it
  *   has already turned, and is handed over to be set to what holds
+ * @param {{ count?: string, disabled?: boolean }} [more] a number at the
+ *   row's end (the filter's: the documents a press would leave), and a row
+ *   that cannot be pressed
  * @returns {HTMLLabelElement}
  */
-export function tagRow(name, on, onPress) {
+export function tagRow(name, state, onPress, more = {}) {
   const row = document.createElement("label");
   row.className = "tag-row";
   const box = document.createElement("input");
   box.type = "checkbox";
-  box.checked = on;
+  setBox(box, state);
+  box.disabled = more.disabled === true;
   box.addEventListener("change", () => onPress(box));
   const word = document.createElement("span");
   word.className = "tag-row-name";
   word.textContent = name;
   row.append(box, word);
+  if (more.count !== undefined) {
+    const number = document.createElement("span");
+    number.className = "tag-row-count";
+    number.textContent = more.count;
+    row.append(number);
+  }
   return row;
 }
 

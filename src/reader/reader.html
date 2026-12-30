@@ -988,6 +988,21 @@
             <option value="shortest" data-i18n="reader_sort_shortest">Shortest first</option>
             <option value="longest" data-i18n="reader_sort_longest">Longest first</option>
           </select>
+          <!-- The door to the panel of tags (D332): a word, not a glyph - a
+               glyph beside the order was read as part of the order (Michał,
+               2026-12-30). It stands only over a reading list that has a
+               tag; the panel opens under this line, in place. -->
+          <button
+            type="button"
+            id="library-tags"
+            class="list-tags"
+            aria-expanded="false"
+            aria-controls="library-tag-panel"
+            title="Filter the list by tags"
+            data-i18n-title="reader_tags_filter_title"
+            data-i18n="reader_tags"
+            hidden
+          >Tags</button>
           <button
             type="button"
             id="library-pick"
@@ -1008,6 +1023,45 @@
               />
             </svg>
           </button>
+        </div>
+        <!-- The filter by tags (D332): a list that drops from the Tags
+             button over the rows - the list a desktop and a phone have for
+             labels, and the tags dialog's own rows. Each row is a tag with
+             a box, and the number of documents a press would leave; the
+             open tab's tags, the ones most of its documents wear first,
+             and "No tags" last. A press narrows the list at once and the
+             drop-down stays, for the next tag; a press outside it, Escape
+             or the button shuts it. The rows scroll in the box, so it is
+             the same height over ten tags and three hundred, and over more
+             tags than it shows a field finds one - typing there changes
+             the rows and nothing else. It lies over the rows and does not
+             move them. The zero-height anchor is what it is placed by: its
+             own width is the list's. The rows are filled by script, the
+             names as textContent. -->
+        <div class="tag-panel-anchor">
+          <div
+            class="tag-panel"
+            id="library-tag-panel"
+            role="group"
+            aria-label="Tags"
+            data-i18n-aria-label="reader_tags"
+            hidden
+          >
+            <input
+              id="library-tag-find"
+              class="tag-find"
+              type="text"
+              maxlength="100"
+              autocomplete="off"
+              autocapitalize="off"
+              placeholder="Find a tag"
+              data-i18n-placeholder="reader_tags_find"
+              aria-label="Find a tag"
+              data-i18n-aria-label="reader_tags_find"
+              hidden
+            />
+            <div class="tag-list" id="library-tag-list"></div>
+          </div>
         </div>
         <!-- Inside the selection, its bar stands where the line above stood,
              in the line's own box, so the rows under it do not move on the
@@ -1033,8 +1087,17 @@
             <span id="library-pick-all-label" data-i18n="reader_pick_all">Select all</span>
           </label>
           <span class="visually-hidden" id="library-pick-count" role="status"></span>
-          <button type="button" id="library-pick-export" class="quiet-link pick-act" disabled></button>
-          <button type="button" id="library-pick-delete" class="pick-delete pick-act" disabled></button>
+          <!-- The acts over what is ticked, together (D332): on a wide screen
+               at the bar's far end before the cross, on a narrow one a line
+               of their own under Select all - by the stylesheet's rule and
+               not by whatever happens to fit, so the bar is the same shape
+               in every language. Tags, between the way to the export and
+               Delete, opens the tags dialog over the ticked documents. -->
+          <span class="pick-acts">
+            <button type="button" id="library-pick-export" class="quiet-link pick-act" disabled></button>
+            <button type="button" id="library-pick-tags" class="pick-tags pick-act" disabled></button>
+            <button type="button" id="library-pick-delete" class="pick-delete pick-act" disabled></button>
+          </span>
           <button
             type="button"
             id="library-pick-close"
@@ -1062,6 +1125,14 @@
              only over a list already made shorter. Filled by script. -->
         <div class="list-narrowed" id="library-narrowed" hidden>
           <p class="hint" id="library-count" role="status"></p>
+          <!-- The chosen tags (D332), each a button that takes it out of the
+               filter, and from two of them the press that takes them all:
+               the filter is seen and can be undone with the panel shut, and
+               inside the selection, where the panel's door is away. -->
+          <span class="chosen-tags" id="library-chosen"></span>
+          <button type="button" id="library-tags-clear" class="quiet-link" data-i18n="reader_tags_filter_clear" hidden>
+            Clear the filter
+          </button>
         </div>
         <div id="library-empty" class="empty" hidden></div>
         <ul id="library-rows" class="library-rows"></ul>
@@ -2565,6 +2636,11 @@
       <div id="tags-list" class="tag-list" role="group" aria-label="Tags" data-i18n-aria-label="reader_tags"></div>
       <p id="tags-empty" class="hint tags-empty" data-i18n="reader_tags_empty" hidden>
         You have no tags yet. Type the first one in the field above.
+      </p>
+      <!-- Over several documents (D332) a tag only some of them have has a
+           dash in its box; this says what that is, and only then. -->
+      <p id="tags-mixed-hint" class="hint tags-empty" data-i18n="reader_tags_mixed_hint" hidden>
+        A dash marks a tag that only some of the selected documents have. It stays as it is until you press it.
       </p>
       <p class="note-acts">
         <button type="button" id="tags-cancel" data-i18n="action_cancel">Cancel</button>

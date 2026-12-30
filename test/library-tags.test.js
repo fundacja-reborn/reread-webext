@@ -439,7 +439,7 @@ describe("the tags of the open document (D331) - the reader page", () => {
   });
 
   it("holds the tags until Save: one write for a whole session of pressing", () => {
-    assert.match(bodyOf(dialog, "save"), /takeTyped\(field\?\.value \?\? ""\);\s*const send = onSave;\s*const tags = worn;\s*close\(\);\s*send\?\.\(tags\);/);
+    assert.match(bodyOf(dialog, "save"), /takeTyped\(field\?\.value \?\? ""\);\s*const send = onSave;\s*const tags = worn;\s*const left = mixed;\s*close\(\);\s*send\?\.\(tags, left\);/);
     // Every other way down hands nothing over.
     assert.match(bodyOf(dialog, "close"), /onSave = null;\s*if \(dialog !== null && dialog\.open\) dialog\.close\(\);/);
     assert.match(dialog, /cancelButton\?\.addEventListener\("click", \(\) => close\(\)\);\s*closeButton\?\.addEventListener\("click", \(\) => close\(\)\);/);
@@ -461,10 +461,11 @@ describe("the tags of the open document (D331) - the reader page", () => {
 
   it("lists every tag as a row with a box - the document's own first - and the typed name as a new one, last", () => {
     const open = bodyOf(dialog, "openTagsDialog");
-    assert.match(open, /order = listOrder\(tags, all\);\s*worn = tags;/);
+    // Over several documents (D332) the tags some of them have follow the ones all have.
+    assert.match(open, /order = listOrder\(\[\.\.\.tags, \.\.\.some\], all\);\s*worn = tags;/);
     const draw = bodyOf(dialog, "draw");
     assert.match(draw, /const \{ tags, create \} = tagCloud\(order, typed\);/);
-    assert.match(draw, /const rows = tags\.map\(\(tag\) => tagRow\(tag, hasTag\(worn, tag\), \(box\) => press\(tag, box\)\)\);/);
+    assert.match(draw, /const rows = tags\.map\(\(tag\) => tagRow\(tag, stateOf\(tag\), \(box\) => press\(tag, box\)\)\);/);
     assert.match(draw, /if \(create !== null\) \{\s*rows\.push\(\s*newTagRow\(t\("reader_tags_create", create\), \(\) => \{\s*takeTyped\(typed\);\s*startOver\(\);/);
     assert.match(draw, /list\.replaceChildren\(\.\.\.rows\);\s*list\.hidden = rows\.length === 0;/);
     // The box keeps its height over more tags than it shows, so the acts do not move while letters are typed.
@@ -474,7 +475,7 @@ describe("the tags of the open document (D331) - the reader page", () => {
     assert.match(draw, /empty\.hidden = order\.length > 0 \|\| create !== null;/);
     // A row is a label over a real checkbox, the name as text.
     const rows = file("src/reader/tag-list.js");
-    assert.match(bodyOf(rows, "tagRow"), /const row = document\.createElement\("label"\);\s*row\.className = "tag-row";\s*const box = document\.createElement\("input"\);\s*box\.type = "checkbox";\s*box\.checked = on;/);
+    assert.match(bodyOf(rows, "tagRow"), /const row = document\.createElement\("label"\);\s*row\.className = "tag-row";\s*const box = document\.createElement\("input"\);\s*box\.type = "checkbox";\s*setBox\(box, state\);/);
     assert.match(bodyOf(rows, "tagRow"), /word\.className = "tag-row-name";\s*word\.textContent = name;/);
     assert.match(bodyOf(rows, "newTagRow"), /row\.className = "tag-row tag-row-new";/);
     assert.doesNotMatch(dialog + rows, /innerHTML/);
@@ -482,13 +483,15 @@ describe("the tags of the open document (D331) - the reader page", () => {
 
   it("turns a box in place in the list as it stands, and holds it to what the document can wear", () => {
     const press = bodyOf(dialog, "press");
-    assert.match(press, /worn = on \? withTag\(worn, tag\) : withoutTag\(worn, tag\);\s*(?:\/\/[^\n]*\n\s*)*box\.checked = hasTag\(worn, tag\);/);
+    assert.match(press, /worn = next === "true" \? withTag\(worn, tag\) : withoutTag\(worn, tag\);/);
+    assert.match(press, /\/\/ What holds, not what the box turned to[^\n]*\n\s*setBox\(box, stateOf\(tag\)\);/);
   });
 
   it("ends a search with the press on the tag it found: the letters are not left to become a tag on Save", () => {
     const press = bodyOf(dialog, "press");
-    assert.match(press, /if \(\(field\?\.value \?\? ""\)\.trim\(\)\.length > 0\) \{\s*if \(on\) \{\s*takeTyped\(tag\);\s*\} else \{\s*worn = withoutTag\(worn, tag\);\s*if \(field !== null\) field\.value = "";\s*\}\s*startOver\(\);\s*return;/);
-    assert.match(bodyOf(dialog, "takeTyped"), /\(\{ order, worn \} = withTyped\(\{ order, worn \}, text\)\);\s*if \(field !== null\) field\.value = "";/);
+    assert.match(press, /const searching = \(field\?\.value \?\? ""\)\.trim\(\)\.length > 0;\s*if \(searching && next === "true"\) \{\s*takeTyped\(tag\);\s*startOver\(\);\s*return;\s*\}/);
+    assert.match(press, /if \(searching\) \{\s*if \(field !== null\) field\.value = "";\s*startOver\(\);\s*return;\s*\}/);
+    assert.match(bodyOf(dialog, "takeTyped"), /\(\{ order, worn \} = withTyped\(\{ order, worn \}, text\)\);[\s\S]*?if \(field !== null\) field\.value = "";/);
     assert.match(bodyOf(dialog, "startOver"), /draw\(\);\s*if \(list !== null\) list\.scrollTop = 0;\s*if \(!touch\(\)\) field\?\.focus\(\);/);
     assert.ok(file("docs/GUIDE.md").includes("ticking one of them puts it on the document, empties the field and shows it at the top of the list."));
   });

@@ -24,14 +24,15 @@
  */
 
 import { t } from "../lib/i18n.js";
-import { hasTag, listOrder, tagCloud, withTag, withTyped, withoutTag } from "../lib/store/tags.js";
-import { newTagRow, tagRow, walkTagList } from "./tag-list.js";
+import { hasTag, listOrder, pressedNext, tagCloud, withTag, withTyped, withoutTag } from "../lib/store/tags.js";
+import { newTagRow, setBox, tagRow, walkTagList } from "./tag-list.js";
 
 const dialog = /** @type {HTMLDialogElement | null} */ (document.getElementById("tags-dialog"));
 const about = document.getElementById("tags-about");
 const field = /** @type {HTMLInputElement | null} */ (document.getElementById("tags-field"));
 const list = document.getElementById("tags-list");
 const empty = document.getElementById("tags-empty");
+const mixedHint = document.getElementById("tags-mixed-hint");
 const saveButton = document.getElementById("tags-save");
 const cancelButton = document.getElementById("tags-cancel");
 const closeButton = document.getElementById("tags-close");
@@ -48,13 +49,23 @@ let order = /** @type {readonly string[]} */ ([]);
 /** The ones that are on: what Save hands over. */
 let worn = /** @type {readonly string[]} */ ([]);
 
+/**
+ * Over several documents (D332): the tags only some of them wear that
+ * stand as they are - a dash in the box - and which tags began so. A tag
+ * that began so has three places under a press: on for all, off for all,
+ * as it was.
+ */
+let mixed = /** @type {readonly string[]} */ ([]);
+let beganMixed = /** @type {readonly string[]} */ ([]);
+
 /** How many whole rows the list's box shows (reader.css cuts the next in half). */
 const LIST_ROWS = 5;
 
 /**
- * Where Save sends what the document wears; null while the dialog is down.
+ * Where Save sends what the document wears - and, over several documents,
+ * the tags left as each has them; null while the dialog is down.
  *
- * @type {((tags: readonly string[]) => void) | null}
+ * @type {((tags: readonly string[], mixed: readonly string[]) => void) | null}
  */
 let onSave = null;
 
@@ -72,16 +83,23 @@ const touch = () => navigator.maxTouchPoints > 0;
  *
  * @param {object} over
  * @param {string} over.title what the tags are on, said in the line under the heading
- * @param {readonly string[]} over.tags the document's tags as they stand
+ * @param {readonly string[]} over.tags the document's tags as they stand -
+ *   over several documents, the tags all of them wear
+ * @param {readonly string[]} [over.mixed] over several documents, the tags
+ *   only some of them wear, the ones more of them wear first
  * @param {readonly string[]} over.all every tag of the reading list, the most worn first
- * @param {(tags: readonly string[]) => void} over.save
+ * @param {(tags: readonly string[], mixed: readonly string[]) => void} over.save
  */
-export function openTagsDialog({ title, tags, all, save }) {
+export function openTagsDialog({ title, tags, mixed: some = [], all, save }) {
   if (dialog === null || field === null) return;
-  order = listOrder(tags, all);
+  // What the documents have comes first: all of them, then some of them.
+  order = listOrder([...tags, ...some], all);
   worn = tags;
+  mixed = some;
+  beganMixed = some;
   onSave = save;
   if (about !== null) about.textContent = title;
+  if (mixedHint !== null) mixedHint.hidden = some.length === 0;
   field.value = "";
   draw();
   dialog.showModal();
@@ -105,8 +123,9 @@ function save() {
   takeTyped(field?.value ?? "");
   const send = onSave;
   const tags = worn;
+  const left = mixed;
   close();
-  send?.(tags);
+  send?.(tags, left);
 }
 
 /**
@@ -117,6 +136,8 @@ function save() {
  */
 function takeTyped(text) {
   ({ order, worn } = withTyped({ order, worn }, text));
+  // A name put on is on for every document: no longer "as each has it".
+  mixed = mixed.filter((tag) => !hasTag(worn, tag));
   if (field !== null) field.value = "";
 }
 
@@ -131,6 +152,8 @@ function startOver() {
  * A row's box pressed.
  *
  * In the list as it stands the box turns in place and nothing else moves.
+ * Over several documents a box that began with a dash goes round three
+ * places: on for all, off for all, as it was.
  * While letters are typed the press ends the search that found the row:
  * the field is emptied and the list goes back to its start, with a tag
  * just put on at its head. Left in the field, the letters would be taken
@@ -141,20 +164,34 @@ function startOver() {
  * @param {HTMLInputElement} box
  */
 function press(tag, box) {
-  const on = !hasTag(worn, tag);
-  if ((field?.value ?? "").trim().length > 0) {
-    if (on) {
-      takeTyped(tag);
-    } else {
-      worn = withoutTag(worn, tag);
-      if (field !== null) field.value = "";
-    }
+  const next = pressedNext(stateOf(tag), hasTag(beganMixed, tag));
+  const searching = (field?.value ?? "").trim().length > 0;
+  if (searching && next === "true") {
+    takeTyped(tag);
     startOver();
     return;
   }
-  worn = on ? withTag(worn, tag) : withoutTag(worn, tag);
+  worn = next === "true" ? withTag(worn, tag) : withoutTag(worn, tag);
+  mixed = next === "mixed" ? withTag(mixed, tag) : withoutTag(mixed, tag);
+  if (searching) {
+    if (field !== null) field.value = "";
+    startOver();
+    return;
+  }
   // What holds, not what the box turned to: a document can wear only so many.
-  box.checked = hasTag(worn, tag);
+  setBox(box, stateOf(tag));
+}
+
+/**
+ * What a tag's box shows: ticked, clear, or the dash of a tag only some
+ * of the documents wear.
+ *
+ * @param {string} tag
+ * @returns {"true" | "false" | "mixed"}
+ */
+function stateOf(tag) {
+  if (hasTag(worn, tag)) return "true";
+  return hasTag(mixed, tag) ? "mixed" : "false";
 }
 
 /** The rows, for what the dialog holds and the field says. */
@@ -163,7 +200,7 @@ function draw() {
   const { tags, create } = tagCloud(order, typed);
   if (list !== null) {
     /** @type {HTMLElement[]} */
-    const rows = tags.map((tag) => tagRow(tag, hasTag(worn, tag), (box) => press(tag, box)));
+    const rows = tags.map((tag) => tagRow(tag, stateOf(tag), (box) => press(tag, box)));
     // The typed name no tag has, offered last, under the ones it is like.
     if (create !== null) {
       rows.push(

@@ -18,7 +18,18 @@
 import { overallPercent } from "../lib/reader/position.js";
 import { isSearchableQuery } from "../lib/reader/search.js";
 import { Segment, listedRows } from "../lib/store/saved-article.js";
-import { tagKey, tagLabel, tagName } from "../lib/store/tags.js";
+import {
+  allTags,
+  commonTags,
+  hasTag,
+  spelledAs,
+  tagCloud,
+  tagKey,
+  tagLabel,
+  tagName,
+  withTag,
+  withoutTag,
+} from "../lib/store/tags.js";
 import { matchesFilter } from "../options/models-view.js";
 
 /** @typedef {import("../lib/store/saved-article.js").SavedMeta} SavedMeta */
@@ -345,6 +356,157 @@ export function noteLead(note) {
 }
 
 /**
+ * What the list is narrowed to by tags (D332): the documents that wear
+ * every one of the chosen tags, or - the one choice that stands alone -
+ * the documents that wear none. Nothing chosen is the whole list.
+ *
+ * @typedef {{ tags: readonly string[], untagged: boolean }} TagFilter
+ */
+
+/** @type {TagFilter} */
+export const NO_TAG_FILTER = Object.freeze({ tags: Object.freeze(/** @type {string[]} */ ([])), untagged: false });
+
+/**
+ * Whether the filter narrows anything.
+ *
+ * @param {TagFilter} filter
+ * @returns {boolean}
+ */
+export function tagFilterOn(filter) {
+  return filter.untagged || filter.tags.length > 0;
+}
+
+/**
+ * Whether a row passes the filter: all of the chosen tags, not any of them
+ * - each press narrows, which is what a second choice is made for.
+ *
+ * @param {{ tags?: readonly string[] }} meta
+ * @param {TagFilter} filter
+ * @returns {boolean}
+ */
+export function passesTags(meta, filter) {
+  const worn = meta.tags ?? [];
+  if (filter.untagged) return worn.length === 0;
+  return filter.tags.every((tag) => hasTag(worn, tag));
+}
+
+/**
+ * The filter after a press on a tag: chosen, or let go. "No tags" goes
+ * with the first tag chosen - a document cannot wear a tag and none.
+ *
+ * @param {TagFilter} filter
+ * @param {string} name
+ * @returns {TagFilter}
+ */
+export function withTagPressed(filter, name) {
+  return {
+    tags: hasTag(filter.tags, name) ? withoutTag(filter.tags, name) : withTag(filter.tags, name),
+    untagged: false,
+  };
+}
+
+/**
+ * The filter after a press on "No tags": that alone, or nothing.
+ *
+ * @param {TagFilter} filter
+ * @returns {TagFilter}
+ */
+export function withUntaggedPressed(filter) {
+  return { tags: [], untagged: !filter.untagged };
+}
+
+/**
+ * The filter held to the tags the reading list still has: a tag taken off
+ * its last document - here or in another tab - is not a tag any more, and
+ * a filter left on it would hide every row with no button to press. The
+ * filter itself comes back when nothing was dropped.
+ *
+ * @param {TagFilter} filter
+ * @param {readonly string[]} known every tag of the reading list
+ * @returns {TagFilter}
+ */
+export function keptTagFilter(filter, known) {
+  const kept = filter.tags.filter((tag) => hasTag(known, tag));
+  if (kept.length === filter.tags.length) return filter;
+  return { tags: kept.map((tag) => spelledAs(tag, known)), untagged: filter.untagged };
+}
+
+/**
+ * The panel of tags over the list (D332): every tag of the reading list in
+ * the alphabet's order - a fixed order, so no button moves under a finger
+ * - each with the number of documents a press on it would leave. For a
+ * chosen tag that is what the list shows now; for another it is what stays
+ * once it is added to the choice, and a tag with none there is a press
+ * that would empty the list. "No tags" stands apart: its number is the
+ * documents of the tab that wear none.
+ *
+ * @param {readonly { tags?: readonly string[] }[]} rows the tab's rows as
+ *   the search's words left them, before the tags narrowed them
+ * @param {TagFilter} filter
+ * @param {readonly string[]} known every tag of the reading list, in order
+ * @returns {{
+ *   tags: { name: string, count: number, chosen: boolean }[],
+ *   untagged: { count: number, chosen: boolean },
+ * }}
+ */
+export function tagFacets(rows, filter, known) {
+  const shown = rows.filter((row) => passesTags(row, filter));
+  // Added to "No tags", a tag starts a choice of its own.
+  const base = filter.untagged ? rows : shown;
+  return {
+    tags: known.map((name) => {
+      const chosen = hasTag(filter.tags, name);
+      const count = chosen ? shown.length : base.filter((row) => hasTag(row.tags ?? [], name)).length;
+      return { name, count, chosen };
+    }),
+    untagged: {
+      count: rows.filter((row) => (row.tags ?? []).length === 0).length,
+      chosen: filter.untagged,
+    },
+  };
+}
+
+/**
+ * How many whole rows the box of the filter's list shows (D332; reader.css
+ * cuts the next one in half, which says the list goes on). Over more tags
+ * than this the list has a field that finds one.
+ */
+export const PANEL_ROWS = 7;
+
+/**
+ * The rows of the list the filter opens, out of the numbers for every tag.
+ *
+ * With nothing typed in its field: the open tab's tags, the ones most of
+ * its documents wear first - whatever is searched or chosen there, so a
+ * row is where it was after a press - and after them a chosen tag that
+ * only the other tab's documents have, which is how it is taken off. A tag
+ * of the other tab alone is otherwise not listed: an archive's tags would
+ * stand greyed among the ones that can be pressed.
+ *
+ * With letters typed: the tags the letters find among all of them - the
+ * very name, then the ones that begin with it, then the ones that hold it,
+ * the open tab's first. A tag of the other tab alone is found too, greyed,
+ * with nothing to its name: that says where it is, where no row would say
+ * it does not exist.
+ *
+ * @template {{ name: string, chosen: boolean }} F
+ * @param {readonly F[]} facets every tag, in the alphabet's order
+ * @param {readonly string[]} common the open tab's tags, the most worn first
+ * @param {string} typed what the list's field holds
+ * @returns {F[]}
+ */
+export function panelTags(facets, common, typed) {
+  const byKey = new Map(facets.map((facet) => [tagKey(facet.name), facet]));
+  const here = new Set(common.map(tagKey));
+  const elsewhere = facets.filter((facet) => !here.has(tagKey(facet.name)));
+  const listed = (/** @type {readonly string[]} */ names) => names.flatMap((name) => byKey.get(tagKey(name)) ?? []);
+  if (tagName(typed) !== null) {
+    return listed(tagCloud([...common, ...elsewhere.map((facet) => facet.name)], typed).tags);
+  }
+  return [...listed(common), ...elsewhere.filter((facet) => facet.chosen)];
+}
+
+/**
  * The list as it should be rendered: which rows, which page that turned out
  * to be, out of how many. The page number asked for is clamped rather than
  * trusted, because the list moves under it - a delete takes the last row of
@@ -379,22 +541,38 @@ export function noteLead(note) {
  *   page: number,
  *   sort?: import("../lib/config.js").LibrarySort,
  *   locale?: string,
- * }} shown `sort` left out is the default order
+ *   tags?: TagFilter,
+ * }} shown `sort` left out is the default order, `tags` left out is no
+ *   filter by tags
  * @returns {{
  *   rows: T[],
  *   page: number,
  *   pages: number,
  *   matching: number,
+ *   asked: number,
  *   inSegment: number,
  *   unread: number,
  *   read: number,
  *   selectable: string[],
- * }}
+ *   tags: TagFilter,
+ *   facets: ReturnType<typeof tagFacets>,
+ *   common: string[],
+ * }} `asked` is how many rows of the tab the search's words left, before
+ *   the tags; `tags` is the filter as it was held to the tags that exist;
+ *   `common` is the tags of the open tab, the most worn there first
  */
-export function libraryView(metas, { segment, query, page, sort = "opened", locale }) {
+export function libraryView(metas, { segment, query, page, sort = "opened", locale, tags = NO_TAG_FILTER }) {
   const ordered = listedRows(metas, segment);
   const inSegment = orderedRows(ordered, segment === Segment.READ && sort === "started" ? "opened" : sort, locale);
-  const matching = inSegment.filter((meta) => rowMatches(meta, query));
+  const asked = inSegment.filter((meta) => rowMatches(meta, query));
+  // Every tag of the reading list, both tabs: a chosen tag is held across
+  // the tabs, and one the other tab alone wears has a number here - none.
+  const known = allTags(
+    metas.map((meta) => meta.tags),
+    locale,
+  );
+  const filter = keptTagFilter(tags, known);
+  const matching = asked.filter((meta) => passesTags(meta, filter));
   const pages = Math.max(1, Math.ceil(matching.length / PAGE_SIZE));
   const current = Math.min(Math.max(1, page), pages);
   const elsewhere = metas.length - inSegment.length;
@@ -403,10 +581,19 @@ export function libraryView(metas, { segment, query, page, sort = "opened", loca
     page: current,
     pages,
     matching: matching.length,
+    asked: asked.length,
     inSegment: inSegment.length,
     unread: segment === Segment.UNREAD ? inSegment.length : elsewhere,
     read: segment === Segment.READ ? inSegment.length : elsewhere,
     selectable: matching.map((meta) => meta.url),
+    tags: filter,
+    facets: tagFacets(asked, filter, known),
+    // By use on this tab, before the search's words and the chosen tags:
+    // which buttons the panel shows does not change as the list narrows.
+    common: commonTags(
+      inSegment.map((meta) => meta.tags),
+      locale,
+    ),
   };
 }
 

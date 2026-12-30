@@ -1036,6 +1036,20 @@
       "query": { "content": "$3", "example": "news" }
     }
   },
+  "reader_narrowed_status_one": {
+    "message": "$SHOWN$ von $TOTAL$ Dokument",
+    "placeholders": {
+      "total": { "content": "$1", "example": "96" },
+      "shown": { "content": "$2", "example": "3" }
+    }
+  },
+  "reader_narrowed_status_other": {
+    "message": "$SHOWN$ von $TOTAL$ Dokumenten",
+    "placeholders": {
+      "total": { "content": "$1", "example": "96" },
+      "shown": { "content": "$2", "example": "3" }
+    }
+  },
   "reader_pick_count_one": {
     "message": "$COUNT$ Dokument ausgewählt",
     "placeholders": {
@@ -1185,6 +1199,20 @@
   },
   "reader_tags_empty": { "message": "Sie haben noch keine Tags. Geben Sie das erste in das Feld oben ein." },
   "reader_tags_change": { "message": "Tags dieses Dokuments ändern" },
+  "reader_tags_filter_title": { "message": "Liste nach Tags filtern" },
+  "reader_tags_untagged": { "message": "Ohne Tags" },
+  "reader_tags_find": { "message": "Tag suchen" },
+  "reader_tags_filter_clear": { "message": "Filter aufheben" },
+  "reader_tags_no_match": { "message": "Keine Dokumente passen zum Tag-Filter." },
+  "reader_tags_mixed_hint": { "message": "Ein Strich kennzeichnet ein Tag, das nur einige der ausgewählten Dokumente haben. Es bleibt unverändert, bis Sie es drücken." },
+  "reader_tags_unchoose": {
+    "message": "Tag „$NAME$“ aus dem Filter entfernen",
+    "placeholders": { "name": { "content": "$1", "example": "work" } }
+  },
+  "reader_pick_tags": {
+    "message": "Tags ($COUNT$)",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
   "reader_marks_no_match": {
     "message": "Keine Markierung passt zu „$QUERY$“.",
     "placeholders": { "query": { "content": "$1", "example": "wikipedia" } }

@@ -211,6 +211,75 @@ export function spelledAs(name, known) {
 }
 
 /**
+ * How the tags of several documents stand together (D332): the ones every
+ * document wears, and the ones only some do - each once, in the spelling
+ * it is first met in. The first in the order met; the second by how many
+ * of the documents wear them, the most first: the order the dialog lists
+ * them in, after the ones all of them wear.
+ *
+ * @param {readonly (readonly string[] | undefined)[]} lists one list a document
+ * @returns {{ all: string[], some: string[] }}
+ */
+export function sharedTags(lists) {
+  /** @type {Map<string, { name: string, count: number }>} */
+  const met = new Map();
+  for (const list of lists) {
+    for (const name of asTags(list)) {
+      const key = tagKey(name);
+      const seen = met.get(key);
+      if (seen === undefined) met.set(key, { name, count: 1 });
+      else seen.count += 1;
+    }
+  }
+  /** @type {string[]} */
+  const all = [];
+  /** @type {{ name: string, count: number }[]} */
+  const some = [];
+  for (const one of met.values()) {
+    if (one.count === lists.length) all.push(one.name);
+    else some.push(one);
+  }
+  // The sort is stable: among equals, the order met.
+  some.sort((a, b) => b.count - a.count);
+  return { all, some: some.map((one) => one.name) };
+}
+
+/**
+ * One document's tags after a dialog over several documents (D332): a tag
+ * the dialog left on is on, one it left half on - worn by some of the
+ * documents, and not pressed - stays as this document has it, and every
+ * other tag is off. What the document keeps stays in its own order and
+ * spelling; what it gains is added at the end.
+ *
+ * @param {readonly string[]} tags the document's own
+ * @param {readonly string[]} worn the tags the dialog left on
+ * @param {readonly string[]} mixed the tags the dialog left as they were
+ * @returns {readonly string[]}
+ */
+export function withShared(tags, worn, mixed) {
+  /** @type {readonly string[]} */
+  let next = tags.filter((tag) => hasTag(worn, tag) || hasTag(mixed, tag));
+  for (const tag of worn) next = withTag(next, tag);
+  return next;
+}
+
+/**
+ * The state of a tag's button after a press, in a dialog over several
+ * documents (D332). On and off take turns; a tag that only some of the
+ * documents wore when the dialog opened has a third place between them,
+ * so a press made by mistake can be taken back to "leave it as it is".
+ *
+ * @param {"true" | "false" | "mixed"} state
+ * @param {boolean} began whether the tag was half on when the dialog opened
+ * @returns {"true" | "false" | "mixed"}
+ */
+export function pressedNext(state, began) {
+  if (state === "mixed") return "true";
+  if (state === "true") return "false";
+  return began ? "mixed" : "true";
+}
+
+/**
  * Every tag of the reading list with the ones more documents wear first,
  * and the alphabet's order among the ones worn equally: the order a dialog
  * lists them in, under the document's own.

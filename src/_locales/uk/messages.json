@@ -1520,6 +1520,34 @@
       "query": { "content": "$3", "example": "news" }
     }
   },
+  "reader_narrowed_status_one": {
+    "message": "$SHOWN$ з $TOTAL$ документа",
+    "placeholders": {
+      "total": { "content": "$1", "example": "96" },
+      "shown": { "content": "$2", "example": "3" }
+    }
+  },
+  "reader_narrowed_status_few": {
+    "message": "$SHOWN$ з $TOTAL$ документів",
+    "placeholders": {
+      "total": { "content": "$1", "example": "96" },
+      "shown": { "content": "$2", "example": "3" }
+    }
+  },
+  "reader_narrowed_status_many": {
+    "message": "$SHOWN$ з $TOTAL$ документів",
+    "placeholders": {
+      "total": { "content": "$1", "example": "96" },
+      "shown": { "content": "$2", "example": "3" }
+    }
+  },
+  "reader_narrowed_status_other": {
+    "message": "$SHOWN$ з $TOTAL$ документа",
+    "placeholders": {
+      "total": { "content": "$1", "example": "96" },
+      "shown": { "content": "$2", "example": "3" }
+    }
+  },
   "reader_pick_count_one": {
     "message": "Вибрано $COUNT$ документ",
     "placeholders": {
@@ -1755,6 +1783,20 @@
   },
   "reader_tags_empty": { "message": "У вас ще немає тегів. Введіть перший у полі вище." },
   "reader_tags_change": { "message": "Змінити теги цього документа" },
+  "reader_tags_filter_title": { "message": "Фільтрувати список за тегами" },
+  "reader_tags_untagged": { "message": "Без тегів" },
+  "reader_tags_find": { "message": "Знайти тег" },
+  "reader_tags_filter_clear": { "message": "Скинути фільтр" },
+  "reader_tags_no_match": { "message": "Немає документів, що відповідають фільтру тегів." },
+  "reader_tags_mixed_hint": { "message": "Риска позначає тег, який мають лише деякі з вибраних документів. Він залишається без змін, доки ви його не натиснете." },
+  "reader_tags_unchoose": {
+    "message": "Прибрати тег «$NAME$» з фільтра",
+    "placeholders": { "name": { "content": "$1", "example": "work" } }
+  },
+  "reader_pick_tags": {
+    "message": "Теги ($COUNT$)",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
   "reader_marks_no_match": {
     "message": "Жодне позначення не відповідає «$QUERY$».",
     "placeholders": { "query": { "content": "$1", "example": "wikipedia" } }

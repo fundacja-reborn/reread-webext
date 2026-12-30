@@ -332,7 +332,7 @@ import {
 } from "../lib/store/marks.js";
 import { keptTitles, readMarksBackup } from "../lib/store/marks-backup.js";
 import { Segment, emptySentence, savedArticle } from "../lib/store/saved-article.js";
-import { commonTags, sameTags, tagLabel } from "../lib/store/tags.js";
+import { commonTags, sameTags, sharedTags, tagKey, tagLabel, withShared } from "../lib/store/tags.js";
 import { identityTitle, liveTitle } from "../lib/store/title.js";
 import { watchToolbarScheme } from "../lib/theme-icon.js";
 import {
@@ -364,16 +364,24 @@ import {
 } from "./library-search.js";
 import {
   DETAIL_JOIN,
+  NO_TAG_FILTER,
+  PANEL_ROWS,
   articleEntry,
   bookEntry,
   keptPicks,
   libraryView,
+  panelTags,
   pickedState,
   searchButtonState,
   searchOptionsShown,
+  tagFilterOn,
   uncounted,
   withAllPicked,
+  withTagPressed,
+  withUntaggedPressed,
 } from "./list-view.js";
+import { chosenTagButtons, tagPanelRows } from "./tag-filter.js";
+import { walkTagList } from "./tag-list.js";
 import { markRows, marksListView } from "./marks-list.js";
 import {
   adoptPaintedMark,
@@ -592,6 +600,17 @@ const libraryNext = /** @type {HTMLButtonElement | null} */ (
 // ticked, and the cross that closes it.
 const libraryTools = document.getElementById("library-tools");
 const libraryNarrowed = document.getElementById("library-narrowed");
+// The filter by tags (D332): its door on the list's line, the list that
+// drops from it with the field that finds a tag, the chosen tags on the
+// line that says what the reading list is narrowed to, and the selection
+// bar's act that puts tags on the ticked documents.
+const libraryTagsButton = document.getElementById("library-tags");
+const libraryTagPanel = document.getElementById("library-tag-panel");
+const libraryTagFind = /** @type {HTMLInputElement | null} */ (document.getElementById("library-tag-find"));
+const libraryTagList = document.getElementById("library-tag-list");
+const libraryChosen = document.getElementById("library-chosen");
+const libraryTagsClear = document.getElementById("library-tags-clear");
+const libraryPickTags = /** @type {HTMLButtonElement | null} */ (document.getElementById("library-pick-tags"));
 const librarySort = /** @type {HTMLSelectElement | null} */ (document.getElementById("library-sort"));
 const libraryPickToggle = /** @type {HTMLButtonElement | null} */ (
   document.getElementById("library-pick")
@@ -1178,6 +1197,34 @@ let segment = Segment.UNREAD;
  */
 let libraryQuery = "";
 let libraryPage = 1;
+
+/**
+ * The list narrowed by tags (D332), and whether the drop-down that chooses
+ * them stands open. They live as the search's words do (D306): a step back
+ * from a document finds them as they were, a visit through a door named
+ * for the list starts over, and nothing is kept between visits. A change
+ * of tab keeps them - the tabs are two halves of one list.
+ *
+ * @type {import("./list-view.js").TagFilter}
+ */
+let libraryTags = NO_TAG_FILTER;
+let tagPanelOpen = false;
+
+/**
+ * What the last refresh found about tags - the numbers for every tag, the
+ * open tab's tags by use, the filter as it holds - kept so that the panel can be
+ * opened, and searched by its field, without another read of the stores.
+ *
+ * @type {{
+ *   facets: ReturnType<typeof import("./list-view.js").tagFacets>,
+ *   common: string[],
+ *   tags: import("./list-view.js").TagFilter,
+ * } | null}
+ */
+let tagView = null;
+
+/** The names on the drop-down's rows, in their order: where the focus goes back after a press. */
+let panelNames = /** @type {string[]} */ ([]);
 
 /**
  * Whether the search field was entered on this visit to the list (D315):
@@ -5722,7 +5769,7 @@ async function showPage(firstLoad = false) {
       // Asked for the list over a live page, which has no entry of ours to
       // step back over: the same door as below, so the same fresh start
       // (D306). On the list itself nothing is taken back - nobody left it.
-      if (shown !== null) clearLibrarySearch();
+      if (shown !== null) startListOver();
       await showLibrary();
     } else if (firstLoad) {
       // A reload or a restored session, standing on an entry this page
@@ -5745,7 +5792,7 @@ async function showPage(firstLoad = false) {
       // the walk in popstate steps through all of them, so the next Back
       // over the list keeps meaning "leave this page", not "reread that
       // article". A door named for the list, so the list starts over (D306).
-      clearLibrarySearch();
+      startListOver();
       unwindToList = true;
       history.back();
     }
@@ -7754,8 +7801,13 @@ async function refreshLibrary() {
     page: libraryPage,
     sort,
     locale: uiLocale(),
+    tags: libraryTags,
   });
   libraryPage = view.page;
+  // The filter as the list held it (D332): a tag that left its last
+  // document is no tag, and no filter.
+  libraryTags = view.tags;
+  tagView = { facets: view.facets, common: view.common, tags: view.tags };
   // The plain list shows each row's note too (D308), read for the rows on
   // this page and no others - fifty at most, in one transaction. A search
   // has read every note already: it finds a document by its note.
@@ -7791,13 +7843,18 @@ async function refreshLibrary() {
   // in the saved phrases page's own words (D313; it said a bare "3 of 12"):
   // the tabs already carry the whole counts, so with no filter there is
   // nothing to say - and the line the count stands on (D330) is not there.
+  // Narrowed by tags alone (D332) the same count stands without the words
+  // it has none of; the chosen tags follow it on the line (`renderTagFilter`).
   const filtering = libraryQuery.trim().length > 0;
+  const tagged = tagFilterOn(view.tags);
   if (libraryCount !== null) {
     libraryCount.textContent = filtering
       ? plural(view.inSegment, "reader_filter_status", [view.matching.toLocaleString(), libraryQuery.trim()])
-      : "";
+      : tagged
+        ? plural(view.inSegment, "reader_narrowed_status", [view.matching.toLocaleString()])
+        : "";
   }
-  if (libraryNarrowed !== null) libraryNarrowed.hidden = !filtering;
+  if (libraryNarrowed !== null) libraryNarrowed.hidden = !filtering && !tagged;
   placeHow(entries.length === 0);
 
   if (view.rows.length === 0) {
@@ -7808,7 +7865,18 @@ async function refreshLibrary() {
     // the saved texts (D313): the box for it stands two lines up, and
     // "nothing matches" read as the whole answer.
     libraryEmpty.replaceChildren();
-    if (view.inSegment > 0) {
+    if (view.asked > 0) {
+      // A third kind of nothing (D332): the words - or no words - left
+      // rows, and the tags left none of them. Its own sentence, and the
+      // press that takes the tags off; the words stay.
+      const sentence = document.createElement("p");
+      sentence.textContent = t("reader_tags_no_match");
+      const clear = document.createElement("button");
+      clear.type = "button";
+      clear.textContent = t("reader_tags_filter_clear");
+      clear.addEventListener("click", () => void pressTagFilter(NO_TAG_FILTER, null));
+      libraryEmpty.append(sentence, clear);
+    } else if (view.inSegment > 0) {
       const sentence = document.createElement("p");
       sentence.textContent = t("reader_filter_no_match", libraryQuery);
       const clear = document.createElement("button");
@@ -7842,12 +7910,196 @@ async function refreshLibrary() {
   }
 
   libraryRows.replaceChildren(...rows.map(libraryRow));
+  renderTagFilter();
   renderPickLine();
   renderLibraryPager(view);
   applyLibrarySearchVisibility();
   // The rows from before the count (D226), filled behind the list once it
   // stands - never before: the list is drawn from the light rows alone.
   void fillLengths(entries);
+}
+
+/** What a press on a tag's button does, in the panel and on the narrowed line alike. */
+const tagPresses = {
+  onTag: (/** @type {string} */ name) => void pressTagFilter(withTagPressed(libraryTags, name), name),
+  onUntagged: () => void pressTagFilter(withUntaggedPressed(libraryTags), null),
+};
+
+/**
+ * The filter by tags drawn from what the last refresh found (D332): the
+ * door on the list's line - there only over a reading list that has a tag
+ * - the list that drops from it while it is open, and the chosen tags on
+ * the line that says what the reading list is narrowed to. No store is
+ * read here: opening the drop-down and typing in its field are this alone.
+ *
+ * Inside the selection the door is away with the list's line, and the
+ * drop-down with it; the chosen tags stay on their line, so the filter is
+ * seen there and can be taken off.
+ */
+function renderTagFilter() {
+  const view = tagView;
+  const any = view !== null && view.facets.tags.length > 0;
+  if (libraryTagsButton !== null) {
+    libraryTagsButton.hidden = !any;
+    libraryTagsButton.setAttribute("aria-expanded", String(any && tagPanelOpen));
+    libraryTagsButton.toggleAttribute("data-on", view !== null && tagFilterOn(view.tags));
+  }
+  const open = view !== null && any && tagPanelOpen && !picking;
+  if (libraryTagPanel !== null) libraryTagPanel.hidden = !open;
+  if (libraryTagList !== null) {
+    if (view === null || !open) {
+      panelNames = [];
+      libraryTagList.replaceChildren();
+    } else {
+      // The field stands only over a tab with more tags than the box
+      // shows, and what it held before it left counts for nothing.
+      const crowded = view.common.length > PANEL_ROWS;
+      if (libraryTagFind !== null) {
+        libraryTagFind.hidden = !crowded;
+        if (!crowded) libraryTagFind.value = "";
+      }
+      const tags = panelTags(view.facets.tags, view.common, libraryTagFind?.value ?? "");
+      panelNames = tags.map((tag) => tag.name);
+      // The rows are drawn anew at every press; the box stays where it
+      // was scrolled to, under the finger that pressed.
+      const at = libraryTagList.scrollTop;
+      libraryTagList.replaceChildren(...tagPanelRows(tags, view.facets.untagged, tagPresses));
+      libraryTagList.scrollTop = at;
+    }
+  }
+  if (libraryChosen !== null) {
+    libraryChosen.replaceChildren(...(view === null ? [] : chosenTagButtons(view.tags, tagPresses)));
+  }
+  // One chosen tag is taken off by its own cross; from two, one press takes them all.
+  if (libraryTagsClear !== null) libraryTagsClear.hidden = view === null || view.tags.tags.length < 2;
+}
+
+/**
+ * A press that changes the filter by tags (D332): the list is narrowed at
+ * once - this is the press D173 asks for - from its first page, and the
+ * texts' results, where they stand, are searched again in the documents
+ * the tags now leave. The drop-down stays open, for the next tag, with the
+ * letters typed in its field: the row that was pressed is still there,
+ * ticked, which is the answer to the press. The focus goes back to that
+ * row's box: the rows are drawn anew, and a keyboard would be left on
+ * nothing.
+ *
+ * @param {import("./list-view.js").TagFilter} next
+ * @param {string | null} name the tag pressed; null for "No tags" and for the whole filter taken off
+ */
+async function pressTagFilter(next, name) {
+  const fromPanel = libraryTagList?.contains(document.activeElement) === true;
+  libraryTags = next;
+  libraryPage = 1;
+  if (librarySearchShown()) await startLibrarySearch(libraryQuery, libraryTags);
+  await refreshLibrary();
+  if (!fromPanel || libraryTagList === null) return;
+  const at = name === null ? panelNames.length : panelNames.findIndex((one) => tagKey(one) === tagKey(name));
+  const box = libraryTagList.children[at]?.querySelector("input");
+  if (box instanceof HTMLElement) box.focus({ preventScroll: true });
+}
+
+/**
+ * The drop-down shut, and what its field held forgotten: the next opening
+ * starts from the whole list of tags.
+ *
+ * @param {boolean} [toDoor] whether the focus goes back to the button -
+ *   after Escape, so a keyboard is not left on a row that is gone
+ */
+function closeTagPanel(toDoor = false) {
+  if (!tagPanelOpen) return;
+  tagPanelOpen = false;
+  if (libraryTagFind !== null) libraryTagFind.value = "";
+  renderTagFilter();
+  if (toDoor) libraryTagsButton?.focus();
+}
+
+/**
+ * The filter by tags taken back whole, the drop-down shut - for a visit to
+ * the list that starts over (D306). The caller redraws.
+ */
+function forgetTagFilter() {
+  libraryTags = NO_TAG_FILTER;
+  tagPanelOpen = false;
+  if (libraryTagFind !== null) libraryTagFind.value = "";
+}
+
+/**
+ * The list as a door named for it opens it (D306, D332): no words in the
+ * search, no tags chosen.
+ */
+function startListOver() {
+  clearLibrarySearch();
+  forgetTagFilter();
+}
+
+/**
+ * The selection bar's Tags (D332): the tags dialog over the ticked
+ * documents. A tag all of them have stands pressed, a tag some of them
+ * have stands half filled and is left as each document has it unless it
+ * is pressed. The rows are read fresh, as for one document: Save writes
+ * each document's whole set.
+ */
+async function onPickTagsPress() {
+  if (picked.size === 0) return;
+  /** @type {{ kind: "article" | "book", id: string, tags: readonly string[] }[]} */
+  let docs;
+  /** @type {string[]} */
+  let all;
+  try {
+    const [metas, books] = await Promise.all([listArticles(), listBooks()]);
+    docs = [
+      ...metas
+        .filter((meta) => picked.has(meta.url))
+        .map((meta) => ({ kind: /** @type {const} */ ("article"), id: meta.url, tags: meta.tags ?? [] })),
+      ...books
+        .filter((book) => picked.has(book.id))
+        .map((book) => ({ kind: /** @type {const} */ ("book"), id: book.id, tags: book.tags ?? [] })),
+    ];
+    all = commonTags(
+      [...metas, ...books].map((row) => row.tags),
+      uiLocale(),
+    );
+  } catch {
+    showNotice(t("reader_list_write_failed"));
+    return;
+  }
+  if (docs.length === 0) return;
+  const shared = sharedTags(docs.map((doc) => doc.tags));
+  openTagsDialog({
+    title: plural(docs.length, "reader_pick_count"),
+    tags: shared.all,
+    mixed: shared.some,
+    all,
+    save: (worn, mixed) => void applyPickedTags(docs, worn, mixed),
+  });
+}
+
+/**
+ * What the dialog over the ticked documents left, written to each of them
+ * (D332): one write a document whose tags change, none for the others.
+ * The selection stays as it was - the tags were one act over it, and the
+ * next may follow. The notice when a write does not land; the list is
+ * drawn again either way, from what the stores now hold.
+ *
+ * @param {readonly { kind: "article" | "book", id: string, tags: readonly string[] }[]} docs
+ * @param {readonly string[]} worn the tags left on
+ * @param {readonly string[]} mixed the tags left as each document has them
+ */
+async function applyPickedTags(docs, worn, mixed) {
+  let failed = false;
+  for (const doc of docs) {
+    const next = withShared(doc.tags, worn, mixed);
+    if (sameTags(doc.tags, next)) continue;
+    try {
+      if (doc.kind === "book") await setBookTags(doc.id, next);
+      else await setArticleTags(doc.id, next);
+    } catch {
+      failed = true;
+    }
+  }
+  if (failed) showNotice(t("reader_list_write_failed"));
+  await refreshLibrary();
 }
 
 /**
@@ -7888,6 +8140,10 @@ function renderPickLine() {
     libraryPickExport.textContent = t("reader_pick_export", picked.size.toLocaleString());
     libraryPickExport.title = t("reader_pick_export_title");
     libraryPickExport.disabled = picked.size === 0;
+  }
+  if (libraryPickTags !== null) {
+    libraryPickTags.textContent = t("reader_pick_tags", picked.size.toLocaleString());
+    libraryPickTags.disabled = picked.size === 0;
   }
   if (libraryPickDelete !== null) {
     // A tick moved while Delete was asking takes the question back: the
@@ -8121,6 +8377,7 @@ function applyLibrarySearchVisibility() {
     const plain = [
       librarySegments,
       libraryTools,
+      libraryTagPanel,
       libraryNarrowed,
       libraryEmpty,
       libraryRows,
@@ -8130,12 +8387,19 @@ function applyLibrarySearchVisibility() {
     for (const element of plain) {
       if (element !== null) element.hidden = true;
     }
+    // The chosen tags stay over the results (D332): the texts were
+    // searched in the documents the tags left, and a reader has to see
+    // that, and be able to take a tag off. The count beside them is the
+    // plain list's and goes.
+    if (libraryNarrowed !== null) libraryNarrowed.hidden = !tagFilterOn(libraryTags);
+    if (libraryCount !== null) libraryCount.hidden = true;
   } else {
     if (librarySegments !== null) librarySegments.hidden = false;
     if (libraryRows !== null) libraryRows.hidden = false;
     // The list's line comes back only outside the mode: inside it the bar
     // has its place, and the refresh has just said which of the two stands.
     if (libraryTools !== null) libraryTools.hidden = picking;
+    if (libraryCount !== null) libraryCount.hidden = false;
   }
   if (librarySearchSection !== null) librarySearchSection.hidden = !on;
 }
@@ -8188,7 +8452,8 @@ async function pressLibrarySearch() {
     // unticking the box lands on the titles' answer to the same question.
     libraryQuery = query;
     libraryPage = 1;
-    await startLibrarySearch(query);
+    // In the documents the chosen tags leave (D332).
+    await startLibrarySearch(query, libraryTags);
     applyLibrarySearchVisibility();
   } else {
     if (query.trim().length === 0) return;
@@ -12656,6 +12921,74 @@ librarySort?.addEventListener("change", () => {
   });
 });
 
+// The filter by tags (D332). The door opens and shuts the drop-down. The
+// field in it changes its rows and nothing else - the reading list is
+// narrowed by a press on a tag, never by typing (D173) - and Enter there
+// presses the first tag the letters found, which is what they were typed
+// for. With a keyboard at hand the field takes the letters at once; a
+// device a finger works is not handed its keyboard over the rows.
+libraryTagsButton?.addEventListener("click", () => {
+  if (tagPanelOpen) {
+    closeTagPanel();
+    return;
+  }
+  tagPanelOpen = true;
+  renderTagFilter();
+  if (libraryTagList !== null) libraryTagList.scrollTop = 0;
+  if (libraryTagFind !== null && !libraryTagFind.hidden && navigator.maxTouchPoints === 0) libraryTagFind.focus();
+});
+libraryTagFind?.addEventListener("input", () => {
+  renderTagFilter();
+  if (libraryTagList !== null) libraryTagList.scrollTop = 0;
+});
+libraryTagFind?.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" || event.isComposing || libraryTagFind.value.trim().length === 0) return;
+  event.preventDefault();
+  const first = libraryTagList?.querySelector("input:not(:disabled)");
+  if (first instanceof HTMLElement) first.click();
+});
+// The ways out of the drop-down that are not its button: Escape, a press
+// anywhere else on the page, and the focus leaving it for another control.
+// The arrow keys walk its field and rows, and from the button step in.
+libraryTagPanel?.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    event.stopPropagation();
+    closeTagPanel(true);
+    return;
+  }
+  walkTagList(event, libraryTagFind, libraryTagList);
+});
+libraryTagsButton?.addEventListener("keydown", (event) => {
+  if (!tagPanelOpen) return;
+  if (event.key === "Escape") {
+    event.stopPropagation();
+    closeTagPanel(true);
+  } else if (event.key === "ArrowDown") {
+    const first = libraryTagFind !== null && !libraryTagFind.hidden ? libraryTagFind : libraryTagList?.querySelector("input:not(:disabled)");
+    if (first instanceof HTMLElement) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+});
+document.addEventListener("pointerdown", (event) => {
+  if (!tagPanelOpen) return;
+  const target = event.target;
+  if (target instanceof Node && (libraryTagPanel?.contains(target) === true || libraryTagsButton?.contains(target) === true)) return;
+  closeTagPanel();
+});
+libraryTagPanel?.addEventListener("focusout", (event) => {
+  // A press on a row's words takes the focus off for a moment before the
+  // box has it: only a focus that went somewhere else shuts the drop-down.
+  const to = event.relatedTarget;
+  if (!(to instanceof Node)) return;
+  if (libraryTagPanel.contains(to) || libraryTagsButton?.contains(to) === true) return;
+  closeTagPanel();
+});
+libraryTagsClear?.addEventListener("click", () => void pressTagFilter(NO_TAG_FILTER, null));
+libraryPickTags?.addEventListener("click", () => void onPickTagsPress());
+
 // The selection (D152): Select opens it, the bar's cross closes it, and the
 // ticks are dropped on the way out - closing means the mode is over, not
 // that the choice is kept for a next time nobody can see. The rows are
@@ -13195,7 +13528,7 @@ function walkToList() {
  * itself never left it.
  */
 function leaveToList() {
-  if (shown !== null || marksShown !== null) clearLibrarySearch();
+  if (shown !== null || marksShown !== null) startListOver();
   walkToList();
 }
 
