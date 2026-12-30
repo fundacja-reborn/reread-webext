@@ -305,7 +305,9 @@ describe("the filter by tags (D332) - the page", () => {
     assert.match(css, /\.pick-bar \{\s*display: grid;\s*grid-template-columns: 1fr auto;/);
     assert.match(css, /\.pick-bar > \.search-toggle \{\s*grid-area: 1 \/ 1;/);
     assert.match(css, /\.pick-close \{\s*grid-area: 1 \/ 2;/);
-    assert.match(css, /\.pick-acts \{\s*grid-area: 2 \/ 1 \/ 3 \/ -1;\s*display: flex;/);
+    assert.match(css, /\.pick-acts \{\s*grid-area: 2 \/ 1 \/ 3 \/ -1;\s*display: flex;\s*flex-wrap: wrap;/);
+    // No act's words break in two; an act that does not fit goes to the next line whole.
+    assert.match(css, /\.pick-acts > \.pick-act \{\s*white-space: nowrap;\s*\}/);
     // Delete at the far end of the second line, away from the acts that take nothing away.
     assert.match(css, /\.pick-acts > \.pick-delete \{\s*margin-inline-start: auto;/);
     assert.match(css, /@media \(min-width: \d+px\) \{\s*\.pick-bar \{\s*display: flex;\s*\}\s*\.pick-acts \{\s*margin-inline-start: auto;\s*\}\s*\.pick-acts > \.pick-delete \{\s*margin-inline-start: 0;\s*\}\s*\}/);

@@ -3231,13 +3231,22 @@ a.quiet-link[href]:focus-visible {
 }
 
 /* The acts together. On the narrow bar's second line Delete stands at the
-   far end, away from the two acts that take nothing away. */
+   far end, away from the two acts that take nothing away. Each act's
+   words stay on one line, and where the three do not fit one - a 360px
+   screen in French, Spanish and Ukrainian: the way to the export broke in
+   two there, and Delete touched the frame - Delete goes to a line of its
+   own, still at the far end. */
 .pick-acts {
   grid-area: 2 / 1 / 3 / -1;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0 0.75rem;
   min-width: 0;
+}
+
+.pick-acts > .pick-act {
+  white-space: nowrap;
 }
 
 .pick-acts > .quiet-link {
