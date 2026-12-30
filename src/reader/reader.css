@@ -1129,6 +1129,22 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
   overflow-wrap: anywhere;
 }
 
+/* The way to a document's first tag (D334), where the tags will stand: a
+   word of the header and not an icon - an icon beside nothing says nothing
+   - in the dress of the pictures line's press (`.reader-pictures button`):
+   the page's text color, an underline to say it acts, the padding taken
+   back so the word stands flush with the block's edge. The box, the frame
+   under the pointer and the line's height are the shared rule's above. */
+#doc-tags-add {
+  margin-inline-start: -0.6rem;
+  padding: 0.35rem 0.6rem;
+  color: var(--page-fg);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  white-space: nowrap;
+}
+
 #doc-note-text {
   min-width: 0;
   padding-inline-start: 0.65rem;

@@ -1816,6 +1816,8 @@
     "placeholders": { "name": { "content": "$1", "example": "to read later" } }
   },
   "reader_tags_empty": { "message": "Nie masz jeszcze tagów. Wpisz pierwszy w polu powyżej." },
+  "reader_tags_add": { "message": "Dodaj tagi" },
+  "reader_list_notice": { "message": "Lista zaczyna się teraz od dokumentu otwartego albo dodanego ostatnio; kolejność zmienisz nad listą. Dokumenty mogą mieć tagi: dodasz je pod tytułem otwartego dokumentu." },
   "reader_tags_change": { "message": "Zmień tagi tego dokumentu" },
   "reader_tags_filter_title": { "message": "Filtruj listę po tagach" },
   "reader_tags_untagged": { "message": "Bez tagów" },

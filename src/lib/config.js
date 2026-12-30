@@ -335,6 +335,13 @@ export const CONFIG_KEY = "config";
  *   visit (D-h). `opened` - whatever was opened or added last stands first -
  *   is the default, and what a profile from before the field reads as. The
  *   rules behind the names are the list's own (`reader/list-view.js`).
+ * @property {boolean} libraryWordSaid Whether this profile has been told
+ *   that the reading list changed (D335): its order (D330) and its tags
+ *   (D331). `false` - owed - is the default and what a profile from before
+ *   the field reads as, which is the profile the word is for; the reader's
+ *   page says it once over the list and stores `true` when it is closed. A
+ *   profile that starts with a version that has the field is answered for
+ *   at install, by the background: nothing changed under it.
  */
 
 /**
@@ -646,6 +653,7 @@ export const DEFAULTS = Object.freeze({
   customCss: "",
   deviceName: "",
   librarySort: "opened",
+  libraryWordSaid: false,
 });
 
 /**
@@ -903,6 +911,9 @@ export function withDefaults(stored) {
     // An order this version knows, or the default (D330): a name from a
     // newer version has no rule here to stand the list by.
     librarySort: isLibrarySort(raw["librarySort"]) ? raw["librarySort"] : DEFAULTS.librarySort,
+    // Said, or owed (D335): anything but `true` is a profile that was not
+    // told - the one from before the field first of all.
+    libraryWordSaid: raw["libraryWordSaid"] === true,
   };
 }
 
@@ -962,6 +973,7 @@ export async function readConfig() {
  * @property {string} [customCss]
  * @property {string} [deviceName]
  * @property {LibrarySort} [librarySort]
+ * @property {boolean} [libraryWordSaid]
  */
 
 /**
