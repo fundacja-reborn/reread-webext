@@ -232,6 +232,9 @@ summary {
    chrome now wears the interface as a whole. */
 .reader-chrome .note {
   margin: -1px 0 0;
+  /* Square where it hangs on the rule: a round corner under a straight line
+     reads as a notch. */
+  border-top-right-radius: 0;
   font-size: 0.85rem;
   line-height: 1.5;
 }
@@ -254,11 +257,22 @@ summary {
   margin: 0;
 }
 
+/* The box is the close's 44px target less what of it stands over the
+   notice's own padding (`.note`): the close is set 0.15rem in from the
+   corner, the text 1rem and 0.9rem less the frame's pixel - and a quarter
+   of a rem of air beside it. In pixels where the close is, so it holds at
+   any size of the page's type. */
 .notice p::before {
   content: "";
   float: right;
-  width: 2.2rem;
-  height: 2.05rem;
+  width: calc(45px - 0.6rem);
+  height: calc(45px - 0.75rem);
+}
+
+/* A notice with no sentence (D319) has no paragraph to float in: its act
+   stands alone, and keeps clear of the close by the padding, as it did. */
+.notice:has(> p:empty) {
+  padding-right: 3rem;
 }
 
 .notice-close {
@@ -2214,12 +2228,14 @@ body.reader:has(#library:not([hidden])) {
 }
 
 /* A document's tags among its row's facts (D331): each a fact, so a line
-   breaks between two tags as between two facts. The first draws the mark
-   that parts it from the fact before; the ones after it keep the mark's
-   room and leave it empty - the sign each tag begins with is what parts
-   them, and the room keeps the line's clipping true. */
-.library-item-tag + .library-item-tag::before {
+   breaks between two tags as between two facts. A tag keeps the mark's
+   room and leaves it empty - its pill is what parts it from the fact
+   before and from the tag beside it (D339; until then the first tag drew
+   the mark and the sign each tag begins with parted the rest), and the
+   room keeps the line's clipping true. */
+.library-item-tag::before {
   content: "";
+  padding-inline-end: var(--tag-pad);
 }
 
 /* A tag is a pill (D339): a word in the muted ink of the line read as one
@@ -2238,10 +2254,6 @@ body.reader:has(#library:not([hidden])) {
   position: relative;
   isolation: isolate;
   margin-inline-end: var(--tag-pad);
-}
-
-.library-item-tag::before {
-  padding-inline-end: var(--tag-pad);
 }
 
 .library-item-tag::after {
