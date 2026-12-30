@@ -1,11 +1,19 @@
 /**
- * The tags dialog (D331): the tags of the reading list as buttons, the
- * document's own pressed, and one field that narrows them and makes new
- * ones. The rules are `lib/store/tags.js`; this is the dialog's hands.
+ * The tags dialog (D331): the document's own tags as buttons over one
+ * field, and under the field a few of the reading list's other tags,
+ * offered. The rules are `lib/store/tags.js`; this is the dialog's hands.
+ *
+ * The dialog does not show every tag of the reading list (Michał,
+ * 2026-12-30: with a great many tags that is a wall dozens of lines high).
+ * It offers at most `TAG_OFFERS` of them: before anything is typed the
+ * ones most documents wear - enough for a finger to tag without a keyboard
+ * - and while letters are typed the ones the letters find, among all of
+ * them. So its height is the document's own tags and a few lines, however
+ * many tags the reading list holds.
  *
  * The field is two things by turns, and the dialog keeps them apart: a
- * search while a tag is being looked for - a press on a tag ends the
- * search and empties the field - and a name while one is being made -
+ * search while a tag is being looked for - a press on an offered tag ends
+ * the search and empties the field - and a name while one is being made -
  * Enter, a comma, the offer to create it, or Save take it.
  *
  * Nothing is written while the dialog is up. What the document wears is
@@ -14,32 +22,43 @@
  * other way down (Cancel, the cross, Escape, the backdrop) hands nothing.
  *
  * Over several documents at once (D332) a tag has a third state: worn by
- * some of them. Such a tag is drawn half filled and left as each document
- * has it until it is pressed - then it is on for all of them, then off for
- * all, then back to as it was.
+ * some of them. Such a tag stands among the own, drawn half filled, and
+ * is left as each document has it until it is pressed - then it is on for
+ * all of them, then off for all, then back to as it was.
  *
  * The names are the reader's own words, or came out of a file, and enter
  * as textContent only.
  */
 
 import { t } from "../lib/i18n.js";
-import { hasTag, pressedNext, tagCloud, withTag, withTyped, withoutTag } from "../lib/store/tags.js";
+import { hasTag, pressedNext, tagOffers, withTag, withTyped, withoutTag } from "../lib/store/tags.js";
 
 const dialog = /** @type {HTMLDialogElement | null} */ (document.getElementById("tags-dialog"));
 const about = document.getElementById("tags-about");
 const field = /** @type {HTMLInputElement | null} */ (document.getElementById("tags-field"));
-const cloud = document.getElementById("tags-cloud");
+const ownGroup = document.getElementById("tags-own");
+const offersGroup = document.getElementById("tags-cloud");
+const more = document.getElementById("tags-more");
 const empty = document.getElementById("tags-empty");
 const mixedHint = document.getElementById("tags-mixed-hint");
 const saveButton = document.getElementById("tags-save");
 const cancelButton = document.getElementById("tags-cancel");
 const closeButton = document.getElementById("tags-close");
 
-/** The document's tags as the dialog holds them, until Save. */
+/**
+ * The tags shown as the document's own, in their order: the ones it wore
+ * when the dialog opened, then the ones put on since. A tag taken off
+ * keeps its place here, unpressed, until the dialog closes - a button
+ * does not leave from under the finger that pressed it, and a slip is one
+ * more press.
+ */
+let own = /** @type {readonly string[]} */ ([]);
+
+/** The ones that are on: what Save hands over. */
 let worn = /** @type {readonly string[]} */ ([]);
 
-/** The tags shown, in the order they stand: the document's first. */
-let known = /** @type {readonly string[]} */ ([]);
+/** Every other tag of the reading list, the most worn first: what is offered from. */
+let rest = /** @type {readonly string[]} */ ([]);
 
 /**
  * Over several documents: the tags only some of them wear and nobody has
@@ -75,20 +94,16 @@ const touch = () => navigator.maxTouchPoints > 0;
  *   over several documents, the tags all of them wear
  * @param {readonly string[]} [over.mixed] over several documents, the tags
  *   only some of them wear
- * @param {readonly string[]} over.all every tag of the reading list, in the alphabet's order
+ * @param {readonly string[]} over.all every tag of the reading list, the most worn first
  * @param {(tags: readonly string[], mixed: readonly string[]) => void} over.save
  */
 export function openTagsDialog({ title, tags, mixed: some = [], all, save }) {
   if (dialog === null || field === null) return;
+  own = [...tags, ...some];
   worn = tags;
   mixed = some;
   beganMixed = some;
-  // The document's own first, in the order they were put on, then the
-  // ones some of several documents wear, then the rest. The order holds
-  // while the dialog is up - a tag does not jump to the front under the
-  // finger that pressed it.
-  const own = [...tags, ...some];
-  known = [...own, ...all.filter((tag) => !hasTag(own, tag))];
+  rest = all.filter((tag) => !hasTag(own, tag));
   onSave = save;
   if (about !== null) about.textContent = title;
   if (mixedHint !== null) mixedHint.hidden = some.length === 0;
@@ -120,13 +135,13 @@ function save() {
 }
 
 /**
- * Names out of the field onto the document, and the field emptied for the
- * next one.
+ * Names onto the document - out of the field, or an offered tag pressed -
+ * and the field emptied for the next one.
  *
  * @param {string} text
  */
 function takeTyped(text) {
-  ({ worn, known } = withTyped({ worn, known }, text));
+  ({ own, worn, rest } = withTyped({ own, worn, rest }, text));
   // A typed name is on for every document: it is no longer "as it was".
   mixed = mixed.filter((tag) => !hasTag(worn, tag));
   if (field !== null) field.value = "";
@@ -144,8 +159,8 @@ function stateOf(tag) {
 }
 
 /**
- * A press on a tag's button: on and off by turns, with "as it was" between
- * them for a tag that stood so when the dialog opened.
+ * A press on one of the own: on and off by turns, with "as it was"
+ * between them for a tag that stood so when the dialog opened.
  *
  * @param {string} tag
  */
@@ -155,51 +170,75 @@ function press(tag) {
   mixed = next === "mixed" ? withTag(mixed, tag) : withoutTag(mixed, tag);
 }
 
-/** The tags as buttons, for what the field holds now. */
+/**
+ * A button for a tag.
+ *
+ * @param {string} label
+ * @param {() => void} onPress
+ * @returns {HTMLButtonElement}
+ */
+function chip(label, onPress) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "tag-chip";
+  button.textContent = label;
+  button.addEventListener("click", onPress);
+  return button;
+}
+
+/** The two groups of buttons, for what the dialog holds and the field says. */
 function draw() {
-  if (cloud === null) return;
-  const { tags, create } = tagCloud(known, field?.value ?? "");
-  /** @type {HTMLElement[]} */
-  const chips = [];
-  if (create !== null) {
-    const chip = document.createElement("button");
-    chip.type = "button";
-    chip.className = "tag-chip tag-chip-new";
-    chip.textContent = t("reader_tags_create", create);
-    chip.addEventListener("click", () => {
-      takeTyped(field?.value ?? "");
-      draw();
-      if (!touch()) field?.focus();
-    });
-    chips.push(chip);
+  if (ownGroup !== null) {
+    ownGroup.replaceChildren(
+      ...own.map((tag) => {
+        const button = chip(tag, () => {
+          // In place: nothing else on the dialog moves.
+          press(tag);
+          button.setAttribute("aria-pressed", stateOf(tag));
+        });
+        button.setAttribute("aria-pressed", stateOf(tag));
+        return button;
+      }),
+    );
   }
-  for (const tag of tags) {
-    const chip = document.createElement("button");
-    chip.type = "button";
-    chip.className = "tag-chip";
-    chip.textContent = tag;
-    chip.setAttribute("aria-pressed", stateOf(tag));
-    chip.addEventListener("click", () => {
-      press(tag);
-      // Letters in the field were a search for this tag, and it is found.
-      // Left there they would be taken for a name of their own on Save
-      // (found in the Chrome smoke: "tha", a press on "Thailand", Save -
-      // and the document wore both). The field is emptied and every tag
-      // is back.
-      if (field !== null && field.value !== "") {
-        field.value = "";
-        draw();
-        if (!touch()) field.focus();
-        return;
-      }
-      chip.setAttribute("aria-pressed", stateOf(tag));
-    });
-    chips.push(chip);
+  const typed = field?.value ?? "";
+  const offers = tagOffers(rest, own, typed);
+  if (offersGroup !== null) {
+    /** @type {HTMLButtonElement[]} */
+    const buttons = [];
+    if (offers.create !== null) {
+      const create = chip(t("reader_tags_create", offers.create), () => pick(typed));
+      create.classList.add("tag-chip-new");
+      buttons.push(create);
+    }
+    for (const tag of offers.tags) {
+      const button = chip(tag, () => pick(tag));
+      button.setAttribute("aria-pressed", "false");
+      buttons.push(button);
+    }
+    offersGroup.replaceChildren(...buttons);
   }
-  cloud.replaceChildren(...chips);
+  // That there are more tags than the dialog offers is said while nothing
+  // is typed: typing is the way to them.
+  if (more !== null) more.hidden = !(offers.more && typed.trim().length === 0);
   // The sentence about having no tags stands only over a reading list
   // with none, and gives way to the offer the first typed letter brings.
-  if (empty !== null) empty.hidden = known.length > 0 || create !== null;
+  if (empty !== null) empty.hidden = own.length > 0 || rest.length > 0 || offers.create !== null;
+}
+
+/**
+ * An offer pressed - a tag, or the name to create: it goes onto the
+ * document and among its own, and the search that found it is over. Left
+ * in the field, the letters would be taken for a name of their own on
+ * Save (found in the Chrome smoke: "tha", a press on "Thailand", Save -
+ * and the document wore both).
+ *
+ * @param {string} name
+ */
+function pick(name) {
+  takeTyped(name);
+  draw();
+  if (!touch()) field?.focus();
 }
 
 field?.addEventListener("input", () => {

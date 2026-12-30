@@ -1252,6 +1252,8 @@
     "placeholders": { "name": { "content": "$1", "example": "to read later" } }
   },
   "reader_tags_empty": { "message": "Aún no tienes etiquetas. Escribe la primera en el campo de arriba." },
+  "reader_tags_offers": { "message": "Etiquetas sugeridas" },
+  "reader_tags_more": { "message": "Escribe para encontrar tus otras etiquetas." },
   "reader_tags_change": { "message": "Cambiar las etiquetas de este documento" },
   "reader_tags_filter_title": { "message": "Filtrar la lista por etiquetas" },
   "reader_tags_untagged": { "message": "Sin etiquetas" },

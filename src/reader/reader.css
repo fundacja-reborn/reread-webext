@@ -3490,10 +3490,11 @@ a.quiet-link[href]:focus-visible {
 
 /* The tags, each a button a finger high, pressed while the document wears
    the tag - the tabs' own frame and wash, the page's word for "this one is
-   on". They wrap; when the dialog's cap bites the list scrolls in its own
-   box, and the field over it and the acts under it stay on screen. An
-   empty list takes no room: the sentence about having no tags stands in
-   its place. */
+   on". Two groups in one dress: the document's own over the field, the few
+   offered under it. They wrap; when the dialog's cap bites - a document
+   with dozens of tags, or names fifty characters long - a group scrolls in
+   its own box, and the field and the acts stay on screen. An empty group
+   takes no room. */
 .tags-cloud {
   display: flex;
   flex-wrap: wrap;

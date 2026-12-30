@@ -332,7 +332,7 @@ import {
 } from "../lib/store/marks.js";
 import { keptTitles, readMarksBackup } from "../lib/store/marks-backup.js";
 import { Segment, emptySentence, savedArticle } from "../lib/store/saved-article.js";
-import { allTags, sameTags, tagLabel } from "../lib/store/tags.js";
+import { commonTags, sameTags, tagLabel } from "../lib/store/tags.js";
 import { identityTitle, liveTitle } from "../lib/store/title.js";
 import { watchToolbarScheme } from "../lib/theme-icon.js";
 import {
@@ -10723,8 +10723,9 @@ function dressDocTags() {
 /**
  * The menu's tags row pressed (D331), or the act beside the tags under the
  * title: the tags dialog over the document on screen, with the tags of the
- * whole reading list to choose from - read off the light rows of both
- * kinds of document, the two reads the list itself makes. The document's
+ * whole reading list to offer from, the most worn first - read off the
+ * light rows of both kinds of document, the two reads the list itself
+ * makes. The document's
  * own tags are taken from the same read and not from what this page has
  * held since it opened the document: another tab may have changed them,
  * and Save writes the whole set. The menu closes first, as under every row
@@ -10740,7 +10741,10 @@ async function onTagsPress() {
   let all;
   try {
     const [metas, books] = await Promise.all([listArticles(), listBooks()]);
-    all = allTags([...metas, ...books].map((row) => row.tags), uiLocale());
+    all = commonTags(
+      [...metas, ...books].map((row) => row.tags),
+      uiLocale(),
+    );
     const row =
       target.origin === "book"
         ? books.find((book) => book.id === target.url)
