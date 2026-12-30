@@ -920,6 +920,41 @@ html {
   }
 }
 
+/* A row of choices is one control (D343): one fill behind all of them and
+   the one that is on lit inside it, where each choice was a filled button
+   of its own, 6px from the next - five grey boxes for one decision. The
+   steppers wear it too: the two signs and the number between them are one
+   control. The inks are left out: a swatch says
+   it is chosen with a ring, and a wash round a drawn ink would muddy it.
+   The group's 2px of padding come out of the row's own, so a row is as
+   tall as it was and the panel does not grow; a group's lines keep their
+   air where they wrap, for the reach of a press (below). Low in weight
+   (`:where`), and written before the rule that lights the choice that is
+   on, so that rule still has the last word.
+
+   Not on e-ink: there is no fill to stand in there, and the choices keep
+   their frames and the gap between them. */
+:root:where(:not([data-reader-theme="eink"])) .reader-choices:where([id$="-choices"]:not(#marker-color-choices), :has(> output)) {
+  gap: 0.7rem 2px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 2px;
+  border-radius: calc(var(--ui-radius-m) + 2px);
+  background: var(--ui-fill);
+}
+
+:root:where(:not([data-reader-theme="eink"])) .reader-setting:where(:has(> .reader-choices:where([id$="-choices"]:not(#marker-color-choices), :has(> output)))) {
+  padding-block: calc(0.35rem - 2px);
+}
+
+:root:where(:not([data-reader-theme="eink"])) .reader-choices:where([id$="-choices"]:not(#marker-color-choices), :has(> output)) button {
+  background: none;
+}
+
+:root:where(:not([data-reader-theme="eink"])) .reader-choices:where([id$="-choices"]:not(#marker-color-choices), :has(> output)) button:where(:hover:not(:disabled)) {
+  background: var(--ui-fill-hover);
+}
+
 /* The one that is on, said with the bar's own wash (`.page-tools`,
    page.css): a quarter of the accent under the word, in the accent frame,
    the word in the page's own ink. Until D225's smoke the row said it with
