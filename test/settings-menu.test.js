@@ -33,13 +33,13 @@ describe("the settings page's menu", () => {
     assert.match(script, /getElementById\("nav-vocabulary"\)\?\.addEventListener\("click", \(\) => \{\s*setMenu\(false\);\s*if \(inReader\) \{\s*askReader\(\{ act: "room", room: "vocab" \}\);\s*return;\s*\}\s*void webext\(\)\.runtime\.sendMessage\(\{ kind: Message\.OPEN_VOCABULARY \}\)/, "the phrases row does not open the phrases page through the background");
   });
 
-  it("closes the menu on the last row showing, with no clause for a row that follows the switch", async () => {
-    const styles = await source("assets/page.css");
-    // The rule reads "the row with no row after it draws no line", and the
-    // reader's foot strip is the one button it steps over (D247).
-    const at = styles.indexOf(".nav-menu > :is(a, button):not(");
-    assert.notEqual(at, -1, "the closing row's rule is gone");
-    const rule = styles.slice(at, styles.indexOf("border-bottom: none;", at));
-    assert.doesNotMatch(rule, /no-translation|translation-only/, "the closing row's rule still knows a row that hides with the switch");
+  it("draws no line under a menu row, and none for a row that follows the switch", async () => {
+    const styles = (await source("assets/page.css")).replace(/\/\*[\s\S]*?\*\//g, "");
+    // A line stood under every row but the last one showing until D342; the
+    // rows have none now, so no rule has to know which row closes the menu
+    // - nor one that hides with the translation switch.
+    assert.doesNotMatch(styles, /\.nav-menu[^{]*\{[^}]*border-bottom:/, "a menu row draws a line under itself again");
+    const menu = [...styles.matchAll(/([^{}]*\.nav-menu[^{}]*)\{/g)].map((match) => String(match[1])).join("\n");
+    assert.doesNotMatch(menu, /no-translation|translation-only/, "a menu rule still knows a row that hides with the switch");
   });
 });

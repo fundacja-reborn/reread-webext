@@ -95,12 +95,13 @@ describe("the foot of a panel that scrolls within itself (D246, D247)", () => {
     assert.match(styles, /\.panel-more \{[^}]*min-height: 2\.5rem;\s*padding: 0;/, "the air under the last row stands nowhere, or hangs under the chevron again");
     assert.doesNotMatch(styles, /\.panel-more \{[^}]*pointer-events: none;/, "the strip hands the press through to whatever stands under it");
     // The strip is a button inside a menu whose every button is a row: the
-    // row dress, the separators and the rule that drops the last row's line
-    // all pass it by.
+    // row dress and the wash under the pointer both pass it by. (The rule
+    // that dropped the last row's line stepped over it too, until the rows
+    // lost their lines in D342.)
     const page = await source("assets/page.css");
     assert.match(page, /\.nav-menu button:not\(\.panel-more\) \{/, "the reader's foot strip wears the menu's row dress");
     assert.match(page, /\.nav-menu button:not\(\.panel-more\):hover \{/, "the foot strip answers a hover like a menu row");
-    assert.match(page, /:not\(\.panel-more, :has\(~ :is\(a, button\):not\(\[hidden\], \.panel-more\)\)\)/, "the foot strip makes the row before it draw a line again");
+    assert.doesNotMatch(page, /\.nav-menu[^{]*\{[^}]*border-bottom:/, "a menu row draws a line under itself again");
   });
 
   it("is drawn at the size of a glyph that is the whole of its button (D253)", async () => {

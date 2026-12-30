@@ -613,11 +613,11 @@
              book pagers open, reachable here without scrolling to a pager -
              this bar is stuck, the pagers are not. Hidden when the document
              has no headings to list. -->
-        <button id="nav-toc" type="button" data-i18n="reader_book_toc" hidden>Contents</button>
+        <button id="nav-toc" type="button" data-group="text" data-i18n="reader_book_toc" hidden>Contents</button>
         <!-- Search inside the open text (D119): every document has it - the
              map above only shows over one with headings. Hidden on the list
              and highlights views, which have filters of their own. -->
-        <button id="nav-search" type="button" data-i18n="reader_search_title" hidden>
+        <button id="nav-search" type="button" data-group="text" data-i18n="reader_search_title" hidden>
           Search in text
         </button>
         <!-- The document's pictures, looked through one at a time (D319):
@@ -628,11 +628,11 @@
              pictures of its own - an article with pictures downloaded, a
              book that kept its file's - and hidden over every other. The
              words carry the count and are set by script. -->
-        <button id="nav-gallery" type="button" hidden>Pictures</button>
+        <button id="nav-gallery" type="button" data-group="text" hidden>Pictures</button>
         <!-- The highlights page (D108). Over a document the row opens that
              document's own quotes; over the list, everybody's. Like the
              list row it hides in the room it names. -->
-        <button id="nav-marks" type="button" data-i18n="reader_marks_title">Highlights</button>
+        <button id="nav-marks" type="button" data-group="text" data-i18n="reader_marks_title">Highlights</button>
         <!-- The reader's note on the whole document (D282): the dialog a
              highlight's note opens, over the document's title instead of a
              quote. The row's words say whether a note stands (Add / Edit);
@@ -640,7 +640,7 @@
              dialog - one dialog for writing, the highlight note's own rule. Over every
              document the list holds; hidden over a page not saved yet, the
              list and the highlights page. The words are set by script. -->
-        <button id="nav-note" type="button" hidden>Add a note to this document</button>
+        <button id="nav-note" type="button" data-group="document" hidden>Add a note to this document</button>
         <!-- The document's title as the reader would have it (D307): the
              extractor names an article by what the page says about itself,
              and some pages say only the site's name there; a book or a text
@@ -648,7 +648,7 @@
              title in a field, and the name the document came with under it
              while another one stands. Over every document the list holds,
              like the note row above it. -->
-        <button id="nav-title" type="button" data-i18n="reader_title_change" hidden>
+        <button id="nav-title" type="button" data-group="document" data-i18n="reader_title_change" hidden>
           Change the title
         </button>
         <!-- The document's tags (D331): names the reader puts on a document
@@ -656,7 +656,7 @@
              of its row. The row opens the dialog that puts tags on and
              takes them off. Over every document the list holds, like the
              two rows above it: a tag lives on the document's row. -->
-        <button id="nav-tags" type="button" data-i18n="reader_tags" hidden>Tags</button>
+        <button id="nav-tags" type="button" data-group="document" data-i18n="reader_tags" hidden>Tags</button>
         <!-- The read mark of the document on screen (D272): the act of the
              button over the title and under the last line, in the bar that
              is always in reach. A long book wears those buttons only at its
@@ -667,7 +667,7 @@
              The words are the button's own and are set by script (a book's
              name the book); the check shows while the mark is set. The row
              keeps the menu open: the changed row is the report. -->
-        <button id="nav-mark-read" type="button" aria-pressed="false" hidden>
+        <button id="nav-mark-read" type="button" data-group="document" aria-pressed="false" hidden>
           <svg class="reader-icon nav-check" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
             <path
               d="M3.4 8.6l3 3 6.2-6.8"
@@ -687,7 +687,7 @@
              says where the pictures come from before the press, and how the
              press went after. Filled by script; hidden over everything
              else. -->
-        <button id="nav-pictures" type="button" class="nav-row-hinted" hidden>
+        <button id="nav-pictures" type="button" data-group="files" class="nav-row-hinted" hidden>
           <span id="nav-pictures-label">Download pictures</span>
           <span id="nav-pictures-hint" class="nav-hint" data-i18n="reader_pictures_hint">
             Downloaded once from the article's own servers, without cookies, and kept with the
@@ -704,13 +704,13 @@
              says what the file is before the press, and what was written
              after it - the pictures row's manner, one row, one press
              target, the report as its footnote. -->
-        <button id="nav-export-epub" type="button" class="nav-row-hinted" hidden>
+        <button id="nav-export-epub" type="button" data-group="files" class="nav-row-hinted" hidden>
           <span data-i18n="reader_export_epub">Export as EPUB</span>
           <span id="nav-export-epub-hint" class="nav-hint" data-i18n="reader_export_epub_hint">
             A book file for e-readers and reading apps: the text with the pictures kept with it.
           </span>
         </button>
-        <button id="nav-export-markdown" type="button" class="nav-row-hinted" hidden>
+        <button id="nav-export-markdown" type="button" data-group="files" class="nav-row-hinted" hidden>
           <span data-i18n="reader_export_markdown">Export as Markdown (.md)</span>
           <span id="nav-export-markdown-hint" class="nav-hint" data-i18n="reader_export_markdown_hint">
             A plain-text file with headings and links, for notes and other apps.
@@ -724,7 +724,7 @@
              stands the question down. So the first press must not put the
              menu away. The row says what is deleted from where, which a
              bare "Delete" in a menu that also removes pictures would not. -->
-        <button id="nav-delete" type="button" data-i18n="reader_menu_delete" hidden>
+        <button id="nav-delete" type="button" data-group="remove" data-i18n="reader_menu_delete" hidden>
           Delete from the reading list
         </button>
         <!-- The whole screen for the page (D180). Firefox for Android folds
@@ -737,7 +737,7 @@
              manner); hidden where the browser has no full screen to give.
              After the document's rows and before the doors: it is about
              the window, not about what is read in it, and not a way out. -->
-        <button id="nav-fullscreen" type="button" hidden>
+        <button id="nav-fullscreen" type="button" data-group="pages" hidden>
           <span class="fullscreen-enter" data-i18n="reader_fullscreen">Full screen</span>
           <span class="fullscreen-exit" data-i18n="reader_fullscreen_exit">Exit full screen</span>
         </button>
@@ -745,10 +745,10 @@
              phrases the reading feeds, the list this document came from -
              and the one door out of the extension after them, the last row
              before the settings. Each hides in the room it names. -->
-        <button id="nav-vocabulary" type="button" data-i18n="saved_phrases">Saved phrases</button>
-        <button id="nav-library" type="button" data-i18n="reading_list" hidden>Offline reading list</button>
-        <a id="original" data-i18n="reader_open_original" hidden>Open the original</a>
-        <button id="nav-settings" type="button" data-i18n="settings">Settings</button>
+        <button id="nav-vocabulary" type="button" data-group="pages" data-i18n="saved_phrases">Saved phrases</button>
+        <button id="nav-library" type="button" data-group="pages" data-i18n="reading_list" hidden>Offline reading list</button>
+        <a id="original" data-group="pages" data-i18n="reader_open_original" hidden>Open the original</a>
+        <button id="nav-settings" type="button" data-group="pages" data-i18n="settings">Settings</button>
       <!--
         The panel's own word for "there is more below" (D246), and the press
         that brings it up (D247): a strip of the panel's paper at its foot
