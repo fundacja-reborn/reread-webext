@@ -584,7 +584,7 @@
   },
   "reader_empty_all_read": { "message": "Nichts mehr zu lesen - alles Gespeicherte ist als gelesen markiert." },
   "reader_empty_none_read": { "message": "Noch nichts ist als gelesen markiert." },
-  "reader_filter_placeholder": { "message": "Nach Titel, Website oder Notiz suchen" },
+  "reader_filter_placeholder": { "message": "Titel, Website, Notiz oder Tag" },
   "reader_filter_label": { "message": "Die Leseliste durchsuchen" },
   "reader_filter_no_match": {
     "message": "Kein gespeicherter Artikel passt zu „$QUERY$“.",
@@ -1177,6 +1177,14 @@
     "placeholders": { "title": { "content": "$1", "example": "Tove Jansson • Tovejansson.com" } }
   },
   "reader_title_restore": { "message": "Wiederherstellen" },
+  "reader_tags": { "message": "Tags" },
+  "reader_tags_field": { "message": "Tag eingeben" },
+  "reader_tags_create": {
+    "message": "„$NAME$“ erstellen",
+    "placeholders": { "name": { "content": "$1", "example": "to read later" } }
+  },
+  "reader_tags_empty": { "message": "Sie haben noch keine Tags. Geben Sie den ersten in das Feld oben ein." },
+  "reader_tags_change": { "message": "Tags dieses Dokuments ändern" },
   "reader_marks_no_match": {
     "message": "Keine Markierung passt zu „$QUERY$“.",
     "placeholders": { "query": { "content": "$1", "example": "wikipedia" } }

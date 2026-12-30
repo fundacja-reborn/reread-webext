@@ -651,6 +651,12 @@
         <button id="nav-title" type="button" data-i18n="reader_title_change" hidden>
           Change the title
         </button>
+        <!-- The document's tags (D331): names the reader puts on a document
+             to find it by later - in the list's search, and among the facts
+             of its row. The row opens the dialog that puts tags on and
+             takes them off. Over every document the list holds, like the
+             two rows above it: a tag lives on the document's row. -->
+        <button id="nav-tags" type="button" data-i18n="reader_tags" hidden>Tags</button>
         <!-- The read mark of the document on screen (D272): the act of the
              button over the title and under the last line, in the bar that
              is always in reach. A long book wears those buttons only at its
@@ -915,7 +921,7 @@
           <input
             type="search"
             id="library-filter"
-            placeholder="Search by title, site or note"
+            placeholder="Title, site, note or tag"
             data-i18n-placeholder="reader_filter_placeholder"
           />
           <button type="button" id="library-search-go" data-i18n="reader_search_go" disabled>
@@ -1777,6 +1783,38 @@
           <button type="button" id="pictures-offer-button"></button>
         </p>
         <!--
+          The document's tags (D331), under its title: the names written
+          out with their sign, in the block's muted dress, and beside them
+          the door to the tags dialog - the note line's manner (D284): the
+          words are information, the act is an icon in the quiet act's
+          dress. Filled by script, the names as textContent; hidden over a
+          document without tags, so tags cost a line only where there are
+          some. Before the note: the note is the block's last line, the
+          one that leads into the text.
+        -->
+        <p id="doc-tags" class="reader-tags" hidden>
+          <span id="doc-tags-text"></span>
+          <button
+            type="button"
+            id="doc-tags-edit"
+            title="Change this document's tags"
+            data-i18n-title="reader_tags_change"
+            aria-label="Change this document's tags"
+            data-i18n-aria-label="reader_tags_change"
+          >
+            <svg class="reader-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path
+                d="M2.5 3.4v4.1a.9.9 0 0 0 .26.64l5.7 5.7a.9.9 0 0 0 1.28 0l4.1-4.1a.9.9 0 0 0 0-1.28l-5.7-5.7a.9.9 0 0 0-.64-.26H3.4a.9.9 0 0 0-.9.9z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.3"
+                stroke-linejoin="round"
+              />
+              <circle cx="5.4" cy="5.4" r="0.9" fill="currentColor" />
+            </svg>
+          </button>
+        </p>
+        <!--
           The reader's own note on the document (D282), where they read it
           (D284, Michał's smoke): the last line of the header block, over
           the text it is about, in the block's muted dress behind the
@@ -2467,6 +2505,65 @@
       <p class="note-acts">
         <button type="button" id="title-cancel" data-i18n="action_cancel">Cancel</button>
         <button type="button" id="title-save" class="note-save" data-i18n="action_save">Save</button>
+      </p>
+    </dialog>
+
+    <!--
+      The document's tags (D331): the note dialog's dress on one field and
+      the tags of the whole reading list under it, each a button that is
+      pressed while the document wears the tag - the document's own first.
+      Typing narrows the list and offers a name no tag has as a new one;
+      Enter or a comma adds what was typed and empties the field for the
+      next, and never presses a tag that merely begins like it. Nothing is
+      written until Save - one write and one repaint for a whole session of
+      pressing, which is what an e-ink screen wants - and every other way
+      out leaves the document as it was. The names are the reader's own
+      words, or came out of a file: textContent only.
+    -->
+    <dialog id="tags-dialog" class="note-dialog tags-dialog" aria-labelledby="tags-dialog-heading">
+      <header class="toc-head">
+        <h2 id="tags-dialog-heading" data-i18n="reader_tags">Tags</h2>
+        <button
+          type="button"
+          id="tags-close"
+          class="toc-close"
+          title="Close"
+          data-i18n-title="close"
+          aria-label="Close"
+          data-i18n-aria-label="close"
+        >
+          <svg class="reader-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path
+              d="M4.25 4.25l7.5 7.5M11.75 4.25l-7.5 7.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.3"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+      </header>
+      <p id="tags-about" class="note-quote"></p>
+      <input
+        id="tags-field"
+        class="title-field"
+        type="text"
+        maxlength="200"
+        autocomplete="off"
+        autocapitalize="off"
+        enterkeyhint="done"
+        placeholder="Type a tag"
+        data-i18n-placeholder="reader_tags_field"
+        aria-label="Type a tag"
+        data-i18n-aria-label="reader_tags_field"
+      />
+      <div id="tags-cloud" class="tags-cloud" role="group" aria-label="Tags" data-i18n-aria-label="reader_tags"></div>
+      <p id="tags-empty" class="hint tags-empty" data-i18n="reader_tags_empty" hidden>
+        You have no tags yet. Type the first one in the field above.
+      </p>
+      <p class="note-acts">
+        <button type="button" id="tags-cancel" data-i18n="action_cancel">Cancel</button>
+        <button type="button" id="tags-save" class="note-save" data-i18n="action_save">Save</button>
       </p>
     </dialog>
 

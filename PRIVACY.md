@@ -39,6 +39,7 @@ kept with a phrase (below), which a private window adds to like any other.
 | Dictionaries you installed | So dictionary lookups work offline |
 | Articles and books you saved to the reading list | So they open with no network, and after the original page has changed or gone |
 | Highlights, notes and reading positions | To open a document again the way you left it |
+| Tags you put on articles and books in the reading list | To find a document by them in the list |
 | For a saved article or a book that asked about the language pair in the reader: the pair you switched to over it, or the pair whose offer you closed | To open the document under its own pair, and not to offer the same pair over it again |
 | Settings, including the list of sites you switched re/read off on | To keep your choices between sessions |
 
@@ -48,7 +49,7 @@ from inside the extension itself: individual phrases (**Delete** on the **Learne
 the saved phrases page, or **Delete all learned phrases** there), individual
 articles and books (**Delete**), models and dictionaries (their sections in
 Settings), and the per-site off switches (Settings, **Switched-off sites**). Deleting an
-article or a book removes everything stored for it - text, pictures, highlights, notes and
+article or a book removes everything stored for it - text, pictures, highlights, notes, tags and
 the reading position - from the database and from the safety copy in `storage.local`.
 Saved phrases are not part of an article: a phrase you saved while reading it is stored in
 your vocabulary, without any record of where it came from, and is kept there until you delete
@@ -59,8 +60,8 @@ sentence saved with a phrase (see *Page content*): it is stored with the phrase,
 article, so deleting the article does not delete it either.
 
 You can export your data at any time to files on your disk: everything at once, as one
-`.zip` backup from the reading list - the reading list with its highlights, reading positions
-and, if you tick the box, pictures; the books with their text, pictures and reading positions,
+`.zip` backup from the reading list - the reading list with its highlights, tags, reading positions
+and, if you tick the box, pictures; the books with their text, tags, pictures and reading positions,
 if you tick their box; every saved phrase with its sentence and counts; the settings, including the sites you switched re/read off on and your custom CSS - or the parts
 on their own: vocabulary as TSV (two columns, or three with the saved sentences, for Anki), a
 selection of the reading list - articles and books - as a `.zip` of the same kind, highlights

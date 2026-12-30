@@ -211,6 +211,61 @@ export function spelledAs(name, known) {
 }
 
 /**
+ * What typing names does to the tags a dialog holds: every name in the
+ * text is put on the document - in the spelling the reading list has for
+ * it, where it has one - and a name nobody wears yet joins the known tags
+ * at their head, where it is seen.
+ *
+ * @param {{ worn: readonly string[], known: readonly string[] }} held the
+ *   document's tags and the reading list's, as the dialog stands them
+ * @param {string} text what was typed or pasted: one name, or several
+ *   parted by commas
+ * @returns {{ worn: readonly string[], known: readonly string[] }}
+ */
+export function withTyped(held, text) {
+  let { worn, known } = held;
+  for (const typed of typedTags(text)) {
+    const name = spelledAs(typed, known);
+    if (!hasTag(known, name)) known = [name, ...known];
+    worn = withTag(worn, name);
+  }
+  return { worn, known };
+}
+
+/**
+ * The tags a dialog shows while a name is being typed over them, and the
+ * name it offers to create.
+ *
+ * With nothing typed: every tag, in the order given. With something typed:
+ * the tag of that very name first, then the ones that begin with it, then
+ * the ones that hold it - each group in the order given, so nothing jumps
+ * about between two letters. A typed name no tag has is offered as a new
+ * one; a name some tag already has is that tag, and is not offered twice.
+ *
+ * @param {readonly string[]} order the tags, as the dialog stands them
+ * @param {string} typed what the field holds
+ * @returns {{ tags: string[], create: string | null }}
+ */
+export function tagCloud(order, typed) {
+  const name = tagName(typed);
+  if (name === null) return { tags: [...order], create: null };
+  const key = tagKey(name);
+  /** @type {string[]} */
+  const same = [];
+  /** @type {string[]} */
+  const begins = [];
+  /** @type {string[]} */
+  const holds = [];
+  for (const tag of order) {
+    const own = tagKey(tag);
+    if (own === key) same.push(tag);
+    else if (own.startsWith(key)) begins.push(tag);
+    else if (own.includes(key)) holds.push(tag);
+  }
+  return { tags: [...same, ...begins, ...holds], create: same.length === 0 ? name : null };
+}
+
+/**
  * How a tag is written out among a row's facts and under a title: the sign
  * and the name, `#ai`.
  *

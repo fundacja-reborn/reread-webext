@@ -838,8 +838,8 @@
   "reader_empty_all_read": { "message": "Nothing left to read - everything saved is marked as read." },
   "reader_empty_none_read": { "message": "Nothing is marked as read yet." },
   "reader_filter_placeholder": {
-    "message": "Search by title, site or note",
-    "description": "The reading list's search box (D173). The note is the reader's own note on a document (D282), searched with the title and the site since D283; the texts behind the checkbox are not meant."
+    "message": "Title, site, note or tag",
+    "description": "The reading list's search box (D173): the things a document is found by, as a list - the Search button stands beside the field. The note is the reader's own note on a document (D282), searched with the title and the site since D283, and a tag is one of the reader's tags on it (D331); the texts behind the checkbox are not meant."
   },
   "reader_filter_label": { "message": "Search the reading list" },
   "reader_filter_no_match": {
@@ -1565,6 +1565,27 @@
   "reader_title_restore": {
     "message": "Restore",
     "description": "The button beside that line: it gives the document back the name it came with and closes the dialog."
+  },
+  "reader_tags": {
+    "message": "Tags",
+    "description": "The reader's menu row over a saved document (D331), the heading of the dialog it opens and the name of the list of tags in it. A tag is a name the reader puts on a document of the reading list, to find it by later."
+  },
+  "reader_tags_field": {
+    "message": "Type a tag",
+    "description": "The placeholder and accessible name of the one field in the tags dialog: Enter or a comma adds the typed name as a tag."
+  },
+  "reader_tags_create": {
+    "message": "Create “$NAME$”",
+    "description": "The first item of the tags dialog's list while the typed name is not a tag yet: pressing it adds the name as a new tag.",
+    "placeholders": { "name": { "content": "$1", "example": "to read later" } }
+  },
+  "reader_tags_empty": {
+    "message": "You have no tags yet. Type the first one in the field above.",
+    "description": "Shown in the tags dialog in place of the list while no document of the reading list has a tag."
+  },
+  "reader_tags_change": {
+    "message": "Change this document's tags",
+    "description": "The accessible name and tooltip of the icon beside the tags under a document's title: it opens the tags dialog."
   },
   "reader_marks_no_match": {
     "message": "No highlight matches \"$QUERY$\".",

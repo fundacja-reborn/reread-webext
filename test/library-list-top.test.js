@@ -240,7 +240,8 @@ describe("a row of the reading list", () => {
     const line = script.slice(from, script.indexOf("\n}\n", from));
     // The line is the facts and, last, the place in the reading (D315:
     // each a box of its own, `row-facts.js`).
-    assert.match(line, /detail\.append\(rowFacts\(facts, percent\)\);/);
+    // The reader's tags stand between the two (D331).
+    assert.match(line, /detail\.append\(rowFacts\(facts, percent, entry\.tags\)\);/);
     assert.match(file("src/reader/row-facts.js"), /fact\.className = "library-item-fact library-item-progress";\s*fact\.textContent = progress;/);
     assert.match(ruleOf(".library-item-progress"), /color: var\(--page-fg\)/);
   });

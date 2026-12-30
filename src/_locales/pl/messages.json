@@ -774,7 +774,7 @@
   },
   "reader_empty_all_read": { "message": "Nie zostało nic do przeczytania – wszystko, co zapisane, jest oznaczone jako przeczytane." },
   "reader_empty_none_read": { "message": "Nic nie jest jeszcze oznaczone jako przeczytane." },
-  "reader_filter_placeholder": { "message": "Szukaj po tytule, witrynie lub notatce" },
+  "reader_filter_placeholder": { "message": "Tytuł, witryna, notatka lub tag" },
   "reader_filter_label": { "message": "Szukaj w czytelni" },
   "reader_filter_no_match": {
     "message": "Brak artykułów pasujących do „$QUERY$”.",
@@ -1747,6 +1747,14 @@
     "placeholders": { "title": { "content": "$1", "example": "Tove Jansson • Tovejansson.com" } }
   },
   "reader_title_restore": { "message": "Przywróć" },
+  "reader_tags": { "message": "Tagi" },
+  "reader_tags_field": { "message": "Wpisz tag" },
+  "reader_tags_create": {
+    "message": "Utwórz „$NAME$”",
+    "placeholders": { "name": { "content": "$1", "example": "to read later" } }
+  },
+  "reader_tags_empty": { "message": "Nie masz jeszcze tagów. Wpisz pierwszy w polu powyżej." },
+  "reader_tags_change": { "message": "Zmień tagi tego dokumentu" },
   "reader_marks_no_match": {
     "message": "Żadne zakreślenie nie pasuje do „$QUERY$”.",
     "placeholders": { "query": { "content": "$1", "example": "wikipedia" } }

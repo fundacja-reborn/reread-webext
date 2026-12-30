@@ -229,6 +229,7 @@ import {
   putPicture,
   putPosition,
   setArticlePair,
+  setArticleTags,
   setArticleTitle,
   setPictures,
   setReadAt,
@@ -237,6 +238,7 @@ import {
 import { captionActPicture, dressCaptions } from "./caption-acts.js";
 import { rowFacts } from "./row-facts.js";
 import { rowNote } from "./row-note.js";
+import { openTagsDialog, tagsDialogOpen } from "./tags-dialog.js";
 import { exportDocument } from "./export-doc.js";
 import { importMarkdown } from "./import-markdown.js";
 import {
@@ -281,6 +283,7 @@ import {
   putBookSegment,
   setBookPair,
   setBookReadAt,
+  setBookTags,
   setBookTitle,
   setBookToc,
   setBookWords,
@@ -329,6 +332,7 @@ import {
 } from "../lib/store/marks.js";
 import { keptTitles, readMarksBackup } from "../lib/store/marks-backup.js";
 import { Segment, emptySentence, savedArticle } from "../lib/store/saved-article.js";
+import { allTags, tagLabel } from "../lib/store/tags.js";
 import { identityTitle, liveTitle } from "../lib/store/title.js";
 import { watchToolbarScheme } from "../lib/theme-icon.js";
 import {
@@ -454,6 +458,12 @@ const navTitle = document.getElementById("nav-title");
 const docNoteLine = document.getElementById("doc-note");
 const docNoteText = document.getElementById("doc-note-text");
 const docNoteEdit = document.getElementById("doc-note-edit");
+// The row that opens the document's tags (D331), the tags themselves under
+// the title, and the door to the dialog beside them.
+const navTags = document.getElementById("nav-tags");
+const docTagsLine = document.getElementById("doc-tags");
+const docTagsText = document.getElementById("doc-tags-text");
+const docTagsEdit = document.getElementById("doc-tags-edit");
 const navVocabulary = document.getElementById("nav-vocabulary");
 const navSettings = document.getElementById("nav-settings");
 const navPictures = document.getElementById("nav-pictures");
@@ -836,6 +846,15 @@ let docTitle = "";
  * @type {string | undefined}
  */
 let docOriginalTitle;
+
+/**
+ * The tags of the document on screen (D331) - none over a document without
+ * them, and over a page the list does not hold. Read with the row, like the
+ * title, for the line under the title and for the dialog that changes them.
+ *
+ * @type {readonly string[]}
+ */
+let docTags = [];
 
 /**
  * The save of pictures under way, if one is (D145): which article's, the
@@ -1942,8 +1961,9 @@ function renderArticle(piece) {
   // rows do: the offer of the document just left must not stand over this one.
   if (picturesOffer !== null) picturesOffer.hidden = true;
   // So does the note under the title (D284): the note of the document just
-  // left is not this one's.
+  // left is not this one's. Nor are its tags (D331).
   if (docNoteLine !== null) docNoteLine.hidden = true;
+  if (docTagsLine !== null) docTagsLine.hidden = true;
 
   // The direction and language of the article, not of the extension: a page in
   // Arabic has to lay out as one, and `lang` is what a spell checker and a
@@ -5656,8 +5676,9 @@ document.addEventListener("pointerdown", (event) => {
 // the key means everywhere else on this page too. With the note dialog up,
 // the same press is the dialog's to answer (the keydown still bubbles here
 // while the engine closes it): one Esc, one step. The rename dialog (D307)
-// answers the same press the same way.
+// and the tags dialog (D331) answer the same press the same way.
 document.addEventListener("keydown", (event) => {
+  if (tagsDialogOpen()) return;
   if (event.key === "Escape" && markerOn && noteDialog?.open !== true && titleDialog?.open !== true) stepOut();
 });
 
@@ -7561,11 +7582,12 @@ function leaveDocView() {
   if (navExportEpub !== null) navExportEpub.hidden = true;
   if (navExportMarkdown !== null) navExportMarkdown.hidden = true;
   // And so are the document's two acts in the menu (D272), its note row
-  // (D282) and its rename row (D307).
+  // (D282), its rename row (D307) and its tags row (D331).
   if (navMarkRead !== null) navMarkRead.hidden = true;
   if (navDelete !== null) navDelete.hidden = true;
   if (navNote !== null) navNote.hidden = true;
   if (navTitle !== null) navTitle.hidden = true;
+  if (navTags !== null) navTags.hidden = true;
   showSegmentNav(null);
   showBookNote(null);
   docToc = [];
@@ -8363,8 +8385,9 @@ function detailLine(entry) {
   // parts them at a line's end. The place in the reading closes the line
   // in the text's own ink (`.library-item-progress`): the one fact on it
   // that is about the reader and not about the document, and what the eye
-  // looks for when the question is where to go on.
-  detail.append(rowFacts(facts, percent));
+  // looks for when the question is where to go on. The reader's tags
+  // (D331) stand before it, after what the document is.
+  detail.append(rowFacts(facts, percent, entry.tags));
   return detail;
 }
 
@@ -10463,6 +10486,8 @@ async function refreshActions() {
     if (navDelete !== null) navDelete.hidden = true;
     if (navNote !== null) navNote.hidden = true;
     if (navTitle !== null) navTitle.hidden = true;
+    if (navTags !== null) navTags.hidden = true;
+    if (docTagsLine !== null) docTagsLine.hidden = true;
     if (docNoteLine !== null) docNoteLine.hidden = true;
     return;
   }
@@ -10482,6 +10507,7 @@ async function refreshActions() {
   docNote = note;
   docTitle = row?.title ?? "";
   docOriginalTitle = row?.originalTitle;
+  docTags = row?.tags ?? [];
 
   const book = target.origin === "book";
   // A book opens on its acts once, at its beginning, and closes on the acts
@@ -10562,7 +10588,11 @@ async function refreshActions() {
   // The rename row (D307) on the same terms: the title it changes is the
   // row's, and a page not saved yet has none.
   if (navTitle !== null) navTitle.hidden = row === null;
+  // The tags row (D331) on the same terms: a tag lives on the document's
+  // row, and a page not saved yet has none.
+  if (navTags !== null) navTags.hidden = row === null;
   dressDocNote();
+  dressDocTags();
 
   refreshPicturesRow(target, row);
   // The word about pictures, while it is owed an answer (D321): said here,
@@ -10670,6 +10700,76 @@ function onMarksDocNotePress() {
  *   | null}
  */
 let titleTarget = null;
+
+/**
+ * The document's tags under its title (D331): each written out with its
+ * sign, in a box of its own so the line breaks between two tags; the line
+ * stands only over a document that wears some. The names are the reader's
+ * own words, or came out of a file, and enter as textContent.
+ */
+function dressDocTags() {
+  if (docTagsLine !== null) docTagsLine.hidden = docTags.length === 0;
+  if (docTagsText === null) return;
+  docTagsText.replaceChildren(
+    ...docTags.map((name) => {
+      const tag = document.createElement("span");
+      tag.className = "doc-tag";
+      tag.textContent = tagLabel(name);
+      return tag;
+    }),
+  );
+}
+
+/**
+ * The menu's tags row pressed (D331), or the act beside the tags under the
+ * title: the tags dialog over the document on screen, with the tags of the
+ * whole reading list to choose from - read off the light rows of both
+ * kinds of document, the two reads the list itself makes. The menu closes
+ * first, as under every row that opens a room of its own.
+ */
+async function onTagsPress() {
+  const target = shown;
+  if (target === null) return;
+  setPanel(menuButton, menuPanel, false);
+  // A list that cannot be read is not a reason to keep the dialog shut: the
+  // document's own tags are at hand, and a new one can still be typed.
+  /** @type {string[]} */
+  let all;
+  try {
+    const [metas, books] = await Promise.all([listArticles(), listBooks()]);
+    all = allTags([...metas, ...books].map((row) => row.tags), uiLocale());
+  } catch {
+    all = [...docTags];
+  }
+  if (shown !== target) return;
+  openTagsDialog({
+    title: docTitle,
+    tags: docTags,
+    all,
+    save: (tags) => void applyTags(target, tags),
+  });
+}
+
+/**
+ * The tags landing on the document (D331): written first and shown after,
+ * from the row as the write left it, like a title. The notice when the
+ * write does not land.
+ *
+ * @param {NonNullable<typeof shown>} target
+ * @param {readonly string[]} tags
+ */
+async function applyTags(target, tags) {
+  /** @type {{ tags?: string[] } | null} */
+  let row;
+  try {
+    row = target.origin === "book" ? await setBookTags(target.url, tags) : await setArticleTags(target.url, tags);
+  } catch {
+    showNotice(t("reader_list_write_failed"));
+    return;
+  }
+  if (row === null || shown !== target) return;
+  await refreshActions();
+}
 
 /**
  * The rename row pressed (D307): the dialog over the document on screen,
@@ -13622,6 +13722,11 @@ navNote?.addEventListener("click", () => onDocNotePress());
 docNoteEdit?.addEventListener("click", () => onDocNotePress());
 marksDocNoteEdit?.addEventListener("click", () => onMarksDocNotePress());
 
+// The tags row (D331) and the act beside the tags under the title; the
+// dialog's own wiring is `tags-dialog.js`.
+navTags?.addEventListener("click", () => void onTagsPress());
+docTagsEdit?.addEventListener("click", () => void onTagsPress());
+
 // The rename row (D307) and its dialog.
 navTitle?.addEventListener("click", () => onTitlePress());
 titleSaveButton?.addEventListener("click", () => onTitleSave(titleField?.value ?? ""));
@@ -14173,6 +14278,7 @@ function rootReadingSide(ground) {
       (markBar?.contains(target) === true ||
         picturesOffer?.contains(target) === true ||
         sourceLine?.contains(target) === true ||
+        docTagsLine?.contains(target) === true ||
         docNoteLine?.contains(target) === true),
     marking: () => markerOn,
     markRoot: () => contentRoot(),

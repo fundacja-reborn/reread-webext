@@ -9,11 +9,13 @@ import {
   hasTag,
   sameTags,
   spelledAs,
+  tagCloud,
   tagKey,
   tagLabel,
   tagName,
   typedTags,
   withTag,
+  withTyped,
   withoutTag,
 } from "../src/lib/store/tags.js";
 
@@ -180,6 +182,56 @@ describe("the spelling a typed name takes", () => {
 
   it("is the typed one for a tag nobody wears yet", () => {
     assert.equal(spelledAs("Rust", ["AI", "work"]), "Rust");
+  });
+});
+
+describe("names typed into a dialog", () => {
+  it("put a known tag on the document in the spelling the reading list has", () => {
+    assert.deepEqual(withTyped({ worn: ["work"], known: ["AI", "work"] }, "ai"), { worn: ["work", "AI"], known: ["AI", "work"] });
+  });
+
+  it("put a new name on the document and at the head of the known tags", () => {
+    assert.deepEqual(withTyped({ worn: [], known: ["ai"] }, "Rust"), { worn: ["Rust"], known: ["Rust", "ai"] });
+  });
+
+  it("take several names parted by commas, each once", () => {
+    assert.deepEqual(withTyped({ worn: ["ai"], known: ["ai"] }, "ai, to read, #rust, To Read"), {
+      worn: ["ai", "to read", "rust"],
+      known: ["rust", "to read", "ai"],
+    });
+  });
+
+  it("change nothing for a text that names nothing", () => {
+    const held = { worn: ["ai"], known: ["ai"] };
+    assert.deepEqual(withTyped(held, " , # "), held);
+    assert.equal(withTyped(held, "").worn, held.worn);
+  });
+});
+
+describe("the tags a dialog shows under a typed name", () => {
+  const order = ["work", "ai", "aircraft", "email", "Thai"];
+
+  it("is every tag in the order given while nothing is typed", () => {
+    assert.deepEqual(tagCloud(order, ""), { tags: order, create: null });
+    assert.deepEqual(tagCloud(order, "  # "), { tags: order, create: null });
+  });
+
+  it("puts the tag of that name first, then the ones that begin with it, then the ones that hold it", () => {
+    assert.deepEqual(tagCloud(order, "ai").tags, ["ai", "aircraft", "email", "Thai"]);
+    assert.deepEqual(tagCloud(order, "AI").tags, ["ai", "aircraft", "email", "Thai"], "whatever the case");
+    assert.deepEqual(tagCloud(order, "#ai").tags, ["ai", "aircraft", "email", "Thai"], "with the sign or without");
+  });
+
+  it("offers a typed name no tag has as a new one, and never a name a tag has", () => {
+    assert.equal(tagCloud(order, "air").create, "air");
+    assert.deepEqual(tagCloud(order, "air").tags, ["aircraft"]);
+    assert.equal(tagCloud(order, "ai").create, null);
+    assert.equal(tagCloud(order, "Work").create, null);
+    assert.deepEqual(tagCloud(order, "rust"), { tags: [], create: "rust" });
+  });
+
+  it("offers the name as it would be stored", () => {
+    assert.equal(tagCloud([], "  #To   read ").create, "To read");
   });
 });
 

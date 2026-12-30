@@ -615,7 +615,7 @@
   },
   "reader_empty_all_read": { "message": "Plus rien à lire - tout ce qui est enregistré est marqué comme lu." },
   "reader_empty_none_read": { "message": "Rien n'est encore marqué comme lu." },
-  "reader_filter_placeholder": { "message": "Rechercher par titre, site ou note" },
+  "reader_filter_placeholder": { "message": "Titre, site, note ou étiquette" },
   "reader_filter_label": { "message": "Rechercher dans la liste de lecture" },
   "reader_filter_no_match": {
     "message": "Aucun article enregistré ne correspond à « $QUERY$ ».",
@@ -1224,6 +1224,14 @@
     "placeholders": { "title": { "content": "$1", "example": "Tove Jansson • Tovejansson.com" } }
   },
   "reader_title_restore": { "message": "Restaurer" },
+  "reader_tags": { "message": "Étiquettes" },
+  "reader_tags_field": { "message": "Saisir une étiquette" },
+  "reader_tags_create": {
+    "message": "Créer « $NAME$ »",
+    "placeholders": { "name": { "content": "$1", "example": "to read later" } }
+  },
+  "reader_tags_empty": { "message": "Vous n'avez pas encore d'étiquettes. Saisissez la première dans le champ ci-dessus." },
+  "reader_tags_change": { "message": "Modifier les étiquettes de ce document" },
   "reader_marks_no_match": {
     "message": "Aucun surlignage ne correspond à « $QUERY$ ».",
     "placeholders": { "query": { "content": "$1", "example": "wikipedia" } }
