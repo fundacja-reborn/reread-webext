@@ -1868,17 +1868,28 @@
           note: the note is the block's last line, the one that leads into
           the text.
 
-          Since D334 the line stands over every document the list holds: one
-          without tags has the way to its first tag here, in words, where
-          the tags will stand (Michał, 2026-12-30: under the title is where
-          a reader looks for them) - the pictures line's press, a word of
-          the header. The icon takes its place once there is a name to
-          stand beside. One line either way, so the first tag moves no
-          text.
+          Since D334 the line stands over every document the list holds,
+          and says what it is: "Tags:" in the block's muted dress, then the
+          names - or, over a document without tags, the way to its first
+          one, "add": the line reads "Tags: add" (Michał, 2026-12-30: under
+          the title is where a reader looks for tags, and the line's name
+          before the act reads better than "Add tags" alone). The act is
+          the pictures line's press, a word of the header, named in full
+          for a screen reader; the icon takes its place once there is a
+          name to stand beside. One line either way, so the first tag
+          moves no text.
         -->
         <p id="doc-tags" class="reader-tags" hidden>
+          <span id="doc-tags-label" data-i18n="reader_tags_line">Tags:</span>
           <span id="doc-tags-text"></span>
-          <button type="button" id="doc-tags-add" data-i18n="reader_tags_add" hidden>Add tags</button>
+          <button
+            type="button"
+            id="doc-tags-add"
+            aria-label="Add tags"
+            data-i18n-aria-label="reader_tags_add"
+            data-i18n="reader_tags_line_add"
+            hidden
+          >add</button>
           <button
             type="button"
             id="doc-tags-edit"

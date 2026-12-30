@@ -7,8 +7,8 @@ import { bodyOf } from "./openings.js";
  * The way to a document's first tag, under its title (D334): until here the
  * tags' line stood only over a document that had some, and a document
  * without tags was tagged from the menu alone. The line now stands over
- * every document the list holds, and says "Add tags" where the tags will
- * be. What a smoke test sees one screen of at a time is read here off the
+ * every document the list holds, begins with its own name - "Tags:" - and
+ * over a document without tags reads "Tags: add" (Michał, 2026-12-30). What a smoke test sees one screen of at a time is read here off the
  * page, its style sheet and its script: which of the two presses stands,
  * that the line is still hidden over a page the list does not hold, and
  * where the focus goes when a save swaps one press for the other.
@@ -24,13 +24,25 @@ async function source(path) {
 const LOCALES = ["en", "pl", "de", "fr", "es", "uk"];
 
 describe("the way to a document's first tag (D334) - the page", () => {
-  it("is a word on the tags' line, between the names and the icon that changes them", async () => {
+  it("names the line, and has the way to a first tag as one word after the name: Tags: add", async () => {
     const page = await source("src/reader/reader.html");
     const from = page.indexOf('<p id="doc-tags" class="reader-tags" hidden>');
     const line = page.slice(from, page.indexOf("</p>", from));
-    assert.match(line, /<button type="button" id="doc-tags-add" data-i18n="reader_tags_add" hidden>Add tags<\/button>/);
+    assert.match(line, /<span id="doc-tags-label" data-i18n="reader_tags_line">Tags:<\/span>\s*<span id="doc-tags-text"><\/span>/);
+    assert.match(
+      line,
+      /id="doc-tags-add"\s+aria-label="Add tags"\s+data-i18n-aria-label="reader_tags_add"\s+data-i18n="reader_tags_line_add"\s+hidden\s*>add<\/button>/,
+    );
     const add = line.indexOf('id="doc-tags-add"');
     assert.ok(add > line.indexOf('id="doc-tags-text"') && add < line.indexOf('id="doc-tags-edit"'), "the word is not between the names and the icon");
+  });
+
+  it("keeps the line's name whole, a space from what follows, in the block's own dress", async () => {
+    const css = (await source("src/reader/reader.css")).replace(/\/\*[\s\S]*?\*\//g, "");
+    assert.match(css, /#doc-tags-label \{\s*flex: none;\s*margin-inline-end: 0\.35em;\s*white-space: nowrap;\s*\}/);
+    // The name is what gives the empty line a line's height: no invisible
+    // character stands in for it.
+    assert.doesNotMatch(css, /#doc-tags-text:empty/);
   });
 
   it("wears the dress of the pictures line's press: the page's text color, underlined, flush with the block's edge", async () => {
@@ -44,20 +56,18 @@ describe("the way to a document's first tag (D334) - the page", () => {
     assert.doesNotMatch(rule, /min-height|margin-block/);
   });
 
-  it("is a line of text high with no tag on it, so the first tag moves no text", async () => {
-    const css = (await source("src/reader/reader.css")).replace(/\/\*[\s\S]*?\*\//g, "");
-    // Written as an escape: a zero-width space typed into the sheet is a
-    // character nobody sees in a diff.
-    assert.match(css, /#doc-tags-text:empty::before \{\s*content: "\\200B";\s*\}/);
-    assert.ok(!css.includes(String.fromCodePoint(0x200b)), "the sheet holds the invisible character itself");
-  });
-
-  it("has its words in every catalogue", async () => {
+  it("has its words in every catalogue: a name with a colon, one word to press, and the whole act for a screen reader", async () => {
     for (const locale of LOCALES) {
       const catalogue = JSON.parse(await source(`src/_locales/${locale}/messages.json`));
-      const word = String(catalogue["reader_tags_add"]?.message ?? "");
-      assert.ok(word.length > 0, `${locale} has no reader_tags_add`);
-      assert.ok(word.length <= 24, `${locale}: "${word}" is long for a word of the header`);
+      const name = String(catalogue["reader_tags_line"]?.message ?? "");
+      const press = String(catalogue["reader_tags_line_add"]?.message ?? "");
+      const whole = String(catalogue["reader_tags_add"]?.message ?? "");
+      assert.ok(name.endsWith(":"), `${locale}: "${name}" does not end with a colon`);
+      assert.ok(name.startsWith(String(catalogue["reader_tags"]?.message ?? "?")), `${locale}: the line is not named the way the menu's row is`);
+      assert.match(press, /^\S+$/u, `${locale}: "${press}" is not one word`);
+      assert.equal(press, press.toLocaleLowerCase(locale), `${locale}: "${press}" does not continue the line in lower case`);
+      // What is heard holds what is seen (label in name).
+      assert.ok(whole.toLocaleLowerCase(locale).includes(press), `${locale}: "${whole}" does not contain "${press}"`);
     }
   });
 });
@@ -98,7 +108,7 @@ describe("the way to a document's first tag (D334) - the reader page", () => {
 
   it("is promised in the user guide: where a document without tags gets its first one", async () => {
     const guide = await source("docs/GUIDE.md");
-    assert.match(guide, /\*\*Add tags\*\* under the title of an open document, or \*\*Tags\*\* in the reader's menu, opens a window with a field/);
-    assert.match(guide, /a document without tags has \*\*Add tags\*\* on that line\./);
+    assert.match(guide, /The line \*\*Tags:\*\* under the title of an open document \(press \*\*add\*\* on it, or the button beside the tags\), or \*\*Tags\*\* in the reader's menu, opens a window with a field/);
+    assert.match(guide, /after the word \*\*Tags:\*\* and beside a button that opens the same window; over a document without tags that line reads \*\*Tags: add\*\*\./);
   });
 });

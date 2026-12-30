@@ -1129,7 +1129,18 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
   overflow-wrap: anywhere;
 }
 
-/* The way to a document's first tag (D334), where the tags will stand: a
+/* The line's own name (D334): "Tags:" before the names, and before the
+   way to the first one - "Tags: add". The block's muted text, never
+   broken, a space's width from what follows. It is also what makes the
+   line a line of text high with no name on it, so the first tag moves no
+   text (a press alone made the line 2px short of the lines around it). */
+#doc-tags-label {
+  flex: none;
+  margin-inline-end: 0.35em;
+  white-space: nowrap;
+}
+
+/* The way to a document's first tag (D334), after the line's name: a
    word of the header and not an icon - an icon beside nothing says nothing
    - in the dress of the pictures line's press (`.reader-pictures button`):
    the page's text color, an underline to say it acts, the padding taken
@@ -1147,14 +1158,6 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
   text-decoration: underline;
   text-underline-offset: 0.2em;
   white-space: nowrap;
-}
-
-/* The line is a line of text high with no name on it too (D334): a press
-   alone makes it the press's box less its margins, 2px short of the lines
-   around it, and the first tag would then move the text by those 2px. A
-   zero-width space gives the empty names their line. */
-#doc-tags-text:empty::before {
-  content: "\200B";
 }
 
 #doc-note-text {
