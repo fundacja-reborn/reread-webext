@@ -165,7 +165,7 @@ describe("the look-up field", () => {
     // the space between the last book and "Your own" is the space between
     // two books (block 4 of the polish round).
     assert.match(render, /shelf\.append\(\s*\.\.\.renderShelf\(groups, \{[\s\S]*?\}\),\s*\);\s*if \(!readOnly && !state\.pending\) shelf\.append\(ownSection\(/, "Your own stands off the shelf, or the shelf is not the shared one");
-    assert.match(await source("assets/page.css"), /\.lookup-entries > \* \+ \* \{\s*border-top: 1px solid var\(--page-line\);/, "the shelf has no one separator rule");
+    assert.match(await source("assets/page.css"), /\.lookup-entries > \* \+ \* \{\s*border-top: 1px solid var\(--ui-separator\);/, "the shelf has no one separator rule");
     assert.match(await source("assets/page.css"), /\.lookup-own \{\s*margin: 0;\s*\}/, "Your own keeps a margin of its own over the separator");
     // The section heads as list items, so the browser's own disclosure
     // triangle stands before each name - the glyph every other fold on the
@@ -430,13 +430,15 @@ describe("the saved-phrases page's fold", () => {
     // panel holds folds of its own, dressed in page.css.
     assert.match(styles, /\.fold-line > summary \{/, "the fold's summary rule reaches the books' folds");
     assert.doesNotMatch(styles, /\.fold-line summary \{|\.fold-line p \{/, "a descendant rule of the fold reaches into the panel");
-    // Edges by the two tokens e-ink keeps: separators on --page-line, the
-    // controls' borders on --page-border; nothing near-white of its own.
+    // Edges by the two tokens the controls share (D338): rows parted by
+    // --ui-separator, a field's edge on --ui-edge - which the e-ink theme
+    // maps back to --page-line and --page-border (ui-tokens.test.js);
+    // nothing near-white of its own.
     const panel = (await source("assets/page.css")).slice((await source("assets/page.css")).indexOf("/* --- the look-up field"), (await source("assets/page.css")).indexOf("/* --- the colophon"));
     assert.doesNotMatch(panel, /#[0-9a-f]{3,8}\b/i, "the panel paints a colour of its own outside the tokens");
     assert.doesNotMatch(panel, /transition|animation/, "the panel eases something in");
-    assert.match(panel, /\.lookup-entries > \* \+ \* \{\s*border-top: 1px solid var\(--page-line\)/, "the books are not parted by the separator token");
-    assert.match(panel, /\.lookup-own-input \{[\s\S]*?border: 1px solid var\(--page-border\)/, "the own field's edge is not the control token");
+    assert.match(panel, /\.lookup-entries > \* \+ \* \{\s*border-top: 1px solid var\(--ui-separator\)/, "the books are not parted by the separator token");
+    assert.match(panel, /\.lookup-own-input \{[\s\S]*?border: 1px solid var\(--ui-edge\)/, "the own field's edge is not the control token");
   });
 
   it("looks up the phrase the address brought, on arrival and on a turn of the open tab", async () => {

@@ -77,7 +77,7 @@ describe("renaming and deleting tags (D333) - the page", () => {
     const door = panel.indexOf('id="library-tag-manage"');
     assert.ok(list !== -1 && door > list, "the way in is not under the rows");
     assert.match(panel, /<button type="button" id="library-tag-manage" class="tag-panel-manage" data-i18n="reader_tags_manage">\s*Rename or delete tags\s*<\/button>/);
-    assert.match(css, /\.tag-panel-manage \{[^}]*min-height: 44px;[^}]*border-top: 1px solid var\(--page-line\);/);
+    assert.match(css, /\.tag-panel-manage \{[^}]*min-height: 44px;[^}]*border-top: 1px solid var\(--ui-separator\);/);
     // The foot's row is taken out of the rows' share of a low window.
     assert.match(css, /\.tag-panel > \.tag-list \{\s*max-height: min\(calc\(7\.5 \* 44px\), calc\(40dvh - 44px\)\);/);
     // The drop-down clips what is drawn outside it: the keyboard's ring is inside.

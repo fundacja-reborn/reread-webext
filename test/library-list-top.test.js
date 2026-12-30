@@ -113,7 +113,7 @@ describe("the lines over the reading list's rows", () => {
     assert.match(narrow, /margin-block: calc\(\(2\.4rem - 44px\) \/ 2\)/);
     assert.match(narrow, /margin-inline-end: calc\(\(1\.55em - 44px\) \/ 2\)/);
     assert.match(narrow, /border: 1px solid transparent/);
-    assert.match(ruleOf(".transfer-link:hover"), /border-color: var\(--page-border\)/);
+    assert.match(ruleOf(".transfer-link:hover"), /border-color: var\(--ui-outline\);\s*background: var\(--ui-fill-hover\);/);
     assert.match(ruleOf(".transfer-link .reader-icon"), /width: 1\.55em/);
     assert.match(ruleOf(".transfer-link-word"), /clip-path: inset\(50%\)/);
     // Wide: the words back, the glyph and the frame gone; the name does not give way.

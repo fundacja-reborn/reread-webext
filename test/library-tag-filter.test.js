@@ -285,7 +285,7 @@ describe("the filter by tags (D332) - the page", () => {
     // which a phone zooms into on focus.
     assert.match(css, /\.tag-find \{[^}]*min-height: 44px;[^}]*font: inherit;/);
     assert.match(css, /\.tag-row:has\(input:disabled\) \{\s*color: var\(--page-disabled\);/);
-    assert.match(css, /\.tag-row-rule \{\s*border-top: 1px solid var\(--page-line\);/);
+    assert.match(css, /\.tag-row-rule \{\s*border-top: 1px solid var\(--ui-separator\);/);
     assert.doesNotMatch(css, /\.tag-chip|\.tag-panel-buttons/);
   });
 
