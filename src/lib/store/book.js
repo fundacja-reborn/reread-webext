@@ -12,6 +12,7 @@
 import { asWordCount } from "../reader/length.js";
 import { asPicturesSummary } from "../reader/pictures.js";
 import { asPairAnswer } from "./pair-answer.js";
+import { asTags } from "./tags.js";
 import { asOriginalTitle } from "./title.js";
 
 /**
@@ -52,6 +53,9 @@ import { asOriginalTitle } from "./title.js";
  * book nobody was asked about; an import never writes it, and the backup
  * file does not carry it (`books-file.js`).
  *
+ * `tags` are the names the reader put on the book (D331, `tags.js`) - an
+ * article's field. Absent on a book with none, and never empty.
+ *
  * @typedef {{
  *   id: string,
  *   title: string,
@@ -67,6 +71,7 @@ import { asOriginalTitle } from "./title.js";
  *   cut?: number,
  *   words?: number,
  *   pair?: import("./pair-answer.js").PairAnswer,
+ *   tags?: string[],
  * }} BookMeta
  */
 
@@ -188,7 +193,7 @@ export function bookRecord({ id, title, author, lang, segmentCount, totalChars, 
  */
 export function asBookMeta(value) {
   if (typeof value !== "object" || value === null) return null;
-  const { id, title, originalTitle, author, lang, segmentCount, totalChars, addedAt, readAt, toc, pictures, cut, words, pair } =
+  const { id, title, originalTitle, author, lang, segmentCount, totalChars, addedAt, readAt, toc, pictures, cut, words, pair, tags } =
     /** @type {Record<string, unknown>} */ (value);
   if (typeof id !== "string" || id.length === 0) return null;
   if (!isCount(segmentCount)) return null;
@@ -197,6 +202,7 @@ export function asBookMeta(value) {
   const shown = typeof title === "string" && title.length > 0 ? title : id;
   const original = asOriginalTitle(originalTitle, shown);
   const answered = asPairAnswer(pair);
+  const tagged = asTags(tags);
 
   return {
     id,
@@ -225,6 +231,8 @@ export function asBookMeta(value) {
     ...(counted === null ? {} : { words: counted }),
     // Only where the reader answered the word about the pair (D327).
     ...(answered === null ? {} : { pair: answered }),
+    // Only on a book that wears tags (D331), as on an article's row.
+    ...(tagged.length === 0 ? {} : { tags: tagged }),
   };
 }
 

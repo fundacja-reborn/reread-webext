@@ -18,6 +18,7 @@
 import { overallPercent } from "../lib/reader/position.js";
 import { isSearchableQuery } from "../lib/reader/search.js";
 import { Segment, listedRows } from "../lib/store/saved-article.js";
+import { tagKey, tagLabel, tagName } from "../lib/store/tags.js";
 import { matchesFilter } from "../options/models-view.js";
 
 /** @typedef {import("../lib/store/saved-article.js").SavedMeta} SavedMeta */
@@ -220,6 +221,8 @@ export function bookEntry(book, position, note) {
     // Its words too (D226), the whole book's: the row says how long the
     // reading is, the part on screen says its own share once opened.
     ...(book.words === undefined ? {} : { words: book.words }),
+    // The reader's tags (D331), as on an article's row.
+    ...(book.tags === undefined ? {} : { tags: book.tags }),
     ...(note === undefined ? {} : { note }),
   };
 }
@@ -249,13 +252,51 @@ export function uncounted(entries, tried) {
  * very document. So it belongs to the search over the rows' own words,
  * not to the scan of the texts behind the checkbox - reading the notes
  * costs one read of the highlights store at the press, reading the texts
- * costs whole books.
+ * costs whole books. The reader's tags (D331) are their words about the
+ * document in the same way, and stand here as they are written out on the
+ * row - `#ai` - so a tag is found by its name and by the name with its
+ * sign.
  *
  * @param {SavedMeta & { note?: string }} meta
  * @returns {string}
  */
 export function searchableArticle(meta) {
-  return `${meta.title} ${meta.hostname} ${meta.note ?? ""}`.toLowerCase();
+  const tags = meta.tags === undefined ? "" : ` ${meta.tags.map(tagLabel).join(" ")}`;
+  return `${meta.title} ${meta.hostname} ${meta.note ?? ""}${tags}`.toLowerCase();
+}
+
+/** Where a tag begins in what was typed: a sign that starts a word. */
+const TAG_SIGN = /(?:^|\s)#/;
+
+/**
+ * Whether a row answers what was typed in the list's field (D331).
+ *
+ * Plain words are looked for in everything the row can be found by, each
+ * of them, as before. A word that begins with `#` asks for a tag, and for
+ * the whole of its name: `#ai` finds the documents tagged "ai" and not a
+ * title with "Thailand" in it, nor the tag "aircraft". What follows the
+ * sign up to the next sign is first read as one name, so a tag of two
+ * words is found as it is written on a row (`#to read`); failing that, its
+ * first word is the tag and the rest are plain words (`#ai rust`). A sign
+ * with nothing after it asks for a document that wears any tag at all.
+ *
+ * @param {SavedMeta & { note?: string }} meta
+ * @param {string} query
+ * @returns {boolean}
+ */
+export function rowMatches(meta, query) {
+  const searchable = searchableArticle(meta);
+  const [plain = "", ...asked] = query.split(TAG_SIGN);
+  if (!matchesFilter(searchable, plain)) return false;
+  if (asked.length === 0) return true;
+  const worn = new Set((meta.tags ?? []).map(tagKey));
+  return asked.every((piece) => {
+    const name = tagName(piece);
+    if (name === null) return worn.size > 0;
+    if (worn.has(tagKey(name))) return true;
+    const [first = "", ...rest] = name.split(" ");
+    return rest.length > 0 && worn.has(tagKey(first)) && matchesFilter(searchable, rest.join(" "));
+  });
 }
 
 /**
@@ -353,7 +394,7 @@ export function noteLead(note) {
 export function libraryView(metas, { segment, query, page, sort = "opened", locale }) {
   const ordered = listedRows(metas, segment);
   const inSegment = orderedRows(ordered, segment === Segment.READ && sort === "started" ? "opened" : sort, locale);
-  const matching = inSegment.filter((meta) => matchesFilter(searchableArticle(meta), query));
+  const matching = inSegment.filter((meta) => rowMatches(meta, query));
   const pages = Math.max(1, Math.ceil(matching.length / PAGE_SIZE));
   const current = Math.min(Math.max(1, page), pages);
   const elsewhere = metas.length - inSegment.length;

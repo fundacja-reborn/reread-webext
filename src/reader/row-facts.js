@@ -13,7 +13,13 @@
  *
  * The facts came off somebody's page or a book's file - a site's name, an
  * author - and enter as textContent only.
+ *
+ * The reader's tags (D331) stand among the facts, after what the document
+ * is and before how far the reading is: each a box of its own, so a line
+ * breaks between two tags as it does between two facts.
  */
+
+import { tagLabel } from "../lib/store/tags.js";
 
 /**
  * @param {readonly string[]} facts in the order they are said; empty ones
@@ -21,9 +27,11 @@
  * @param {string} [progress] how far in the reading is, said last and in
  *   the text's own ink (`.library-item-progress`); nothing when the row
  *   has no place in it to say
+ * @param {readonly string[]} [tags] the document's tags, written out with
+ *   their sign (`.library-item-tag`)
  * @returns {HTMLElement} the box the row's detail line holds
  */
-export function rowFacts(facts, progress = "") {
+export function rowFacts(facts, progress = "", tags = []) {
   const line = document.createElement("span");
   line.className = "library-item-facts";
   for (const said of facts) {
@@ -31,6 +39,12 @@ export function rowFacts(facts, progress = "") {
     const fact = document.createElement("span");
     fact.className = "library-item-fact";
     fact.textContent = said;
+    line.append(fact);
+  }
+  for (const name of tags) {
+    const fact = document.createElement("span");
+    fact.className = "library-item-fact library-item-tag";
+    fact.textContent = tagLabel(name);
     line.append(fact);
   }
   if (progress.length > 0) {
