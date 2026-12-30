@@ -406,6 +406,19 @@ summary {
   inset: -0.5rem;
 }
 
+/* The ribbon hangs from the bar's rule, and outside the column there is no
+   rule over it: this is the rule's own line carried on from the column's
+   edge to the ribbon's far side, in the rule's ink. Inside the column it
+   lies on the rule and shows nothing. */
+.chrome-tab::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  inset-inline: calc(-0.75rem - 1px) -1px;
+  border-top: 1px solid var(--ui-separator);
+  pointer-events: none;
+}
+
 .chrome-tab:hover {
   color: var(--page-fg);
   border-color: var(--page-border);
