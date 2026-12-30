@@ -1626,7 +1626,7 @@
   },
   "reader_note_line": {
     "message": "Note:",
-    "description": "The name of the line under an open document's title that holds the reader's note on it (D336), in the header's muted text: followed by the note, or, over a document without a note, by the press reader_line_add - the line then reads 'Note: add'. Keep the colon, written the way the language writes one."
+    "description": "The name of the line under an open document's title that holds the reader's note on it (D336), in the header's muted text: shown only over a document without a note, before the press reader_line_add - the line then reads 'Note: add'. A written note stands without the name. Keep the colon, written the way the language writes one."
   },
   "reader_line_add": {
     "message": "add",

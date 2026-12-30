@@ -485,6 +485,7 @@ const docNoteLine = document.getElementById("doc-note");
 const docNoteText = document.getElementById("doc-note-text");
 const docNoteEdit = document.getElementById("doc-note-edit");
 const docNoteAdd = document.getElementById("doc-note-add");
+const docNoteLabel = document.getElementById("doc-note-label");
 // The row that opens the document's tags (D331), the tags themselves under
 // the title, and the door to the dialog beside them.
 const navTags = document.getElementById("nav-tags");
@@ -11090,8 +11091,10 @@ async function refreshActions() {
  * line's way (D334, `dressDocTags`): one without a note has the way to it
  * there, in a word after the line's name, and one with a note the icon
  * beside it - never both, and the focus follows the press that took the
- * other's place. A note left on a page the list no longer holds is still
- * shown, as it always was.
+ * other's place. The line's name stands only with the word: a written
+ * note is known by its hairline, and the name before it would take the
+ * note's width on a phone. A note left on a page the list no longer holds
+ * is still shown, as it always was.
  */
 function dressDocNote() {
   if (navNote !== null) {
@@ -11100,6 +11103,7 @@ function dressDocNote() {
   const none = docNote === undefined;
   const held = document.activeElement;
   if (docNoteLine !== null) docNoteLine.hidden = none && !docKept;
+  if (docNoteLabel !== null) docNoteLabel.hidden = !none;
   if (docNoteAdd !== null) docNoteAdd.hidden = !none;
   if (docNoteEdit !== null) docNoteEdit.hidden = none;
   if (held !== null && held === docNoteAdd && !none) docNoteEdit?.focus({ preventScroll: true });

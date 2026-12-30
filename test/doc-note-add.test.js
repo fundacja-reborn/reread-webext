@@ -7,8 +7,9 @@ import { bodyOf } from "./openings.js";
  * The way to a document's note, under its title (D336): the note's line
  * stood only over a document that had a note (D284). In the tags line's
  * manner (D334, `doc-tags-add.test.js`) it now stands over every document
- * the list holds, begins with its name - "Note:" - and over a document
- * without a note reads "Note: add". Read off the page, its style sheet and
+ * the list holds, and over a document without a note reads "Note: add" -
+ * the name only there: a written note stands as it did, without the name
+ * (measured: the name took a note's width on a phone). Read off the page, its style sheet and
  * its script: which of the two presses stands, that an empty note draws no
  * hairline, and where the focus goes when a save swaps one press for the
  * other.
@@ -64,9 +65,12 @@ describe("the way to a document's note (D336) - the reader page", () => {
     assert.match(dress, /if \(docNoteLine !== null\) docNoteLine\.hidden = none && !docKept;/);
   });
 
-  it("shows the word over a document without a note and the icon over one with it, never both", async () => {
+  it("shows the name and the word over a document without a note, and the icon alone over one with it", async () => {
     const dress = bodyOf(await source("src/reader/reader.js"), "dressDocNote");
-    assert.match(dress, /if \(docNoteAdd !== null\) docNoteAdd\.hidden = !none;\s*if \(docNoteEdit !== null\) docNoteEdit\.hidden = none;/);
+    assert.match(
+      dress,
+      /if \(docNoteLabel !== null\) docNoteLabel\.hidden = !none;\s*if \(docNoteAdd !== null\) docNoteAdd\.hidden = !none;\s*if \(docNoteEdit !== null\) docNoteEdit\.hidden = none;/,
+    );
   });
 
   it("hands the focus to the press that took the place of the one a save hid", async () => {
@@ -94,7 +98,7 @@ describe("the way to a document's note (D336) - the reader page", () => {
     const guide = await source("docs/GUIDE.md");
     assert.match(
       guide,
-      /after the word \*\*Note:\*\* and with a button beside it that opens it for editing; over a document without a note that line reads \*\*Note: add\*\*, and \*\*add\*\* opens the same note window\./,
+      /with a button beside it that opens it for editing; over a document without a note that line reads \*\*Note: add\*\*, and \*\*add\*\* opens the same note window\./,
     );
   });
 });
