@@ -172,7 +172,7 @@ Every saved document reopens where you stopped, with the same line at the top of
 
 ### A note on a whole document
 
-A note can also be written on a whole document, not only on a highlight. **Add a note to this document** in the reader's menu opens the same note window over the document's title, and the row reads **Edit this document's note** once one is written. The note is shown under the title in the reader, with a button beside it that opens it for editing, under the document's row in the reading list (its first sentence, with the rest one press away), and on that document's Highlights page. It goes into the exported Markdown file under the document's title, is included in the backup with the highlights (a document that already has a note keeps it), and stays when the same page is saved again.
+A note can also be written on a whole document, not only on a highlight. **Add a note to this document** in the reader's menu opens the same note window over the document's title, and the row reads **Edit this document's note** once one is written. The note is shown under the title in the reader, after the word **Note:** and with a button beside it that opens it for editing; over a document without a note that line reads **Note: add**, and **add** opens the same note window. The note is also shown under the document's row in the reading list (its first sentence, with the rest one press away), and on that document's Highlights page. It goes into the exported Markdown file under the document's title, is included in the backup with the highlights (a document that already has a note keeps it), and stays when the same page is saved again.
 
 ## Reading aloud
 

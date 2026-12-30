@@ -1618,15 +1618,19 @@
   },
   "reader_tags_add": {
     "message": "Add tags",
-    "description": "The accessible name of the press under the title of an open document that has no tags yet (D334): it opens the tags dialog. On screen the press is the one word reader_tags_line_add after reader_tags_line ('Tags: add'); this is the whole act for a screen reader, and must contain that word. Once the document has a tag, the icon named by reader_tags_change stands there instead."
+    "description": "The accessible name of the press under the title of an open document that has no tags yet (D334): it opens the tags dialog. On screen the press is the one word reader_line_add after reader_tags_line ('Tags: add'); this is the whole act for a screen reader, and must contain that word. Once the document has a tag, the icon named by reader_tags_change stands there instead."
   },
   "reader_tags_line": {
     "message": "Tags:",
-    "description": "The name of the line under an open document's title that holds its tags (D334), in the header's muted text: followed by the document's tags, each with # in front, or, over a document without tags, by the press reader_tags_line_add - the line then reads 'Tags: add'. Keep the colon, written the way the language writes one."
+    "description": "The name of the line under an open document's title that holds its tags (D334), in the header's muted text: followed by the document's tags, each with # in front, or, over a document without tags, by the press reader_line_add - the line then reads 'Tags: add'. Keep the colon, written the way the language writes one."
   },
-  "reader_tags_line_add": {
+  "reader_note_line": {
+    "message": "Note:",
+    "description": "The name of the line under an open document's title that holds the reader's note on it (D336), in the header's muted text: followed by the note, or, over a document without a note, by the press reader_line_add - the line then reads 'Note: add'. Keep the colon, written the way the language writes one."
+  },
+  "reader_line_add": {
     "message": "add",
-    "description": "The press after reader_tags_line over a document without tags (D334): together they read 'Tags: add'. One word, in lower case where the language allows, as it continues the line. It opens the tags dialog; a screen reader hears reader_tags_add instead, which must contain this word."
+    "description": "The press after the name of a line under an open document's title that has nothing on it yet: after reader_tags_line over a document without tags (D334, 'Tags: add') and after reader_note_line over one without a note (D336, 'Note: add'). One word, in lower case where the language allows, as it continues the line, and one that fits both. A screen reader hears reader_tags_add or reader_doc_note_add instead; each must contain this word."
   },
   "reader_list_notice": {
     "message": "The list now starts with the document you opened or added last. You can change the order above the list. Documents can have tags: add them under the title of an open document.",

@@ -31,7 +31,7 @@ describe("the way to a document's first tag (D334) - the page", () => {
     assert.match(line, /<span id="doc-tags-label" data-i18n="reader_tags_line">Tags:<\/span>\s*<span id="doc-tags-text"><\/span>/);
     assert.match(
       line,
-      /id="doc-tags-add"\s+aria-label="Add tags"\s+data-i18n-aria-label="reader_tags_add"\s+data-i18n="reader_tags_line_add"\s+hidden\s*>add<\/button>/,
+      /id="doc-tags-add"\s+aria-label="Add tags"\s+data-i18n-aria-label="reader_tags_add"\s+data-i18n="reader_line_add"\s+hidden\s*>add<\/button>/,
     );
     const add = line.indexOf('id="doc-tags-add"');
     assert.ok(add > line.indexOf('id="doc-tags-text"') && add < line.indexOf('id="doc-tags-edit"'), "the word is not between the names and the icon");
@@ -39,7 +39,7 @@ describe("the way to a document's first tag (D334) - the page", () => {
 
   it("keeps the line's name whole, a space from what follows, in the block's own dress", async () => {
     const css = (await source("src/reader/reader.css")).replace(/\/\*[\s\S]*?\*\//g, "");
-    assert.match(css, /#doc-tags-label \{\s*flex: none;\s*margin-inline-end: 0\.35em;\s*white-space: nowrap;\s*\}/);
+    assert.match(css, /#doc-tags-label,\s*#doc-note-label \{\s*flex: none;\s*margin-inline-end: 0\.35em;\s*white-space: nowrap;\s*\}/);
     // The name is what gives the empty line a line's height: no invisible
     // character stands in for it.
     assert.doesNotMatch(css, /#doc-tags-text:empty/);
@@ -47,7 +47,9 @@ describe("the way to a document's first tag (D334) - the page", () => {
 
   it("wears the dress of the pictures line's press: the page's text color, underlined, flush with the block's edge", async () => {
     const css = (await source("src/reader/reader.css")).replace(/\/\*[\s\S]*?\*\//g, "");
-    const rule = css.slice(css.indexOf("#doc-tags-add {"), css.indexOf("}", css.indexOf("#doc-tags-add {")));
+    // One rule for the two lines' presses (the note's since D336).
+    assert.match(css, /#doc-tags-add,\n#doc-note-add \{/);
+    const rule = css.slice(css.indexOf("#doc-note-add {"), css.indexOf("}", css.indexOf("#doc-note-add {")));
     // Half the pictures press's padding at the sides: the frame under the
     // pointer ends where the line's name does (the gap is 0.35em).
     assert.match(rule, /align-self: center;\s*justify-content: flex-start;\s*margin-inline-start: calc\(-0\.3rem - 1px\);\s*padding: 0\.35rem 0\.3rem;/);
@@ -62,7 +64,7 @@ describe("the way to a document's first tag (D334) - the page", () => {
     for (const locale of LOCALES) {
       const catalogue = JSON.parse(await source(`src/_locales/${locale}/messages.json`));
       const name = String(catalogue["reader_tags_line"]?.message ?? "");
-      const press = String(catalogue["reader_tags_line_add"]?.message ?? "");
+      const press = String(catalogue["reader_line_add"]?.message ?? "");
       const whole = String(catalogue["reader_tags_add"]?.message ?? "");
       assert.ok(name.endsWith(":"), `${locale}: "${name}" does not end with a colon`);
       assert.ok(name.startsWith(String(catalogue["reader_tags"]?.message ?? "?")), `${locale}: the line is not named the way the menu's row is`);

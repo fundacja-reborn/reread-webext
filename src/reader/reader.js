@@ -484,6 +484,7 @@ const navTitle = document.getElementById("nav-title");
 const docNoteLine = document.getElementById("doc-note");
 const docNoteText = document.getElementById("doc-note-text");
 const docNoteEdit = document.getElementById("doc-note-edit");
+const docNoteAdd = document.getElementById("doc-note-add");
 // The row that opens the document's tags (D331), the tags themselves under
 // the title, and the door to the dialog beside them.
 const navTags = document.getElementById("nav-tags");
@@ -898,8 +899,8 @@ let docTags = [];
 /**
  * Whether the reading list holds the document on screen (D334) - what the
  * tags' line under the title stands by since it is the way to a first tag
- * too: a page not saved yet has no row for a tag to live on. Read with the
- * row, like the tags.
+ * too, and the note's line since D336: a page not saved yet has no row for
+ * a tag or a note to live on. Read with the row, like the tags.
  */
 let docKept = false;
 
@@ -11082,14 +11083,27 @@ async function refreshActions() {
  * The note as it stands, said in its two places: the menu row's words
  * (D282) - Add where none does, Edit where one does, the highlight bar's own
  * two labels, so the state is read off the row before it is pressed - and
- * the line under the title (D284), the note itself, shown while there is
- * one. The note is the reader's own text and enters as textContent.
+ * the line under the title (D284), the note itself. The note is the
+ * reader's own text and enters as textContent.
+ *
+ * Since D336 the line stands over every document the list holds, the tags
+ * line's way (D334, `dressDocTags`): one without a note has the way to it
+ * there, in a word after the line's name, and one with a note the icon
+ * beside it - never both, and the focus follows the press that took the
+ * other's place. A note left on a page the list no longer holds is still
+ * shown, as it always was.
  */
 function dressDocNote() {
   if (navNote !== null) {
     navNote.textContent = docNote === undefined ? t("reader_doc_note_add") : t("reader_doc_note_edit");
   }
-  if (docNoteLine !== null) docNoteLine.hidden = docNote === undefined;
+  const none = docNote === undefined;
+  const held = document.activeElement;
+  if (docNoteLine !== null) docNoteLine.hidden = none && !docKept;
+  if (docNoteAdd !== null) docNoteAdd.hidden = !none;
+  if (docNoteEdit !== null) docNoteEdit.hidden = none;
+  if (held !== null && held === docNoteAdd && !none) docNoteEdit?.focus({ preventScroll: true });
+  if (held !== null && held === docNoteEdit && none) docNoteAdd?.focus({ preventScroll: true });
   if (docNoteText !== null) docNoteText.textContent = docNote ?? "";
 }
 
@@ -14307,6 +14321,7 @@ navMarks?.addEventListener("click", () => {
 // one dialog over the same row.
 navNote?.addEventListener("click", () => onDocNotePress());
 docNoteEdit?.addEventListener("click", () => onDocNotePress());
+docNoteAdd?.addEventListener("click", () => onDocNotePress());
 marksDocNoteEdit?.addEventListener("click", () => onMarksDocNotePress());
 
 // The tags row (D331) and the act beside the tags under the title; the

@@ -60,7 +60,9 @@ describe("the note under the title (D284) - the reader page", () => {
     const script = await source("reader/reader.js");
     const dressing = bodyOf(script, "dressDocNote");
     assert.match(dressing, /navNote\.textContent = docNote === undefined \? t\("reader_doc_note_add"\) : t\("reader_doc_note_edit"\)/);
-    assert.match(dressing, /docNoteLine\.hidden = docNote === undefined/);
+    // Since D336 the line stands over every document the list holds (the
+    // way to a note is on it): `doc-note-add.test.js` has the rest.
+    assert.match(dressing, /docNoteLine\.hidden = none && !docKept;/);
     assert.match(dressing, /docNoteText\.textContent = docNote \?\? ""/, "the note must enter as text");
     assert.equal(script.includes("dressNoteRow"), false, "the old name is still around");
   });

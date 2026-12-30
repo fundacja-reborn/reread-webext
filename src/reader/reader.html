@@ -1887,7 +1887,7 @@
             id="doc-tags-add"
             aria-label="Add tags"
             data-i18n-aria-label="reader_tags_add"
-            data-i18n="reader_tags_line_add"
+            data-i18n="reader_line_add"
             hidden
           >add</button>
           <button
@@ -1918,11 +1918,26 @@
           it the one door to the note dialog a reader who never opens the
           menu meets - the site line's manner (D232): the words are
           information, the act is an icon in the quiet act's dress. Filled by
-          script, never by markup; hidden over a document without a note,
-          so a note costs a line only where one was written.
+          script, never by markup.
+
+          Since D336 the line stands over every document the list holds, in
+          the tags line's manner (D334, on Michał's word of 2026-12-30): it
+          begins with its name, "Note:", and over a document without a note
+          reads "Note: add" - "add" the press that opens the note dialog,
+          named in full for a screen reader. The icon takes its place once
+          there is a note to stand beside.
         -->
         <p id="doc-note" class="reader-note" hidden>
+          <span id="doc-note-label" data-i18n="reader_note_line">Note:</span>
           <span id="doc-note-text"></span>
+          <button
+            type="button"
+            id="doc-note-add"
+            aria-label="Add a note to this document"
+            data-i18n-aria-label="reader_doc_note_add"
+            data-i18n="reader_line_add"
+            hidden
+          >add</button>
           <button
             type="button"
             id="doc-note-edit"
