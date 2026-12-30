@@ -3385,6 +3385,15 @@ a.quiet-link[href]:focus-visible {
   display: none;
 }
 
+/* Over more tags than the box shows the box keeps its height while the
+   typed letters narrow the rows: Save and Cancel do not climb under the
+   pointer between two letters (Chrome: the dialog went from 472 to 362px
+   on the third letter). A reading list of a few tags has a box as tall as
+   its rows - a framed blank would say that something is missing. */
+.tag-list[data-long] {
+  height: calc(5.5 * 44px + 2px);
+}
+
 /* A row: the box, then the name on one line - a long name is cut with an
    ellipsis, so every row is the same height and the list's height does
    not depend on what the tags are called. The whole row is the target. */

@@ -48,6 +48,9 @@ let order = /** @type {readonly string[]} */ ([]);
 /** The ones that are on: what Save hands over. */
 let worn = /** @type {readonly string[]} */ ([]);
 
+/** How many whole rows the list's box shows (reader.css cuts the next in half). */
+const LIST_ROWS = 5;
+
 /**
  * Where Save sends what the document wears; null while the dialog is down.
  *
@@ -172,6 +175,8 @@ function draw() {
     }
     list.replaceChildren(...rows);
     list.hidden = rows.length === 0;
+    // More tags than the box shows: it keeps its height while they narrow.
+    list.toggleAttribute("data-long", order.length > LIST_ROWS);
   }
   // The sentence about having no tags stands only over a reading list
   // with none, and gives way to the row the first typed letter brings.

@@ -467,6 +467,10 @@ describe("the tags of the open document (D331) - the reader page", () => {
     assert.match(draw, /const rows = tags\.map\(\(tag\) => tagRow\(tag, hasTag\(worn, tag\), \(box\) => press\(tag, box\)\)\);/);
     assert.match(draw, /if \(create !== null\) \{\s*rows\.push\(\s*newTagRow\(t\("reader_tags_create", create\), \(\) => \{\s*takeTyped\(typed\);\s*startOver\(\);/);
     assert.match(draw, /list\.replaceChildren\(\.\.\.rows\);\s*list\.hidden = rows\.length === 0;/);
+    // The box keeps its height over more tags than it shows, so the acts do not move while letters are typed.
+    assert.match(draw, /list\.toggleAttribute\("data-long", order\.length > LIST_ROWS\);/);
+    assert.match(dialog, /const LIST_ROWS = 5;/);
+    assert.match(file("src/reader/reader.css").replace(/\/\*[\s\S]*?\*\//g, ""), /\.tag-list\[data-long\] \{\s*height: calc\(5\.5 \* 44px \+ 2px\);/);
     assert.match(draw, /empty\.hidden = order\.length > 0 \|\| create !== null;/);
     // A row is a label over a real checkbox, the name as text.
     const rows = file("src/reader/tag-list.js");
