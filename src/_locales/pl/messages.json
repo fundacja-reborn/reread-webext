@@ -1787,6 +1787,7 @@
   "reader_tags_change": { "message": "Zmień tagi tego dokumentu" },
   "reader_tags_filter_title": { "message": "Filtruj listę po tagach" },
   "reader_tags_untagged": { "message": "Bez tagów" },
+  "reader_tags_find": { "message": "Znajdź tag" },
   "reader_tags_filter_clear": { "message": "Wyczyść filtr" },
   "reader_tags_no_match": { "message": "Brak dokumentów pasujących do filtra tagów." },
   "reader_tags_mixed_hint": { "message": "Tag wypełniony do połowy mają tylko niektóre z zaznaczonych dokumentów. Zostaje bez zmian, dopóki go nie naciśniesz." },

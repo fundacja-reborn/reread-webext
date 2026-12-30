@@ -169,7 +169,7 @@ describe("the lines over the reading list's rows", () => {
     assert.match(chosen, /if \(librarySort !== null\) librarySort\.value = sort;/);
     const refresh = bodyOf(script, "refreshLibrary");
     assert.match(refresh, /chosenSort\(\),\s*\]\);/);
-    assert.match(refresh, /libraryView\(entries, \{\s*segment,\s*query: libraryQuery,\s*page: libraryPage,\s*sort,\s*locale: uiLocale\(\),\s*\}\)/);
+    assert.match(refresh, /libraryView\(entries, \{\s*segment,\s*query: libraryQuery,\s*page: libraryPage,\s*sort,\s*locale: uiLocale\(\),\s*tags: libraryTags,\s*\}\)/);
     // The choice goes to the settings and comes back through them - the
     // road an order chosen in another tab takes - from the first page.
     assert.match(
@@ -185,11 +185,12 @@ describe("the lines over the reading list's rows", () => {
     inOrder(['id="library-pick-line"', 'id="library-narrowed"', 'id="library-empty"', 'id="library-rows"'], "the narrowed line");
     assert.match(
       page,
-      /<div class="list-narrowed" id="library-narrowed" hidden>\s*<p class="hint" id="library-count" role="status"><\/p>\s*<\/div>/,
+      /<div class="list-narrowed" id="library-narrowed" hidden>\s*<p class="hint" id="library-count" role="status"><\/p>/,
       "the count is not said as it changes, or the line stands over a whole list",
     );
     const refresh = bodyOf(script, "refreshLibrary");
-    assert.match(refresh, /if \(libraryNarrowed !== null\) libraryNarrowed\.hidden = !filtering;/);
+    // By the search's words or, since D332, by tags.
+    assert.match(refresh, /if \(libraryNarrowed !== null\) libraryNarrowed\.hidden = !filtering && !tagged;/);
     assert.match(
       refresh,
       /plural\(view\.inSegment, "reader_filter_status", \[view\.matching\.toLocaleString\(\), libraryQuery\.trim\(\)\]\)/,
@@ -268,6 +269,8 @@ describe("the selection's bar", () => {
       'id="library-pick-all-label"',
       'id="library-pick-count"',
       'id="library-pick-export"',
+      // Tags, between the two (D332).
+      'id="library-pick-tags"',
       'id="library-pick-delete"',
       'id="library-pick-close"',
     ];
@@ -301,7 +304,7 @@ describe("the selection's bar", () => {
     const visible = bodyOf(script, "applyLibrarySearchVisibility");
     assert.match(
       visible,
-      /const plain = \[\s*librarySegments,\s*libraryTools,\s*libraryNarrowed,\s*libraryEmpty,\s*libraryRows,\s*libraryPager,\s*libraryPickLine,\s*\];/,
+      /const plain = \[\s*librarySegments,\s*libraryTools,\s*libraryTagPanel,\s*libraryNarrowed,\s*libraryEmpty,\s*libraryRows,\s*libraryPager,\s*libraryPickLine,\s*\];/,
     );
     assert.match(visible, /if \(libraryTools !== null\) libraryTools\.hidden = picking;/);
   });

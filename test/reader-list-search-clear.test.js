@@ -75,14 +75,16 @@ describe("the reading list's search, taken back", () => {
     const reader = await source("reader/reader.js");
     assert.match(
       bodyOf(reader, "leaveToList"),
-      /^\{\s*if \(shown !== null \|\| marksShown !== null\) clearLibrarySearch\(\);\s*walkToList\(\);\s*\}$/,
+      /^\{\s*if \(shown !== null \|\| marksShown !== null\) startListOver\(\);\s*walkToList\(\);\s*\}$/,
       "the list's doors find the old search, or take one back over a list nobody left",
     );
     // The popup's row is the same door, asked from outside this page: over
     // this page's own entries, and over a live page that has none.
     const showing = bodyOf(reader, "showPage");
-    assert.match(showing, /clearLibrarySearch\(\);\s*unwindToList = true;\s*history\.back\(\);/, "the popup's row walks back to the old search");
-    assert.match(showing, /if \(shown !== null\) clearLibrarySearch\(\);\s*await showLibrary\(\);/, "the popup's row over a live page finds the old search");
+    assert.match(showing, /startListOver\(\);\s*unwindToList = true;\s*history\.back\(\);/, "the popup's row walks back to the old search");
+    assert.match(showing, /if \(shown !== null\) startListOver\(\);\s*await showLibrary\(\);/, "the popup's row over a live page finds the old search");
+    // Starting over is the search taken back and, since D332, the tags with it.
+    assert.match(bodyOf(reader, "startListOver"), /^\{\s*clearLibrarySearch\(\);\s*forgetTagFilter\(\);\s*\}$/);
   });
 
   it("keeps the search on a step back, so the next result is a press away", async () => {

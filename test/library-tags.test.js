@@ -440,7 +440,7 @@ describe("the tags of the open document (D331) - the reader page", () => {
   });
 
   it("holds the tags until Save: one write for a whole session of pressing", () => {
-    assert.match(bodyOf(dialog, "save"), /takeTyped\(field\?\.value \?\? ""\);\s*const send = onSave;\s*const tags = worn;\s*close\(\);\s*send\?\.\(tags\);/);
+    assert.match(bodyOf(dialog, "save"), /takeTyped\(field\?\.value \?\? ""\);\s*const send = onSave;\s*const tags = worn;\s*const left = mixed;\s*close\(\);\s*send\?\.\(tags, left\);/);
     // Every other way down hands nothing over.
     assert.match(bodyOf(dialog, "close"), /onSave = null;\s*if \(dialog !== null && dialog\.open\) dialog\.close\(\);/);
     assert.match(dialog, /cancelButton\?\.addEventListener\("click", \(\) => close\(\)\);\s*closeButton\?\.addEventListener\("click", \(\) => close\(\)\);/);
@@ -464,7 +464,7 @@ describe("the tags of the open document (D331) - the reader page", () => {
     const draw = bodyOf(dialog, "draw");
     // The own: on and off in place.
     assert.match(draw, /ownGroup\.replaceChildren\(\s*\.\.\.own\.map\(\(tag\) => \{/);
-    assert.match(draw, /worn = hasTag\(worn, tag\) \? withoutTag\(worn, tag\) : withTag\(worn, tag\);\s*button\.setAttribute\("aria-pressed", String\(hasTag\(worn, tag\)\)\);/);
+    assert.match(draw, /press\(tag\);\s*button\.setAttribute\("aria-pressed", stateOf\(tag\)\);/);
     // The offers: bounded by the rule, the new name first.
     assert.match(draw, /const offers = tagOffers\(rest, own, typed\);/);
     assert.match(draw, /const create = chip\(t\("reader_tags_create", offers\.create\), \(\) => pick\(typed\)\);\s*create\.classList\.add\("tag-chip-new"\);/);
@@ -477,7 +477,7 @@ describe("the tags of the open document (D331) - the reader page", () => {
 
   it("ends a search with the press on the tag it found: the letters are not left to become a tag on Save", () => {
     assert.match(bodyOf(dialog, "pick"), /takeTyped\(name\);\s*draw\(\);\s*if \(!touch\(\)\) field\?\.focus\(\);/);
-    assert.match(bodyOf(dialog, "takeTyped"), /\(\{ own, worn, rest \} = withTyped\(\{ own, worn, rest \}, text\)\);\s*if \(field !== null\) field\.value = "";/);
+    assert.match(bodyOf(dialog, "takeTyped"), /\(\{ own, worn, rest \} = withTyped\(\{ own, worn, rest \}, text\)\);[\s\S]*?if \(field !== null\) field\.value = "";/);
     assert.ok(file("docs/GUIDE.md").includes("pressing one of them puts it on the document and empties the field."));
   });
 
@@ -486,7 +486,7 @@ describe("the tags of the open document (D331) - the reader page", () => {
     const open = bodyOf(dialog, "openTagsDialog");
     assert.match(open, /dialog\.showModal\(\);\s*if \(!touch\(\)\) field\.focus\(\);/);
     // The document's own as they stand, every other tag to offer from.
-    assert.match(open, /own = tags;\s*worn = tags;\s*rest = all\.filter\(\(tag\) => !hasTag\(tags, tag\)\);/);
+    assert.match(open, /own = \[\.\.\.tags, \.\.\.some\];\s*worn = tags;\s*mixed = some;\s*beganMixed = some;\s*rest = all\.filter\(\(tag\) => !hasTag\(own, tag\)\);/);
   });
 });
 

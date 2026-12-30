@@ -10,8 +10,10 @@ import { describe, it } from "node:test";
 import { pressedNext, sharedTags, withShared } from "../src/lib/store/tags.js";
 import {
   NO_TAG_FILTER,
+  PANEL_TAGS,
   keptTagFilter,
   libraryView,
+  panelTags,
   passesTags,
   tagFacets,
   tagFilterOn,
@@ -166,6 +168,46 @@ describe("the filter by tags (D332) - the list", () => {
   });
 });
 
+describe("the filter by tags (D332) - the panel stays a few lines", () => {
+  const facet = (/** @type {string} */ name, chosen = false) => ({ name, count: 1, chosen });
+  const facets = ["ai", "art", "apart", "travel", "work", "zebra"].map((name) => facet(name));
+  const common = ["work", "ai", "travel", "art", "apart", "zebra"];
+
+  it("shows the most worn tags up to the limit, in the alphabet's order, and says when there are more", () => {
+    assert.deepEqual(panelTags(facets, common, "", 3), { tags: [facet("ai"), facet("travel"), facet("work")], more: true });
+    assert.deepEqual(panelTags(facets, common, "", 6), { tags: facets, more: false });
+    assert.equal(PANEL_TAGS, 12);
+    assert.deepEqual(panelTags(facets, common, "").tags, facets);
+  });
+
+  it("keeps a chosen tag on the panel whatever its rank", () => {
+    const withChosen = facets.map((one) => (one.name === "zebra" ? facet("zebra", true) : one));
+    assert.deepEqual(
+      panelTags(withChosen, common, "", 3).tags.map((one) => one.name),
+      ["ai", "travel", "work", "zebra"],
+    );
+  });
+
+  it("finds among all the tags what the typed letters name, the best match first", () => {
+    assert.deepEqual(
+      panelTags(facets, common, "art", 3).tags.map((one) => one.name),
+      ["art", "apart"],
+    );
+    assert.deepEqual(
+      panelTags(facets, common, "a", 2).tags.map((one) => one.name),
+      ["ai", "art"],
+    );
+    assert.deepEqual(panelTags(facets, common, "xyz", 3), { tags: [], more: true });
+    // A sign and spaces alone name nothing: the panel as it stands.
+    assert.deepEqual(panelTags(facets, common, " # ", 6).tags, facets);
+  });
+
+  it("is handed the tags by use with the list", () => {
+    const view = libraryView(ROWS, { segment: "unread", query: "", page: 1, locale: "en" });
+    assert.deepEqual(view.common, ["ai", "travel", "work"]);
+  });
+});
+
 describe("tags over several documents (D332)", () => {
   it("tells the tags every document wears from the ones only some do", () => {
     assert.deepEqual(sharedTags([["ai", "work"], ["AI"], ["ai", "travel"]]), { all: ["ai"], some: ["work", "travel"] });
@@ -192,3 +234,194 @@ describe("tags over several documents (D332)", () => {
   });
 });
 
+
+/**
+ * @param {string} source
+ * @param {string} name
+ */
+function bodyOf(source, name) {
+  const start = source.search(new RegExp(`(?:async )?function ${name}\\(`));
+  assert.ok(start !== -1, `no function ${name}`);
+  const next = source.indexOf("\n}\n", start);
+  assert.ok(next !== -1, `no end of ${name}`);
+  return source.slice(start, next);
+}
+
+describe("the filter by tags (D332) - the page", () => {
+  const page = file("src/reader/reader.html");
+  const css = file("src/reader/reader.css").replace(/\/\*[\s\S]*?\*\//g, "");
+
+  it("has its door on the list's line after the order: a word, hidden until there is a tag", () => {
+    const tools = page.slice(page.indexOf('id="library-tools"'), page.indexOf('id="library-tag-panel"'));
+    const door = tools.indexOf('id="library-tags"');
+    assert.ok(door > tools.indexOf('id="library-sort"') && door < tools.indexOf('id="library-pick"'), "the door is not between the order and Select");
+    assert.match(
+      tools,
+      /id="library-tags"\s+class="list-tags"\s+aria-expanded="false"\s+aria-controls="library-tag-panel"\s+title="Filter the list by tags"\s+data-i18n-title="reader_tags_filter_title"\s+data-i18n="reader_tags"\s+hidden\s*>Tags<\/button>/,
+    );
+    assert.match(css, /\.list-tags \{[^}]*min-height: 44px;/);
+    assert.match(css, /\.list-tags\[aria-expanded="true"\] \{\s*border-color: var\(--page-pressed-frame\);\s*background: var\(--page-pressed-bg\);/);
+    assert.match(css, /\.list-tags\[data-on\] \{\s*border-color: var\(--page-pressed-frame\);/);
+  });
+
+  it("has the panel under the line, in place: a field that finds a tag, and the buttons", () => {
+    const from = page.indexOf('id="library-tag-panel"');
+    assert.ok(from > page.indexOf('id="library-tools"') && from < page.indexOf('id="library-pick-line"'), "the panel is not between the line and the selection's bar");
+    const panel = page.slice(from, page.indexOf('id="library-pick-line"'));
+    assert.match(panel, /id="library-tag-panel"\s+role="group"\s+aria-label="Tags"\s+data-i18n-aria-label="reader_tags"\s+hidden/);
+    assert.match(panel, /id="library-tag-find"\s+class="tag-find"[\s\S]*?placeholder="Find a tag"\s+data-i18n-placeholder="reader_tags_find"\s+aria-label="Find a tag"\s+data-i18n-aria-label="reader_tags_find"\s+hidden/);
+    assert.match(panel, /<div class="tag-panel-buttons" id="library-tag-buttons"><\/div>/);
+    // In the flow: no box that scrolls inside the page.
+    assert.doesNotMatch(css.slice(css.indexOf(".tag-panel {"), css.indexOf(".tag-find {")), /overflow|max-height|position:/);
+    assert.match(css, /\.tag-find \{[^}]*min-height: 44px;/);
+  });
+
+  it("says the chosen tags on the narrowed line, each a finger high, with the press that takes them all", () => {
+    const line = page.slice(page.indexOf('id="library-narrowed"'), page.indexOf('id="library-empty"'));
+    assert.match(line, /<span class="chosen-tags" id="library-chosen"><\/span>\s*<button type="button" id="library-tags-clear" class="quiet-link" data-i18n="reader_tags_filter_clear" hidden>\s*Clear the filter\s*<\/button>/);
+    assert.match(css, /\.list-narrowed \{[^}]*display: flex;[^}]*flex-wrap: wrap;/);
+    assert.match(css, /\.chosen-tag \{[^}]*min-height: 44px;[^}]*border-color: var\(--page-pressed-frame\);\s*background: var\(--page-pressed-bg\);/);
+  });
+
+  it("gives the selection's bar two shapes by rule: two lines on a narrow screen, one on a wide", () => {
+    const bar = page.slice(page.indexOf('id="library-pick-line"'), page.indexOf('id="library-narrowed"'));
+    assert.match(
+      bar,
+      /<span class="pick-acts">\s*<button type="button" id="library-pick-export" class="quiet-link pick-act" disabled><\/button>\s*<button type="button" id="library-pick-tags" class="pick-tags pick-act" disabled><\/button>\s*<button type="button" id="library-pick-delete" class="pick-delete pick-act" disabled><\/button>\s*<\/span>/,
+    );
+    assert.match(css, /\.pick-bar \{\s*display: grid;\s*grid-template-columns: 1fr auto;/);
+    assert.match(css, /\.pick-bar > \.search-toggle \{\s*grid-area: 1 \/ 1;/);
+    assert.match(css, /\.pick-close \{\s*grid-area: 1 \/ 2;/);
+    assert.match(css, /\.pick-acts \{\s*grid-area: 2 \/ 1 \/ 3 \/ -1;\s*display: flex;/);
+    // Delete at the far end of the second line, away from the acts that take nothing away.
+    assert.match(css, /\.pick-acts > \.pick-delete \{\s*margin-inline-start: auto;/);
+    assert.match(css, /@media \(min-width: \d+px\) \{\s*\.pick-bar \{\s*display: flex;\s*\}\s*\.pick-acts \{\s*margin-inline-start: auto;\s*\}\s*\.pick-acts > \.pick-delete \{\s*margin-inline-start: 0;\s*\}\s*\}/);
+  });
+
+  it("draws a tag only some of several documents have half filled, and says what that is", () => {
+    assert.match(css, /\.tag-chip\[aria-pressed="mixed"\] \{\s*border-color: var\(--page-pressed-frame\);\s*background: linear-gradient\(to right, var\(--page-pressed-bg\) 50%, transparent 50%\);/);
+    assert.match(page, /<p id="tags-mixed-hint" class="hint tags-empty" data-i18n="reader_tags_mixed_hint" hidden>\s*A half-filled tag is on some of the selected documents\. It stays as it is until you press it\.\s*<\/p>/);
+  });
+});
+
+describe("the filter by tags (D332) - the reader page", () => {
+  const script = file("src/reader/reader.js");
+  const furniture = file("src/reader/tag-filter.js");
+  const dialog = file("src/reader/tags-dialog.js");
+  const deep = file("src/reader/library-search.js");
+
+  it("narrows the list by the filter it holds, and holds it to the tags that exist", () => {
+    const refresh = bodyOf(script, "refreshLibrary");
+    assert.match(refresh, /tags: libraryTags,\s*\}\);\s*libraryPage = view\.page;/);
+    assert.match(refresh, /libraryTags = view\.tags;\s*tagView = \{ facets: view\.facets, common: view\.common, tags: view\.tags \};/);
+    assert.match(refresh, /: tagged\s*\? plural\(view\.inSegment, "reader_narrowed_status", \[view\.matching\.toLocaleString\(\)\]\)\s*: "";/);
+    assert.match(refresh, /renderTagFilter\(\);\s*renderPickLine\(\);/);
+  });
+
+  it("has a sentence of its own for tags that left nothing, and takes the tags off, not the words", () => {
+    const refresh = bodyOf(script, "refreshLibrary");
+    assert.match(
+      refresh,
+      /if \(view\.asked > 0\) \{[\s\S]*?sentence\.textContent = t\("reader_tags_no_match"\);[\s\S]*?clear\.textContent = t\("reader_tags_filter_clear"\);\s*clear\.addEventListener\("click", \(\) => void pressTagFilter\(NO_TAG_FILTER, null\)\);[\s\S]*?\} else if \(view\.inSegment > 0\) \{/,
+    );
+  });
+
+  it("shows the door only over a reading list with a tag, and the panel only outside the selection", () => {
+    const render = bodyOf(script, "renderTagFilter");
+    assert.match(render, /const any = view !== null && view\.facets\.tags\.length > 0;/);
+    assert.match(render, /libraryTagsButton\.hidden = !any;\s*libraryTagsButton\.setAttribute\("aria-expanded", String\(any && tagPanelOpen\)\);\s*libraryTagsButton\.toggleAttribute\("data-on", view !== null && tagFilterOn\(view\.tags\)\);/);
+    assert.match(render, /const open = view !== null && any && tagPanelOpen && !picking;\s*if \(libraryTagPanel !== null\) libraryTagPanel\.hidden = !open;/);
+    // A few buttons, by the rule; the field only over more tags than the panel shows.
+    assert.match(render, /const crowded = view\.facets\.tags\.length > PANEL_TAGS;\s*if \(libraryTagFind !== null\) libraryTagFind\.hidden = !crowded;/);
+    assert.match(render, /const \{ tags \} = panelTags\(view\.facets\.tags, view\.common, crowded \? \(libraryTagFind\?\.value \?\? ""\) : ""\);/);
+    assert.match(render, /libraryTagButtons\.replaceChildren\(\.\.\.tagPanelButtons\(tags, view\.facets\.untagged, tagPresses\)\);/);
+    assert.match(render, /chosenTagButtons\(view\.tags, tagPresses\)/);
+    assert.match(render, /libraryTagsClear\.hidden = view === null \|\| view\.tags\.tags\.length < 2;/);
+    // No store is read to open the panel or to type in its field.
+    assert.doesNotMatch(render, /await|listArticles|listBooks/);
+  });
+
+  it("narrows at a press, from the first page, and never while a name is typed", () => {
+    const press = bodyOf(script, "pressTagFilter");
+    assert.match(press, /libraryTags = next;\s*libraryPage = 1;\s*if \(libraryTagFind !== null\) libraryTagFind\.value = "";/);
+    assert.match(press, /if \(librarySearchShown\(\)\) await startLibrarySearch\(libraryQuery, libraryTags\);\s*await refreshLibrary\(\);/);
+    assert.match(script, /onTag: \(\/\*\* @type \{string\} \*\/ name\) => void pressTagFilter\(withTagPressed\(libraryTags, name\), name\),\s*onUntagged: \(\) => void pressTagFilter\(withUntaggedPressed\(libraryTags\), null\),/);
+    // The field in the panel draws the buttons again, and that is all.
+    assert.match(script, /libraryTagFind\?\.addEventListener\("input", \(\) => renderTagFilter\(\)\);/);
+    assert.match(script, /libraryTagsButton\?\.addEventListener\("click", \(\) => \{\s*tagPanelOpen = !tagPanelOpen;\s*if \(!tagPanelOpen && libraryTagFind !== null\) libraryTagFind\.value = "";\s*renderTagFilter\(\);\s*\}\);/);
+    assert.match(script, /libraryTagsClear\?\.addEventListener\("click", \(\) => void pressTagFilter\(NO_TAG_FILTER, null\)\);/);
+  });
+
+  it("lives as the search does: kept across tabs and a step back, gone behind a door named for the list", () => {
+    assert.match(bodyOf(script, "forgetTagFilter"), /libraryTags = NO_TAG_FILTER;\s*tagPanelOpen = false;/);
+    assert.match(bodyOf(script, "startListOver"), /clearLibrarySearch\(\);\s*forgetTagFilter\(\);/);
+    assert.equal(script.split("startListOver();").length - 1, 3, "the three doors");
+    // The tabs and the button under "no match" leave the tags alone.
+    const from = script.indexOf('librarySegments?.addEventListener("click"');
+    assert.doesNotMatch(script.slice(from, script.indexOf("});", from)), /libraryTags|forgetTagFilter|startListOver/);
+    assert.doesNotMatch(bodyOf(script, "clearLibrarySearch"), /libraryTags|forgetTagFilter/);
+  });
+
+  it("searches the saved texts in the documents the tags leave, and keeps the chosen tags over the results", () => {
+    assert.match(bodyOf(script, "pressLibrarySearch"), /await startLibrarySearch\(query, libraryTags\);/);
+    assert.match(deep, /export async function startLibrarySearch\(query, tags = NO_TAG_FILTER\) \{[\s\S]*?const docs = await loadDocs\(tags\);/);
+    assert.match(bodyOf(deep, "loadDocs"), /\]\.filter\(\(entry\) => passesTags\(entry, tags\)\);/);
+    const shown = bodyOf(script, "applyLibrarySearchVisibility");
+    assert.match(shown, /if \(libraryNarrowed !== null\) libraryNarrowed\.hidden = !tagFilterOn\(libraryTags\);\s*if \(libraryCount !== null\) libraryCount\.hidden = true;/);
+    assert.match(shown, /if \(libraryCount !== null\) libraryCount\.hidden = false;/);
+  });
+
+  it("builds the buttons with the names as text, greyed where a press would leave nothing", () => {
+    assert.match(furniture, /button\.textContent = t\("reader_tag_count", \[name, count\.toLocaleString\(\)\]\);\s*button\.setAttribute\("aria-pressed", String\(chosen\)\);\s*button\.disabled = count === 0 && !chosen;/);
+    assert.match(furniture, /panelButton\(t\("reader_tags_untagged"\), untagged\.count, untagged\.chosen, presses\.onUntagged\),/);
+    assert.match(furniture, /button\.className = "chosen-tag";\s*button\.title = says;\s*button\.setAttribute\("aria-label", says\);\s*const word = document\.createElement\("span"\);\s*word\.textContent = name;/);
+    assert.match(furniture, /chosen\(name, t\("reader_tags_unchoose", name\), \(\) => presses\.onTag\(name\)\)/);
+    assert.doesNotMatch(furniture, /innerHTML/);
+  });
+
+  it("opens the tags dialog over the ticked documents, with what all of them have and what some do", () => {
+    const press = bodyOf(script, "onPickTagsPress");
+    assert.match(press, /if \(picked\.size === 0\) return;/);
+    assert.match(press, /\.filter\(\(meta\) => picked\.has\(meta\.url\)\)/);
+    assert.match(press, /\.filter\(\(book\) => picked\.has\(book\.id\)\)/);
+    assert.match(press, /const shared = sharedTags\(docs\.map\(\(doc\) => doc\.tags\)\);\s*openTagsDialog\(\{\s*title: plural\(docs\.length, "reader_pick_count"\),\s*tags: shared\.all,\s*mixed: shared\.some,\s*all,\s*save: \(worn, mixed\) => void applyPickedTags\(docs, worn, mixed\),\s*\}\);/);
+    assert.match(script, /libraryPickTags\?\.addEventListener\("click", \(\) => void onPickTagsPress\(\)\);/);
+    const line = bodyOf(script, "renderPickLine");
+    assert.match(line, /libraryPickTags\.textContent = t\("reader_pick_tags", picked\.size\.toLocaleString\(\)\);\s*libraryPickTags\.disabled = picked\.size === 0;/);
+  });
+
+  it("writes only the documents whose tags changed, keeps the selection, and says a write that failed", () => {
+    const apply = bodyOf(script, "applyPickedTags");
+    assert.match(apply, /const next = withShared\(doc\.tags, worn, mixed\);\s*if \(sameTags\(doc\.tags, next\)\) continue;/);
+    assert.match(apply, /if \(doc\.kind === "book"\) await setBookTags\(doc\.id, next\);\s*else await setArticleTags\(doc\.id, next\);/);
+    assert.match(apply, /if \(failed\) showNotice\(t\("reader_list_write_failed"\)\);\s*await refreshLibrary\(\);/);
+    assert.doesNotMatch(apply, /picked = |picking = /);
+  });
+
+  it("gives a tag that began half on its three places in the dialog, and hands back what was left as it was", () => {
+    assert.match(bodyOf(dialog, "press"), /const next = pressedNext\(stateOf\(tag\), hasTag\(beganMixed, tag\)\);\s*worn = next === "true" \? withTag\(worn, tag\) : withoutTag\(worn, tag\);\s*mixed = next === "mixed" \? withTag\(mixed, tag\) : withoutTag\(mixed, tag\);/);
+    assert.match(bodyOf(dialog, "stateOf"), /if \(hasTag\(worn, tag\)\) return "true";\s*return hasTag\(mixed, tag\) \? "mixed" : "false";/);
+    assert.match(bodyOf(dialog, "takeTyped"), /mixed = mixed\.filter\(\(tag\) => !hasTag\(worn, tag\)\);/);
+    assert.match(bodyOf(dialog, "openTagsDialog"), /if \(mixedHint !== null\) mixedHint\.hidden = some\.length === 0;/);
+  });
+});
+
+describe("the filter by tags in the user guide (D332)", () => {
+  const guide = file("docs/GUIDE.md");
+
+  it("is promised in the user guide: the panel, what a press does, and how long the filter lasts", () => {
+    assert.ok(guide.includes("**Filter by tags.** Once a document has a tag, the line over the rows has a **Tags** button."));
+    assert.ok(guide.includes("Pressing a tag narrows the list at once."));
+    assert.ok(guide.includes("Several chosen tags leave the documents that have all of them"));
+    assert.ok(guide.includes("**No tags**, the last button, shows the documents without any tag."));
+    assert.ok(guide.includes("The panel shows up to twelve tags"));
+    assert.ok(guide.includes("The filter stays when you switch between **To read** and **Read** and when you go back from a document"));
+    assert.ok(guide.includes("**Search in the texts too** searches the texts of those documents only."));
+  });
+
+  it("is promised in the user guide: tags on several documents, and the half-filled tag", () => {
+    assert.ok(guide.includes("**Tags on several documents.** In the selection"));
+    assert.ok(guide.includes("the first press puts it on all of them, the second takes it off all of them, the third leaves it as it was."));
+    assert.ok(guide.includes("On a narrow screen the bar has two lines"));
+  });
+});

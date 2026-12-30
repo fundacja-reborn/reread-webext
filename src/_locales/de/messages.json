@@ -1203,6 +1203,7 @@
   "reader_tags_change": { "message": "Tags dieses Dokuments ändern" },
   "reader_tags_filter_title": { "message": "Liste nach Tags filtern" },
   "reader_tags_untagged": { "message": "Ohne Tags" },
+  "reader_tags_find": { "message": "Tag suchen" },
   "reader_tags_filter_clear": { "message": "Filter aufheben" },
   "reader_tags_no_match": { "message": "Keine Dokumente passen zum Tag-Filter." },
   "reader_tags_mixed_hint": { "message": "Ein halb gefülltes Tag haben nur einige der ausgewählten Dokumente. Es bleibt unverändert, bis Sie es drücken." },

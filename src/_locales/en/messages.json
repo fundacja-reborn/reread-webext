@@ -1618,6 +1618,10 @@
     "message": "No tags",
     "description": "The last button of the panel of tags over the reading list (D332): it narrows the list to the documents that have no tag."
   },
+  "reader_tags_find": {
+    "message": "Find a tag",
+    "description": "The placeholder and accessible name of the field in the panel of tags over the reading list (D332), shown when the reading list has more tags than the panel shows: typing finds a tag among all of them."
+  },
   "reader_tags_filter_clear": {
     "message": "Clear the filter",
     "description": "Takes the filter by tags off the reading list (D332): nothing is removed from any document. On the line that says what the list is narrowed to, and under the sentence for a filter that left nothing."

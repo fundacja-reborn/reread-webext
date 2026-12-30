@@ -18,7 +18,18 @@
 import { overallPercent } from "../lib/reader/position.js";
 import { isSearchableQuery } from "../lib/reader/search.js";
 import { Segment, listedRows } from "../lib/store/saved-article.js";
-import { allTags, hasTag, spelledAs, tagKey, tagLabel, tagName, withTag, withoutTag } from "../lib/store/tags.js";
+import {
+  allTags,
+  commonTags,
+  hasTag,
+  spelledAs,
+  tagCloud,
+  tagKey,
+  tagLabel,
+  tagName,
+  withTag,
+  withoutTag,
+} from "../lib/store/tags.js";
 import { matchesFilter } from "../options/models-view.js";
 
 /** @typedef {import("../lib/store/saved-article.js").SavedMeta} SavedMeta */
@@ -456,6 +467,48 @@ export function tagFacets(rows, filter, known) {
 }
 
 /**
+ * How many tags the panel over the list shows at most, besides the chosen
+ * ones (D332). The tags dialog's reason, on the list (Michał, 2026-12-30:
+ * every tag as a button is a wall dozens of lines high once there are a
+ * great many): the panel is a few lines, and a field in it finds the rest.
+ */
+export const PANEL_TAGS = 12;
+
+/**
+ * The buttons the panel shows, out of the numbers for every tag.
+ *
+ * With nothing typed in the panel's field: the chosen tags and the most
+ * worn of the others, up to the limit - which ones is a matter of the
+ * whole reading list, so the set does not change with a press - in the
+ * alphabet's order, so none of them moves under a finger. `more` says
+ * that the reading list has tags the panel does not show, which is when
+ * the field stands in it.
+ *
+ * With letters typed: the tags the letters find among all of them - the
+ * very name, then the ones that begin with it, then the ones that hold it,
+ * the more worn first - up to the limit.
+ *
+ * @template {{ name: string, chosen: boolean }} F
+ * @param {readonly F[]} facets every tag, in the alphabet's order
+ * @param {readonly string[]} common every tag, the most worn first
+ * @param {string} typed what the panel's field holds
+ * @param {number} [limit]
+ * @returns {{ tags: F[], more: boolean }}
+ */
+export function panelTags(facets, common, typed, limit = PANEL_TAGS) {
+  const more = facets.length > limit;
+  if (tagName(typed) !== null) {
+    const found = tagCloud(common, typed).tags.slice(0, limit);
+    return {
+      tags: found.flatMap((name) => facets.filter((facet) => tagKey(facet.name) === tagKey(name))),
+      more,
+    };
+  }
+  const first = common.slice(0, limit);
+  return { tags: facets.filter((facet) => facet.chosen || hasTag(first, facet.name)), more };
+}
+
+/**
  * The list as it should be rendered: which rows, which page that turned out
  * to be, out of how many. The page number asked for is clamped rather than
  * trusted, because the list moves under it - a delete takes the last row of
@@ -505,8 +558,10 @@ export function tagFacets(rows, filter, known) {
  *   selectable: string[],
  *   tags: TagFilter,
  *   facets: ReturnType<typeof tagFacets>,
+ *   common: string[],
  * }} `asked` is how many rows of the tab the search's words left, before
- *   the tags; `tags` is the filter as it was held to the tags that exist
+ *   the tags; `tags` is the filter as it was held to the tags that exist;
+ *   `common` is every tag of the reading list, the most worn first
  */
 export function libraryView(metas, { segment, query, page, sort = "opened", locale, tags = NO_TAG_FILTER }) {
   const ordered = listedRows(metas, segment);
@@ -515,10 +570,8 @@ export function libraryView(metas, { segment, query, page, sort = "opened", loca
   // Every tag of the reading list, both tabs: the panel is one set of
   // buttons wherever it is opened, and a tag the other tab alone wears
   // stands here with nothing to its name.
-  const known = allTags(
-    metas.map((meta) => meta.tags),
-    locale,
-  );
+  const lists = metas.map((meta) => meta.tags);
+  const known = allTags(lists, locale);
   const filter = keptTagFilter(tags, known);
   const matching = asked.filter((meta) => passesTags(meta, filter));
   const pages = Math.max(1, Math.ceil(matching.length / PAGE_SIZE));
@@ -536,6 +589,7 @@ export function libraryView(metas, { segment, query, page, sort = "opened", loca
     selectable: matching.map((meta) => meta.url),
     tags: filter,
     facets: tagFacets(asked, filter, known),
+    common: commonTags(lists, locale),
   };
 }
 

@@ -1024,11 +1024,17 @@
             </svg>
           </button>
         </div>
-        <!-- The panel of tags (D332): every tag of the reading list as a
-             button that narrows the list at a press, with the number of
+        <!-- The panel of tags (D332): tags of the reading list as buttons
+             that narrow the list at a press, each with the number of
              documents the press would leave; the chosen ones pressed, and
              "No tags" last. In the alphabet's order, which does not change
-             under a finger. Filled by script, the names as textContent. -->
+             under a finger. At most twelve of them besides the chosen - the
+             ones most documents have - and, over a reading list with more
+             tags than that, a field that finds the others: the tags
+             dialog's shape, for its reason (a button for every tag is a
+             wall once there are a great many). Typing in the field changes
+             the buttons and nothing else; the list is narrowed by a press.
+             The buttons are filled by script, the names as textContent. -->
         <div
           class="tag-panel"
           id="library-tag-panel"
@@ -1036,7 +1042,22 @@
           aria-label="Tags"
           data-i18n-aria-label="reader_tags"
           hidden
-        ></div>
+        >
+          <input
+            id="library-tag-find"
+            class="tag-find"
+            type="text"
+            maxlength="100"
+            autocomplete="off"
+            autocapitalize="off"
+            placeholder="Find a tag"
+            data-i18n-placeholder="reader_tags_find"
+            aria-label="Find a tag"
+            data-i18n-aria-label="reader_tags_find"
+            hidden
+          />
+          <div class="tag-panel-buttons" id="library-tag-buttons"></div>
+        </div>
         <!-- Inside the selection, its bar stands where the line above stood,
              in the line's own box, so the rows under it do not move on the
              way in or out: Select all over the rows the tab and the filter

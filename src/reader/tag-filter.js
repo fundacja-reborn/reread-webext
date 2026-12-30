@@ -57,17 +57,18 @@ function panelButton(name, count, chosen, onPress) {
 }
 
 /**
- * The panel's buttons: every tag in the order the facets give - the
- * alphabet's, which does not move under a finger - and "No tags" last.
+ * The panel's buttons: the tags it was handed, in the order handed - which
+ * ones and in what order is `panelTags`'s rule - and "No tags" last.
  *
- * @param {ReturnType<typeof import("./list-view.js").tagFacets>} facets
+ * @param {readonly { name: string, count: number, chosen: boolean }[]} tags
+ * @param {{ count: number, chosen: boolean }} untagged
  * @param {{ onTag: (name: string) => void, onUntagged: () => void }} presses
  * @returns {HTMLButtonElement[]}
  */
-export function tagPanelButtons(facets, presses) {
+export function tagPanelButtons(tags, untagged, presses) {
   return [
-    ...facets.tags.map(({ name, count, chosen }) => panelButton(name, count, chosen, () => presses.onTag(name))),
-    panelButton(t("reader_tags_untagged"), facets.untagged.count, facets.untagged.chosen, presses.onUntagged),
+    ...tags.map(({ name, count, chosen }) => panelButton(name, count, chosen, () => presses.onTag(name))),
+    panelButton(t("reader_tags_untagged"), untagged.count, untagged.chosen, presses.onUntagged),
   ];
 }
 

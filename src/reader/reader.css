@@ -2958,14 +2958,29 @@ a.marks-act {
 
 /* The panel of tags (D332), under the list's line and a step from it like
    every line of controls here: the tags dialog's buttons, wrapping. It is
-   in the flow and as tall as its tags - a box that scrolls inside a page
-   that scrolls is two scrolls under one finger. A tag whose press would
-   leave no document is greyed by the browser's own disabled dress. */
+   in the flow and as tall as the few tags it shows - a box that scrolls
+   inside a page that scrolls is two scrolls under one finger. A tag whose
+   press would leave no document is greyed by the browser's own disabled
+   dress. */
 .tag-panel {
+  margin: 0.5rem 0 0;
+}
+
+.tag-panel-buttons {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin: 0.5rem 0 0;
+}
+
+/* The field that finds a tag the panel does not show: there only over a
+   reading list with more tags than the panel holds. The search box's own
+   dress at the search box's height, a step over the buttons. */
+.tag-find {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 0 0 0.5rem;
+  padding: 0.35rem 0.6rem;
 }
 
 /* What the list is narrowed to (D330): a line that stands only over a
@@ -3158,10 +3173,6 @@ a.quiet-link[href]:focus-visible {
   grid-area: 1 / 1;
 }
 
-.pick-close {
-  grid-area: 1 / 2;
-}
-
 /* The acts together. On the narrow bar's second line Delete stands at the
    far end, away from the two acts that take nothing away. */
 .pick-acts {
@@ -3229,8 +3240,10 @@ a.quiet-link[href]:focus-visible {
 }
 
 /* The cross in the note's dress: quiet at rest, a 44px hit box, the page's
-   ink on hover and on the keyboard. */
+   ink on hover and on the keyboard. On the narrow bar it ends the first
+   line, whatever stands before it in the markup. */
 .pick-close {
+  grid-area: 1 / 2;
   display: inline-flex;
   align-items: center;
   justify-content: center;

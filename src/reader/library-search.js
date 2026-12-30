@@ -44,7 +44,7 @@ import { allDocNotes } from "../lib/store/marks.js";
 import { Segment, listedRows } from "../lib/store/saved-article.js";
 import { collectHits, storedBlockText } from "./doc-search.js";
 import { rowNote } from "./row-note.js";
-import { DETAIL_JOIN, articleEntry, bookEntry, searchableArticle } from "./list-view.js";
+import { DETAIL_JOIN, NO_TAG_FILTER, articleEntry, bookEntry, passesTags, searchableArticle } from "./list-view.js";
 
 /** @typedef {import("./doc-search.js").DocHit} DocHit */
 
@@ -155,11 +155,13 @@ export function dismissLibrarySearch() {
  * read.
  *
  * @param {string} query as typed
+ * @param {import("./list-view.js").TagFilter} [tags] the filter by tags the
+ *   list stands under (D332): the search is of the documents it leaves
  */
-export async function startLibrarySearch(query) {
+export async function startLibrarySearch(query, tags = NO_TAG_FILTER) {
   const folded = foldQuery(query);
   const turn = ++scanEpoch;
-  const docs = await loadDocs();
+  const docs = await loadDocs(tags);
   if (turn !== scanEpoch) return;
   /** @type {number[]} */
   const metaDocs = [];
@@ -175,9 +177,10 @@ export async function startLibrarySearch(query) {
  * to-read first - and dressed once with everything a result row will say,
  * so rendering later asks nothing of storage.
  *
+ * @param {import("./list-view.js").TagFilter} tags
  * @returns {Promise<SearchDoc[]>}
  */
-async function loadDocs() {
+async function loadDocs(tags) {
   // The notes with the rows (D283): a search is a press, and one read of
   // the highlights store is the price of finding a document by its note.
   const [metas, books, positions, notes] = await Promise.all([
@@ -189,7 +192,7 @@ async function loadDocs() {
   const entries = [
     ...metas.map((meta) => articleEntry(meta, positions.get(meta.url) ?? null, notes.get(meta.url))),
     ...books.map((book) => bookEntry(book, positions.get(book.id) ?? null, notes.get(book.id))),
-  ];
+  ].filter((entry) => passesTags(entry, tags));
   const ordered = [...listedRows(entries, Segment.UNREAD), ...listedRows(entries, Segment.READ)];
   return ordered.map((entry) => ({
     kind: entry.kind,

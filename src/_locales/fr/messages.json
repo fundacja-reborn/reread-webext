@@ -1257,6 +1257,7 @@
   "reader_tags_change": { "message": "Modifier les étiquettes de ce document" },
   "reader_tags_filter_title": { "message": "Filtrer la liste par étiquettes" },
   "reader_tags_untagged": { "message": "Sans étiquette" },
+  "reader_tags_find": { "message": "Trouver une étiquette" },
   "reader_tags_filter_clear": { "message": "Effacer le filtre" },
   "reader_tags_no_match": { "message": "Aucun document ne correspond au filtre d'étiquettes." },
   "reader_tags_mixed_hint": { "message": "Une étiquette à moitié remplie n'est présente que sur certains des documents sélectionnés. Elle reste telle quelle tant que vous n'appuyez pas dessus." },

@@ -1787,6 +1787,7 @@
   "reader_tags_change": { "message": "Змінити теги цього документа" },
   "reader_tags_filter_title": { "message": "Фільтрувати список за тегами" },
   "reader_tags_untagged": { "message": "Без тегів" },
+  "reader_tags_find": { "message": "Знайти тег" },
   "reader_tags_filter_clear": { "message": "Скинути фільтр" },
   "reader_tags_no_match": { "message": "Немає документів, що відповідають фільтру тегів." },
   "reader_tags_mixed_hint": { "message": "Наполовину заповнений тег мають лише деякі з вибраних документів. Він залишається без змін, доки ви його не натиснете." },
