@@ -7,6 +7,7 @@ import {
   DEFAULT_LAYOUT,
   DEFAULT_PICTURES,
   DEVICE_NAME_LIMIT,
+  LIBRARY_SORTS,
   MEASURE,
   READER_DEFAULTS,
   READING_PACE,
@@ -20,6 +21,7 @@ import {
   effectivePictures,
   effectiveReaderOnly,
   effectiveTouchTurn,
+  isLibrarySort,
   isPictures,
   isTouchTurn,
   isTurnEffect,
@@ -639,6 +641,35 @@ describe("the default keep", () => {
 
     assert.deepEqual(written, { ...DEFAULTS, sourceLang: "de", targetLang: "en", keepArticles: false });
     assert.equal(/** @type {any} */ (store["config"]).keepArticles, false);
+  });
+});
+
+describe("the reading list's order (D330)", () => {
+  it("is 'opened' on profiles old and new - whatever was opened or added last stands first", () => {
+    assert.equal(DEFAULTS.librarySort, "opened");
+    assert.equal(withDefaults(undefined).librarySort, "opened");
+    assert.equal(withDefaults({ sourceLang: "en" }).librarySort, "opened");
+  });
+
+  it("keeps every order the list knows, and no other", () => {
+    assert.deepEqual(LIBRARY_SORTS, ["opened", "started", "added", "added-oldest", "title", "shortest", "longest"]);
+    for (const librarySort of LIBRARY_SORTS) {
+      assert.equal(withDefaults({ librarySort }).librarySort, librarySort);
+      assert.ok(isLibrarySort(librarySort));
+    }
+    // A name from a newer version, a hand-edited file: the default.
+    for (const librarySort of ["by-colour", "", "OPENED", 3, null, ["title"]]) {
+      assert.equal(withDefaults({ librarySort }).librarySort, "opened");
+      assert.ok(!isLibrarySort(librarySort));
+    }
+  });
+
+  it("writes the choice through writeConfig without touching the rest", async () => {
+    const store = installFakeBrowser({ config: { sourceLang: "de", targetLang: "en" } });
+    const written = await writeConfig({ librarySort: "title" });
+
+    assert.deepEqual(written, { ...DEFAULTS, sourceLang: "de", targetLang: "en", librarySort: "title" });
+    assert.equal(/** @type {any} */ (store["config"]).librarySort, "title");
   });
 });
 

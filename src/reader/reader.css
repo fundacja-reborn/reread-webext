@@ -1643,6 +1643,23 @@ body.reader:has(#library:not([hidden])) {
   max-width: 46rem;
 }
 
+/* --- the page's name, and the anchor to the transfer section (D330) --- */
+
+/* One line: the name, and at its far end the anchor. The name may break on
+   a phone, as it did when it stood alone; the anchor does not leave the
+   first line's end. */
+.library-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.library-head h1 {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
 /* --- the tabs: two halves of one list, each wearing its whole count --- */
 
 /* Wrapping for the same reason the transfer row wraps: each tab wears its
@@ -1705,7 +1722,8 @@ body.reader:has(#library:not([hidden])) {
    box the fold is not in leaves nothing behind. Until D313 the fold stood
    over the list always, on one line with the anchor to the transfer
    section - 45px of every first screen for words read once; the anchor
-   went to the list's own line (`#library-transfer-link`, below). */
+   went to the list's own line then, and to the end of the line that names
+   the page with D330 (`#library-transfer-link`, below). */
 #library-how-top:empty,
 #library-how-end:empty {
   display: none;
@@ -1717,10 +1735,14 @@ body.reader:has(#library:not([hidden])) {
 
 /* --- the filter line above the list it narrows --- */
 
+/* The tabs, this line and the list's own line under it are one block of
+   controls, and stand one step apart - the step that parts two controls
+   on a line (D330; the lines stood 12px and 5px apart until then, which
+   read as disorder between framed boxes: Michał, 2026-12-30). */
 .filter-line {
   display: flex;
   gap: 0.5rem;
-  margin: 0.75rem 0 0;
+  margin: 0.5rem 0 0;
 }
 
 /* The field wears the shared cross (D306; `.clear-field` in page.css wraps
@@ -2827,45 +2849,63 @@ a.marks-act {
 /* --- the selection (D152): the list's line over the rows, the bar that
    stands in its place inside the mode, and the rows wearing boxes --- */
 
-/* The list's own line: on the left the filter's count while there is one,
-   otherwise the anchor to the transfer section; the Select button on the
-   right. A line of its own, apart from the filter and the search line -
-   beside the filter the button read as the search's own (Michał's smoke,
-   2026-08-29). The count is a hint by voice, not by place: as a flex item
-   it would take the hint's top margin as a real one. The floor is the
-   selection's bar's own height - its controls' 44px and its frame - so the
-   bar can stand in this line's place without moving a row (D313). */
+/* The list's own line: on the left the order the list stands in (D330),
+   the door into the selection on the right. A line of its own, apart from
+   the search line - beside the field the button read as the search's own
+   (Michał's smoke, 2026-08-29). The floor is the selection's bar's own
+   height - its controls' 44px and its frame - so the bar can stand in this
+   line's place without moving a row (D313). The margin is the step between
+   the lines of controls (`.filter-line`) less the pixel the floor leaves
+   over the 44px controls, so the boxes on screen stand the step apart. */
 .list-tools {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   min-height: 46px;
-  margin: 0.25rem 0 0;
+  margin: calc(0.5rem - 1px) 0 0;
 }
 
+/* The highlights page keeps a count and a quiet link on its own line of
+   this kind. The count is a hint by voice, not by place: as a flex item it
+   would take the hint's top margin as a real one. */
 .list-tools .hint {
   margin: 0;
 }
 
-/* What stands on the line's left gives way to the Select button on a
-   phone: its words break onto a second line rather than push the button
-   off the row. */
+/* What stands on that line's left gives way on a phone: its words break
+   onto a second line rather than push what follows off the row. */
 .list-tools > :is(.hint, .quiet-link) {
   flex: 0 1 auto;
   min-width: 0;
 }
 
-/* The anchor to the transfer section at the line's left end (D313): the
-   quiet link the highlights page keeps at its line's right, here leading
-   the line - the right end is the Select button's. */
-#library-transfer-link {
-  margin-inline-start: 0;
+/* The order as a native select in the page's own frame, a finger high. It
+   gives way before it pushes the door off the line: on a narrow screen a
+   long name is cut at the select's edge, and the system's picker shows it
+   whole. */
+.list-sort {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0.35rem 0.6rem;
+  text-overflow: ellipsis;
+}
+
+/* What the list is narrowed to (D330): a line that stands only over a
+   narrowed list, in the hint's voice. */
+.list-narrowed {
+  margin: 0.25rem 0 0;
+}
+
+.list-narrowed .hint {
+  margin: 0;
 }
 
 /* A quiet link at the line's right end: the highlights page's way down to
-   its export (D152/D153), on the tools line at a finger of height - and,
-   since D313, the reading list's way down to its transfer section, at its
-   own line's other end (`#library-transfer-link`). */
+   its export (D152/D153), on the tools line at a finger of height - and
+   the reading list's way down to its transfer section, at the end of the
+   line that names the page (`#library-transfer-link`, below). */
 .quiet-link {
   display: inline-flex;
   align-items: center;
@@ -2900,16 +2940,67 @@ a.quiet-link[href]:focus-visible {
   color: var(--page-accent);
 }
 
-/* The glyph beside its word, and the right end of the line whether or not
-   the count stands on the left. */
+/* The reading list's anchor to its transfer section (D330), at the far end
+   of the line that names the page (`.library-head`). From the wide
+   breakpoint up (at this file's end) it is its words, a quiet link. Under
+   it the name leaves the words no room - in three of the six catalogues
+   not even at an e-ink reader's width - so it is a glyph in the quiet
+   act's dress the site's line under a title wears (D232): the 44px box,
+   muted at rest, the frame under the pointer or the keyboard, no
+   underline. The words stay its name, out of sight.
+
+   The box takes nothing from the page for its finger of height: the block
+   margins are negative by half of what it stands taller than the name's
+   line (1.5rem at the page's 1.6), and the trailing one draws the glyph
+   out flush with the column's edge. */
+.transfer-link {
+  justify-content: center;
+  flex: none;
+  min-width: 44px;
+  margin-block: calc((2.4rem - 44px) / 2);
+  margin-inline-end: calc((1.55em - 44px) / 2);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  text-decoration: none;
+}
+
+.transfer-link:hover,
+.transfer-link:focus-visible {
+  border-color: var(--page-border);
+}
+
+.transfer-link .reader-icon {
+  width: 1.55em;
+  height: 1.55em;
+}
+
+.transfer-link-word {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The door into the selection: its glyph alone (D330), a finger square at
+   the line's right end - the very spot the cross that closes the selection
+   holds inside it, so the way out is where the way in was. */
 .pick-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  justify-content: center;
+  flex: none;
   margin-inline-start: auto;
+  min-width: 44px;
   min-height: 44px;
-  padding: 0.35rem 0.8rem;
-  white-space: nowrap;
+  padding: 0.35rem;
+}
+
+.pick-toggle .reader-icon {
+  width: 1.4em;
+  height: 1.4em;
 }
 
 /* Inside the selection, its bar: Select all with the number it covers,
@@ -2930,7 +3021,7 @@ a.quiet-link[href]:focus-visible {
   flex-wrap: wrap;
   align-items: center;
   gap: 0 0.75rem;
-  margin: 0.25rem 0 0;
+  margin: calc(0.5rem - 1px) 0 0;
   padding: 0 0.25rem 0 0.6rem;
   border: 1px solid var(--page-line);
   border-radius: 6px;
@@ -4297,6 +4388,40 @@ body.reader:has(#mark-bar:not([hidden])) {
 /* --- the wide breakpoint: the same HTML, spread out for a desktop --- */
 
 @media (min-width: 600px) {
+  /* The reading list's anchor to its transfer section is its words again
+     (D330), as a quiet link is everywhere: beside the page's name there is
+     room. The name does not give way here; a long catalogue's words break
+     in two instead, set close enough that two lines are still one finger
+     of height. */
+  .library-head h1 {
+    flex: 1 0 auto;
+  }
+
+  .transfer-link {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-inline-end: 0;
+    border: none;
+    border-radius: 0;
+    line-height: 1.3;
+    text-align: end;
+    text-decoration: underline;
+  }
+
+  .transfer-link .reader-icon {
+    display: none;
+  }
+
+  .transfer-link-word {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+
   /* The transport buttons say what they do in words again: at this width the
      four of them and their labels sit on one line with room to spare, gathered
      in the middle rather than pushed to the corners of a wide window. */

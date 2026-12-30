@@ -1432,6 +1432,14 @@
       "count": { "content": "$1", "example": "12" }
     }
   },
+  "reader_sort_label": { "message": "Порядок списку" },
+  "reader_sort_opened": { "message": "Нещодавно відкриті" },
+  "reader_sort_started": { "message": "Спочатку розпочаті" },
+  "reader_sort_added": { "message": "Нещодавно додані" },
+  "reader_sort_added_oldest": { "message": "Спочатку найдавніші" },
+  "reader_sort_title": { "message": "Назва (А-Я)" },
+  "reader_sort_shortest": { "message": "Спочатку найкоротші" },
+  "reader_sort_longest": { "message": "Спочатку найдовші" },
   "reader_pick_start": { "message": "Вибрати" },
   "reader_pick_close": { "message": "Закрити вибір" },
   "reader_pick_all": { "message": "Вибрати все" },

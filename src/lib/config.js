@@ -329,6 +329,20 @@ export const CONFIG_KEY = "config";
  *   name exists to end. Stored clean - no control characters, no
  *   surrounding space, a cap - and turned into a piece of a file name only
  *   where the name is built.
+ * @property {LibrarySort} librarySort The order the reading list stands in
+ *   (D330), chosen over the list and kept: an order is a preference, unlike
+ *   the tab and the search, which are a moment's and start over with every
+ *   visit (D-h). `opened` - whatever was opened or added last stands first -
+ *   is the default, and what a profile from before the field reads as. The
+ *   rules behind the names are the list's own (`reader/list-view.js`).
+ */
+
+/**
+ * The orders the reading list can stand in (D330), by the names the config
+ * keeps. Names, never a key and a direction: each is one whole answer to
+ * "what stands first", which is how the control over the list words them.
+ *
+ * @typedef {"opened" | "started" | "added" | "added-oldest" | "title" | "shortest" | "longest"} LibrarySort
  */
 
 /** @type {readonly string[]} */
@@ -353,6 +367,19 @@ const LAYOUTS = ["scroll", "paged"];
 const TOUCH_TURNS = ["zones", "swipe", "off"];
 /** @type {readonly string[]} */
 const TURN_EFFECTS = ["smooth", "flash", "off"];
+/** @type {readonly LibrarySort[]} */
+export const LIBRARY_SORTS = ["opened", "started", "added", "added-oldest", "title", "shortest", "longest"];
+
+/**
+ * Whether a value names an order of the reading list (D330) - a select's
+ * value on its way into the config, a stored word on its way out.
+ *
+ * @param {unknown} value
+ * @returns {value is LibrarySort}
+ */
+export function isLibrarySort(value) {
+  return typeof value === "string" && /** @type {readonly string[]} */ (LIBRARY_SORTS).includes(value);
+}
 
 /**
  * Type guards rather than casts, and exported because the reader needs the
@@ -618,6 +645,7 @@ export const DEFAULTS = Object.freeze({
   underline: DEFAULT_UNDERLINE,
   customCss: "",
   deviceName: "",
+  librarySort: "opened",
 });
 
 /**
@@ -872,6 +900,9 @@ export function withDefaults(stored) {
     // dresses anything (D176).
     customCss: typeof raw["customCss"] === "string" ? raw["customCss"] : DEFAULTS.customCss,
     deviceName: cleanDeviceName(raw["deviceName"]),
+    // An order this version knows, or the default (D330): a name from a
+    // newer version has no rule here to stand the list by.
+    librarySort: isLibrarySort(raw["librarySort"]) ? raw["librarySort"] : DEFAULTS.librarySort,
   };
 }
 
@@ -930,6 +961,7 @@ export async function readConfig() {
  * @property {import("./underline.js").UnderlineWeight} [underline]
  * @property {string} [customCss]
  * @property {string} [deviceName]
+ * @property {LibrarySort} [librarySort]
  */
 
 /**

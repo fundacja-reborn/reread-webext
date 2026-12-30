@@ -62,6 +62,7 @@ import {
   isHyphens,
   isLineHeight,
   isLayout,
+  isLibrarySort,
   isLinks,
   isParagraphs,
   isPictures,
@@ -202,6 +203,7 @@ import {
   blockAtLine,
   fineScrollTop,
   measuredPercent,
+  openedAgain,
   positionRecord,
   restoredIndex,
 } from "../lib/reader/position.js";
@@ -579,7 +581,8 @@ const libraryNext = /** @type {HTMLButtonElement | null} */ (
 // Select all box with the number it covers, the two acts over what is
 // ticked, and the cross that closes it.
 const libraryTools = document.getElementById("library-tools");
-const libraryTransferLink = document.getElementById("library-transfer-link");
+const libraryNarrowed = document.getElementById("library-narrowed");
+const librarySort = /** @type {HTMLSelectElement | null} */ (document.getElementById("library-sort"));
 const libraryPickToggle = /** @type {HTMLButtonElement | null} */ (
   document.getElementById("library-pick")
 );
@@ -7673,6 +7676,26 @@ async function showMarks(scope, { fresh = false } = {}) {
   await refreshMarks();
 }
 
+/**
+ * The order the list stands in (D330), as the settings hold it - read
+ * fresh while this page's own copy of the settings has not arrived: the
+ * first list can be drawn before it, and a list drawn in the default order
+ * and then again in the chosen one is two flashes on e-ink. The select
+ * over the list is set to the answer either way.
+ *
+ * @returns {Promise<import("../lib/config.js").LibrarySort>}
+ */
+async function chosenSort() {
+  const sort = settingsAdopted
+    ? settings.librarySort
+    : await readConfig().then(
+        (config) => config.librarySort,
+        () => settings.librarySort,
+      );
+  if (librarySort !== null) librarySort.value = sort;
+  return sort;
+}
+
 async function refreshLibrary() {
   if (libraryEmpty === null || libraryRows === null) return;
   // Whatever the browser deleted comes back from its copies before the list
@@ -7692,17 +7715,24 @@ async function refreshLibrary() {
   // every step back - reads the notes of the rows it shows, below (D308),
   // and never the whole highlights store.
   const searching = libraryQuery.trim().length > 0;
-  const [metas, books, positions, notes] = await Promise.all([
+  const [metas, books, positions, notes, sort] = await Promise.all([
     listArticles(),
     listBooks(),
     allPositions(),
     searching ? allDocNotes().catch(() => new Map()) : Promise.resolve(new Map()),
+    chosenSort(),
   ]);
   const entries = [
     ...metas.map((meta) => articleEntry(meta, positions.get(meta.url) ?? null, notes.get(meta.url))),
     ...books.map((book) => bookEntry(book, positions.get(book.id) ?? null, notes.get(book.id))),
   ];
-  const view = libraryView(entries, { segment, query: libraryQuery, page: libraryPage });
+  const view = libraryView(entries, {
+    segment,
+    query: libraryQuery,
+    page: libraryPage,
+    sort,
+    locale: uiLocale(),
+  });
   libraryPage = view.page;
   // The plain list shows each row's note too (D308), read for the rows on
   // this page and no others - fifty at most, in one transaction. A search
@@ -7737,17 +7767,15 @@ async function refreshLibrary() {
 
   // "3 of 12 documents for …" while the filter narrows the segment down,
   // in the saved phrases page's own words (D313; it said a bare "3 of 12"):
-  // the tabs already carry the whole counts, so with no filter the line
-  // says nothing - and the anchor to the transfer section stands in its
-  // place, which it gives up for as long as the count has something to say.
+  // the tabs already carry the whole counts, so with no filter there is
+  // nothing to say - and the line the count stands on (D330) is not there.
   const filtering = libraryQuery.trim().length > 0;
   if (libraryCount !== null) {
-    libraryCount.hidden = !filtering;
     libraryCount.textContent = filtering
       ? plural(view.inSegment, "reader_filter_status", [view.matching.toLocaleString(), libraryQuery.trim()])
       : "";
   }
-  if (libraryTransferLink !== null) libraryTransferLink.hidden = filtering;
+  if (libraryNarrowed !== null) libraryNarrowed.hidden = !filtering;
   placeHow(entries.length === 0);
 
   if (view.rows.length === 0) {
@@ -8068,7 +8096,15 @@ function applyLibrarySearchVisibility() {
     // The selection's door and line (D152) go with the rows: the results
     // wear no boxes, and a mode with nothing to tick would only confuse.
     // Whatever is ticked already waits for the rows to come back.
-    const plain = [librarySegments, libraryTools, libraryEmpty, libraryRows, libraryPager, libraryPickLine];
+    const plain = [
+      librarySegments,
+      libraryTools,
+      libraryNarrowed,
+      libraryEmpty,
+      libraryRows,
+      libraryPager,
+      libraryPickLine,
+    ];
     for (const element of plain) {
       if (element !== null) element.hidden = true;
     }
@@ -11052,6 +11088,24 @@ async function saveShownLive(target) {
 }
 
 /**
+ * The clock of a saved page opened again from its site (D330, `openedAgain`):
+ * the place it holds stays, the moment becomes now. Nothing for a page the
+ * list does not hold - there is no row for a clock to stand under - and
+ * quiet on every failure, like every write about a place.
+ *
+ * @param {NonNullable<typeof shown>} target
+ */
+async function windOpened(target) {
+  try {
+    if ((await getArticleMeta(target.url)) === null) return;
+    const record = openedAgain(await getPosition(target.url), target.url, Date.now());
+    if (record !== null) await putPosition(record);
+  } catch {
+    // A clock not wound costs a row its place in the list's order, no more.
+  }
+}
+
+/**
  * A live article's action rows, drawn once the database has had its say about
  * this address (D124). With "Save in the offline reading list by default" on
  * - and it is on unless somebody turned it off - a page opened here is saved
@@ -11070,6 +11124,11 @@ async function saveShownLive(target) {
  * @param {NonNullable<typeof shown>} target
  */
 async function openLiveActions(target) {
+  // A page the list already holds, opened again from its site, is the
+  // document opened last (D330): its row's clock is wound, so the list
+  // stands it first. Asked before the keep below - a row that keep writes
+  // is new, and stands first by the moment it was saved.
+  void windOpened(target);
   try {
     const { keepArticles } = await readConfig();
     if (keepArticles && shown === target && !declinedKeeps().has(target.url)) await keptRow(target);
@@ -11982,6 +12041,9 @@ const dressPage = dresser(document);
 function adoptConfig(config) {
   const spoke = canSpeak();
   const paceMoved = settings.readingPace !== config.readingPace;
+  // The list's order (D330) chosen here, or in another tab: the list on
+  // screen is drawn again in it, below, once the settings are in place.
+  const sortMoved = settingsAdopted && settings.librarySort !== config.librarySort;
   // The word about ordinary pages (D329) is owed by a change: a pair where
   // the settings this page held had none. Before the stored settings are in
   // there is nothing to compare with - the defaults have no pair either.
@@ -12054,6 +12116,11 @@ function adoptConfig(config) {
     renderFacts();
     if (document.body.dataset["view"] === "list") void refreshLibrary();
   }
+  // The list's order (D330) on the same terms: the select says the order
+  // the settings hold, and a list on screen is drawn again in an order
+  // chosen here or in another tab - unless the pace has just redrawn it.
+  if (librarySort !== null) librarySort.value = config.librarySort;
+  if (sortMoved && !paceMoved && document.body.dataset["view"] === "list") void refreshLibrary();
 }
 
 /**
@@ -12459,6 +12526,20 @@ async function turnLibraryPage(step) {
 libraryPrev?.addEventListener("click", () => void turnLibraryPage(-1));
 
 libraryNext?.addEventListener("click", () => void turnLibraryPage(1));
+
+// The order the list stands in (D330): chosen here, kept in the settings.
+// The list starts over at its first page - the row that was fortieth is
+// somewhere else now - and is drawn again by the settings landing
+// (`adoptConfig`), the one road an order chosen in another tab takes too.
+// A write that did not land puts the select back on the order that stands.
+librarySort?.addEventListener("change", () => {
+  const sort = librarySort.value;
+  if (!isLibrarySort(sort) || sort === settings.librarySort) return;
+  libraryPage = 1;
+  void writeConfig({ librarySort: sort }).then(adoptConfig, () => {
+    librarySort.value = settings.librarySort;
+  });
+});
 
 // The selection (D152): Select opens it, the bar's cross closes it, and the
 // ticks are dropped on the way out - closing means the mode is over, not

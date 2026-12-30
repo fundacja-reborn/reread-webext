@@ -109,6 +109,29 @@ export function positionRecord(docId, segmentIndex, blockIndex, now, percent, of
 }
 
 /**
+ * The row of a document opened again without its place moving (D330): the
+ * place as it stood, the clock at now - or, where no row stood, the top of
+ * the text with nothing measured. The reading list stands in the order of
+ * these clocks, and a saved page opened again from its site is read in a
+ * view that has no place of its own to write; without this its row stayed
+ * wherever an earlier reading left it, under everything opened since.
+ *
+ * The same thing an opening from the list does to a row - restores the
+ * place and writes it back under a new clock - and with the same meaning
+ * for whoever compares clocks later: opened here, at this moment.
+ *
+ * @param {ReadingPosition | null} stood the row under this document, if any
+ * @param {string} docId
+ * @param {number} now
+ * @returns {ReadingPosition | null} null where there is no document to write about
+ */
+export function openedAgain(stood, docId, now) {
+  if (typeof now !== "number" || !Number.isFinite(now)) return null;
+  if (stood === null || stood.docId !== docId) return positionRecord(docId, 0, 0, now);
+  return { ...stood, updatedAt: now };
+}
+
+/**
  * A row as it came back from the database, narrowed field by field. Anything
  * short of a whole position reads as no position at all - half an anchor
  * points nowhere. A broken percent drops alone, because the anchor it rode

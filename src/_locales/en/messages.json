@@ -1283,9 +1283,41 @@
       "count": { "content": "$1", "example": "12" }
     }
   },
+  "reader_sort_label": {
+    "message": "Order of the list",
+    "description": "Name of the select on the reading list's own line (D330), for a screen reader: the select chooses the order the rows stand in."
+  },
+  "reader_sort_opened": {
+    "message": "Recently opened",
+    "description": "Order of the reading list (D330), the default: the document opened or added last stands first."
+  },
+  "reader_sort_started": {
+    "message": "In progress first",
+    "description": "Order of the reading list (D330): the documents partly read stand first, the one read last on top; the rest as in 'Recently opened'."
+  },
+  "reader_sort_added": {
+    "message": "Recently added",
+    "description": "Order of the reading list (D330): by the day a document was added, newest first."
+  },
+  "reader_sort_added_oldest": {
+    "message": "Oldest first",
+    "description": "Order of the reading list (D330): by the day a document was added, oldest first."
+  },
+  "reader_sort_title": {
+    "message": "Title (A-Z)",
+    "description": "Order of the reading list (D330): by title, alphabetically."
+  },
+  "reader_sort_shortest": {
+    "message": "Shortest first",
+    "description": "Order of the reading list (D330): by length in words, shortest first."
+  },
+  "reader_sort_longest": {
+    "message": "Longest first",
+    "description": "Order of the reading list (D330): by length in words, longest first."
+  },
   "reader_pick_start": {
     "message": "Select",
-    "description": "Button on the reading list's own line over the rows (D152): opens the selection - every row, article or book (D218), grows a checkbox, and Export takes the ticked ones."
+    "description": "Name of the button on the reading list's own line over the rows (D152): opens the selection - every row, article or book (D218), grows a checkbox, and Export takes the ticked ones. The button shows its glyph alone since D330; this is its tooltip and its name for a screen reader."
   },
   "reader_pick_close": {
     "message": "Close the selection",

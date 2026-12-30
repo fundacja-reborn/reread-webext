@@ -8,7 +8,9 @@ Names in bold are the names of buttons, rows and settings as the extension shows
 
 ## The offline reading list
 
-The reading list opens from the toolbar popup, from the reader's menu, and from the right-click menu on any page (**re/read** → **Offline reading list**). It is split into **To read** and **Read**, with a search box and one row per saved article or book. Each list is ordered by what you saved or read last. In **To read**, up to three documents that you have started and not finished are shown first, the one you read last at the top. Going back from a document returns to the place in the list where you were.
+The reading list opens from the toolbar popup, from the reader's menu, and from the right-click menu on any page (**re/read** → **Offline reading list**). It is split into **To read** and **Read**, with a search box and one row per saved article or book. Going back from a document returns to the place in the list where you were.
+
+**Order.** The list starts with the document you opened or added last. The control at the left of the line over the rows changes the order: **Recently opened**, **In progress first** (the documents you have started and not finished, the one you read last at the top, then the rest), **Recently added**, **Oldest first**, **Title (A-Z)**, **Shortest first** and **Longest first**. The order you choose is used for both **To read** and **Read** and is kept until you change it. In the two orders by length, a text whose words are not counted yet is placed after the counted ones.
 
 **What is saved.** A saved article is stored in full on your device: it opens with no network, also when the original page has moved or disappeared. Pages opened in the reader are saved by default; the setting **Save pages you open to the offline reading list** turns that off, and a single page can then still be saved with **Save to reading list** in the reader. A page already in the list is never overwritten.
 
@@ -22,7 +24,7 @@ The reading list opens from the toolbar popup, from the reader's menu, and from 
 
 **Notes in the list.** A row whose document has a note (see [A note on a whole document](#a-note-on-a-whole-document)) shows the note's first sentence under the title. When the note is longer, the arrow button beside it shows the whole note in the row, and a second press shows the first sentence again.
 
-**Select.** **Select** ticks articles or books, for a backup of only those (see [Backup and safety copies](#backup-and-safety-copies)), for exporting each as a file of its own (see [Export a document](#export-a-document)), or for deleting them. **Select all** ticks every document of the tab that the search has left, on every page of the list, and says how many that is. **Export** in the bar leads to the export buttons under the list. `Escape` or the cross closes the selection.
+**Select.** The **Select** button is the icon of a ticked list at the right of the line over the rows. It ticks articles or books, for a backup of only those (see [Backup and safety copies](#backup-and-safety-copies)), for exporting each as a file of its own (see [Export a document](#export-a-document)), or for deleting them. **Select all** ticks every document of the tab that the search has left, on every page of the list, and says how many that is. **Export** in the bar leads to the export buttons under the list. `Escape` or the cross closes the selection.
 
 ### Pictures
 

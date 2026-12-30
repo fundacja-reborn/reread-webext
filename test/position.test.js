@@ -6,6 +6,7 @@ import {
   blockAtLine,
   fineScrollTop,
   measuredPercent,
+  openedAgain,
   overallPercent,
   positionRecord,
   restoredIndex,
@@ -56,6 +57,41 @@ describe("positionRecord", () => {
       const record = positionRecord("doc", 0, 1, 1000, 42, broken);
       assert.deepEqual(record, { docId: "doc", segmentIndex: 0, blockIndex: 1, updatedAt: 1000, percent: 42 });
     }
+  });
+});
+
+describe("openedAgain - a saved page opened again from its site (D330)", () => {
+  it("keeps the place as it stood and moves the clock to now", () => {
+    const stood = { docId: "https://example.com/a", segmentIndex: 0, blockIndex: 12, updatedAt: 1000, percent: 40, offset: 7 };
+    const wound = openedAgain(stood, "https://example.com/a", 5000);
+    assert.deepEqual(wound, { ...stood, updatedAt: 5000 });
+    assert.notEqual(wound, stood, "the row handed in is rewritten in place");
+    assert.equal(stood.updatedAt, 1000);
+  });
+
+  it("writes the top of the text, with nothing measured, where no row stood", () => {
+    // No percent: the list says "n% read" off it, and nothing was read.
+    assert.deepEqual(openedAgain(null, "https://example.com/a", 5000), {
+      docId: "https://example.com/a",
+      segmentIndex: 0,
+      blockIndex: 0,
+      updatedAt: 5000,
+    });
+  });
+
+  it("never dresses one document in another's place", () => {
+    const other = { docId: "https://example.com/b", segmentIndex: 0, blockIndex: 30, updatedAt: 1000, percent: 80 };
+    assert.deepEqual(openedAgain(other, "https://example.com/a", 5000), {
+      docId: "https://example.com/a",
+      segmentIndex: 0,
+      blockIndex: 0,
+      updatedAt: 5000,
+    });
+  });
+
+  it("writes nothing about no document, or at no moment", () => {
+    assert.equal(openedAgain(null, "", 5000), null);
+    assert.equal(openedAgain(null, "https://example.com/a", Number.NaN), null);
   });
 });
 
