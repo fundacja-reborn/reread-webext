@@ -106,6 +106,54 @@ describe("the marks on the page", () => {
     }
   });
 
+  it("stands a quote's acts in one line under the quote (D337)", async () => {
+    // The list's row is one cell wide since D313, and a quote's row is that
+    // row. Nothing told the acts so: they stayed a column and fell under the
+    // quote, five 44px boxes tall. No test read the row, so a one-line quote
+    // took most of a screen for a whole release.
+    const sheet = await read("../src/reader/reader.css");
+    const bare = sheet.replace(/\/\*[\s\S]*?\*\//g, "");
+    /** @param {string} selector */
+    const ruleOf = (selector) => {
+      for (const match of bare.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        const members = String(match[1])
+          .split(",")
+          .map((member) => member.trim());
+        if (members.includes(selector)) return String(match[2]);
+      }
+      return assert.fail(`reader.css has no rule for ${selector}`);
+    };
+
+    assert.match(
+      ruleOf(".library-row"),
+      /grid-template-columns:\s*minmax\(0, 1fr\);/,
+      "the list's row is no longer one cell wide: the acts' line was laid out for one",
+    );
+    const acts = ruleOf(".marks-row-acts");
+    assert.match(acts, /display:\s*flex;/);
+    assert.doesNotMatch(acts, /flex-direction:\s*column/, "the acts are stacked again");
+    assert.match(acts, /flex-wrap:\s*wrap;/, "an armed trash would widen a narrow row");
+    assert.match(acts, /justify-content:\s*end;/, "the acts left the row's end");
+    assert.match(ruleOf(".marks-act"), /min-height:\s*44px;/);
+    // The note's act shares a class with the note's paragraph, and that
+    // paragraph's margin stood the glyph under its neighbours in the line.
+    assert.match(ruleOf(".marks-note"), /margin:\s*0\.7em 0 0;/, "the note's paragraph changed");
+    assert.match(
+      ruleOf(".marks-act.marks-note"),
+      /margin:\s*0;[\s\S]*font-size:\s*inherit;/,
+      "the note's act wears the note paragraph's margin and size again",
+    );
+
+    // The stripe stops where the acts' line starts, so the room the row
+    // names has to be that line: 44px and the air on both sides of it.
+    const air = /margin-block:\s*([\d.]+)rem ([\d.]+)rem;/.exec(acts);
+    assert.ok(air, "the acts' line has no air of its own");
+    const room = /--marks-acts-room:\s*calc\(44px \+ ([\d.]+)rem\);/.exec(ruleOf(".marks-row"));
+    assert.ok(room, "the row no longer names the room its acts take");
+    assert.equal(Number(room[1]), Number(air[1]) + Number(air[2]));
+    assert.match(ruleOf(".marks-row::before"), /bottom:\s*var\(--marks-acts-room\);/);
+  });
+
   it("holds the note box to the note cap (D118)", async () => {
     // The same agreement one layer up: the cap lives in lib/reader/marks.js,
     // the box in reader.html, and the two never import each other. A box

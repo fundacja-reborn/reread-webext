@@ -2063,8 +2063,9 @@ body.reader:has(#library:not([hidden])) {
    until then, and took a seventh of an e-ink reader's line and a quarter
    of a phone's from the titles). A grid still, because the selection puts
    its box in front of the same cell (`.library-row-pick`), and the quote
-   rows keep their acts in a column of their own. `minmax(0, 1fr)` lets
-   long titles wrap instead of widening the row. */
+   rows stand their acts in a second cell under the first
+   (`.marks-row-acts`). `minmax(0, 1fr)` lets long titles wrap instead of
+   widening the row. */
 .library-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -2278,10 +2279,12 @@ body.reader:has(#library:not([hidden])) {
    exactly as the mark it stands for. Drawn as an inset stroke rather than
    a border: a full-height edge met the row's top and bottom hairlines and
    the three read as a box missing its fourth side (Michał's report). The
-   stroke hugs the text instead - the offsets are the text cell's own
-   padding (`.marks-row .library-text` below), repeated - so air stands
-   between it and both hairlines and nothing asks for a frame. */
+   stroke hugs the text instead: it starts where the text cell's padding
+   ends (`.marks-row .library-text` below) and stops where the acts' line
+   starts (`--marks-acts-room`, the height of that line with its air), so
+   air stands between it and both hairlines and nothing asks for a frame. */
 .marks-row {
+  --marks-acts-room: calc(44px + 0.75rem);
   position: relative;
   padding-inline-start: calc(0.65rem + 3px);
 }
@@ -2291,7 +2294,7 @@ body.reader:has(#library:not([hidden])) {
   position: absolute;
   inset-inline-start: 0;
   top: calc(var(--reader-size, 18px) * 1.1);
-  bottom: calc(var(--reader-size, 18px) * 3);
+  bottom: var(--marks-acts-room);
   width: 3px;
 }
 
@@ -2309,13 +2312,14 @@ body.reader:has(#library:not([hidden])) {
 }
 
 /* Air between quotes (Michał's request): a quote is a passage, not a list
-   row, and passages need paper around them - a couple of text lines' worth
-   under each, measured in the reading size so the air breathes with the
-   text. The cell itself is interface (the note's line, the detail line),
-   so the size is named rather than taken from an `em` - the stripe above
-   repeats the same two numbers. */
+   row, and passages need paper around them. Over the quote it is measured
+   in the reading size, so the air breathes with the text (the cell itself
+   is interface - the note's line, the detail line - so the size is named
+   rather than taken from an `em`, and the stripe above repeats it). Under
+   the quote the air is the line of acts, which is why the cell ends flush
+   with its last line. */
 .marks-row .library-text {
-  padding: calc(var(--reader-size, 18px) * 1.1) 0 calc(var(--reader-size, 18px) * 3);
+  padding: calc(var(--reader-size, 18px) * 1.1) 0 0;
 }
 
 .marks-row .library-item-detail {
@@ -2375,22 +2379,27 @@ body.reader:has(#library:not([hidden])) {
   line-height: 1.5;
 }
 
-/* The quote's acts, stacked where the list's Delete stands - the rows are
-   tall, so a column wastes no width on a phone. Each is the quiet icon
-   button the list already speaks: always visible, dressed down, a 44px
-   hit box, a glyph rather than six languages of a word. */
+/* The quote's acts, one line under the quote at the row's end (D337). They
+   stood in a column beside the quote until the list's row became one cell
+   (D313); the column then fell under the quote, five acts tall, and a row
+   with a one-line quote took most of a screen (417px in a 1280px window,
+   447px on a phone). In a line the row is its quote and one 44px line, and
+   the quote keeps the row's whole width. Each act is the quiet icon button
+   the list already speaks: always visible, dressed down, a 44px hit box, a
+   glyph rather than six languages of a word. They wrap rather than widen
+   the row: the armed trash is a word, and a narrow window has no room for
+   it beside four glyphs. */
 .marks-row-acts {
   display: flex;
-  flex-direction: column;
-  align-items: end;
+  flex-wrap: wrap;
+  justify-content: end;
+  align-items: center;
   gap: 0.25rem;
-  align-self: start;
-  /* Air under the column as well as over it: under a short quote the five
-     acts are what gives the row its height, and without it the last one -
-     the trash, or the "Sure?" it turns into - sat on the row's bottom rule
-     (Michał's smoke, 2026-08-29). In rem: the column is interface, and
-     these are the numbers it had at the default reading size. */
-  margin-block: 1rem 1.25rem;
+  /* Air over the line and under it, and `--marks-acts-room` on the row is
+     their sum with the line's 44px: without the air under it the trash -
+     or the "Sure?" it turns into - sat on the row's bottom rule (Michał's
+     smoke, 2026-08-29). In rem: the line is interface. */
+  margin-block: 0.25rem 0.5rem;
 }
 
 .marks-act {
@@ -2411,6 +2420,18 @@ body.reader:has(#library:not([hidden])) {
   color: var(--page-fg);
 }
 
+/* The note's act is named as every act is, `marks-` and the act, and that
+   makes it a namesake of the note's own paragraph (`.marks-note` above),
+   whose rule reaches the button: a margin over it, a wider leading edge and
+   the note's type size. In a column the margin read as a larger gap; in a
+   line it stood the glyph 5px under its neighbours and made the line 55px
+   tall. Taken back by name - neither class can be renamed (D179). */
+.marks-act.marks-note {
+  margin: 0;
+  border-inline-start-width: 1px;
+  font-size: inherit;
+}
+
 /* The glyphs at the size they were tuned to by eye (Michał's reports on
    specks): 1.3em of the reading size they used to inherit is 1.45em of
    the interface size the column wears now - and interface it is, so the
@@ -2427,8 +2448,9 @@ a.marks-act {
 }
 
 /* A trash asking "Sure?" (D150): the glyph makes way for the word, and the
-   box grows leftward from the column's right edge - the list's Delete way,
-   so the second press lands where the first one did. */
+   box grows leftward from the line's end, where the trash stands last -
+   the list's Delete way, so the second press lands where the first one
+   did. */
 .marks-act[data-armed] {
   padding: 0.35rem 0.8rem;
   font-size: 0.85rem;
