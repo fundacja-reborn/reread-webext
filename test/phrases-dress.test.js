@@ -111,7 +111,7 @@ describe("a row's acts on the saved phrases page (D344)", () => {
   });
 });
 
-describe("the mark before a fold's name (D344, D345)", () => {
+describe("the mark before a fold's name (D344-D346)", () => {
   const FOLDS = [":is(.fold-line, .phrase-sentence) > summary", ".lookup-group-label", ".lookup-about-label"];
   const NAMES = FOLDS.join(", ");
   const marks = FOLDS.map((name) => `${name}::before`).join(", ");
@@ -123,26 +123,43 @@ describe("the mark before a fold's name (D344, D345)", () => {
     assert.match(bodyOf(page, FOLDS.map((name) => `${name}::-webkit-details-marker`).join(", ")), /display: none;/, "WebKit's older marker stays beside the drawn mark");
     const mark = bodyOf(page, marks);
     assert.match(mark, /content: "";\s*display: inline-block;/, "the mark is not a box in the line");
-    // Never a turn an e-ink panel would smear.
-    assert.doesNotMatch(`${mark}${bodyOf(page, OPEN)}`, /transition|transform|rotate/, "the mark turns by moving");
+    // Two still positions: never a turn an e-ink panel would smear.
+    assert.doesNotMatch(`${mark}${bodyOf(page, OPEN)}`, /transition|animation/, "the mark eases its turn");
+  });
+
+  it("is a thin angle sized by the text it stands in", () => {
+    const mark = bodyOf(page, marks);
+    // Half an em square, turned: 0.71em from end to end, the capitals'
+    // height - 8.8px beside a book's 12.5px name, 12.7px beside an 18px
+    // sentence (looked at in Chrome beside each).
+    assert.match(mark, /box-sizing: border-box;\s*width: 0\.5em;\s*height: 0\.5em;/, "the angle is not half an em square");
+    assert.match(mark, /border: solid currentColor;\s*border-width: 0 max\(1\.5px, 0\.09em\) max\(1\.5px, 0\.09em\) 0;/, "its line is not the letters' weight in the line's own ink");
+    assert.match(mark, /transform: translate\(-0\.107em, -0\.05em\) rotate\(-45deg\);/, "closed does not point at the name");
+    assert.match(bodyOf(page, OPEN), /transform: translateY\(-0\.227em\) rotate\(45deg\);/, "open does not point down");
+    // Nothing in px but the floor of its line: a mark in px would stand
+    // still while the Aa panel grew the sentence beside it.
+    assert.doesNotMatch(`${mark}${bodyOf(page, OPEN)}`.replace(/max\(1\.5px, 0\.09em\)/g, ""), /\dpx/, "a size of the mark stopped following its text");
+    // No background: a forced palette paints over one, and borders keep
+    // their ink there.
+    assert.doesNotMatch(mark, /background|clip-path/, "the mark is a filled shape again");
+    // A book's name is in capitals, whose middle stands higher.
+    assert.match(bodyOf(page, ".lookup-group-label::before"), /transform: translate\(-0\.107em, -0\.105em\) rotate\(-45deg\);/, "the mark beside capitals stands at the lowercase letters' middle");
+    assert.match(bodyOf(page, "details[open] > .lookup-group-label::before"), /transform: translateY\(-0\.282em\) rotate\(45deg\);/);
   });
 
   it("is the settings page's mark, number for number", () => {
-    // Two marks for one thing is what D344 was meant to end, and it began
-    // by drawing a second one: a thin angle, where the settings page had
-    // settled on a triangle (D254 2.6, D259). The declarations that make
-    // the shape are read from the settings' sheet and looked for here.
+    // One mark for one thing on every page of the extension. The
+    // declarations that make the shape are read from the settings' sheet
+    // and looked for here, so neither sheet can be tuned alone.
     const theirs = bodyOf(settings, "button.note-more[aria-expanded]::before, .show-all::before, .fold > summary::before");
     const mine = bodyOf(page, marks);
-    for (const property of ["width", "height", "margin-inline-end", "background", "clip-path"]) {
+    for (const property of ["box-sizing", "width", "height", "margin-inline", "border", "border-width", "transform"]) {
       const said = new RegExp(`(?:^|\\s)${property}: ([^;]+);`).exec(theirs)?.[1];
       assert.ok(said !== undefined, `the settings' mark says no ${property}`);
       assert.ok(mine.includes(`${property}: ${said};`), `${property}: the settings say ${said}`);
     }
     const theirOpen = bodyOf(settings, 'button.note-more[aria-expanded="true"]::before, .show-all[aria-expanded="true"]::before, .fold[open] > summary::before');
     assert.equal(bodyOf(page, OPEN).trim(), theirOpen.trim(), "an open fold's mark is not the settings' open mark");
-    // A forced palette erases a mark made of background alone.
-    assert.match(page, /@media \(forced-colors: active\) \{\s*:is\(\.fold-line, \.phrase-sentence\) > summary::before,\s*\.lookup-group-label::before,\s*\.lookup-about-label::before \{\s*forced-color-adjust: none;\s*background: CanvasText;/, "the mark is gone under a forced palette");
   });
 
   it("leaves no rule dressing the triangle that is gone", () => {
