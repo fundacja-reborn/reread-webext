@@ -1,0 +1,222 @@
+/**
+ * Tags on the documents of the reading list (D331).
+ *
+ * A tag is a name and nothing else: a document holds a list of names, and
+ * the tags of the reading list are whatever its documents hold. There is no
+ * store of tags, no identifier and no color - so nothing has to be matched
+ * up between two devices when a backup travels, and a tag is gone when the
+ * last document lets go of it.
+ *
+ * Pure: the rules for a name, for a document's list and for the list of all
+ * tags, with nothing of the database or the page in them.
+ */
+
+/** The most characters a tag's name holds. */
+export const TAG_NAME_LIMIT = 50;
+
+/**
+ * The most tags one document holds. A fuse for a file written by hand, not
+ * a limit of the product: nobody reaches it by pressing.
+ */
+export const TAGS_LIMIT = 50;
+
+/** Control characters, a tab and a line break among them. */
+const CONTROLS = /\p{Cc}/gu;
+
+/**
+ * A tag's name as it is stored, or null when nothing is left of it.
+ *
+ * Composed (NFC), so the same word typed on two keyboards is one tag.
+ * Without the `#` it may have been typed with - the sign is how a tag is
+ * written out, not part of its name - and without commas, which part one
+ * tag from the next wherever several are typed. Spaces inside stay ("to
+ * read later"); runs of them are one, and none stand at the ends.
+ *
+ * @param {unknown} raw
+ * @returns {string | null}
+ */
+export function tagName(raw) {
+  if (typeof raw !== "string") return null;
+  const said = raw
+    .normalize("NFC")
+    .replace(CONTROLS, " ")
+    .replace(/,/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^(?:#\s*)+/, "");
+  // By code points: a cut through a surrogate pair leaves half a character.
+  const name = Array.from(said).slice(0, TAG_NAME_LIMIT).join("").trim();
+  return name.length === 0 ? null : name;
+}
+
+/**
+ * What makes two names one tag: the name in lower case. "AI" and "ai" are
+ * one tag; "książki" and "ksiazki" are two - a letter with a mark is
+ * another letter to whoever writes in that language, and the search of the
+ * reading list tells them apart the same way (`lib/reader/search.js`).
+ *
+ * @param {string} name
+ * @returns {string}
+ */
+export function tagKey(name) {
+  return name.toLowerCase().normalize("NFC");
+}
+
+/**
+ * A document's tags out of whatever was stored or read from a file: every
+ * name by the rule above, one of each tag, the first spelling met kept, and
+ * no more than a document holds. Anything that is not a list reads as no
+ * tags.
+ *
+ * @param {unknown} value
+ * @returns {string[]}
+ */
+export function asTags(value) {
+  if (!Array.isArray(value)) return [];
+  /** @type {string[]} */
+  const tags = [];
+  const met = new Set();
+  for (const raw of value) {
+    const name = tagName(raw);
+    if (name === null) continue;
+    const key = tagKey(name);
+    if (met.has(key)) continue;
+    met.add(key);
+    tags.push(name);
+    if (tags.length === TAGS_LIMIT) break;
+  }
+  return tags;
+}
+
+/**
+ * The names in a piece of typed or pasted text: "a, b, c" is three tags,
+ * and so are three lines. A name is never split at a space.
+ *
+ * @param {string} text
+ * @returns {string[]}
+ */
+export function typedTags(text) {
+  return asTags(text.split(/[,\n\r]/));
+}
+
+/**
+ * Whether a list holds a tag, whatever the case it is spelled in.
+ *
+ * @param {readonly string[]} tags
+ * @param {string} name
+ * @returns {boolean}
+ */
+export function hasTag(tags, name) {
+  const key = tagKey(name);
+  return tags.some((tag) => tagKey(tag) === key);
+}
+
+/**
+ * A list with a tag added at its end; the list itself when it already
+ * holds the tag or holds as many as a document may.
+ *
+ * @param {readonly string[]} tags
+ * @param {string} name
+ * @returns {readonly string[]}
+ */
+export function withTag(tags, name) {
+  if (hasTag(tags, name) || tags.length >= TAGS_LIMIT) return tags;
+  return [...tags, name];
+}
+
+/**
+ * A list without a tag; the list itself when it does not hold the tag.
+ *
+ * @param {readonly string[]} tags
+ * @param {string} name
+ * @returns {readonly string[]}
+ */
+export function withoutTag(tags, name) {
+  if (!hasTag(tags, name)) return tags;
+  const key = tagKey(name);
+  return tags.filter((tag) => tagKey(tag) !== key);
+}
+
+/**
+ * Whether two lists say the same thing: the same tags in the same spelling.
+ * The order is not part of it - a document's tags are a set that is shown
+ * in the order it was pressed together.
+ *
+ * @param {readonly string[]} one
+ * @param {readonly string[]} other
+ * @returns {boolean}
+ */
+export function sameTags(one, other) {
+  if (one.length !== other.length) return false;
+  const names = new Set(one);
+  return other.every((tag) => names.has(tag));
+}
+
+/**
+ * Every tag of the reading list, out of its documents' lists, in the order
+ * of the alphabet of `locale` (numbers by value, case and marks aside).
+ *
+ * One entry a tag. Two documents may spell one tag in two cases - a file
+ * from another device is where that comes from - and then the spelling
+ * more documents wear is the tag's, the one that sorts first when they are
+ * even: a rule that gives the same answer on every device.
+ *
+ * @param {Iterable<readonly string[] | undefined>} lists one list a document
+ * @param {string} [locale]
+ * @returns {string[]}
+ */
+export function allTags(lists, locale) {
+  /** @type {Map<string, Map<string, number>>} */
+  const spellings = new Map();
+  for (const list of lists) {
+    if (list === undefined) continue;
+    for (const name of list) {
+      const key = tagKey(name);
+      const worn = spellings.get(key) ?? new Map();
+      worn.set(name, (worn.get(name) ?? 0) + 1);
+      spellings.set(key, worn);
+    }
+  }
+  /** @type {string[]} */
+  const tags = [];
+  for (const worn of spellings.values()) {
+    let best = "";
+    let most = 0;
+    for (const [name, count] of worn) {
+      if (count > most || (count === most && name < best)) {
+        best = name;
+        most = count;
+      }
+    }
+    tags.push(best);
+  }
+  const collator = new Intl.Collator(locale, { sensitivity: "base", numeric: true });
+  // The plain comparison settles what the alphabet calls even ("resume" and
+  // "résumé"), so the order never depends on the order the documents came in.
+  return tags.sort((a, b) => collator.compare(a, b) || (a < b ? -1 : a > b ? 1 : 0));
+}
+
+/**
+ * The spelling a typed name takes: the one the reading list already has
+ * for that tag, so a second document does not start a second spelling;
+ * the typed one for a tag nobody wears yet.
+ *
+ * @param {string} name a name by `tagName`
+ * @param {readonly string[]} known every tag of the reading list
+ * @returns {string}
+ */
+export function spelledAs(name, known) {
+  const key = tagKey(name);
+  return known.find((tag) => tagKey(tag) === key) ?? name;
+}
+
+/**
+ * How a tag is written out among a row's facts and under a title: the sign
+ * and the name, `#ai`.
+ *
+ * @param {string} name
+ * @returns {string}
+ */
+export function tagLabel(name) {
+  return `#${name}`;
+}

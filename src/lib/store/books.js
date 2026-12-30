@@ -36,6 +36,7 @@ import {
 } from "./library-copy.js";
 import { promisify, withLibrary } from "./library-db.js";
 import { rebuildMarksBackup, restoreMarks } from "./marks.js";
+import { asTags, sameTags } from "./tags.js";
 import { retitled } from "./title.js";
 
 /**
@@ -432,6 +433,33 @@ export async function setBookPair(id, answer) {
   });
   if (updated !== null) await patchBookCopy(updated);
   return updated;
+}
+
+/**
+ * The reader's tags on a book (D331, `tags.js`) - an article's rule
+ * (`setArticleTags`): an empty list takes the field off, the names are
+ * taken by the module's own rule, and nothing is written when the tags
+ * would not change or the book is gone.
+ *
+ * @param {string} id
+ * @param {readonly string[]} tags
+ * @returns {Promise<BookMeta | null>} the row as it stands now
+ */
+export async function setBookTags(id, tags) {
+  const named = asTags(tags);
+  const { row, changed } = await withLibrary("readwrite", async (stores) => {
+    const row = asBookMeta(await promisify(stores.books.get(id)));
+    if (row === null) return { row: null, changed: false };
+    if (sameTags(row.tags ?? [], named)) return { row, changed: false };
+    /** @type {import("./book.js").BookMeta} */
+    const updated = { ...row };
+    if (named.length === 0) delete updated.tags;
+    else updated.tags = named;
+    await promisify(stores.books.put(updated));
+    return { row: updated, changed: true };
+  });
+  if (row !== null && changed) await patchBookCopy(row);
+  return row;
 }
 
 /**

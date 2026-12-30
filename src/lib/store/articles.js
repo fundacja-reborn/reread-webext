@@ -37,6 +37,7 @@ import {
 import { promisify, withLibrary } from "./library-db.js";
 import { noteOfRow, rebuildMarksBackup, restoreMarks } from "./marks.js";
 import { asSavedMeta } from "./saved-article.js";
+import { asTags, sameTags } from "./tags.js";
 import { retitled } from "./title.js";
 
 /**
@@ -74,15 +75,22 @@ function pictureRange(url) {
  * page returning to them. The reading list's own copy is asked back first
  * for the same reason and written after (`library-copy.js`).
  *
+ * The reader's tags (D331) stay as the note does, and for the same reason:
+ * they are words about the document, not places in its text. An article
+ * that comes with tags of its own - one out of a file - wears those.
+ *
  * @param {SavedArticle} article
  * @returns {Promise<void>}
  */
 export async function putArticle(article) {
   await restoreMarks();
   await restoreLibrary();
-  const { content, dir, lang, ...meta } = article;
+  let saved = article;
   const replaced = await withLibrary("readwrite", async (stores) => {
     const existing = await promisify(stores.meta.get(article.url));
+    const worn = article.tags === undefined ? asSavedMeta(existing)?.tags : undefined;
+    if (worn !== undefined) saved = { ...article, tags: worn };
+    const { content, dir, lang, ...meta } = saved;
     await promisify(stores.meta.put(meta));
     await promisify(stores.content.put({ url: article.url, content, dir, lang }));
     if (existing === undefined) return false;
@@ -94,7 +102,7 @@ export async function putArticle(article) {
     return true;
   });
   if (replaced) await rebuildMarksBackup();
-  await copyArticle(article, replaced);
+  await copyArticle(saved, replaced);
 }
 
 /**
@@ -237,6 +245,34 @@ export async function setArticlePair(url, answer) {
   });
   if (updated !== null) await patchArticleCopy(updated);
   return updated;
+}
+
+/**
+ * The reader's tags on an article (D331, `tags.js`), written to its light
+ * row; an empty list takes the field off. The names are taken by the
+ * module's own rule, whatever the caller held. A no-op when the tags would
+ * not change, and when the article is gone, like every patch of the light
+ * row.
+ *
+ * @param {string} url
+ * @param {readonly string[]} tags
+ * @returns {Promise<SavedMeta | null>} the row as it stands now
+ */
+export async function setArticleTags(url, tags) {
+  const named = asTags(tags);
+  const { row, changed } = await withLibrary("readwrite", async (stores) => {
+    const row = asSavedMeta(await promisify(stores.meta.get(url)));
+    if (row === null) return { row: null, changed: false };
+    if (sameTags(row.tags ?? [], named)) return { row, changed: false };
+    /** @type {SavedMeta} */
+    const updated = { ...row };
+    if (named.length === 0) delete updated.tags;
+    else updated.tags = named;
+    await promisify(stores.meta.put(updated));
+    return { row: updated, changed: true };
+  });
+  if (row !== null && changed) await patchArticleCopy(row);
+  return row;
 }
 
 /**
