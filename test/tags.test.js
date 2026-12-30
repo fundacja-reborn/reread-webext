@@ -197,7 +197,7 @@ describe("names typed into a dialog", () => {
   it("take several names parted by commas, each once", () => {
     assert.deepEqual(withTyped({ worn: ["ai"], known: ["ai"] }, "ai, to read, #rust, To Read"), {
       worn: ["ai", "to read", "rust"],
-      known: ["rust", "to read", "ai"],
+      known: ["to read", "rust", "ai"],
     });
   });
 
@@ -205,6 +205,7 @@ describe("names typed into a dialog", () => {
     const held = { worn: ["ai"], known: ["ai"] };
     assert.deepEqual(withTyped(held, " , # "), held);
     assert.equal(withTyped(held, "").worn, held.worn);
+    assert.equal(withTyped(held, "AI").known, held.known);
   });
 });
 

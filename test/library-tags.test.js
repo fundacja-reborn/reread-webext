@@ -456,6 +456,15 @@ describe("the tags of the open document (D331) - the reader page", () => {
     assert.doesNotMatch(dialog, /innerHTML/);
   });
 
+  it("ends a search with the press on the tag it found: the letters are not left to become a tag on Save", () => {
+    const draw = bodyOf(dialog, "draw");
+    assert.match(
+      draw,
+      /worn = hasTag\(worn, tag\) \? withoutTag\(worn, tag\) : withTag\(worn, tag\);[\s\S]*?if \(field !== null && field\.value !== ""\) \{\s*field\.value = "";\s*draw\(\);\s*if \(!touch\(\)\) field\.focus\(\);\s*return;\s*\}/,
+    );
+    assert.ok(file("docs/GUIDE.md").includes("pressing one of them empties the field and shows every tag again."));
+  });
+
   it("does not raise the keyboard over the tags on a device a finger works", () => {
     assert.match(dialog, /const touch = \(\) => navigator\.maxTouchPoints > 0;/);
     assert.match(bodyOf(dialog, "openTagsDialog"), /dialog\.showModal\(\);\s*if \(!touch\(\)\) field\.focus\(\);/);

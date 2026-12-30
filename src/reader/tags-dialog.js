@@ -3,6 +3,11 @@
  * document's own pressed, and one field that narrows them and makes new
  * ones. The rules are `lib/store/tags.js`; this is the dialog's hands.
  *
+ * The field is two things by turns, and the dialog keeps them apart: a
+ * search while a tag is being looked for - a press on a tag ends the
+ * search and empties the field - and a name while one is being made -
+ * Enter, a comma, the offer to create it, or Save take it.
+ *
  * Nothing is written while the dialog is up. What the document wears is
  * held here and handed to the opener on Save - one write and one repaint
  * for a whole session of pressing, and Cancel takes a slip back. Every
@@ -127,6 +132,17 @@ function draw() {
     chip.setAttribute("aria-pressed", String(hasTag(worn, tag)));
     chip.addEventListener("click", () => {
       worn = hasTag(worn, tag) ? withoutTag(worn, tag) : withTag(worn, tag);
+      // Letters in the field were a search for this tag, and it is found.
+      // Left there they would be taken for a name of their own on Save
+      // (found in the Chrome smoke: "tha", a press on "Thailand", Save -
+      // and the document wore both). The field is emptied and every tag
+      // is back.
+      if (field !== null && field.value !== "") {
+        field.value = "";
+        draw();
+        if (!touch()) field.focus();
+        return;
+      }
       chip.setAttribute("aria-pressed", String(hasTag(worn, tag)));
     });
     chips.push(chip);

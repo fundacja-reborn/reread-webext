@@ -214,7 +214,8 @@ export function spelledAs(name, known) {
  * What typing names does to the tags a dialog holds: every name in the
  * text is put on the document - in the spelling the reading list has for
  * it, where it has one - and a name nobody wears yet joins the known tags
- * at their head, where it is seen.
+ * at their head, where it is seen: several typed at once in the order they
+ * were typed.
  *
  * @param {{ worn: readonly string[], known: readonly string[] }} held the
  *   document's tags and the reading list's, as the dialog stands them
@@ -223,13 +224,15 @@ export function spelledAs(name, known) {
  * @returns {{ worn: readonly string[], known: readonly string[] }}
  */
 export function withTyped(held, text) {
-  let { worn, known } = held;
+  let { worn } = held;
+  /** @type {string[]} */
+  const fresh = [];
   for (const typed of typedTags(text)) {
-    const name = spelledAs(typed, known);
-    if (!hasTag(known, name)) known = [name, ...known];
+    const name = spelledAs(typed, [...fresh, ...held.known]);
+    if (!hasTag(held.known, name) && !hasTag(fresh, name)) fresh.push(name);
     worn = withTag(worn, name);
   }
-  return { worn, known };
+  return { worn, known: fresh.length === 0 ? held.known : [...fresh, ...held.known] };
 }
 
 /**
