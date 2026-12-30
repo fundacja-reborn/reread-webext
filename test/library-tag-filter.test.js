@@ -275,7 +275,9 @@ describe("the filter by tags (D332) - the page", () => {
     assert.match(panel, /<div class="tag-panel-buttons" id="library-tag-buttons"><\/div>/);
     // In the flow: no box that scrolls inside the page.
     assert.doesNotMatch(css.slice(css.indexOf(".tag-panel {"), css.indexOf(".tag-find {")), /overflow|max-height|position:/);
-    assert.match(css, /\.tag-find \{[^}]*min-height: 44px;/);
+    // The search box's own dress: a field in the browser's default face
+    // is 13px, which a phone zooms into on focus.
+    assert.match(css, /\.tag-find \{[^}]*min-height: 44px;[^}]*font: inherit;[^}]*border: 1px solid var\(--page-border\);\s*background: transparent;\s*color: var\(--page-fg\);/);
   });
 
   it("says the chosen tags on the narrowed line, each a finger high, with the press that takes them all", () => {

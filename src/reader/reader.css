@@ -2977,10 +2977,16 @@ a.marks-act {
    dress at the search box's height, a step over the buttons. */
 .tag-find {
   display: block;
+  box-sizing: border-box;
   width: 100%;
   min-height: 44px;
   margin: 0 0 0.5rem;
+  font: inherit;
   padding: 0.35rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid var(--page-border);
+  background: transparent;
+  color: var(--page-fg);
 }
 
 /* What the list is narrowed to (D330): a line that stands only over a
