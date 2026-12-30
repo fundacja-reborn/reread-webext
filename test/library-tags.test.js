@@ -408,6 +408,12 @@ describe("the tags of the open document (D331) - the reader page", () => {
     assert.match(press, /setPanel\(menuButton, menuPanel, false\);/);
     assert.match(press, /const \[metas, books\] = await Promise\.all\(\[listArticles\(\), listBooks\(\)\]\);/);
     assert.match(press, /all = allTags\(\[\.\.\.metas, \.\.\.books\]\.map\(\(row\) => row\.tags\), uiLocale\(\)\);/);
+    // The document's own tags come from the same fresh read: another tab
+    // may have changed them, and Save writes the whole set.
+    assert.match(
+      press,
+      /const row =\s*target\.origin === "book"\s*\? books\.find\(\(book\) => book\.id === target\.url\)\s*: metas\.find\(\(meta\) => meta\.url === target\.url\);\s*if \(shown === target && row !== undefined && !sameTags\(docTags, row\.tags \?\? \[\]\)\) \{\s*docTags = row\.tags \?\? \[\];\s*dressDocTags\(\);\s*\}/,
+    );
     // A list that cannot be read does not keep the dialog shut.
     assert.match(press, /\} catch \{\s*all = \[\.\.\.docTags\];\s*\}/);
     assert.match(press, /if \(shown !== target\) return;\s*openTagsDialog\(\{\s*title: docTitle,\s*tags: docTags,\s*all,\s*save: \(tags\) => void applyTags\(target, tags\),\s*\}\);/);
