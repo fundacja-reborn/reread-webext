@@ -1404,21 +1404,25 @@ button.lookup-show {
   border-top: 1px solid var(--ui-separator);
 }
 
-/* --- the fold's mark (D344) --- */
+/* --- the fold's mark (D344, D345) --- */
 
 /* One mark before every fold's name on the reading list, the saved
-   phrases and the highlights: an angle drawn with two borders, pointing at
-   the name while the fold is closed and down when it is open. Until D344
-   it was the browser's own triangle: a solid glyph that differs between
-   browsers and stood in three sizes on the phrases page alone (the fold
-   lines, a row's sentence, a book's name). Drawn here rather than taken
-   from a font or a file, so it is the same angle everywhere, in the
-   line's own colour and at the line's own size; a border keeps its ink
-   under a forced palette, which a background would not.
+   phrases and the highlights: the settings page's own (options.css, D259) -
+   a box clipped to a triangle, pointing at the name while the fold is
+   closed and down when it is open, as tall as the lowercase letters beside
+   it. Until D344 it was the browser's own triangle: a glyph that differs
+   between browsers and stood in three sizes on the phrases page alone (the
+   fold lines, a row's sentence, a book's name). D344 drew a thin angle in
+   its place; the settings page had settled on a triangle long before
+   (D254 2.6: "never a chevron"; Michał, 2026-09-20, on a mark too small to
+   see turn), and two marks for one thing across the extension's pages is
+   what this was meant to end - so since D345 the numbers here are the
+   settings page's, and a test holds the two sheets to each other.
 
    A summary carries the browser's triangle as a list item's marker, so
-   the marker is what goes (and WebKit's older name for it). The bubble on
-   a page keeps the browser's triangle: its sheet is its own. */
+   the marker is what goes (and WebKit's older name for it). The turn is
+   one repaint with nothing eased: an e-ink panel would smear it. The
+   bubble on a page keeps the browser's triangle: its sheet is its own. */
 :is(.fold-line, .phrase-sentence) > summary,
 .lookup-group-label,
 .lookup-about-label {
@@ -1436,23 +1440,34 @@ button.lookup-show {
 .lookup-about-label::before {
   content: "";
   display: inline-block;
-  width: 0.4em;
-  height: 0.4em;
-  margin-inline: 0.1em 0.5em;
-  border: solid currentColor;
-  border-width: 0 1.5px 1.5px 0;
-  transform: translateY(-0.1em) rotate(-45deg);
+  width: 0.54em;
+  height: 0.54em;
+  margin-inline-end: 0.3em;
+  background: currentColor;
+  clip-path: polygon(11% 0, 89% 50%, 11% 100%);
 }
 
 :is(.fold-line, .phrase-sentence)[open] > summary::before,
 details[open] > .lookup-group-label::before,
 details[open] > .lookup-about-label::before {
-  transform: translateY(-0.2em) rotate(45deg);
+  clip-path: polygon(0 11%, 100% 11%, 50% 89%);
+}
+
+/* A forced palette paints every background in the window's paper, which
+   would erase a mark made of background alone - so there it keeps a fill
+   of its own, in the system's text colour (the settings page's rule). */
+@media (forced-colors: active) {
+  :is(.fold-line, .phrase-sentence) > summary::before,
+  .lookup-group-label::before,
+  .lookup-about-label::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
 }
 
 /* The fold's line is the book's name, with the page's fold mark before it
    (above) - the mark every other fold on the page wears (D1 of the fourth
-   brief, the mark itself since D344). A list item, not a flex row: 44px by
+   brief, the mark itself since D345). A list item, not a flex row: 44px by
    its padding and floor, the small uppercase label, the mark in the muted
    voice of the line. The whole line is the press. */
 .lookup-group-label {
