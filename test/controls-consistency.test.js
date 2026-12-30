@@ -44,8 +44,10 @@ describe("a button that cannot be pressed", () => {
   });
 
   it("steps back whole at a pager's end: the frame in the separators' line, hovered or not", () => {
-    assert.match(ruleOf(page, ".pager button:disabled"), /border-color: var\(--page-line\)/);
-    assert.match(ruleOf(page, ".pager button:disabled:hover"), /border-color: var\(--page-line\)/);
+    // The separators' line on every paper: the faint one on glass, where it
+    // also gives its fill up (D338), and --page-line itself on e-ink.
+    assert.match(ruleOf(page, ".pager button:disabled"), /border-color: var\(--ui-separator\);\s*background: none;/);
+    assert.match(ruleOf(page, ".pager button:disabled:hover"), /border-color: var\(--ui-separator\);\s*background: none;/);
     // Still in the row: the count between the two ends must not move from
     // the first page to the last.
     const bare = page.replace(/\/\*[\s\S]*?\*\//g, "");

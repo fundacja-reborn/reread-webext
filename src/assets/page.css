@@ -591,13 +591,15 @@ input[type="radio"] {
 }
 
 /* The end that leads nowhere steps back whole: its frame in the separators'
-   line, under the disabled grey of its word and chevron. Under a phone's
+   line and no fill behind it (D338), under the disabled grey of its word
+   and chevron. Under a phone's
    width the chevron is all the button shows, and a grey chevron in a live
    frame still read as a button. Still there, so the count between the two
    ends keeps its place from the first page to the last. */
 .pager button:disabled,
 .pager button:disabled:hover {
-  border-color: var(--page-line);
+  border-color: var(--ui-separator);
+  background: none;
 }
 
 /* The chevron follows the text around it (`em`), the drawn buttons' rule
