@@ -1415,22 +1415,23 @@ button.lookup-show {
    (D259), which D345 had put everywhere - with one condition: its size
    follows the text it stands in.
 
-   So every number is the text's own (`em`):
-   - the angle is one of the family the pages already draw - the pager's
-     and the panels' chevrons (an arm of 4.2 in a 16-unit glyph set at
-     1.15em): 0.61em from end to end, between the lowercase letters'
-     height and the capitals', so it is seen and its turn is plain at the
-     small sizes too (Michał, 2026-09-20, on a typed triangle 3.5px across:
-     "you can hardly see it change direction"). Measured: 7.6px beside the
-     12.5px name of a book, 8.8px beside a 14.4px fold line, 11px beside an
-     18px sentence;
+   So every number is the text's own (`em`), looked at in Chrome beside
+   each kind of line that wears it:
+   - half an em square, turned: 0.71em from end to end, the height of the
+     capitals beside it, so it is seen and its turn is plain at the small
+     sizes too (Michał, 2026-09-20, on a typed triangle 3.5px across: "you
+     can hardly see it change direction"). 8.8px beside the 12.5px name of
+     a book, 10.2px beside a 14.4px fold line, 12.7px beside an 18px
+     sentence. The first try, 0.61em - the pager's chevron scaled to the
+     words - read as a speck when it pointed down, where it is half as tall;
    - its line is the weight of the letters' own strokes, 0.09em, and never
      under 1.5px, where a thinner one greys out on a plain screen;
-   - it turns about one centre: the box is a square, and the two states
-     are moved so that the middle of what is drawn stays where it was -
-     closed, the angle fills the square's far half, open its lower half -
-     and stands at the middle of the letters, 0.3em over the baseline;
-   - the room before the name is the same in both states: 0.93em in all.
+   - it turns about one centre: the box is a square, and each state is
+     moved so that the middle of what is drawn stays put - closed, the
+     angle fills the square's far half, open its lower half - at the middle
+     of the letters, 0.3em over the baseline (closed it keeps 0.07em of its
+     lean towards the name, which evens the air on its two sides);
+   - the room before the name is the same in both states: 1.06em in all.
 
    Two borders rather than a filled shape: a border keeps its ink under a
    forced palette, which a background does not. A summary carries the
@@ -1456,28 +1457,28 @@ button.lookup-show {
   content: "";
   display: inline-block;
   box-sizing: border-box;
-  width: 0.43em;
-  height: 0.43em;
-  margin-inline: 0.1em 0.4em;
+  width: 0.5em;
+  height: 0.5em;
+  margin-inline: 0.11em 0.45em;
   border: solid currentColor;
   border-width: 0 max(1.5px, 0.09em) max(1.5px, 0.09em) 0;
-  transform: translate(-0.15em, -0.085em) rotate(-45deg);
+  transform: translate(-0.107em, -0.05em) rotate(-45deg);
 }
 
 :is(.fold-line, .phrase-sentence)[open] > summary::before,
 details[open] > .lookup-group-label::before,
 details[open] > .lookup-about-label::before {
-  transform: translateY(-0.235em) rotate(45deg);
+  transform: translateY(-0.227em) rotate(45deg);
 }
 
 /* A book's name is set in capitals, whose middle stands higher than the
    lowercase letters': the mark goes up with it. */
 .lookup-group-label::before {
-  transform: translate(-0.15em, -0.14em) rotate(-45deg);
+  transform: translate(-0.107em, -0.105em) rotate(-45deg);
 }
 
 details[open] > .lookup-group-label::before {
-  transform: translateY(-0.29em) rotate(45deg);
+  transform: translateY(-0.282em) rotate(45deg);
 }
 
 /* The fold's line is the book's name, with the page's fold mark before it

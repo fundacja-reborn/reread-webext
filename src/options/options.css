@@ -1355,8 +1355,8 @@ button.note-more {
    saved phrases, where its numbers are explained, and a test holds the two
    sheets to each other): Michał's choice of 2026-12-30, which revises the
    triangle of D254 2.6, on the condition that it is sized by the text it
-   stands in. 0.61em from end to end beside whatever words it stands with
-   (7.9px beside the 13px of a row's note, 9.2px beside a fold's 15px), in a
+   stands in. 0.71em from end to end beside whatever words it stands with
+   (9.2px beside the 13px of a row's note, 10.6px beside a fold's 15px), in a
    line the weight of the letters' own strokes, so the turn from right to
    down is plainer than the triangle's was - and still a mark, not an icon.
 
@@ -1378,19 +1378,19 @@ button.note-more[aria-expanded]::before,
   display: inline-block;
   flex: none;
   box-sizing: border-box;
-  width: 0.43em;
-  height: 0.43em;
-  margin-inline: 0.1em 0.4em;
+  width: 0.5em;
+  height: 0.5em;
+  margin-inline: 0.11em 0.45em;
   border: solid currentColor;
   border-width: 0 max(1.5px, 0.09em) max(1.5px, 0.09em) 0;
-  transform: translate(-0.15em, -0.085em) rotate(-45deg);
+  transform: translate(-0.107em, -0.05em) rotate(-45deg);
   text-decoration: none;
 }
 
 button.note-more[aria-expanded="true"]::before,
 .show-all[aria-expanded="true"]::before,
 .fold[open] > summary::before {
-  transform: translateY(-0.235em) rotate(45deg);
+  transform: translateY(-0.227em) rotate(45deg);
 }
 
 /* A fold's summary is a flex row that centres what it holds, where the
@@ -1398,11 +1398,11 @@ button.note-more[aria-expanded="true"]::before,
    starts from the line's middle, a little over the letters' own, so it is
    moved down to them instead of up. */
 .fold > summary::before {
-  transform: translate(-0.15em, 0.05em) rotate(-45deg);
+  transform: translate(-0.107em, 0.055em) rotate(-45deg);
 }
 
 .fold[open] > summary::before {
-  transform: translateY(-0.1em) rotate(45deg);
+  transform: translateY(-0.122em) rotate(45deg);
 }
 
 button.note-more:hover,
