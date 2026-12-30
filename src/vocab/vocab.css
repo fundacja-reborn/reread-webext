@@ -143,7 +143,7 @@ summary {
    (reader.css): one dress in two homes.
    The group's 2px of padding come out of the row's own, so a row is as
    tall as it was and the panel does not grow; a group's lines keep their
-   air where they wrap, for the reach of a press (below). Low in weight
+   air where they wrap, for the reach of a press (above). Low in weight
    (`:where`), and written before the rule that lights the choice that is
    on, so that rule still has the last word.
 
@@ -158,7 +158,9 @@ summary {
   background: var(--ui-fill);
 }
 
-:root:where(:not([data-reader-theme="eink"])) .page-setting:where(:has(> .page-choices:where([id$="-choices"], :has(> output)))) {
+/* Two `:has()` side by side, not one inside the other: a nested one is
+   not a selector at all (reader.css has the measurement). */
+:root:where(:not([data-reader-theme="eink"])) .page-setting:where(:has(> .page-choices[id$="-choices"]), :has(> .page-choices > output)) {
   padding-block: calc(0.35rem - 2px);
 }
 

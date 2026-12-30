@@ -928,7 +928,7 @@ html {
    it is chosen with a ring, and a wash round a drawn ink would muddy it.
    The group's 2px of padding come out of the row's own, so a row is as
    tall as it was and the panel does not grow; a group's lines keep their
-   air where they wrap, for the reach of a press (below). Low in weight
+   air where they wrap, for the reach of a press (above). Low in weight
    (`:where`), and written before the rule that lights the choice that is
    on, so that rule still has the last word.
 
@@ -943,7 +943,10 @@ html {
   background: var(--ui-fill);
 }
 
-:root:where(:not([data-reader-theme="eink"])) .reader-setting:where(:has(> .reader-choices:where([id$="-choices"]:not(#marker-color-choices), :has(> output)))) {
+/* Two `:has()` side by side, not one inside the other: a nested one is
+   not a selector at all, and the steppers' rows fell out of this rule
+   (measured: 44px where the others stood 40). */
+:root:where(:not([data-reader-theme="eink"])) .reader-setting:where(:has(> .reader-choices[id$="-choices"]:not(#marker-color-choices)), :has(> .reader-choices > output)) {
   padding-block: calc(0.35rem - 2px);
 }
 
