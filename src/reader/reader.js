@@ -13135,6 +13135,13 @@ libraryTagPanel?.addEventListener("focusout", (event) => {
 });
 libraryTagsClear?.addEventListener("click", () => void pressTagFilter(NO_TAG_FILTER, null));
 libraryTagManage?.addEventListener("click", () => void onTagManagePress());
+// The window was opened from the foot of a drop-down that shut as it
+// opened, so the browser has nothing to hand the focus back to when the
+// window closes: it goes to the Tags button, where the way in began - while
+// the reading list still has a tag, and with it the button.
+document.getElementById("tags-manage-dialog")?.addEventListener("close", () => {
+  if (libraryTagsButton !== null && !libraryTagsButton.hidden) libraryTagsButton.focus();
+});
 libraryPickTags?.addEventListener("click", () => void onPickTagsPress());
 
 // The selection (D152): Select opens it, the bar's cross closes it, and the

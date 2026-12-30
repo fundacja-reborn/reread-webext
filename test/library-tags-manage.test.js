@@ -250,6 +250,10 @@ describe("renaming and deleting tags (D333) - the reader page", () => {
     assert.match(press, /if \(!hasTag\(libraryTags\.tags, from\)\) return;\s*libraryTags = \{ \.\.\.libraryTags, tags: \[\.\.\.renamedTags\(libraryTags\.tags, from, to\)\] \};/);
   });
 
+  it("hands the focus to the Tags button when the window closes: the drop-down it came from is shut", () => {
+    assert.match(script, /document\.getElementById\("tags-manage-dialog"\)\?\.addEventListener\("close", \(\) => \{\s*if \(libraryTagsButton !== null && !libraryTagsButton\.hidden\) libraryTagsButton\.focus\(\);\s*\}\);/);
+  });
+
   it("leaves Escape to the window while it is open", () => {
     assert.match(script, /if \(tagsDialogOpen\(\) \|\| tagsManageOpen\(\)\) return;/);
   });
