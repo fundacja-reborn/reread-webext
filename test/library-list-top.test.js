@@ -105,12 +105,19 @@ describe("the lines over the reading list's rows", () => {
     // The page's name stands alone again: beside it the anchor had no room in three languages of six.
     assert.doesNotMatch(page, /class="library-head"/);
     // Narrow: a finger square in the door's frame, the words out of sight.
-    assert.match(ruleOf(".transfer-link"), /min-width: 44px;\s*border: 1px solid var\(--page-border\)/);
+    assert.match(ruleOf(".transfer-link"), /border: 1px solid var\(--page-border\)/);
+    // By the line's own name: the line's rule for a quiet link would let the square give way.
+    assert.match(ruleOf(".list-tools > .transfer-link"), /flex: none;\s*min-width: 44px/);
+    assert.ok(
+      bare.indexOf(".list-tools > .transfer-link") > bare.indexOf(".list-tools > :is(.hint, .quiet-link)"),
+      "the line's rule for a quiet link comes after the square's and wins",
+    );
     assert.match(ruleOf(".transfer-link-word"), /clip-path: inset\(50%\)/);
     assert.match(ruleOf(".transfer-link + .pick-toggle"), /margin-inline-start: 0/);
     // Wide: the words back, the glyph and the frame gone.
     const wide = bare.slice(bare.indexOf("@media (min-width: 600px)"));
     assert.match(wide, /\.transfer-link \{[^}]*border: none;[^}]*text-decoration: underline;[^}]*\}/);
+    assert.match(wide, /\.list-tools > \.transfer-link \{\s*flex: 0 1 auto;\s*min-width: 0;\s*\}/);
     assert.match(wide, /\.transfer-link \.reader-icon \{\s*display: none;\s*\}/);
     assert.match(wide, /\.transfer-link-word \{[^}]*position: static;[^}]*clip-path: none;[^}]*\}/);
     // The anchor stands whatever the list is narrowed to: nothing takes its place now.

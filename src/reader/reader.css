@@ -2926,11 +2926,16 @@ a.quiet-link[href]:focus-visible {
    takes the glyph and the frame away. */
 .transfer-link {
   justify-content: center;
-  flex: none;
-  min-width: 44px;
   border: 1px solid var(--page-border);
   border-radius: 6px;
   text-decoration: none;
+}
+
+/* The square's width by the line's own name: the line lets a quiet link on
+   it give way (`.list-tools > .quiet-link`), and a glyph must not. */
+.list-tools > .transfer-link {
+  flex: none;
+  min-width: 44px;
 }
 
 .transfer-link:hover,
@@ -4368,12 +4373,15 @@ body.reader:has(#mark-bar:not([hidden])) {
      long catalogue's words may break in two rather than push the door off
      the line. */
   .transfer-link {
-    flex: 0 1 auto;
-    min-width: 0;
     border: none;
     border-radius: 0;
     text-align: end;
     text-decoration: underline;
+  }
+
+  .list-tools > .transfer-link {
+    flex: 0 1 auto;
+    min-width: 0;
   }
 
   .transfer-link .reader-icon {
