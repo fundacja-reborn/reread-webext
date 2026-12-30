@@ -868,7 +868,7 @@ button.quiet {
   justify-content: center;
   min-height: 44px;
   min-width: 44px;
-  padding: 0 0.5rem;
+  padding: 0 0.4rem;
   margin-block: calc((var(--reader-size, 18px) * var(--phrase-line-height) - 44px) / 2);
   white-space: nowrap;
 }
@@ -880,8 +880,11 @@ button.quiet {
    padding being the room to the next, so a frame round the whole box
    touched its neighbour's and ran over the row's line (Michał's look at
    the phrases page, 2026-12-30: "the buttons should not stick to each
-   other or to the line"). The padding is a tenth of a rem wider than it
-   was, for the word's room inside the drawn box. */
+   other or to the line"). The boxes, the labels and the row stay exactly
+   where they were: a padding a tenth of a rem wider, for more room round
+   the word inside the drawn box, dropped the three under the phrase in
+   one or two rows of eleven at 360px in German and Spanish (measured in
+   Chrome), and a row's height is not what this is paid with. */
 .phrase-actions > button.quiet::before {
   content: "";
   position: absolute;
@@ -897,7 +900,7 @@ button.quiet {
    "Learned" ends where the separator ends, and the hit box reaches past
    the edge. */
 .phrase-actions > button.quiet:last-child {
-  margin-inline-end: calc(-0.5rem - 1px);
+  margin-inline-end: calc(-0.4rem - 1px);
 }
 
 button.quiet:hover,
