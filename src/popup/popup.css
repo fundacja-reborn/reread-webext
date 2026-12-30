@@ -73,14 +73,75 @@ body[data-os="android"] .popup-row {
   overflow-wrap: anywhere;
 }
 
-/* The checkbox rows: the switch stays a switch, whatever the label does. Its
-   tick is in the text's ink like every checkbox of the extension (page.css,
-   D202) - no accent of its own here. */
+/* The three switches (D345): each row says a state and changes it, so the
+   control is drawn as what it is - a track with a knob, at the far end of
+   its label - where it was a tick box, the control of a form to send. The
+   same `input` as before: the label's press, the keyboard's Space and the
+   script's `checked` are the browser's own.
+
+   Off, the track is the buttons' pale fill inside a field's edge with the
+   knob in the muted ink; on, the track is the text's ink and the knob the
+   paper - the ink a tick was drawn in (page.css, D202), and no accent of
+   its own, which on this page means "start here". The knob's side says the
+   state as well as the fill does, which is what an e-ink panel's greys
+   leave of it.
+
+   The knob is a background, not a box of its own: one painted circle,
+   moved by its position. Nothing eases - the popup has no transition of
+   any kind, and a switch that jumps is read at once. The switch stays a
+   switch, whatever the label does: it never shrinks beside a wrapped line. */
 .popup-site input,
 .popup-reader-only input,
 .popup-no-translation input {
+  --switch-knob: var(--page-muted);
   flex: none;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 2.5rem;
+  height: 1.5rem;
   margin: 0;
+  border: 1px solid var(--ui-edge);
+  border-radius: 999px;
+  background: var(--ui-fill) radial-gradient(circle closest-side, var(--switch-knob) 96%, transparent) no-repeat 3px 50% / 1rem 1rem;
+  cursor: pointer;
+}
+
+.popup-site input:checked,
+.popup-reader-only input:checked,
+.popup-no-translation input:checked {
+  --switch-knob: var(--ui-primary-fg);
+  border-color: var(--ui-primary-bg);
+  background-color: var(--ui-primary-bg);
+  background-position: calc(100% - 3px) 50%;
+}
+
+/* Waiting for the page to say which site this is (D194): the same switch,
+   in the ink of a control that takes no press. */
+.popup-site input:disabled,
+.popup-reader-only input:disabled,
+.popup-no-translation input:disabled {
+  --switch-knob: var(--page-disabled);
+  border-color: var(--page-disabled);
+  cursor: default;
+}
+
+.popup-site input:disabled:checked,
+.popup-reader-only input:disabled:checked,
+.popup-no-translation input:disabled:checked {
+  --switch-knob: var(--ui-primary-fg);
+  background-color: var(--page-disabled);
+}
+
+/* A forced palette paints over a background, and the knob is one: there
+   the browser's own box comes back, which the system knows how to draw. */
+@media (forced-colors: active) {
+  .popup-site input,
+  .popup-reader-only input,
+  .popup-no-translation input {
+    all: revert;
+    flex: none;
+    margin: 0;
+  }
 }
 
 .popup-pair select {
@@ -232,11 +293,45 @@ body[data-os="android"][data-mode="lookup"] .popup-lookup-answer {
   border-bottom: none;
 }
 
-/* The fresh-install signpost, in the pair row's place. Accent rather than
-   muted: it is the one row that asks for something, and the color is what
-   says "start here" in a list of quiet rows. */
+/* The fresh-install signpost, in the pair row's place: the one row that
+   asks for something, in the dress a notice wears on the other pages
+   (`.note`, page.css) - the accent as a bar and a wash, the words in the
+   text's own ink. Until D345 the words themselves were amber, 3.6:1 on the
+   light paper, and the row read as a link among rows that are all links.
+   The wash is drawn inside the row, 6px clear of the lines above and
+   below it, so the row is as tall as it was and no fill meets a line. */
 .popup-setup {
-  color: var(--page-accent);
+  position: relative;
+  isolation: isolate;
+  padding-inline: 0.75rem 0.5rem;
+  color: var(--page-fg);
+}
+
+.popup-setup::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 6px 0;
+  border: 1px solid transparent;
+  border-left: 3px solid var(--page-accent);
+  border-radius: 0 var(--ui-radius-m) var(--ui-radius-m) 0;
+  background: color-mix(in srgb, var(--page-accent) 10%, transparent);
+}
+
+/* A wash of a tenth of black is close to nothing on an e-ink panel: there
+   the box keeps an edge, the notices' own (page.css). */
+:root[data-reader-theme="eink"] .popup-setup::before {
+  border-top-color: var(--page-line);
+  border-right-color: var(--page-line);
+  border-bottom-color: var(--page-line);
+}
+
+.popup-setup:hover {
+  color: var(--page-fg);
+}
+
+.popup-setup:hover::before {
+  background: color-mix(in srgb, var(--page-accent) 18%, transparent);
 }
 
 /* The two rows that carry a mark before their word - the reader's glyph at
