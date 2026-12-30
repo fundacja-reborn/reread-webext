@@ -183,7 +183,11 @@ summary {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  /* The drawn boxes too (`::before`, `::after`): `*` alone does not name
+     them, and the document's head eases its wash on one (D341). */
+  *,
+  *::before,
+  *::after {
     transition: none !important;
   }
 }
@@ -2035,10 +2039,6 @@ body.reader:has(#library:not([hidden])) {
   cursor: pointer;
   color: var(--page-muted);
   font-size: 0.9rem;
-}
-
-.fold-line summary::marker {
-  color: var(--page-muted);
 }
 
 .fold-line p {

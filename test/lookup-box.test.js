@@ -167,14 +167,17 @@ describe("the look-up field", () => {
     assert.match(render, /shelf\.append\(\s*\.\.\.renderShelf\(groups, \{[\s\S]*?\}\),\s*\);\s*if \(!readOnly && !state\.pending\) shelf\.append\(ownSection\(/, "Your own stands off the shelf, or the shelf is not the shared one");
     assert.match(await source("assets/page.css"), /\.lookup-entries > \* \+ \* \{\s*border-top: 1px solid var\(--ui-separator\);/, "the shelf has no one separator rule");
     assert.match(await source("assets/page.css"), /\.lookup-own \{\s*margin: 0;\s*\}/, "Your own keeps a margin of its own over the separator");
-    // The section heads as list items, so the browser's own disclosure
-    // triangle stands before each name - the glyph every other fold on the
-    // page wears - on a 44px line that is the whole press.
+    // The section heads as list items on a 44px line that is the whole
+    // press, with the page's fold mark before each name - the mark every
+    // other fold on the page wears. It was the browser's own triangle until
+    // D344; since then one drawn angle stands before every fold's name, and
+    // a head may not drop out of that rule and stand with no mark at all.
     const heads = await source("assets/page.css");
-    assert.match(heads, /\.lookup-group-label \{\s*display: list-item;\s*min-height: var\(--lookup-touch, 44px\);[\s\S]*?cursor: pointer;/, "a book's name line does not keep the browser's triangle, or is not the press");
-    assert.match(heads, /\.lookup-group-label::marker \{\s*color: var\(--page-muted\);/, "the triangle is not in the muted voice");
-    assert.match(heads, /\.lookup-about-label \{\s*display: list-item;/, "More about the word hides its triangle");
-    assert.doesNotMatch(heads, /list-style: none|details-marker/, "a fold's triangle is hidden somewhere");
+    assert.match(heads, /\.lookup-group-label \{\s*display: list-item;\s*min-height: var\(--lookup-touch, 44px\);[\s\S]*?cursor: pointer;/, "a book's name line is not the press");
+    assert.match(heads, /\.lookup-about-label \{\s*display: list-item;/, "More about the word is no longer a list item");
+    assert.match(heads, /:is\(\.fold-line, \.phrase-sentence\) > summary::before,\s*\.lookup-group-label::before,\s*\.lookup-about-label::before \{\s*content: "";/, "a book's name or More about the word stands without the fold's mark");
+    assert.match(heads, /details\[open\] > \.lookup-group-label::before,\s*details\[open\] > \.lookup-about-label::before \{\s*transform:/, "an open book's mark does not turn");
+    assert.doesNotMatch(heads, /\.lookup-(group|about)-label::marker/, "a rule still dresses the browser's triangle, which is gone");
     const shelf = shelfFunction(shelfSource, "renderShelf");
     assert.match(shelf, /shelfFold\("lookup-group", `group:\$\{group\.dictionary\}`, at === 0, summary, folds\)/, "the first book is not the one open by default, or a book is no fold");
     assert.match(shelf, /summary\.append\(` \(\$\{group\.lines\.length\.toLocaleString\(\)\}\)`\)/, "the fold's name carries no count");

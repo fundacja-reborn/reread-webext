@@ -1404,12 +1404,57 @@ button.lookup-show {
   border-top: 1px solid var(--ui-separator);
 }
 
-/* The fold's line is the book's name, with the browser's own disclosure
-   triangle before it - the glyph every other fold on the page wears (D1 of
-   the fourth brief). A summary keeps the marker only as a list item, which
-   is why the line is not a flex row: 44px by its padding and floor, the
-   small uppercase label, the marker in the muted voice. The whole line is
-   the press. */
+/* --- the fold's mark (D344) --- */
+
+/* One mark before every fold's name on the reading list, the saved
+   phrases and the highlights: an angle drawn with two borders, pointing at
+   the name while the fold is closed and down when it is open. Until D344
+   it was the browser's own triangle: a solid glyph that differs between
+   browsers and stood in three sizes on the phrases page alone (the fold
+   lines, a row's sentence, a book's name). Drawn here rather than taken
+   from a font or a file, so it is the same angle everywhere, in the
+   line's own colour and at the line's own size; a border keeps its ink
+   under a forced palette, which a background would not.
+
+   A summary carries the browser's triangle as a list item's marker, so
+   the marker is what goes (and WebKit's older name for it). The bubble on
+   a page keeps the browser's triangle: its sheet is its own. */
+:is(.fold-line, .phrase-sentence) > summary,
+.lookup-group-label,
+.lookup-about-label {
+  list-style: none;
+}
+
+:is(.fold-line, .phrase-sentence) > summary::-webkit-details-marker,
+.lookup-group-label::-webkit-details-marker,
+.lookup-about-label::-webkit-details-marker {
+  display: none;
+}
+
+:is(.fold-line, .phrase-sentence) > summary::before,
+.lookup-group-label::before,
+.lookup-about-label::before {
+  content: "";
+  display: inline-block;
+  width: 0.4em;
+  height: 0.4em;
+  margin-inline: 0.1em 0.5em;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-0.1em) rotate(-45deg);
+}
+
+:is(.fold-line, .phrase-sentence)[open] > summary::before,
+details[open] > .lookup-group-label::before,
+details[open] > .lookup-about-label::before {
+  transform: translateY(-0.2em) rotate(45deg);
+}
+
+/* The fold's line is the book's name, with the page's fold mark before it
+   (above) - the mark every other fold on the page wears (D1 of the fourth
+   brief, the mark itself since D344). A list item, not a flex row: 44px by
+   its padding and floor, the small uppercase label, the mark in the muted
+   voice of the line. The whole line is the press. */
 .lookup-group-label {
   display: list-item;
   min-height: var(--lookup-touch, 44px);
@@ -1421,10 +1466,6 @@ button.lookup-show {
   letter-spacing: 0.04em;
   color: var(--page-muted);
   cursor: pointer;
-}
-
-.lookup-group-label::marker {
-  color: var(--page-muted);
 }
 
 .lookup-group-label .lookup-entry-dict {
@@ -1465,10 +1506,6 @@ button.lookup-show {
   line-height: 1.3;
   color: var(--page-muted);
   cursor: pointer;
-}
-
-.lookup-about-label::marker {
-  color: var(--page-muted);
 }
 
 .lookup-about .lookup-paragraph {
