@@ -1705,8 +1705,7 @@ body.reader:has(#library:not([hidden])) {
    box the fold is not in leaves nothing behind. Until D313 the fold stood
    over the list always, on one line with the anchor to the transfer
    section - 45px of every first screen for words read once; the anchor
-   went to the list's own line then, and to the end of the line that names
-   the page with D330 (`#library-transfer-link`, below). */
+   went to the list's own line (`#library-transfer-link`, below). */
 #library-how-top:empty,
 #library-how-end:empty {
   display: none;
@@ -2828,31 +2827,9 @@ a.marks-act {
 /* --- the selection (D152): the list's line over the rows, the bar that
    stands in its place inside the mode, and the rows wearing boxes --- */
 
-/* The page's name with the anchor to the transfer section at the line's
-   other end (D330). One line whatever the width: the anchor's words break
-   in two beside the name on a narrow screen rather than step under it - a
-   line of its own there would be one row of titles fewer on an e-ink
-   reader's first screen. The name keeps its width; the anchor takes what is
-   left. */
-.library-head {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.library-head h1 {
-  flex: 0 0 auto;
-  margin: 0;
-}
-
-#library-transfer-link {
-  flex: 0 1 auto;
-  min-width: 0;
-  text-align: end;
-}
-
-/* The list's own line: on the left the order the list stands in (D330), the
-   door into the selection on the right. A line of its own, apart from the
+/* The list's own line: on the left the order the list stands in (D330),
+   toward the right the anchor to the transfer section and, last, the door
+   into the selection. A line of its own, apart from the
    search line - beside the field the button read as the search's own
    (Michał's smoke, 2026-08-29). The floor is the selection's bar's own
    height - its controls' 44px and its frame - so the bar can stand in this
@@ -2904,8 +2881,8 @@ a.marks-act {
 
 /* A quiet link at the line's right end: the highlights page's way down to
    its export (D152/D153), on the tools line at a finger of height - and
-   the reading list's way down to its transfer section, at the end of the
-   line that names the page (`#library-transfer-link`, D330). */
+   the reading list's way down to its transfer section, beside the door
+   into the selection (`#library-transfer-link`, below). */
 .quiet-link {
   display: inline-flex;
   align-items: center;
@@ -2938,6 +2915,48 @@ a.quiet-link[href] {
 a.quiet-link[href]:hover,
 a.quiet-link[href]:focus-visible {
   color: var(--page-accent);
+}
+
+/* The reading list's anchor to its transfer section (D330). Under the wide
+   breakpoint it is a glyph in a box, a finger square beside the door into
+   the selection and in that door's frame: its words would need a line of
+   their own there - in French or Ukrainian already at an e-ink reader's
+   width - and a line is a row of titles. The words stay its name, out of
+   sight; the wide breakpoint (at this file's end) brings them back and
+   takes the glyph and the frame away. */
+.transfer-link {
+  justify-content: center;
+  flex: none;
+  min-width: 44px;
+  border: 1px solid var(--page-border);
+  border-radius: 6px;
+  text-decoration: none;
+}
+
+.transfer-link:hover,
+.transfer-link:focus-visible {
+  border-color: var(--page-accent);
+}
+
+.transfer-link .reader-icon {
+  width: 1.55em;
+  height: 1.55em;
+}
+
+.transfer-link-word {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The door stands right after the anchor: the room between the order and
+   the two is the anchor's to push, not shared out between them. */
+.transfer-link + .pick-toggle {
+  margin-inline-start: 0;
 }
 
 /* The door into the selection: its glyph alone (D330), a finger square at
@@ -4344,6 +4363,33 @@ body.reader:has(#mark-bar:not([hidden])) {
 /* --- the wide breakpoint: the same HTML, spread out for a desktop --- */
 
 @media (min-width: 600px) {
+  /* The reading list's anchor to its transfer section is its words again
+     (D330), as a quiet link is everywhere: the list's line has the room. A
+     long catalogue's words may break in two rather than push the door off
+     the line. */
+  .transfer-link {
+    flex: 0 1 auto;
+    min-width: 0;
+    border: none;
+    border-radius: 0;
+    text-align: end;
+    text-decoration: underline;
+  }
+
+  .transfer-link .reader-icon {
+    display: none;
+  }
+
+  .transfer-link-word {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+
   /* The transport buttons say what they do in words again: at this width the
      four of them and their labels sit on one line with room to spare, gathered
      in the middle rather than pushed to the corners of a wide window. */

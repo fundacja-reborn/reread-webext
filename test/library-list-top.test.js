@@ -90,18 +90,29 @@ describe("the lines over the reading list's rows", () => {
     assert.match(ruleOf("#library-how-top:empty"), /display: none/);
   });
 
-  it("keep the anchor to the transfer section beside the page's name, on one line with it (D330)", () => {
-    const head = page.slice(page.indexOf('class="library-head"'), page.indexOf('id="library-segments"'));
-    const name = head.indexOf('id="library-title"');
-    const link = head.indexOf('id="library-transfer-link"');
-    assert.ok(name !== -1 && name < link, "the line is not the name, then the anchor");
-    assert.match(head, /<a href="#transfer" class="quiet-link" id="library-transfer-link" data-i18n="reader_transfer_link">/);
-    // One line whatever the width: the name keeps its own, the anchor gives
-    // way and breaks its words rather than step under the name.
-    assert.match(ruleOf(".library-head"), /display: flex/);
-    assert.doesNotMatch(ruleOf(".library-head"), /flex-wrap/, "the anchor may step under the name: a line more over the list");
-    assert.match(ruleOf(".library-head h1"), /flex: 0 0 auto/);
-    assert.match(ruleOf("#library-transfer-link"), /flex: 0 1 auto;\s*min-width: 0/);
+  it("keep the anchor to the transfer section on the list's line: a glyph on a narrow screen, its words on a wide one (D330)", () => {
+    const tools = page.slice(page.indexOf('id="library-tools"'), page.indexOf('id="library-pick-line"'));
+    const sort = tools.indexOf('id="library-sort"');
+    const link = tools.indexOf('id="library-transfer-link"');
+    const pick = tools.indexOf('id="library-pick"');
+    assert.ok(sort !== -1 && sort < link && link < pick, "the line is not the order, the anchor, Select");
+    assert.match(
+      tools,
+      /<a\s+href="#transfer"\s+class="quiet-link transfer-link"\s+id="library-transfer-link"\s+title="Import and export \(backup or EPUB\)"\s+data-i18n-title="reader_transfer_link"\s*>/,
+    );
+    // The words are the anchor's name whether or not they are on screen.
+    assert.match(tools, /<span class="transfer-link-word" data-i18n="reader_transfer_link">Import and export \(backup or EPUB\)<\/span>/);
+    // The page's name stands alone again: beside it the anchor had no room in three languages of six.
+    assert.doesNotMatch(page, /class="library-head"/);
+    // Narrow: a finger square in the door's frame, the words out of sight.
+    assert.match(ruleOf(".transfer-link"), /min-width: 44px;\s*border: 1px solid var\(--page-border\)/);
+    assert.match(ruleOf(".transfer-link-word"), /clip-path: inset\(50%\)/);
+    assert.match(ruleOf(".transfer-link + .pick-toggle"), /margin-inline-start: 0/);
+    // Wide: the words back, the glyph and the frame gone.
+    const wide = bare.slice(bare.indexOf("@media (min-width: 600px)"));
+    assert.match(wide, /\.transfer-link \{[^}]*border: none;[^}]*text-decoration: underline;[^}]*\}/);
+    assert.match(wide, /\.transfer-link \.reader-icon \{\s*display: none;\s*\}/);
+    assert.match(wide, /\.transfer-link-word \{[^}]*position: static;[^}]*clip-path: none;[^}]*\}/);
     // The anchor stands whatever the list is narrowed to: nothing takes its place now.
     assert.doesNotMatch(script, /libraryTransferLink/);
     // Quiet at rest: the pages' rule for links would dress an anchor in the
