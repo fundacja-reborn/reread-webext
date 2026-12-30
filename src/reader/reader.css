@@ -1129,6 +1129,51 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
   overflow-wrap: anywhere;
 }
 
+/* The line's own name (D334): "Tags:" before the names, and before the
+   way to the first one - "Tags: add". The block's muted text, never
+   broken, a space's width from what follows. It is also what makes the
+   line a line of text high with no name on it, so the first tag moves no
+   text (a press alone made the line 2px short of the lines around it). */
+#doc-tags-label,
+#doc-note-label {
+  flex: none;
+  margin-inline-end: 0.35em;
+  white-space: nowrap;
+}
+
+/* The way to a document's first tag (D334), after the line's name: a
+   word of the header and not an icon - an icon beside nothing says nothing
+   - in the dress of the pictures line's press (`.reader-pictures button`):
+   the page's text color, an underline to say it acts, the padding taken
+   back - with the frame's own pixel - so the word stands flush with the
+   block's edge. The box and the frame under the pointer are the shared
+   rule's above; centred on the line, where that rule's press rides the
+   first line of several, so the word stands at the height of the facts
+   above it (measured: 1px higher otherwise). The padding at the sides is
+   half the pictures press's: the frame under the pointer then ends where
+   the line's name does, instead of standing over its colon - and a word
+   shorter than the 44px box starts at the box's edge, not in its middle,
+   so the gap after the name is the same in every language. The note's
+   line has the same press after its own name (D336). */
+#doc-tags-add,
+#doc-note-add {
+  align-self: center;
+  justify-content: flex-start;
+  margin-inline-start: calc(-0.3rem - 1px);
+  padding: 0.35rem 0.3rem;
+  color: var(--page-fg);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  white-space: nowrap;
+}
+
+/* No note, no hairline (D336): the line now stands without one, and the
+   empty words would draw their rule beside the name. */
+#doc-note-text:empty {
+  display: none;
+}
+
 #doc-note-text {
   min-width: 0;
   padding-inline-start: 0.65rem;

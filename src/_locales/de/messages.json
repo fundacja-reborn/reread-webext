@@ -1216,6 +1216,11 @@
     "placeholders": { "name": { "content": "$1", "example": "to read later" } }
   },
   "reader_tags_empty": { "message": "Sie haben noch keine Tags. Geben Sie das erste in das Feld oben ein." },
+  "reader_tags_add": { "message": "Tags hinzufügen" },
+  "reader_tags_line": { "message": "Tags:" },
+  "reader_note_line": { "message": "Notiz:" },
+  "reader_line_add": { "message": "hinzufügen" },
+  "reader_list_notice": { "message": "Die Liste beginnt jetzt mit dem Dokument, das Sie zuletzt geöffnet oder hinzugefügt haben. Die Reihenfolge ändern Sie über der Liste. Dokumente können Tags haben: Sie fügen sie unter dem Titel eines geöffneten Dokuments hinzu." },
   "reader_tags_change": { "message": "Tags dieses Dokuments ändern" },
   "reader_tags_filter_title": { "message": "Liste nach Tags filtern" },
   "reader_tags_untagged": { "message": "Ohne Tags" },

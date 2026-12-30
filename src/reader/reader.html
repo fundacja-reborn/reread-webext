@@ -1864,13 +1864,32 @@
           out with their sign, in the block's muted dress, and beside them
           the door to the tags dialog - the note line's manner (D284): the
           words are information, the act is an icon in the quiet act's
-          dress. Filled by script, the names as textContent; hidden over a
-          document without tags, so tags cost a line only where there are
-          some. Before the note: the note is the block's last line, the
-          one that leads into the text.
+          dress. Filled by script, the names as textContent. Before the
+          note: the note is the block's last line, the one that leads into
+          the text.
+
+          Since D334 the line stands over every document the list holds,
+          and says what it is: "Tags:" in the block's muted dress, then the
+          names - or, over a document without tags, the way to its first
+          one, "add": the line reads "Tags: add" (Michał, 2026-12-30: under
+          the title is where a reader looks for tags, and the line's name
+          before the act reads better than "Add tags" alone). The act is
+          the pictures line's press, a word of the header, named in full
+          for a screen reader; the icon takes its place once there is a
+          name to stand beside. One line either way, so the first tag
+          moves no text.
         -->
         <p id="doc-tags" class="reader-tags" hidden>
+          <span id="doc-tags-label" data-i18n="reader_tags_line">Tags:</span>
           <span id="doc-tags-text"></span>
+          <button
+            type="button"
+            id="doc-tags-add"
+            aria-label="Add tags"
+            data-i18n-aria-label="reader_tags_add"
+            data-i18n="reader_line_add"
+            hidden
+          >add</button>
           <button
             type="button"
             id="doc-tags-edit"
@@ -1899,11 +1918,29 @@
           it the one door to the note dialog a reader who never opens the
           menu meets - the site line's manner (D232): the words are
           information, the act is an icon in the quiet act's dress. Filled by
-          script, never by markup; hidden over a document without a note,
-          so a note costs a line only where one was written.
+          script, never by markup.
+
+          Since D336 the line stands over every document the list holds, in
+          the tags line's manner (D334, on Michał's word of 2026-12-30):
+          over a document without a note it reads "Note: add" - the line's
+          name, then "add", the press that opens the note dialog, named in
+          full for a screen reader. Once a note is written the name leaves
+          and the note stands as it always has, behind its hairline with
+          the icon beside it: the hairline says whose words these are, and
+          the name before it cost a note its width (measured at 360px: a
+          note of two sentences went from four lines to six).
         -->
         <p id="doc-note" class="reader-note" hidden>
+          <span id="doc-note-label" data-i18n="reader_note_line">Note:</span>
           <span id="doc-note-text"></span>
+          <button
+            type="button"
+            id="doc-note-add"
+            aria-label="Add a note to this document"
+            data-i18n-aria-label="reader_doc_note_add"
+            data-i18n="reader_line_add"
+            hidden
+          >add</button>
           <button
             type="button"
             id="doc-note-edit"

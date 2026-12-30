@@ -403,7 +403,10 @@ describe("the tags of the open document (D331) - the reader page", () => {
     assert.equal(script.split("if (docTagsLine !== null) docTagsLine.hidden = true;").length - 1, 2);
     assert.equal(script.split("if (navTags !== null) navTags.hidden = true;").length - 1, 2);
     const dress = bodyOf(script, "dressDocTags");
-    assert.match(dress, /docTagsLine\.hidden = docTags\.length === 0;/);
+    // Since D334 the line stands over every document the list holds (the
+    // way to a first tag is on it): `doc-tags-add.test.js` has the rest.
+    assert.match(refresh, /docTags = row\?\.tags \?\? \[\];\s*docKept = row !== null;/);
+    assert.match(dress, /docTagsLine\.hidden = !docKept;/);
     assert.match(dress, /tag\.textContent = tagLabel\(name\);/);
     assert.doesNotMatch(dress, /innerHTML/);
   });

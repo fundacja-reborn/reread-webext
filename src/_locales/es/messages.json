@@ -1270,6 +1270,11 @@
     "placeholders": { "name": { "content": "$1", "example": "to read later" } }
   },
   "reader_tags_empty": { "message": "Aún no tienes etiquetas. Escribe la primera en el campo de arriba." },
+  "reader_tags_add": { "message": "Añadir etiquetas" },
+  "reader_tags_line": { "message": "Etiquetas:" },
+  "reader_note_line": { "message": "Nota:" },
+  "reader_line_add": { "message": "añadir" },
+  "reader_list_notice": { "message": "La lista empieza ahora por el documento que abriste o añadiste en último lugar. Puedes cambiar el orden encima de la lista. Los documentos pueden tener etiquetas: añádelas bajo el título de un documento abierto." },
   "reader_tags_change": { "message": "Cambiar las etiquetas de este documento" },
   "reader_tags_filter_title": { "message": "Filtrar la lista por etiquetas" },
   "reader_tags_untagged": { "message": "Sin etiquetas" },

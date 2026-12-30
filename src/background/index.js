@@ -9,7 +9,7 @@
  */
 
 import { commandsApi, contextMenusApi, offscreenApi, webext } from "../lib/browser.js";
-import { chosenPair, publishPlatform, readConfig } from "../lib/config.js";
+import { chosenPair, publishPlatform, readConfig, writeConfig } from "../lib/config.js";
 import { writeInventory } from "../lib/models/inventory.js";
 import { listModels } from "../lib/models/store.js";
 import { ErrorCode, Message, asRequest, fail, ok } from "../lib/protocol.js";
@@ -330,7 +330,16 @@ function makeMenus() {
   });
 }
 
-webext().runtime.onInstalled.addListener(() => {
+webext().runtime.onInstalled.addListener((details) => {
+  // A profile that starts with this version never knew the reading list in
+  // its earlier order (D335): the word about the change is not owed to it.
+  // An update leaves the setting alone - owed until the word is closed.
+  if (details?.reason === "install") {
+    void writeConfig({ libraryWordSaid: true }).catch(() => {
+      // Storage unreachable: the word is said once, to a reader it is not
+      // news for - a sentence with a close, and nothing else.
+    });
+  }
   makeMenus();
   void refreshVocabulary();
   void publishPlatform().catch(() => {

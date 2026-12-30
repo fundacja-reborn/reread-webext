@@ -484,12 +484,15 @@ const navTitle = document.getElementById("nav-title");
 const docNoteLine = document.getElementById("doc-note");
 const docNoteText = document.getElementById("doc-note-text");
 const docNoteEdit = document.getElementById("doc-note-edit");
+const docNoteAdd = document.getElementById("doc-note-add");
+const docNoteLabel = document.getElementById("doc-note-label");
 // The row that opens the document's tags (D331), the tags themselves under
 // the title, and the door to the dialog beside them.
 const navTags = document.getElementById("nav-tags");
 const docTagsLine = document.getElementById("doc-tags");
 const docTagsText = document.getElementById("doc-tags-text");
 const docTagsEdit = document.getElementById("doc-tags-edit");
+const docTagsAdd = document.getElementById("doc-tags-add");
 const navVocabulary = document.getElementById("nav-vocabulary");
 const navSettings = document.getElementById("nav-settings");
 const navPictures = document.getElementById("nav-pictures");
@@ -893,6 +896,14 @@ let docOriginalTitle;
  * @type {readonly string[]}
  */
 let docTags = [];
+
+/**
+ * Whether the reading list holds the document on screen (D334) - what the
+ * tags' line under the title stands by since it is the way to a first tag
+ * too, and the note's line since D336: a page not saved yet has no row for
+ * a tag or a note to live on. Read with the row, like the tags.
+ */
+let docKept = false;
 
 /**
  * The save of pictures under way, if one is (D145): which article's, the
@@ -1470,9 +1481,10 @@ let noticeMark = null;
  * this text's language calls for (D324), the progress of a pair being
  * fetched (D326) - whose button stops it - the pair a document's own answer
  * made the reader take by itself (D327), with the way back, the word about
- * ordinary pages after the first pair (D329), or nothing.
+ * ordinary pages after the first pair (D329), the word about the reading
+ * list (D335) - no button either - or nothing.
  *
- * @type {"layout" | "place" | "pictures" | "pair" | "pair-back" | "install" | "pages" | null}
+ * @type {"layout" | "place" | "pictures" | "pair" | "pair-back" | "install" | "pages" | "list" | null}
  */
 let noticeOffer = null;
 
@@ -1606,6 +1618,53 @@ function offerPicturesWord() {
   noticeOffer = "pictures";
   wordSaid = true;
   notice.hidden = false;
+}
+
+/**
+ * How many documents the reading list holds, by its last drawing: the word
+ * about the list is for a list that has an order to speak of.
+ */
+let listDocuments = 0;
+
+/**
+ * The word about the reading list (D335), said once over the list of a
+ * profile that knew the list before its order changed: it stood by the day
+ * a document was saved and stands, since D330, by what was opened or added
+ * last, with the order to choose over it - and documents can have tags
+ * (D331), added under an open document's title (D334). News of a change,
+ * said where the change is seen; a profile that starts with this version
+ * is never told (the background answers for it at install).
+ *
+ * The setting says whether the word is owed (`libraryWordSaid`), closing it
+ * is the answer, stored, and a close in another tab takes it away here
+ * (`adoptConfig`). No button: nothing changed that a press could take back.
+ * Only over the list, with two documents or more - one document has no
+ * order - never over another sentence, and never before the stored settings
+ * are in. It leaves with the list (`enterView`) and comes back with it
+ * until it is closed.
+ */
+function offerListWord() {
+  if (notice === null || noticeText === null) return;
+  if (!settingsAdopted || settings.libraryWordSaid) return;
+  if (document.body.dataset["view"] !== "list" || !notice.hidden) return;
+  if (listDocuments < 2) return;
+  noticeText.textContent = t("reader_list_notice");
+  offerMarkRemoval(null);
+  noticeOffer = "list";
+  notice.hidden = false;
+}
+
+/**
+ * The answer a close gives the word about the list: it has been said. A
+ * write that fails leaves it owed, and it comes back with the next visit
+ * to the list.
+ */
+async function answerListWord() {
+  try {
+    adoptConfig(await writeConfig({ libraryWordSaid: true }));
+  } catch {
+    // Nothing to say: the list stands as it stood.
+  }
 }
 
 /**
@@ -7597,6 +7656,8 @@ function carryReadingOn() {
  */
 function enterView(room) {
   document.body.dataset["view"] = room;
+  // The word about the list (D335) is said over the list and leaves with it.
+  if (noticeOffer === "list" && room !== "list") hideNotice();
   closePanels();
 }
 
@@ -7936,6 +7997,10 @@ async function refreshLibrary() {
   libraryRows.replaceChildren(...rows.map(libraryRow));
   renderTagFilter();
   renderPickLine();
+  // The word about the list (D335), while it is owed: over the list as it
+  // was just drawn.
+  listDocuments = entries.length;
+  offerListWord();
   renderLibraryPager(view);
   applyLibrarySearchVisibility();
   // The rows from before the count (D226), filled behind the list once it
@@ -10920,6 +10985,7 @@ async function refreshActions() {
   docTitle = row?.title ?? "";
   docOriginalTitle = row?.originalTitle;
   docTags = row?.tags ?? [];
+  docKept = row !== null;
 
   const book = target.origin === "book";
   // A book opens on its acts once, at its beginning, and closes on the acts
@@ -11018,14 +11084,30 @@ async function refreshActions() {
  * The note as it stands, said in its two places: the menu row's words
  * (D282) - Add where none does, Edit where one does, the highlight bar's own
  * two labels, so the state is read off the row before it is pressed - and
- * the line under the title (D284), the note itself, shown while there is
- * one. The note is the reader's own text and enters as textContent.
+ * the line under the title (D284), the note itself. The note is the
+ * reader's own text and enters as textContent.
+ *
+ * Since D336 the line stands over every document the list holds, the tags
+ * line's way (D334, `dressDocTags`): one without a note has the way to it
+ * there, in a word after the line's name, and one with a note the icon
+ * beside it - never both, and the focus follows the press that took the
+ * other's place. The line's name stands only with the word: a written
+ * note is known by its hairline, and the name before it would take the
+ * note's width on a phone. A note left on a page the list no longer holds
+ * is still shown, as it always was.
  */
 function dressDocNote() {
   if (navNote !== null) {
     navNote.textContent = docNote === undefined ? t("reader_doc_note_add") : t("reader_doc_note_edit");
   }
-  if (docNoteLine !== null) docNoteLine.hidden = docNote === undefined;
+  const none = docNote === undefined;
+  const held = document.activeElement;
+  if (docNoteLine !== null) docNoteLine.hidden = none && !docKept;
+  if (docNoteLabel !== null) docNoteLabel.hidden = !none;
+  if (docNoteAdd !== null) docNoteAdd.hidden = !none;
+  if (docNoteEdit !== null) docNoteEdit.hidden = none;
+  if (held !== null && held === docNoteAdd && !none) docNoteEdit?.focus({ preventScroll: true });
+  if (held !== null && held === docNoteEdit && none) docNoteAdd?.focus({ preventScroll: true });
   if (docNoteText !== null) docNoteText.textContent = docNote ?? "";
 }
 
@@ -11115,12 +11197,26 @@ let titleTarget = null;
 
 /**
  * The document's tags under its title (D331): each written out with its
- * sign, in a box of its own so the line breaks between two tags; the line
- * stands only over a document that wears some. The names are the reader's
- * own words, or came out of a file, and enter as textContent.
+ * sign, in a box of its own so the line breaks between two tags. The names
+ * are the reader's own words, or came out of a file, and enter as
+ * textContent.
+ *
+ * Since D334 the line stands over every document the list holds: one
+ * without tags has the way to its first tag there, in words, and one with
+ * tags the icon beside the names - never both. The press that opened the
+ * dialog is given the focus back when the dialog closes, and is gone a
+ * moment later if the save put the first tag on, or took the last one off:
+ * the focus then goes to the press that took its place, instead of being
+ * left on the page's body.
  */
 function dressDocTags() {
-  if (docTagsLine !== null) docTagsLine.hidden = docTags.length === 0;
+  const none = docTags.length === 0;
+  const held = document.activeElement;
+  if (docTagsLine !== null) docTagsLine.hidden = !docKept;
+  if (docTagsAdd !== null) docTagsAdd.hidden = !none;
+  if (docTagsEdit !== null) docTagsEdit.hidden = none;
+  if (held !== null && held === docTagsAdd && !none) docTagsEdit?.focus({ preventScroll: true });
+  if (held !== null && held === docTagsEdit && none) docTagsAdd?.focus({ preventScroll: true });
   if (docTagsText === null) return;
   docTagsText.replaceChildren(
     ...docTags.map((name) => {
@@ -12602,6 +12698,11 @@ function adoptConfig(config) {
   // if the document's rows were drawn before the stored settings arrived.
   if (noticeOffer === "pictures" && config.reader.pictures !== null) hideNotice();
   else offerPicturesWord();
+  // The word about the list (D335) on the same terms: gone once it was
+  // closed, in this tab or another, and said now if the list was drawn
+  // before the stored settings arrived.
+  if (noticeOffer === "list" && config.libraryWordSaid) hideNotice();
+  else offerListWord();
   dressPage(config.customCss);
   applyUnderline(config);
   applySpeech();
@@ -13298,6 +13399,7 @@ noticeClose?.addEventListener("click", () => {
   hideNotice();
   if (answered === "layout") void answerLayout("paged");
   else if (answered === "pictures") void answerPictures();
+  else if (answered === "list") void answerListWord();
 });
 
 noticeAct?.addEventListener("click", () => {
@@ -14223,12 +14325,14 @@ navMarks?.addEventListener("click", () => {
 // one dialog over the same row.
 navNote?.addEventListener("click", () => onDocNotePress());
 docNoteEdit?.addEventListener("click", () => onDocNotePress());
+docNoteAdd?.addEventListener("click", () => onDocNotePress());
 marksDocNoteEdit?.addEventListener("click", () => onMarksDocNotePress());
 
 // The tags row (D331) and the act beside the tags under the title; the
 // dialog's own wiring is `tags-dialog.js`.
 navTags?.addEventListener("click", () => void onTagsPress());
 docTagsEdit?.addEventListener("click", () => void onTagsPress());
+docTagsAdd?.addEventListener("click", () => void onTagsPress());
 
 // The rename row (D307) and its dialog.
 navTitle?.addEventListener("click", () => onTitlePress());
