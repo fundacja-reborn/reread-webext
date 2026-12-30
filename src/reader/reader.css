@@ -2420,6 +2420,18 @@ body.reader:has(#library:not([hidden])) {
   color: var(--page-fg);
 }
 
+/* The note's act is named as every act is, `marks-` and the act, and that
+   makes it a namesake of the note's own paragraph (`.marks-note` above),
+   whose rule reaches the button: a margin over it, a wider leading edge and
+   the note's type size. In a column the margin read as a larger gap; in a
+   line it stood the glyph 5px under its neighbours and made the line 55px
+   tall. Taken back by name - neither class can be renamed (D179). */
+.marks-act.marks-note {
+  margin: 0;
+  border-inline-start-width: 1px;
+  font-size: inherit;
+}
+
 /* The glyphs at the size they were tuned to by eye (Michał's reports on
    specks): 1.3em of the reading size they used to inherit is 1.45em of
    the interface size the column wears now - and interface it is, so the

@@ -135,6 +135,14 @@ describe("the marks on the page", () => {
     assert.match(acts, /flex-wrap:\s*wrap;/, "an armed trash would widen a narrow row");
     assert.match(acts, /justify-content:\s*end;/, "the acts left the row's end");
     assert.match(ruleOf(".marks-act"), /min-height:\s*44px;/);
+    // The note's act shares a class with the note's paragraph, and that
+    // paragraph's margin stood the glyph under its neighbours in the line.
+    assert.match(ruleOf(".marks-note"), /margin:\s*0\.7em 0 0;/, "the note's paragraph changed");
+    assert.match(
+      ruleOf(".marks-act.marks-note"),
+      /margin:\s*0;[\s\S]*font-size:\s*inherit;/,
+      "the note's act wears the note paragraph's margin and size again",
+    );
 
     // The stripe stops where the acts' line starts, so the room the row
     // names has to be that line: 44px and the air on both sides of it.
