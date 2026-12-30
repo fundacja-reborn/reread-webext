@@ -1179,7 +1179,8 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
 .reader-source a:focus-visible::before,
 .reader-note button:focus-visible::before {
   outline: 2px solid var(--page-accent);
-  outline-offset: 1px;
+  /* Inside the box: round it the ring stood on the last tag's pill. */
+  outline-offset: -2px;
 }
 
 /* The reader's note under the title (D284): the block's dress, the words
