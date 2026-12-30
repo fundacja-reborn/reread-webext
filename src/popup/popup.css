@@ -4,8 +4,13 @@
 
 body {
   /* The desktop panel sizes itself to the page, so the page has to name a
-     width - this is a measure of the panel, not an assumption about screens. */
-  width: 19rem;
+     width - this is a measure of the panel, not an assumption about screens.
+     19rem until D345, and wider since by what a switch has over a tick box
+     (40px against 13, rounded up to 1.75rem): at 19rem the switches took
+     that much from their labels, and a row or two stood a line taller in
+     German, French and Ukrainian (measured in Chrome). The labels have the
+     room they had, so every row is as tall as it was in all six languages. */
+  width: 20.75rem;
   margin: 0;
   padding: 0.4rem 0.9rem;
   max-width: none;
