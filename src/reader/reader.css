@@ -170,7 +170,7 @@ body.reader[data-view="marks"] {
 /* Focus must be findable on every control here, in every theme - the list's
    quiet buttons erase their resting border, so the browser default cannot be
    trusted to survive the styling. */
-:is(a, button, select, summary, input):focus-visible {
+:is(a, button, select, summary, input, textarea):focus-visible {
   outline: 2px solid var(--page-accent);
   outline-offset: 2px;
 }
@@ -310,12 +310,13 @@ summary {
   text-decoration: underline;
   text-underline-offset: 0.2em;
   white-space: normal;
+  background: none;
 }
 
 .notice p:empty + .notice-act:hover,
 .notice p:empty + .notice-act:focus-visible {
-  border-color: var(--page-border);
-  background: color-mix(in srgb, var(--page-fg) 6%, transparent);
+  border-color: var(--ui-outline);
+  background: var(--ui-fill-hover);
 }
 
 /* The box is stuck in every view since D219 (`.page-chrome`, page.css).
@@ -514,7 +515,9 @@ html {
 }
 
 /* The mark is a button now (it opens the settings) and must go on looking like
-   the quiet line of text it was: no frame, no fill, the page's muted voice.
+   the line of text it was: no frame, no fill. In the page's ink and a heavier
+   weight since D338 - the tools beside it lost their frames, and the mark is
+   what says whose page this is.
    The padding gives it a finger-sized target without moving the word, and the
    negative start margin hands that padding back to the column, so the mark
    still begins exactly on the left edge the article and its actions align to. */
@@ -523,8 +526,9 @@ html {
   padding: 0.35rem 0.4rem;
   border: none;
   background: none;
-  color: var(--page-muted);
-  letter-spacing: 0.02em;
+  color: var(--page-fg);
+  font-size: 0.9375rem;
+  font-weight: 650;
   /* The name is one word with a slash in it, and a squeezed flex row will
      happily break a line after a slash: on a phone the mark came apart into
      "re/" over "read" (reported from a Pixel). The brand holds its line at
@@ -1087,7 +1091,7 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
 .reader-note button:hover,
 .reader-note button:focus-visible {
   border-color: var(--page-border);
-  background: color-mix(in srgb, var(--page-fg) 6%, transparent);
+  background: var(--ui-fill-hover);
   color: var(--page-fg);
 }
 
@@ -1219,12 +1223,13 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
   text-decoration: underline;
   text-underline-offset: 0.2em;
   white-space: nowrap;
+  background: none;
 }
 
 .reader-pictures button:hover,
 .reader-pictures button:focus-visible {
-  border-color: var(--page-border);
-  background: color-mix(in srgb, var(--page-fg) 6%, transparent);
+  border-color: var(--ui-outline);
+  background: var(--ui-fill-hover);
 }
 
 #page {
@@ -1621,8 +1626,8 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
 
 #content figcaption .caption-act:hover,
 #content figcaption .caption-act:focus-visible {
-  border-color: var(--page-border);
-  background: color-mix(in srgb, var(--page-fg) 6%, transparent);
+  border-color: var(--ui-outline);
+  background: var(--ui-fill-hover);
 }
 
 #content hr {
@@ -1835,8 +1840,8 @@ body.reader:has(#library:not([hidden])) {
   min-width: 0;
   font: inherit;
   padding: 0.35rem 2.6rem 0.35rem 0.6rem;
-  border-radius: 6px;
-  border: 1px solid var(--page-border);
+  border-radius: var(--ui-radius-m);
+  border: 1px solid var(--ui-edge);
   background: transparent;
   color: var(--page-fg);
   /* The placeholder runs long in some languages, and the field gives up a
@@ -2019,7 +2024,7 @@ body.reader:has(#library:not([hidden])) {
 
 #library-empty {
   margin-top: 0.75rem;
-  border-top: 1px solid var(--page-line);
+  border-top: 1px solid var(--ui-separator);
 }
 
 /* The sentence, and under it the buttons that answer it - one that takes
@@ -2049,7 +2054,7 @@ body.reader:has(#library:not([hidden])) {
   list-style: none;
   margin: 0.75rem 0 0;
   padding: 0;
-  border-top: 1px solid var(--page-line);
+  border-top: 1px solid var(--ui-separator);
 }
 
 /* The empty states above speak instead; an empty list must not leave a stray
@@ -2070,7 +2075,7 @@ body.reader:has(#library:not([hidden])) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0 1rem;
-  border-bottom: 1px solid var(--page-line);
+  border-bottom: 1px solid var(--ui-separator);
 }
 
 /* The anchor of the title button's stretched ::after: the click area is
@@ -2231,8 +2236,8 @@ body.reader:has(#library:not([hidden])) {
 
 .library-doc-note-more:hover,
 .library-doc-note-more:focus-visible {
-  border-color: var(--page-border);
-  background: color-mix(in srgb, var(--page-fg) 6%, transparent);
+  border-color: var(--ui-outline);
+  background: var(--ui-fill-hover);
   color: var(--page-fg);
 }
 
@@ -2411,12 +2416,13 @@ body.reader:has(#library:not([hidden])) {
   padding: 0.35rem;
   border-color: transparent;
   color: var(--page-muted);
+  background: none;
 }
 
 .marks-act:hover,
 .marks-act:focus-visible {
-  border-color: var(--page-border);
-  background: color-mix(in srgb, var(--page-fg) 6%, transparent);
+  border-color: var(--ui-outline);
+  background: var(--ui-fill-hover);
   color: var(--page-fg);
 }
 
@@ -2597,12 +2603,13 @@ a.marks-act {
   border-color: transparent;
   color: var(--page-muted);
   white-space: nowrap;
+  background: none;
 }
 
 .segment-nav button:hover,
 .segment-nav button:focus-visible {
-  border-color: var(--page-border);
-  background: color-mix(in srgb, var(--page-fg) 6%, transparent);
+  border-color: var(--ui-outline);
+  background: var(--ui-fill-hover);
   color: var(--page-fg);
 }
 
@@ -2626,8 +2633,9 @@ a.marks-act {
 
 #segment-nav-end button {
   margin-inline-start: 0;
-  border-color: var(--page-border);
+  border-color: var(--ui-outline);
   color: var(--page-fg);
+  background: var(--ui-fill);
 }
 
 /* Read by pages, a turn past a stretch's last page opens the next one, and
@@ -2699,7 +2707,7 @@ a.marks-act {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.6rem 0.6rem 0.6rem 1rem;
-  border-bottom: 1px solid var(--page-line);
+  border-bottom: 1px solid var(--ui-separator);
 }
 
 .toc-head h2 {
@@ -2741,7 +2749,7 @@ a.marks-act {
   min-height: 44px;
   padding: 0.55rem 0;
   border: none;
-  border-bottom: 1px solid var(--page-line);
+  border-bottom: 1px solid var(--ui-separator);
   border-radius: 0;
   background: none;
   color: var(--page-fg);
@@ -2751,7 +2759,7 @@ a.marks-act {
 }
 
 .toc-rows button:hover {
-  border-color: var(--page-line);
+  border-color: var(--ui-separator);
   color: var(--page-accent);
 }
 
@@ -2866,7 +2874,7 @@ a.marks-act {
   display: flex;
   gap: 0.5rem;
   padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--page-line);
+  border-bottom: 1px solid var(--ui-separator);
 }
 
 .search-form input {
@@ -2875,8 +2883,8 @@ a.marks-act {
   min-width: 0;
   font: inherit;
   padding: 0.35rem 0.6rem;
-  border-radius: 6px;
-  border: 1px solid var(--page-border);
+  border-radius: var(--ui-radius-m);
+  border: 1px solid var(--ui-edge);
   background: transparent;
   color: var(--page-fg);
 }
@@ -3021,6 +3029,7 @@ a.marks-act {
 
 .list-tags[data-on] {
   border-color: var(--page-pressed-frame);
+  background: var(--page-pressed-bg);
 }
 
 /* The filter's list (D332) drops from the list's line over the rows: a
@@ -3106,7 +3115,7 @@ a.marks-act {
 
 /* "No tags", the last row, under a line: it is not one of the tags. */
 .tag-row-rule {
-  border-top: 1px solid var(--page-line);
+  border-top: 1px solid var(--ui-separator);
 }
 
 /* What the list is narrowed to (D330): a line that stands only over a
@@ -3221,11 +3230,13 @@ a.quiet-link[href]:focus-visible {
   border: 1px solid transparent;
   border-radius: 6px;
   text-decoration: none;
+  background: none;
 }
 
 .transfer-link:hover,
 .transfer-link:focus-visible {
-  border-color: var(--page-border);
+  border-color: var(--ui-outline);
+  background: var(--ui-fill-hover);
 }
 
 .transfer-link .reader-icon {
@@ -3356,14 +3367,15 @@ a.quiet-link[href]:focus-visible {
   color: var(--page-muted);
   font-size: 0.9rem;
   white-space: nowrap;
+  background: none;
 }
 
 .pick-tags:hover:not(:disabled),
 .pick-tags:focus-visible,
 .pick-delete:hover:not(:disabled),
 .pick-delete:focus-visible {
-  border-color: var(--page-border);
-  background: color-mix(in srgb, var(--page-fg) 6%, transparent);
+  border-color: var(--ui-outline);
+  background: var(--ui-fill-hover);
   color: var(--page-fg);
 }
 
@@ -3387,12 +3399,14 @@ a.quiet-link[href]:focus-visible {
   padding: 0.35rem;
   border-color: transparent;
   color: var(--page-muted);
+  background: none;
 }
 
 .pick-close:hover,
 .pick-close:focus-visible {
-  border-color: var(--page-border);
+  border-color: var(--ui-outline);
   color: var(--page-fg);
+  background: var(--ui-fill-hover);
 }
 
 /* A row in the selection: box | text, the Delete column gone with the act
@@ -3575,8 +3589,8 @@ a.quiet-link[href]:focus-visible {
   min-height: 7.5em;
   margin: 0.8rem 1rem 0;
   padding: 0.5rem 0.6rem;
-  border: 1px solid var(--page-border);
-  border-radius: 4px;
+  border: 1px solid var(--ui-edge);
+  border-radius: var(--ui-radius-m);
   background: transparent;
   color: var(--page-fg);
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -3594,10 +3608,28 @@ a.quiet-link[href]:focus-visible {
   padding: 0.8rem 1rem;
 }
 
-/* Save wears the held-state pill: the one press the dialog exists for. */
-.note-save {
-  border-color: var(--page-accent);
-  background: color-mix(in srgb, var(--page-accent) 12%, transparent);
+/* Save is the one press the dialog exists for, and wears the primary dress
+   (D338): the ink and the paper swapped. It wore the held-state wash until
+   then, and read as a switch that was on. The import's "Import" under its
+   preview is the same press. Nothing lighter under the pointer than a step
+   towards the paper: the button must not look pressed before it is. */
+.note-save,
+#library-import-run {
+  border-color: var(--ui-primary-bg);
+  background: var(--ui-primary-bg);
+  color: var(--ui-primary-fg);
+}
+
+.note-save:hover,
+#library-import-run:hover {
+  border-color: var(--ui-primary-bg);
+  background: color-mix(in srgb, var(--ui-primary-bg) 86%, var(--ui-primary-fg));
+}
+
+.note-save:disabled,
+#library-import-run:disabled {
+  border-color: var(--ui-outline);
+  background: var(--ui-fill);
 }
 
 /* --- the rename dialog (D307): the note dialog's dress on one field --- */
@@ -3609,8 +3641,8 @@ a.quiet-link[href]:focus-visible {
   flex-shrink: 0;
   margin: 0.8rem 1rem 0;
   padding: 0.5rem 0.6rem;
-  border: 1px solid var(--page-border);
-  border-radius: 4px;
+  border: 1px solid var(--ui-edge);
+  border-radius: var(--ui-radius-m);
   background: transparent;
   color: var(--page-fg);
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -3736,11 +3768,12 @@ a.quiet-link[href]:focus-visible {
   margin: 0;
   padding: 0 0.75rem;
   border: 0;
-  border-top: 1px solid var(--page-line);
+  border-top: 1px solid var(--ui-separator);
   border-radius: 0;
   color: var(--page-muted);
   font-size: 0.9rem;
   text-align: start;
+  background: none;
 }
 
 .tag-panel-manage:hover,
@@ -3793,6 +3826,7 @@ a.quiet-link[href]:focus-visible {
   padding: 0;
   border: 0;
   color: var(--page-muted);
+  background: none;
 }
 
 .tag-manage-act:hover,
@@ -3842,8 +3876,8 @@ a.quiet-link[href]:focus-visible {
   min-height: 40px;
   margin: 0.25rem 0.5rem 0.4rem 0;
   padding: 0.35rem 0.6rem;
-  border: 1px solid var(--page-border);
-  border-radius: 4px;
+  border: 1px solid var(--ui-edge);
+  border-radius: var(--ui-radius-m);
   background: var(--page-bg);
   color: var(--page-fg);
   font: inherit;
@@ -3953,12 +3987,13 @@ a.quiet-link[href]:focus-visible {
   border-color: transparent;
   color: var(--page-muted);
   white-space: nowrap;
+  background: none;
 }
 
 .article-actions button:hover,
 .article-actions button:focus-visible {
-  border-color: var(--page-border);
-  background: color-mix(in srgb, var(--page-fg) 6%, transparent);
+  border-color: var(--ui-outline);
+  background: var(--ui-fill-hover);
   color: var(--page-fg);
 }
 
@@ -3968,8 +4003,9 @@ a.quiet-link[href]:focus-visible {
    hover to reveal one. Before the pressed rule, so a marked article still
    turns this button into the pill. */
 .reader-actions-end .article-actions button {
-  border-color: var(--page-border);
+  border-color: var(--ui-outline);
   color: var(--page-fg);
+  background: var(--ui-fill);
 }
 
 /* A held state (saved, marked read) is a pill, not an act: the accent as a
@@ -4008,7 +4044,7 @@ button[data-armed],
 .reader-actions-end {
   margin: 3rem 0 0;
   padding-top: 1.25rem;
-  border-top: 1px solid var(--page-line);
+  border-top: 1px solid var(--ui-separator);
 }
 
 /* A framed button aligns by its frame, not its label: the negative start
@@ -4477,7 +4513,7 @@ body.reader:has(#mark-bar:not([hidden])) {
 .picture-foot {
   flex: none;
   padding: 0.4rem 0.75rem calc(0.4rem + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--page-line);
+  border-top: 1px solid var(--ui-separator);
   background: var(--page-bg);
   cursor: auto;
 }
@@ -4548,6 +4584,16 @@ body.reader:has(#mark-bar:not([hidden])) {
   color: var(--page-fg);
   font: inherit;
   cursor: pointer;
+}
+
+/* Framed on every paper: they stand on a picture's own page, not in a row
+   of controls. Under the pointer the frame darkens - left to the base rule
+   it would vanish, since that rule clears a button's frame on glass
+   (D338). */
+.picture-step:hover,
+.picture-in-text:hover,
+.picture-close:hover {
+  border-color: var(--page-border);
 }
 
 .picture-step {
@@ -4898,6 +4944,7 @@ body.reader:has(#mark-bar:not([hidden])) {
   padding: 0.35rem 0.7rem;
   border-color: transparent;
   white-space: nowrap;
+  background: none;
 }
 
 /* The words step aside on a phone (reported from a Pixel: four labelled
@@ -4929,8 +4976,8 @@ body.reader:has(#mark-bar:not([hidden])) {
    and a panel that claims a mouse it has not got keeps the stuck hover. */
 .speech-bar button:focus-visible,
 :root:not([data-pointer-kind="touch"]) .speech-bar button:hover {
-  border-color: var(--page-border);
-  background: color-mix(in srgb, var(--page-fg) 6%, transparent);
+  border-color: var(--ui-outline);
+  background: var(--ui-fill-hover);
 }
 
 /* One button, two states, both written out in the markup: the stylesheet

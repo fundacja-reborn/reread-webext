@@ -34,19 +34,62 @@
      11:1 and above, --page-border 3.8:1 and above. */
   --surface-raised: #ffffff;
   /* A control that is on - a tool in hand, the chosen word of an Aa row,
-     a tab in view, a held pill - says so with one wash inside a frame,
-     on every page (D221, D225) and on every paper. The wash is a quarter
+     a tab in view, a held pill - says so with one wash, on every page
+     (D221, D225) and on every paper. The wash is a quarter
      of the accent, except on e-ink, where it is a grey of its own (D237,
      the e-ink block below): a quarter of black ink came off a Boox as a
      dark stain, two or three greys darker than the arithmetic says. The
-     frame is the accent - and on e-ink the resting border, which is to
-     say no second line at all (D241): a black frame with a black ring
+     frame is no line of its own on any paper: transparent like the frame
+     of every button since D338 (it was the accent until then), and on
+     e-ink the resting border, which is to say no second line at all
+     (D241): a black frame with a black ring
      inside it read as ten heavy boxes down the Aa panel, and the wash
      alone tells the chosen row perfectly well there (Michał's photo,
      2026-09-17). Both on the root, where a palette can say otherwise;
      the rules that light a control read nothing but these two. */
   --page-pressed-bg: color-mix(in srgb, var(--page-accent) 25%, transparent);
-  --page-pressed-frame: var(--page-accent);
+  --page-pressed-frame: transparent;
+  /* The dress of the controls (D338), mixed from the palette above, so that
+     every paper gets it without values of its own. A button is a fill and
+     has no frame; an edge is drawn only where something is typed; a row is
+     parted from the next by a line much fainter than any edge. On glass,
+     that is: the e-ink block maps the fills, the frames and the lines back
+     to what that theme was measured with (D234, D237, D241), so where a
+     rule's comment speaks of a frame, e-ink draws the frame and the other
+     themes the fill.
+     - `--ui-fill`, `--ui-fill-hover`: a button at rest and under the
+       pointer. `--ui-fill-solid` is the resting fill mixed into the paper
+       rather than laid over it, for `select`: a browser paints the list a
+       select drops with the control's own colours, and a translucent one
+       is not a colour there.
+     - `--ui-outline`, `--ui-outline-hover`: the frame of a button at rest
+       and under the pointer. Transparent and still a border, so no
+       control changes size between themes.
+     - `--ui-edge`: the edge of a field. 55% of the ink into the paper is
+       3.6:1 on white, 3.3:1 on sepia and 4.4:1 in the dark, over the 3:1
+       WCAG 1.4.11 asks of the one boundary a field has.
+     - `--ui-separator`: the line between two rows. The rows are told
+       apart by their own text, so the line carries no contrast floor.
+     - `--ui-primary-bg`, `--ui-primary-fg`: the one press a dialog or a
+       confirmation exists for, the ink and the paper swapped (15.5:1,
+       12:1 and 11.6:1). Not the accent: white on the light theme's
+       accent is 3.6:1, and the accent already says "on".
+     - `--ui-radius-s`, `-m`, `-l`: a part of a control, a control, a
+       surface raised over the page.
+     The settings page keeps its type scale under the same prefix in its
+     own sheet; these are the shared ones. */
+  --ui-fill: color-mix(in srgb, var(--page-fg) 6%, transparent);
+  --ui-fill-hover: color-mix(in srgb, var(--page-fg) 11%, transparent);
+  --ui-fill-solid: color-mix(in srgb, var(--page-fg) 6%, var(--page-bg));
+  --ui-outline: transparent;
+  --ui-outline-hover: transparent;
+  --ui-edge: color-mix(in srgb, var(--page-fg) 55%, var(--page-bg));
+  --ui-separator: color-mix(in srgb, var(--page-fg) 13%, var(--page-bg));
+  --ui-primary-bg: var(--page-fg);
+  --ui-primary-fg: var(--page-bg);
+  --ui-radius-s: 6px;
+  --ui-radius-m: 8px;
+  --ui-radius-l: 12px;
 }
 
 /* Dark ink is dimmed on purpose: near-white on near-black (#f2f4f8 measured
@@ -68,6 +111,9 @@
     --page-accent: #f09a3e;
     --page-error: #f09a3e;
     --surface-raised: #20242d;
+    --ui-fill: color-mix(in srgb, var(--page-fg) 9%, transparent);
+    --ui-fill-hover: color-mix(in srgb, var(--page-fg) 15%, transparent);
+    --ui-fill-solid: color-mix(in srgb, var(--page-fg) 9%, var(--page-bg));
   }
 }
 
@@ -92,6 +138,9 @@
   --page-accent: #b8791d;
   --page-error: #a3341f;
   --surface-raised: #ffffff;
+  --ui-fill: color-mix(in srgb, var(--page-fg) 6%, transparent);
+  --ui-fill-hover: color-mix(in srgb, var(--page-fg) 11%, transparent);
+  --ui-fill-solid: color-mix(in srgb, var(--page-fg) 6%, var(--page-bg));
 }
 
 :root[data-reader-theme="dark"] {
@@ -106,6 +155,9 @@
   --page-accent: #f09a3e;
   --page-error: #f09a3e;
   --surface-raised: #20242d;
+  --ui-fill: color-mix(in srgb, var(--page-fg) 9%, transparent);
+  --ui-fill-hover: color-mix(in srgb, var(--page-fg) 15%, transparent);
+  --ui-fill-solid: color-mix(in srgb, var(--page-fg) 9%, var(--page-bg));
 }
 
 /* Paper rather than a dimmed white: the point of sepia is less blue light at
@@ -123,6 +175,9 @@
   --page-accent: #9a5b16;
   --page-error: #a3341f;
   --surface-raised: #f8f4e8;
+  --ui-fill: color-mix(in srgb, var(--page-fg) 6%, transparent);
+  --ui-fill-hover: color-mix(in srgb, var(--page-fg) 11%, transparent);
+  --ui-fill-solid: color-mix(in srgb, var(--page-fg) 6%, var(--page-bg));
 }
 
 /* E-ink (D234): the light theme's shape in the sixteen greys an e-ink
@@ -162,6 +217,13 @@
   --surface-raised: #ffffff;
   --page-pressed-bg: #dddddd;
   --page-pressed-frame: var(--page-border);
+  --ui-fill: transparent;
+  --ui-fill-hover: color-mix(in srgb, var(--page-fg) 6%, transparent);
+  --ui-fill-solid: transparent;
+  --ui-outline: var(--page-border);
+  --ui-outline-hover: var(--page-accent);
+  --ui-edge: var(--page-border);
+  --ui-separator: var(--page-line);
 }
 
 /* The window's own high-contrast mode replaces every colour the pages
@@ -347,27 +409,42 @@ button:disabled {
 }
 
 button:disabled:hover {
-  border-color: var(--page-border);
+  border-color: var(--ui-outline);
 }
 
 .empty {
   color: var(--page-muted);
   padding: 0.6rem 0;
-  border-bottom: 1px solid var(--page-line);
+  border-bottom: 1px solid var(--ui-separator);
 }
 
+/* A button is a fill (D338): no frame on glass, the frame it always had on
+   e-ink - both through the tokens, so the rule is one. */
 button {
   font: inherit;
   padding: 0.35rem 0.9rem;
-  border-radius: 6px;
-  border: 1px solid var(--page-border);
-  background: transparent;
+  border-radius: var(--ui-radius-m);
+  border: 1px solid var(--ui-outline);
+  background: var(--ui-fill);
   color: var(--page-fg);
   cursor: pointer;
 }
 
 button:hover {
-  border-color: var(--page-accent);
+  border-color: var(--ui-outline-hover);
+}
+
+/* The fill under the pointer weighs no more than the element itself
+   (`:where`), so a button dressed as text - a title in a list, a row of a
+   menu, a link - takes its fill away with one `background: none` and
+   stays bare under the pointer too. A button that cannot be pressed keeps
+   its resting fill there. */
+button:where(:hover) {
+  background: var(--ui-fill-hover);
+}
+
+button:where(:disabled:hover) {
+  background: var(--ui-fill);
 }
 
 input[type="file"] {
@@ -379,9 +456,9 @@ input[type="file"] {
 select {
   font: inherit;
   padding: 0.2rem 0.4rem;
-  border-radius: 6px;
-  border: 1px solid var(--page-border);
-  background: transparent;
+  border-radius: var(--ui-radius-m);
+  border: 1px solid var(--ui-outline);
+  background-color: var(--ui-fill-solid);
   color: var(--page-fg);
 }
 
@@ -514,13 +591,15 @@ input[type="radio"] {
 }
 
 /* The end that leads nowhere steps back whole: its frame in the separators'
-   line, under the disabled grey of its word and chevron. Under a phone's
+   line and no fill behind it (D338), under the disabled grey of its word
+   and chevron. Under a phone's
    width the chevron is all the button shows, and a grey chevron in a live
    frame still read as a button. Still there, so the count between the two
    ends keeps its place from the first page to the last. */
 .pager button:disabled,
 .pager button:disabled:hover {
-  border-color: var(--page-line);
+  border-color: var(--ui-separator);
+  background: none;
 }
 
 /* The chevron follows the text around it (`em`), the drawn buttons' rule
@@ -634,7 +713,7 @@ a[href] {
   gap: 1rem;
   height: var(--bar-h);
   padding-bottom: 1rem;
-  border-bottom: 1px solid var(--page-line);
+  border-bottom: 1px solid var(--ui-separator);
   font-size: 0.85rem;
   line-height: 1.5;
 }
@@ -680,8 +759,9 @@ a[href] {
   padding: 0.35rem 0.4rem;
   border: none;
   background: none;
-  color: var(--page-muted);
-  letter-spacing: 0.02em;
+  color: var(--page-fg);
+  font-size: 0.9375rem;
+  font-weight: 650;
 }
 
 button.page-mark:hover {
@@ -693,7 +773,7 @@ button.page-mark:hover {
 .page-tools {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.5rem;
   margin-inline-start: auto;
 }
 
@@ -705,9 +785,10 @@ button.page-mark:hover {
   flex: none;
 }
 
-/* The bar's buttons wear one frame: one floor for a drawn glyph and a
+/* The bar's buttons wear one box: one floor for a drawn glyph and a
    serif "Aa" - left to their contents their borders came out three sizes
-   (reported from a phone). The reader's tools stand in it too since D221
+   (reported from a phone). Quiet since D338: nothing at rest but the
+   glyph, the fill under the pointer, and the frame on e-ink as before. The reader's tools stand in it too since D221
    (its span wears the class); what the reader keeps for them is the
    tighter dress under a phone's width (reader.css). */
 .page-tools > button {
@@ -717,6 +798,11 @@ button.page-mark:hover {
   min-height: 2.1rem;
   min-width: 2.6rem;
   padding: 0.15rem 0.55rem;
+  background: none;
+}
+
+.page-tools > button:hover {
+  background: var(--ui-fill-hover);
 }
 
 /* A tool in hand is said on its button - the reader's pen or its voice, an
@@ -823,7 +909,7 @@ button.page-mark:hover {
   min-height: 44px;
   padding: 0.55rem 0;
   border: none;
-  border-bottom: 1px solid var(--page-line);
+  border-bottom: 1px solid var(--ui-separator);
   border-radius: 0;
   background: none;
   color: var(--page-fg);
@@ -847,7 +933,7 @@ button.page-mark:hover {
    underneath stays a separator. */
 .nav-menu a:hover,
 .nav-menu button:not(.panel-more):hover {
-  border-color: var(--page-line);
+  border-color: var(--ui-separator);
   color: var(--page-accent);
 }
 
@@ -1088,8 +1174,8 @@ body:not(.reader):has(.panel-scrim:not([hidden])) .page-chrome::before {
   min-height: 44px;
   font: inherit;
   padding: 0.35rem 2.6rem 0.35rem 0.6rem;
-  border-radius: 6px;
-  border: 1px solid var(--page-border);
+  border-radius: var(--ui-radius-m);
+  border: 1px solid var(--ui-edge);
   background: transparent;
   color: var(--page-fg);
 }
@@ -1170,12 +1256,14 @@ body:not(.reader):has(.panel-scrim:not([hidden])) .page-chrome::before {
   padding: 0.3rem;
   border-color: transparent;
   color: var(--page-muted);
+  background: none;
 }
 
 .lookup-speak:hover,
 .lookup-speak:focus-visible {
-  border-color: var(--page-border);
+  border-color: var(--ui-outline);
   color: var(--page-fg);
+  background: var(--ui-fill-hover);
 }
 
 .lookup-speak svg {
@@ -1264,7 +1352,7 @@ button.lookup-show {
    space around a separator is the 44px line of the name under it and the
    rows' own padding above, the same for every pair. */
 .lookup-entries > * + * {
-  border-top: 1px solid var(--page-line);
+  border-top: 1px solid var(--ui-separator);
 }
 
 /* The fold's line is the book's name, with the browser's own disclosure
@@ -1467,8 +1555,8 @@ button.lookup-show {
   min-height: 44px;
   font: inherit;
   padding: 0.35rem 0.6rem;
-  border-radius: 6px;
-  border: 1px solid var(--page-border);
+  border-radius: var(--ui-radius-m);
+  border: 1px solid var(--ui-edge);
   background: transparent;
   color: var(--page-fg);
 }

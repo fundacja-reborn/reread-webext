@@ -172,12 +172,13 @@ describe("the e-ink palette's fills (D237)", () => {
   });
 
   it("lights nothing differently on the other papers", async () => {
-    // The tokens on the bare root are the quarter of the accent and the
-    // accent as the frame - what every pressed state wore before the
-    // tokens existed.
+    // The tokens on the bare root are the quarter of the accent and no
+    // frame of its own: the frame was the accent until the buttons lost
+    // their resting borders (D338), and a lit control wears what its
+    // neighbours wear.
     const root = blockOf(await source("assets/page.css"), "\n:root");
     assert.equal(valueOf(root, "--page-pressed-bg"), "color-mix(in srgb, var(--page-accent) 25%, transparent)");
-    assert.equal(valueOf(root, "--page-pressed-frame"), "var(--page-accent)");
+    assert.equal(valueOf(root, "--page-pressed-frame"), "transparent");
     // And no other palette sets them: the light, sepia and dark blocks, and
     // the dark query, say nothing about the pair.
     const page = await source("assets/page.css");

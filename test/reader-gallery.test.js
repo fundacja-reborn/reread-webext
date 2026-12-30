@@ -450,7 +450,7 @@ describe("the notice with the way back (D319) - its place and its shape", () => 
     assert.match(act, /white-space: normal;/, "the longest catalogue's words run out of a phone's notice");
     assert.match(css, /\.notice-act \{[^}]*min-height: 44px;/);
     // Under the pointer and the keyboard, the frame of every act over the text.
-    assert.match(css, /\.notice p:empty \+ \.notice-act:hover,\s*\.notice p:empty \+ \.notice-act:focus-visible \{\s*border-color: var\(--page-border\);/);
+    assert.match(css, /\.notice p:empty \+ \.notice-act:hover,\s*\.notice p:empty \+ \.notice-act:focus-visible \{\s*border-color: var\(--ui-outline\);/);
   });
 
   it("stays over a folded bar, where the way back was offered on a line nobody could see", async () => {
@@ -558,7 +558,7 @@ describe("the act a caption carries while its picture is hidden", () => {
     assert.match(act, /margin-inline: calc\(\(1\.15em - 44px\) \/ 2\) calc\(\(1\.15em - 44px\) \/ 2 \+ 0\.45em\);/);
     assert.match(css, /\.reader-icon \{\s*width: 1\.15em;\s*height: 1\.15em;/, "the glyph is not the width the margins count on");
     assert.match(act, /border-color: transparent;[\s\S]*color: inherit;/, "the act is louder than the caption it stands in");
-    assert.match(css, /#content figcaption \.caption-act:hover,\s*#content figcaption \.caption-act:focus-visible \{\s*border-color: var\(--page-border\);/);
+    assert.match(css, /#content figcaption \.caption-act:hover,\s*#content figcaption \.caption-act:focus-visible \{\s*border-color: var\(--ui-outline\);/);
   });
 
   it("is promised in the user guide", async () => {

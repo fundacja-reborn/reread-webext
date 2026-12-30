@@ -161,7 +161,7 @@ describe("the bar stuck to the top of every page", () => {
     assert.match(styles, /--header-h: calc\(var\(--safe-top\) \+ var\(--header-air\) \+ var\(--bar-h\)\);/, "the bar's reach is not one token");
     const bar = ruleOf(styles, ".page-bar");
     assert.match(bar, /height: var\(--bar-h\);/, "the bar's box is left to measure itself");
-    assert.match(bar, /border-bottom: 1px solid var\(--page-line\);/, "the line under the bar is not the separators' token");
+    assert.match(bar, /border-bottom: 1px solid var\(--ui-separator\);/, "the line under the bar is not the separators' token");
     assert.doesNotMatch(bar, /transition/, "the bar animates");
     // The bar is interface (D104): nothing in it follows the Aa panel's size.
     assert.doesNotMatch(bar, /--reader-size/, "the bar's height follows the text size");

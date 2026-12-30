@@ -73,7 +73,7 @@ summary {
    rows (reader.css) - one panel in two homes, like the bar above it. */
 .page-panel {
   padding: 0.6rem 0;
-  border-bottom: 1px solid var(--page-line);
+  border-bottom: 1px solid var(--ui-separator);
   font-size: 0.85rem;
   line-height: 1.5;
 }
@@ -303,8 +303,8 @@ summary {
   min-width: 0;
   font: inherit;
   padding: 0.35rem 2.6rem 0.35rem 0.6rem;
-  border-radius: 6px;
-  border: 1px solid var(--page-border);
+  border-radius: var(--ui-radius-m);
+  border: 1px solid var(--ui-edge);
   background: transparent;
   color: var(--page-fg);
 }
@@ -414,6 +414,24 @@ summary {
   border-radius: 8px;
 }
 
+/* "Import" under the preview is the one press the offer exists for: the
+   primary dress (D338), as Save wears it in the reader's dialogs. */
+#import-run {
+  border-color: var(--ui-primary-bg);
+  background: var(--ui-primary-bg);
+  color: var(--ui-primary-fg);
+}
+
+#import-run:hover {
+  border-color: var(--ui-primary-bg);
+  background: color-mix(in srgb, var(--ui-primary-bg) 86%, var(--ui-primary-fg));
+}
+
+#import-run:disabled {
+  border-color: var(--ui-outline);
+  background: var(--ui-fill);
+}
+
 .import-sample {
   margin: 0;
   padding-left: 1.25rem;
@@ -474,7 +492,7 @@ summary {
 
 .phrases {
   margin: 1rem 0 0;
-  border-top: 1px solid var(--page-line);
+  border-top: 1px solid var(--ui-separator);
 }
 
 /* The list takes the focus from "Clear filter" (script only, tabindex -1):
@@ -513,7 +531,7 @@ summary {
   align-items: flex-start;
   gap: 0;
   padding-block: max(0.5rem, calc((44px - var(--reader-size, 18px) * var(--phrase-line-height)) / 2 + 1px));
-  border-bottom: 1px solid var(--page-line);
+  border-bottom: 1px solid var(--ui-separator);
 }
 
 /* The phrase with its counts flowing after it as inline text - after the
@@ -758,6 +776,7 @@ button.quiet {
   font-size: 0.85rem;
   padding: 0.7rem 0.8rem;
   margin-block: -0.45rem;
+  background: none;
 }
 
 /* The row's three, fitted to the phrase's line (D211): a 44px hit box
@@ -790,8 +809,8 @@ button.quiet {
 
 button.quiet:hover,
 button.quiet:focus-visible {
-  border-color: var(--page-border);
-  background: color-mix(in srgb, var(--page-fg) 6%, transparent);
+  border-color: var(--ui-outline);
+  background: var(--ui-fill-hover);
   color: var(--page-fg);
 }
 
@@ -886,8 +905,8 @@ button.quiet-speak[aria-pressed="true"] {
   width: 100%;
   font: inherit;
   padding: 0.35rem 0.6rem;
-  border-radius: 6px;
-  border: 1px solid var(--page-border);
+  border-radius: var(--ui-radius-m);
+  border: 1px solid var(--ui-edge);
   background: transparent;
   color: var(--page-fg);
   resize: vertical;

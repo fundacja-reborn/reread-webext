@@ -318,7 +318,7 @@ code {
 /* Focus must be findable on every control here - the quiet row buttons erase
    their resting border, so the browser default cannot be trusted to survive
    the styling. */
-:is(a, button, select, summary, input):focus-visible {
+:is(a, button, select, summary, input, textarea):focus-visible {
   outline: 2px solid var(--page-accent);
   outline-offset: 2px;
 }
@@ -470,8 +470,8 @@ header h1 {
   width: 100%;
   min-height: 2.1rem;
   padding: 0.3rem 0.6rem;
-  border: 1px solid var(--page-border);
-  border-radius: 6px;
+  border: 1px solid var(--ui-edge);
+  border-radius: var(--ui-radius-m);
   background: transparent;
   color: var(--page-fg);
   font: inherit;
@@ -1486,8 +1486,8 @@ p.explain.row-more {
   min-height: var(--ui-control);
   font: inherit;
   padding: 0.35rem 0.6rem;
-  border-radius: 6px;
-  border: 1px solid var(--page-border);
+  border-radius: var(--ui-radius-m);
+  border: 1px solid var(--ui-edge);
   background: transparent;
   color: var(--page-fg);
 }
@@ -1730,8 +1730,8 @@ ul.models {
   font: inherit;
   font-size: var(--ui-text);
   padding: 0.35rem 0.6rem;
-  border-radius: 6px;
-  border: 1px solid var(--page-border);
+  border-radius: var(--ui-radius-m);
+  border: 1px solid var(--ui-edge);
   background: transparent;
   color: var(--page-fg);
 }
@@ -1762,6 +1762,7 @@ button.model-move {
   border-color: transparent;
   color: var(--page-muted);
   line-height: 1;
+  background: none;
 }
 
 /* The arrow itself. Drawn, because the typed one is the system font's to
@@ -1781,8 +1782,8 @@ button.model-move {
 
 .model-move:hover:not(:disabled),
 .model-move:focus-visible {
-  border-color: var(--page-border);
-  background: color-mix(in srgb, var(--page-fg) 6%, transparent);
+  border-color: var(--ui-outline);
+  background: var(--ui-fill-hover);
   color: var(--page-fg);
 }
 
@@ -1821,12 +1822,13 @@ button.model-delete {
   color: var(--page-muted);
   font-size: var(--ui-text);
   white-space: nowrap;
+  background: none;
 }
 
 .model-delete:hover,
 .model-delete:focus-visible {
-  border-color: var(--page-border);
-  background: color-mix(in srgb, var(--page-fg) 6%, transparent);
+  border-color: var(--ui-outline);
+  background: var(--ui-fill-hover);
   color: var(--page-fg);
 }
 
@@ -2025,8 +2027,8 @@ button.model-delete {
   min-height: var(--ui-control);
   font: inherit;
   padding: 0.35rem 0.6rem;
-  border-radius: 6px;
-  border: 1px solid var(--page-border);
+  border-radius: var(--ui-radius-m);
+  border: 1px solid var(--ui-edge);
   background: transparent;
   color: var(--page-fg);
 }
@@ -2086,8 +2088,8 @@ button.model-delete {
   line-height: 1.45;
   color: var(--page-fg);
   background: transparent;
-  border: 1px solid var(--page-border);
-  border-radius: 6px;
+  border: 1px solid var(--ui-edge);
+  border-radius: var(--ui-radius-m);
   resize: vertical;
   tab-size: 2;
 }

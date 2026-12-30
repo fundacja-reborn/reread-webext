@@ -43,12 +43,12 @@ body[data-os="android"] .popup-row {
      desktop panel is also a touch surface on a convertible. */
   min-height: 44px;
   padding: 0.55rem 0;
-  border-bottom: 1px solid var(--page-line);
+  border-bottom: 1px solid var(--ui-separator);
 }
 
 /* The ring the settings page draws too: the browser's own is easy to lose
    against these quiet rows, and a keyboard has to see where it stands. */
-:is(button, select, input):focus-visible {
+:is(button, select, input, textarea):focus-visible {
   outline: 2px solid var(--page-accent);
   outline-offset: 2px;
 }
@@ -160,7 +160,7 @@ body[data-mode="lookup"] .popup-lookup-answer {
   min-height: 0;
   max-height: 420px;
   overflow-y: auto;
-  border-bottom: 1px solid var(--page-line);
+  border-bottom: 1px solid var(--ui-separator);
 }
 
 body[data-os="android"][data-mode="lookup"] {
@@ -215,14 +215,15 @@ body[data-os="android"][data-mode="lookup"] .popup-lookup-answer {
    hover moves the text, not the separator - a row is not a framed button. */
 .popup-action {
   border: none;
-  border-bottom: 1px solid var(--page-line);
+  border-bottom: 1px solid var(--ui-separator);
   border-radius: 0;
   padding: 0.55rem 0;
   text-align: left;
+  background: none;
 }
 
 .popup-action:hover {
-  border-color: var(--page-line);
+  border-color: var(--ui-separator);
   color: var(--page-accent);
 }
 
@@ -295,7 +296,7 @@ body[data-os="android"][data-mode="lookup"] .popup-lookup-answer {
    the hallway: this is an ask, and an ask in a daily hallway must not
    shout. */
 .popup-support {
-  border-top: 1px solid var(--page-line);
+  border-top: 1px solid var(--ui-separator);
   border-bottom: none;
   color: var(--page-muted);
   font-size: 0.9em;
