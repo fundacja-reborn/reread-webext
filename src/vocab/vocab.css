@@ -868,24 +868,25 @@ button.quiet {
   justify-content: center;
   min-height: 44px;
   min-width: 44px;
-  padding: 0 0.4rem;
+  padding: 0 0.5rem;
   margin-block: calc((var(--reader-size, 18px) * var(--phrase-line-height) - 44px) / 2);
   white-space: nowrap;
 }
 
 /* What a row's act shows - under the pointer or the keyboard, asking
    "Sure?", speaking - is drawn inside its 44px box (D344): 6px in from the
-   top and the foot, 2px from the sides. The three stand with no gap, each
-   one's padding being the room to the next, so a frame round the whole box
+   top and the foot, 2px from the sides, so 4px from the next act's and
+   clear of the row's lines. The three stand with no gap, each one's
+   padding being the room to the next, so a frame round the whole box
    touched its neighbour's and ran over the row's line (Michał's look at
    the phrases page, 2026-12-30: "the buttons should not stick to each
-   other or to the line"). The boxes, the labels and the row stay exactly
-   where they were. */
+   other or to the line"). The padding is a tenth of a rem wider than it
+   was, for the word's room inside the drawn box. */
 .phrase-actions > button.quiet::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 5px 1px;
+  inset: 6px 2px;
   border: 1px solid transparent;
   border-radius: var(--ui-radius-s);
   transition: border-color 120ms ease, background-color 120ms ease;
@@ -896,7 +897,7 @@ button.quiet {
    "Learned" ends where the separator ends, and the hit box reaches past
    the edge. */
 .phrase-actions > button.quiet:last-child {
-  margin-inline-end: calc(-0.4rem - 1px);
+  margin-inline-end: calc(-0.5rem - 1px);
 }
 
 button.quiet:hover,
