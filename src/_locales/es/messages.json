@@ -1246,29 +1246,19 @@
   },
   "reader_title_restore": { "message": "Restaurar" },
   "reader_tags": { "message": "Etiquetas" },
-  "reader_tags_field": { "message": "Escribe una etiqueta" },
+  "reader_tags_field": { "message": "Buscar o crear una etiqueta" },
   "reader_tags_create": {
     "message": "Crear «$NAME$»",
     "placeholders": { "name": { "content": "$1", "example": "to read later" } }
   },
   "reader_tags_empty": { "message": "Aún no tienes etiquetas. Escribe la primera en el campo de arriba." },
-  "reader_tags_offers": { "message": "Etiquetas sugeridas" },
-  "reader_tags_more": { "message": "Escribe para encontrar tus otras etiquetas." },
   "reader_tags_change": { "message": "Cambiar las etiquetas de este documento" },
   "reader_tags_filter_title": { "message": "Filtrar la lista por etiquetas" },
   "reader_tags_untagged": { "message": "Sin etiquetas" },
   "reader_tags_find": { "message": "Buscar una etiqueta" },
   "reader_tags_filter_clear": { "message": "Quitar el filtro" },
   "reader_tags_no_match": { "message": "Ningún documento coincide con el filtro de etiquetas." },
-  "reader_tags_mixed_hint": { "message": "Una etiqueta rellena a medias solo está en algunos de los documentos seleccionados. Se queda como está hasta que la pulses." },
-  "reader_tags_mixed_more": {
-    "message": "Las demás etiquetas de este tipo ($COUNT$) se encuentran escribiendo un nombre.",
-    "placeholders": { "count": { "content": "$1", "example": "95" } }
-  },
-  "reader_tag_count": {
-    "message": "$NAME$ ($COUNT$)",
-    "placeholders": { "name": { "content": "$1", "example": "work" }, "count": { "content": "$2", "example": "3" } }
-  },
+  "reader_tags_mixed_hint": { "message": "Una raya marca una etiqueta que solo tienen algunos de los documentos seleccionados. Se queda como está hasta que la pulses." },
   "reader_tags_unchoose": {
     "message": "Quitar la etiqueta «$NAME$» del filtro",
     "placeholders": { "name": { "content": "$1", "example": "work" } }

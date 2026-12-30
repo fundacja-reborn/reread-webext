@@ -1024,39 +1024,44 @@
             </svg>
           </button>
         </div>
-        <!-- The panel of tags (D332): tags of the reading list as buttons
-             that narrow the list at a press, each with the number of
-             documents the press would leave; the chosen ones pressed, and
-             "No tags" last. In the alphabet's order, which does not change
-             under a finger. At most twelve of them besides the chosen - the
-             ones most documents of the open tab have - and, over a tab with
-             more tags than that, a field that finds the others: the tags
-             dialog's shape, for its reason (a button for every tag is a
-             wall once there are a great many). Typing in the field changes
-             the buttons and nothing else; the list is narrowed by a press.
-             The buttons are filled by script, the names as textContent. -->
-        <div
-          class="tag-panel"
-          id="library-tag-panel"
-          role="group"
-          aria-label="Tags"
-          data-i18n-aria-label="reader_tags"
-          hidden
-        >
-          <input
-            id="library-tag-find"
-            class="tag-find"
-            type="text"
-            maxlength="100"
-            autocomplete="off"
-            autocapitalize="off"
-            placeholder="Find a tag"
-            data-i18n-placeholder="reader_tags_find"
-            aria-label="Find a tag"
-            data-i18n-aria-label="reader_tags_find"
+        <!-- The filter by tags (D332): a list that drops from the Tags
+             button over the rows - the list a desktop and a phone have for
+             labels, and the tags dialog's own rows. Each row is a tag with
+             a box, and the number of documents a press would leave; the
+             open tab's tags, the ones most of its documents wear first,
+             and "No tags" last. A press narrows the list at once and the
+             drop-down stays, for the next tag; a press outside it, Escape
+             or the button shuts it. The rows scroll in the box, so it is
+             the same height over ten tags and three hundred, and over more
+             tags than it shows a field finds one - typing there changes
+             the rows and nothing else. It lies over the rows and does not
+             move them. The zero-height anchor is what it is placed by: its
+             own width is the list's. The rows are filled by script, the
+             names as textContent. -->
+        <div class="tag-panel-anchor">
+          <div
+            class="tag-panel"
+            id="library-tag-panel"
+            role="group"
+            aria-label="Tags"
+            data-i18n-aria-label="reader_tags"
             hidden
-          />
-          <div class="tag-panel-buttons" id="library-tag-buttons"></div>
+          >
+            <input
+              id="library-tag-find"
+              class="tag-find"
+              type="text"
+              maxlength="100"
+              autocomplete="off"
+              autocapitalize="off"
+              placeholder="Find a tag"
+              data-i18n-placeholder="reader_tags_find"
+              aria-label="Find a tag"
+              data-i18n-aria-label="reader_tags_find"
+              hidden
+            />
+            <div class="tag-list" id="library-tag-list"></div>
+          </div>
         </div>
         <!-- Inside the selection, its bar stands where the line above stood,
              in the line's own box, so the rows under it do not move on the
@@ -2575,21 +2580,21 @@
     </dialog>
 
     <!--
-      The document's tags (D331): the note dialog's dress on the document's
-      own tags, one field under them, and a few tags offered under the
-      field. The own are buttons that are pressed while the document wears
-      the tag. The offers are at most eight of the reading list's other
-      tags - the ones most documents wear, and while letters are typed the
-      ones the letters find, with a name no tag has offered as a new one -
-      so the dialog is the same few lines over a reading list of ten tags
-      and of three hundred (Michał, 2026-12-30: every tag as a button
-      would be a wall dozens of lines high). Enter or a comma adds what
-      was typed and empties the field for the next, and never presses a
-      tag that merely begins like it. Nothing is written until Save - one
-      write and one repaint for a whole session of pressing, which is what
-      an e-ink screen wants - and every other way out leaves the document
-      as it was. The names are the reader's own words, or came out of a
-      file: textContent only.
+      The document's tags (D331): the note dialog's dress on one field and,
+      under it, the tags of the reading list as rows with boxes - the
+      document's own first, ticked, then the others, the ones most
+      documents wear first. The rows scroll in a box of their own: the
+      list a desktop and a phone have for labels, and re/notes has for
+      tags, so the dialog is the same height over ten tags and over three
+      hundred and every tag is in reach without the keyboard (Michał,
+      2026-12-30; it was buttons in wrapped lines first). Typing narrows
+      the rows to the ones the letters find and offers a name no tag has
+      as a new one, last. Enter or a comma adds what was typed and empties
+      the field for the next, and never presses a tag that merely begins
+      like it. Nothing is written until Save - one write and one repaint
+      for a whole session of pressing - and every other way out leaves the
+      document as it was. The rows are filled by script, the names - the
+      reader's own words, or out of a file - as textContent only.
     -->
     <dialog id="tags-dialog" class="note-dialog tags-dialog" aria-labelledby="tags-dialog-heading">
       <header class="toc-head">
@@ -2615,7 +2620,6 @@
         </button>
       </header>
       <p id="tags-about" class="note-quote"></p>
-      <div id="tags-own" class="tags-cloud" role="group" aria-label="Tags" data-i18n-aria-label="reader_tags"></div>
       <input
         id="tags-field"
         class="title-field"
@@ -2624,36 +2628,19 @@
         autocomplete="off"
         autocapitalize="off"
         enterkeyhint="done"
-        placeholder="Type a tag"
+        placeholder="Find or create a tag"
         data-i18n-placeholder="reader_tags_field"
-        aria-label="Type a tag"
+        aria-label="Find or create a tag"
         data-i18n-aria-label="reader_tags_field"
       />
-      <div
-        id="tags-cloud"
-        class="tags-cloud"
-        role="group"
-        aria-label="Suggested tags"
-        data-i18n-aria-label="reader_tags_offers"
-      ></div>
-      <p id="tags-more" class="hint tags-empty" data-i18n="reader_tags_more" hidden>
-        Type to find your other tags.
-      </p>
+      <div id="tags-list" class="tag-list" role="group" aria-label="Tags" data-i18n-aria-label="reader_tags"></div>
       <p id="tags-empty" class="hint tags-empty" data-i18n="reader_tags_empty" hidden>
         You have no tags yet. Type the first one in the field above.
       </p>
-      <!-- Over several documents (D332) a tag only some of them have is
-           drawn half filled; this says what that is, and only then. -->
-      <!-- At most eight half-filled tags are shown, the ones most of the
-           selected documents have. How many others there are is said by
-           script in the second span - the same paragraph, since a low
-           window has no room for two (463x616: three paragraphs of hints
-           left each group of buttons one line). -->
-      <p id="tags-mixed-hint" class="hint tags-empty" hidden>
-        <span data-i18n="reader_tags_mixed_hint"
-          >A half-filled tag is on some of the selected documents. It stays as it is until you press it.</span
-        >
-        <span id="tags-mixed-more" hidden></span>
+      <!-- Over several documents (D332) a tag only some of them have has a
+           dash in its box; this says what that is, and only then. -->
+      <p id="tags-mixed-hint" class="hint tags-empty" data-i18n="reader_tags_mixed_hint" hidden>
+        A dash marks a tag that only some of the selected documents have. It stays as it is until you press it.
       </p>
       <p class="note-acts">
         <button type="button" id="tags-cancel" data-i18n="action_cancel">Cancel</button>

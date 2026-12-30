@@ -2937,10 +2937,10 @@ a.marks-act {
   text-overflow: ellipsis;
 }
 
-/* The door to the panel of tags (D332), after the order: a word in the
-   page's own button, a finger high. Pressed while the panel is open; with
-   the panel shut and a filter on, the accent's frame alone says that the
-   list is narrowed from here. */
+/* The door to the filter by tags (D332), after the order: a word in the
+   page's own button, a finger high. Pressed while its list is open; with
+   the list shut and a filter on, the accent's frame alone says that the
+   reading list is narrowed from here. */
 .list-tags {
   flex: none;
   min-height: 44px;
@@ -2956,37 +2956,88 @@ a.marks-act {
   border-color: var(--page-pressed-frame);
 }
 
-/* The panel of tags (D332), under the list's line and a step from it like
-   every line of controls here: the tags dialog's buttons, wrapping. It is
-   in the flow and as tall as the few tags it shows - a box that scrolls
-   inside a page that scrolls is two scrolls under one finger. A tag whose
-   press would leave no document is greyed by the browser's own disabled
-   dress. */
+/* The filter's list (D332) drops from the list's line over the rows: a
+   framed box with the page's own elevation (the note's popover), not in
+   the flow - the rows under it stay where they are. As wide as a list of
+   names wants, and the whole line on a narrow screen. The anchor is a
+   block of no height that gives it the line's width to measure by. */
+.tag-panel-anchor {
+  position: relative;
+}
+
 .tag-panel {
-  margin: 0.5rem 0 0;
+  position: absolute;
+  z-index: 3;
+  top: 0.25rem;
+  left: 0;
+  box-sizing: border-box;
+  width: min(22rem, 100%);
+  border: 1px solid var(--page-line);
+  border-radius: 8px;
+  background: var(--page-bg);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
 }
 
-.tag-panel-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+/* Its rows are the tags dialog's (`.tag-list`, `.tag-row`), without the
+   dialog's frame and margin - the drop-down is the frame. Seven rows and
+   a half at most, and less in a low window, so it ends on screen. */
+.tag-panel > .tag-list {
+  max-height: min(calc(7.5 * 44px), 40dvh);
+  margin: 0;
+  border: 0;
+  border-radius: 0;
 }
 
-/* The field that finds a tag the panel does not show: there only over a
-   tab with more tags than the panel holds. The search box's own
-   dress at the search box's height, a step over the buttons. */
+/* The field that finds a tag: there only over a tab with more tags than
+   the box shows. The top of the drop-down, parted from the rows by a line;
+   the search box's face, so a phone does not zoom into it. */
 .tag-find {
   display: block;
   box-sizing: border-box;
   width: 100%;
   min-height: 44px;
-  margin: 0 0 0.5rem;
+  margin: 0;
   font: inherit;
-  padding: 0.35rem 0.6rem;
-  border-radius: 6px;
-  border: 1px solid var(--page-border);
+  padding: 0.35rem 0.75rem;
+  border: 0;
+  border-bottom: 1px solid var(--page-line);
+  border-radius: 0;
   background: transparent;
   color: var(--page-fg);
+}
+
+/* The keyboard's ring inside the field's own box: the drop-down clips
+   what is drawn outside it. */
+.tag-find:focus-visible {
+  outline-offset: -2px;
+}
+
+/* The number of documents a press would leave, at the row's end. */
+.tag-row-count {
+  flex: none;
+  color: var(--page-muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A row that cannot be pressed: no document would be left. */
+.tag-row:has(input:disabled) {
+  color: var(--page-disabled);
+  cursor: default;
+}
+
+.tag-row:has(input:disabled):hover {
+  background: transparent;
+}
+
+.tag-row:has(input:disabled) > .tag-row-count {
+  color: inherit;
+}
+
+/* "No tags", the last row, under a line: it is not one of the tags. */
+.tag-row-rule {
+  border-top: 1px solid var(--page-line);
 }
 
 /* What the list is narrowed to (D330): a line that stands only over a
@@ -3507,64 +3558,87 @@ a.quiet-link[href]:focus-visible {
 /* --- the tags dialog (D331): the note dialog's dress on a field and the
    tags of the reading list --- */
 
-/* The tags, each a button a finger high, pressed while the document wears
-   the tag - the tabs' own frame and wash, the page's word for "this one is
-   on". Two groups in one dress: the document's own over the field, the few
-   offered under it. They wrap; when the dialog's cap bites - a document
-   with dozens of tags, or names fifty characters long - a group scrolls in
-   its own box, and the field and the acts stay on screen. An empty group
-   takes no room. */
-.tags-cloud {
-  display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  gap: 0.5rem;
+/* The list of tags: rows a finger high in a framed box that scrolls by
+   itself, under the field that searches it - the list a desktop and a
+   phone have for labels. Five rows and a half at most: the cut row says
+   the list goes on. In a low window it gives way, down to one row, and
+   the field and the acts stay on screen. An empty list takes no room. */
+.tag-list {
   flex: 0 1 auto;
-  min-height: 44px;
-  margin: 0.8rem 1rem 0;
+  min-height: 46px;
+  max-height: calc(5.5 * 44px + 2px);
+  margin: 0.5rem 1rem 0;
+  border: 1px solid var(--page-line);
+  border-radius: 6px;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
-.tags-cloud:empty {
+.tag-list[hidden],
+.tag-list:empty {
   display: none;
 }
 
-/* In a window too low for both groups the offers alone give way: the tags
-   the document has - or the ticked documents have - are what the dialog
-   is about, and an offer is found again by typing. Not by a share of the
-   shortfall each: half a pixel taken off this group gave it a scrollbar
-   over nothing to scroll (Chrome, 463x616). It scrolls in its own box
-   only past the cap - a document with dozens of tags. */
-#tags-own {
-  flex-shrink: 0;
-  max-height: 40dvh;
+/* Over more tags than the box shows the box keeps its height while the
+   typed letters narrow the rows: Save and Cancel do not climb under the
+   pointer between two letters (Chrome: the dialog went from 472 to 362px
+   on the third letter). A reading list of a few tags has a box as tall as
+   its rows - a framed blank would say that something is missing. */
+.tag-list[data-long] {
+  height: calc(5.5 * 44px + 2px);
 }
 
-.tag-chip {
+/* A row: the box, then the name on one line - a long name is cut with an
+   ellipsis, so every row is the same height and the list's height does
+   not depend on what the tags are called. The whole row is the target. */
+.tag-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  box-sizing: border-box;
+  width: 100%;
   min-height: 44px;
-  max-width: 100%;
-  padding: 0.35rem 0.8rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--page-fg);
+  font: inherit;
   font-size: 0.95rem;
   text-align: start;
-  overflow-wrap: anywhere;
+  cursor: pointer;
 }
 
-.tag-chip[aria-pressed="true"] {
-  border-color: var(--page-pressed-frame);
-  background: var(--page-pressed-bg);
+.tag-row:hover,
+.tag-row:has(:focus-visible),
+.tag-row:focus-visible {
+  background: color-mix(in srgb, var(--page-accent) 12%, transparent);
 }
 
-/* Over several documents (D332), a tag only some of them wear: filled to
-   the half, in the pressed button's own ink. */
-.tag-chip[aria-pressed="mixed"] {
-  border-color: var(--page-pressed-frame);
-  background: linear-gradient(to right, var(--page-pressed-bg) 50%, transparent 50%);
+.tag-row > input {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
 }
 
-/* The typed name no tag has yet, offered first: a dashed frame, because it
-   is not a tag until it is pressed. */
-.tag-chip-new {
-  border-style: dashed;
+.tag-row-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The row that makes a tag of the typed name: a plus where the others
+   have a box, drawn - a glyph's size and place are the system font's. */
+.tag-row-new::before {
+  content: "";
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  background:
+    linear-gradient(currentColor, currentColor) center / 0.75rem 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1.5px 0.75rem no-repeat;
 }
 
 .tags-empty {

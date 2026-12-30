@@ -1,6 +1,6 @@
 /**
  * The furniture of the reading list narrowed by tags (D332), as DOM: the
- * buttons of the panel over the list, and the chosen tags on the line that
+ * rows of the list the filter opens, and the chosen tags on the line that
  * says what the list is narrowed to. The rules - what passes, what a press
  * does, the numbers - are `list-view.js`'s, under test; nothing is decided
  * here.
@@ -10,6 +10,7 @@
  */
 
 import { t } from "../lib/i18n.js";
+import { tagRow } from "./tag-list.js";
 
 /**
  * The cross after a chosen tag's name, drawn by the same DOM calls as the
@@ -35,41 +36,31 @@ function cross() {
 }
 
 /**
- * One button of the panel: the name, and how many documents a press would
- * leave. Greyed where that is none - unless it is chosen, when the press
- * is the way out.
- *
- * @param {string} name
- * @param {number} count
- * @param {boolean} chosen
- * @param {() => void} onPress
- * @returns {HTMLButtonElement}
- */
-function panelButton(name, count, chosen, onPress) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "tag-chip";
-  button.textContent = t("reader_tag_count", [name, count.toLocaleString()]);
-  button.setAttribute("aria-pressed", String(chosen));
-  button.disabled = count === 0 && !chosen;
-  button.addEventListener("click", onPress);
-  return button;
-}
-
-/**
- * The panel's buttons: the tags it was handed, in the order handed - which
- * ones and in what order is `panelTags`'s rule - and "No tags" last.
+ * The rows of the list the filter opens: the tags it was handed, in the
+ * order handed - which ones and in what order is `panelTags`'s rule -
+ * each with the number of documents a press would leave, and "No tags"
+ * last, under a line. A row whose press would leave no document cannot be
+ * pressed - unless it is chosen, when the press is the way out.
  *
  * @param {readonly { name: string, count: number, chosen: boolean }[]} tags
  * @param {{ count: number, chosen: boolean }} untagged
  * @param {{ onTag: (name: string) => void, onUntagged: () => void }} presses
- * @returns {HTMLButtonElement[]}
+ * @returns {HTMLLabelElement[]}
  */
-export function tagPanelButtons(tags, untagged, presses) {
-  return [
-    ...tags.map(({ name, count, chosen }) => panelButton(name, count, chosen, () => presses.onTag(name))),
-    panelButton(t("reader_tags_untagged"), untagged.count, untagged.chosen, presses.onUntagged),
-  ];
+export function tagPanelRows(tags, untagged, presses) {
+  /**
+   * @param {string} name
+   * @param {{ count: number, chosen: boolean }} facet
+   * @param {() => void} onPress
+   */
+  const row = (name, facet, onPress) =>
+    tagRow(name, facet.chosen ? "true" : "false", onPress, {
+      count: facet.count.toLocaleString(),
+      disabled: facet.count === 0 && !facet.chosen,
+    });
+  const none = row(t("reader_tags_untagged"), untagged, presses.onUntagged);
+  none.classList.add("tag-row-rule");
+  return [...tags.map((tag) => row(tag.name, tag, () => presses.onTag(tag.name))), none];
 }
 
 /**

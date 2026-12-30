@@ -365,7 +365,7 @@ import {
 import {
   DETAIL_JOIN,
   NO_TAG_FILTER,
-  PANEL_TAGS,
+  PANEL_ROWS,
   articleEntry,
   bookEntry,
   keptPicks,
@@ -380,7 +380,8 @@ import {
   withTagPressed,
   withUntaggedPressed,
 } from "./list-view.js";
-import { chosenTagButtons, tagPanelButtons } from "./tag-filter.js";
+import { chosenTagButtons, tagPanelRows } from "./tag-filter.js";
+import { walkTagList } from "./tag-list.js";
 import { markRows, marksListView } from "./marks-list.js";
 import {
   adoptPaintedMark,
@@ -599,14 +600,14 @@ const libraryNext = /** @type {HTMLButtonElement | null} */ (
 // ticked, and the cross that closes it.
 const libraryTools = document.getElementById("library-tools");
 const libraryNarrowed = document.getElementById("library-narrowed");
-// The filter by tags (D332): its door on the list's line, the panel under
-// the line with the field that finds a tag the panel does not show, the
-// chosen tags on the line that says what the list is narrowed to, and the
-// selection bar's act that puts tags on the ticked documents.
+// The filter by tags (D332): its door on the list's line, the list that
+// drops from it with the field that finds a tag, the chosen tags on the
+// line that says what the reading list is narrowed to, and the selection
+// bar's act that puts tags on the ticked documents.
 const libraryTagsButton = document.getElementById("library-tags");
 const libraryTagPanel = document.getElementById("library-tag-panel");
 const libraryTagFind = /** @type {HTMLInputElement | null} */ (document.getElementById("library-tag-find"));
-const libraryTagButtons = document.getElementById("library-tag-buttons");
+const libraryTagList = document.getElementById("library-tag-list");
 const libraryChosen = document.getElementById("library-chosen");
 const libraryTagsClear = document.getElementById("library-tags-clear");
 const libraryPickTags = /** @type {HTMLButtonElement | null} */ (document.getElementById("library-pick-tags"));
@@ -1198,7 +1199,7 @@ let libraryQuery = "";
 let libraryPage = 1;
 
 /**
- * The list narrowed by tags (D332), and whether the panel that chooses
+ * The list narrowed by tags (D332), and whether the drop-down that chooses
  * them stands open. They live as the search's words do (D306): a step back
  * from a document finds them as they were, a visit through a door named
  * for the list starts over, and nothing is kept between visits. A change
@@ -1222,7 +1223,7 @@ let tagPanelOpen = false;
  */
 let tagView = null;
 
-/** The names on the panel's buttons, in their order: where the focus goes back after a press. */
+/** The names on the drop-down's rows, in their order: where the focus goes back after a press. */
 let panelNames = /** @type {string[]} */ ([]);
 
 /**
@@ -7927,13 +7928,13 @@ const tagPresses = {
 /**
  * The filter by tags drawn from what the last refresh found (D332): the
  * door on the list's line - there only over a reading list that has a tag
- * - the panel under it while it is open, and the chosen tags on the line
- * that says what the list is narrowed to. No store is read here: opening
- * the panel and typing in its field are this alone.
+ * - the list that drops from it while it is open, and the chosen tags on
+ * the line that says what the reading list is narrowed to. No store is
+ * read here: opening the drop-down and typing in its field are this alone.
  *
  * Inside the selection the door is away with the list's line, and the
- * panel with it; the chosen tags stay on their line, so the filter is seen
- * there and can be taken off.
+ * drop-down with it; the chosen tags stay on their line, so the filter is
+ * seen there and can be taken off.
  */
 function renderTagFilter() {
   const view = tagView;
@@ -7945,21 +7946,25 @@ function renderTagFilter() {
   }
   const open = view !== null && any && tagPanelOpen && !picking;
   if (libraryTagPanel !== null) libraryTagPanel.hidden = !open;
-  if (libraryTagButtons !== null) {
+  if (libraryTagList !== null) {
     if (view === null || !open) {
       panelNames = [];
-      libraryTagButtons.replaceChildren();
+      libraryTagList.replaceChildren();
     } else {
-      // The field stands only over a tab with more tags than the panel
+      // The field stands only over a tab with more tags than the box
       // shows, and what it held before it left counts for nothing.
-      const crowded = view.common.length > PANEL_TAGS;
+      const crowded = view.common.length > PANEL_ROWS;
       if (libraryTagFind !== null) {
         libraryTagFind.hidden = !crowded;
         if (!crowded) libraryTagFind.value = "";
       }
       const tags = panelTags(view.facets.tags, view.common, libraryTagFind?.value ?? "");
       panelNames = tags.map((tag) => tag.name);
-      libraryTagButtons.replaceChildren(...tagPanelButtons(tags, view.facets.untagged, tagPresses));
+      // The rows are drawn anew at every press; the box stays where it
+      // was scrolled to, under the finger that pressed.
+      const at = libraryTagList.scrollTop;
+      libraryTagList.replaceChildren(...tagPanelRows(tags, view.facets.untagged, tagPresses));
+      libraryTagList.scrollTop = at;
     }
   }
   if (libraryChosen !== null) {
@@ -7973,30 +7978,45 @@ function renderTagFilter() {
  * A press that changes the filter by tags (D332): the list is narrowed at
  * once - this is the press D173 asks for - from its first page, and the
  * texts' results, where they stand, are searched again in the documents
- * the tags now leave. The letters in the panel's field found the tag that
- * was pressed, so that search is over. The focus goes back to the button
- * that was pressed: the panel is drawn anew, and a keyboard would be left
- * on nothing.
+ * the tags now leave. The drop-down stays open, for the next tag, with the
+ * letters typed in its field: the row that was pressed is still there,
+ * ticked, which is the answer to the press. The focus goes back to that
+ * row's box: the rows are drawn anew, and a keyboard would be left on
+ * nothing.
  *
  * @param {import("./list-view.js").TagFilter} next
  * @param {string | null} name the tag pressed; null for "No tags" and for the whole filter taken off
  */
 async function pressTagFilter(next, name) {
-  const fromPanel = libraryTagButtons?.contains(document.activeElement) === true;
+  const fromPanel = libraryTagList?.contains(document.activeElement) === true;
   libraryTags = next;
   libraryPage = 1;
-  if (libraryTagFind !== null) libraryTagFind.value = "";
   if (librarySearchShown()) await startLibrarySearch(libraryQuery, libraryTags);
   await refreshLibrary();
-  if (!fromPanel || libraryTagButtons === null) return;
+  if (!fromPanel || libraryTagList === null) return;
   const at = name === null ? panelNames.length : panelNames.findIndex((one) => tagKey(one) === tagKey(name));
-  const button = libraryTagButtons.children[at];
-  if (button instanceof HTMLElement) button.focus();
+  const box = libraryTagList.children[at]?.querySelector("input");
+  if (box instanceof HTMLElement) box.focus({ preventScroll: true });
 }
 
 /**
- * The filter by tags taken back whole, the panel shut - for a visit to the
- * list that starts over (D306). The caller redraws.
+ * The drop-down shut, and what its field held forgotten: the next opening
+ * starts from the whole list of tags.
+ *
+ * @param {boolean} [toDoor] whether the focus goes back to the button -
+ *   after Escape, so a keyboard is not left on a row that is gone
+ */
+function closeTagPanel(toDoor = false) {
+  if (!tagPanelOpen) return;
+  tagPanelOpen = false;
+  if (libraryTagFind !== null) libraryTagFind.value = "";
+  renderTagFilter();
+  if (toDoor) libraryTagsButton?.focus();
+}
+
+/**
+ * The filter by tags taken back whole, the drop-down shut - for a visit to
+ * the list that starts over (D306). The caller redraws.
  */
 function forgetTagFilter() {
   libraryTags = NO_TAG_FILTER;
@@ -12901,15 +12921,71 @@ librarySort?.addEventListener("change", () => {
   });
 });
 
-// The filter by tags (D332). The door opens and shuts the panel, in place;
-// the field in the panel changes its buttons and nothing else - the list
-// is narrowed by a press on a tag, never by typing (D173).
+// The filter by tags (D332). The door opens and shuts the drop-down. The
+// field in it changes its rows and nothing else - the reading list is
+// narrowed by a press on a tag, never by typing (D173) - and Enter there
+// presses the first tag the letters found, which is what they were typed
+// for. With a keyboard at hand the field takes the letters at once; a
+// device a finger works is not handed its keyboard over the rows.
 libraryTagsButton?.addEventListener("click", () => {
-  tagPanelOpen = !tagPanelOpen;
-  if (!tagPanelOpen && libraryTagFind !== null) libraryTagFind.value = "";
+  if (tagPanelOpen) {
+    closeTagPanel();
+    return;
+  }
+  tagPanelOpen = true;
   renderTagFilter();
+  if (libraryTagList !== null) libraryTagList.scrollTop = 0;
+  if (libraryTagFind !== null && !libraryTagFind.hidden && navigator.maxTouchPoints === 0) libraryTagFind.focus();
 });
-libraryTagFind?.addEventListener("input", () => renderTagFilter());
+libraryTagFind?.addEventListener("input", () => {
+  renderTagFilter();
+  if (libraryTagList !== null) libraryTagList.scrollTop = 0;
+});
+libraryTagFind?.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" || event.isComposing || libraryTagFind.value.trim().length === 0) return;
+  event.preventDefault();
+  const first = libraryTagList?.querySelector("input:not(:disabled)");
+  if (first instanceof HTMLElement) first.click();
+});
+// The ways out of the drop-down that are not its button: Escape, a press
+// anywhere else on the page, and the focus leaving it for another control.
+// The arrow keys walk its field and rows, and from the button step in.
+libraryTagPanel?.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    event.stopPropagation();
+    closeTagPanel(true);
+    return;
+  }
+  walkTagList(event, libraryTagFind, libraryTagList);
+});
+libraryTagsButton?.addEventListener("keydown", (event) => {
+  if (!tagPanelOpen) return;
+  if (event.key === "Escape") {
+    event.stopPropagation();
+    closeTagPanel(true);
+  } else if (event.key === "ArrowDown") {
+    const first = libraryTagFind !== null && !libraryTagFind.hidden ? libraryTagFind : libraryTagList?.querySelector("input:not(:disabled)");
+    if (first instanceof HTMLElement) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+});
+document.addEventListener("pointerdown", (event) => {
+  if (!tagPanelOpen) return;
+  const target = event.target;
+  if (target instanceof Node && (libraryTagPanel?.contains(target) === true || libraryTagsButton?.contains(target) === true)) return;
+  closeTagPanel();
+});
+libraryTagPanel?.addEventListener("focusout", (event) => {
+  // A press on a row's words takes the focus off for a moment before the
+  // box has it: only a focus that went somewhere else shuts the drop-down.
+  const to = event.relatedTarget;
+  if (!(to instanceof Node)) return;
+  if (libraryTagPanel.contains(to) || libraryTagsButton?.contains(to) === true) return;
+  closeTagPanel();
+});
 libraryTagsClear?.addEventListener("click", () => void pressTagFilter(NO_TAG_FILTER, null));
 libraryPickTags?.addEventListener("click", () => void onPickTagsPress());
 

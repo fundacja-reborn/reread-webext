@@ -1776,29 +1776,19 @@
   },
   "reader_title_restore": { "message": "Przywróć" },
   "reader_tags": { "message": "Tagi" },
-  "reader_tags_field": { "message": "Wpisz tag" },
+  "reader_tags_field": { "message": "Znajdź lub utwórz tag" },
   "reader_tags_create": {
     "message": "Utwórz „$NAME$”",
     "placeholders": { "name": { "content": "$1", "example": "to read later" } }
   },
   "reader_tags_empty": { "message": "Nie masz jeszcze tagów. Wpisz pierwszy w polu powyżej." },
-  "reader_tags_offers": { "message": "Podpowiedzi tagów" },
-  "reader_tags_more": { "message": "Wpisz, żeby znaleźć pozostałe tagi." },
   "reader_tags_change": { "message": "Zmień tagi tego dokumentu" },
   "reader_tags_filter_title": { "message": "Filtruj listę po tagach" },
   "reader_tags_untagged": { "message": "Bez tagów" },
   "reader_tags_find": { "message": "Znajdź tag" },
   "reader_tags_filter_clear": { "message": "Wyczyść filtr" },
   "reader_tags_no_match": { "message": "Brak dokumentów pasujących do filtra tagów." },
-  "reader_tags_mixed_hint": { "message": "Tag wypełniony do połowy mają tylko niektóre z zaznaczonych dokumentów. Zostaje bez zmian, dopóki go nie naciśniesz." },
-  "reader_tags_mixed_more": {
-    "message": "Pozostałe takie tagi ($COUNT$) znajdziesz, wpisując nazwę.",
-    "placeholders": { "count": { "content": "$1", "example": "95" } }
-  },
-  "reader_tag_count": {
-    "message": "$NAME$ ($COUNT$)",
-    "placeholders": { "name": { "content": "$1", "example": "work" }, "count": { "content": "$2", "example": "3" } }
-  },
+  "reader_tags_mixed_hint": { "message": "Kreska oznacza tag, który mają tylko niektóre z zaznaczonych dokumentów. Zostaje bez zmian, dopóki go nie naciśniesz." },
   "reader_tags_unchoose": {
     "message": "Usuń tag „$NAME$” z filtra",
     "placeholders": { "name": { "content": "$1", "example": "work" } }

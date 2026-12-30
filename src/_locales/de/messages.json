@@ -1192,29 +1192,19 @@
   },
   "reader_title_restore": { "message": "Wiederherstellen" },
   "reader_tags": { "message": "Tags" },
-  "reader_tags_field": { "message": "Tag eingeben" },
+  "reader_tags_field": { "message": "Tag suchen oder erstellen" },
   "reader_tags_create": {
     "message": "„$NAME$“ erstellen",
     "placeholders": { "name": { "content": "$1", "example": "to read later" } }
   },
   "reader_tags_empty": { "message": "Sie haben noch keine Tags. Geben Sie das erste in das Feld oben ein." },
-  "reader_tags_offers": { "message": "Vorgeschlagene Tags" },
-  "reader_tags_more": { "message": "Tippen Sie, um Ihre anderen Tags zu finden." },
   "reader_tags_change": { "message": "Tags dieses Dokuments ändern" },
   "reader_tags_filter_title": { "message": "Liste nach Tags filtern" },
   "reader_tags_untagged": { "message": "Ohne Tags" },
   "reader_tags_find": { "message": "Tag suchen" },
   "reader_tags_filter_clear": { "message": "Filter aufheben" },
   "reader_tags_no_match": { "message": "Keine Dokumente passen zum Tag-Filter." },
-  "reader_tags_mixed_hint": { "message": "Ein halb gefülltes Tag haben nur einige der ausgewählten Dokumente. Es bleibt unverändert, bis Sie es drücken." },
-  "reader_tags_mixed_more": {
-    "message": "Die übrigen solchen Tags ($COUNT$) finden Sie, indem Sie einen Namen eingeben.",
-    "placeholders": { "count": { "content": "$1", "example": "95" } }
-  },
-  "reader_tag_count": {
-    "message": "$NAME$ ($COUNT$)",
-    "placeholders": { "name": { "content": "$1", "example": "work" }, "count": { "content": "$2", "example": "3" } }
-  },
+  "reader_tags_mixed_hint": { "message": "Ein Strich kennzeichnet ein Tag, das nur einige der ausgewählten Dokumente haben. Es bleibt unverändert, bis Sie es drücken." },
   "reader_tags_unchoose": {
     "message": "Tag „$NAME$“ aus dem Filter entfernen",
     "placeholders": { "name": { "content": "$1", "example": "work" } }

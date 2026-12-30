@@ -1586,8 +1586,8 @@
     "description": "The reader's menu row over a saved document (D331), the heading of the dialog it opens and the name of the list of tags in it. A tag is a name the reader puts on a document of the reading list, to find it by later."
   },
   "reader_tags_field": {
-    "message": "Type a tag",
-    "description": "The placeholder and accessible name of the one field in the tags dialog: Enter or a comma adds the typed name as a tag."
+    "message": "Find or create a tag",
+    "description": "The placeholder and accessible name of the one field in the tags dialog: typing narrows the list of tags under it, and Enter or a comma adds the typed name as a tag."
   },
   "reader_tags_create": {
     "message": "Create “$NAME$”",
@@ -1597,14 +1597,6 @@
   "reader_tags_empty": {
     "message": "You have no tags yet. Type the first one in the field above.",
     "description": "Shown in the tags dialog in place of the list while no document of the reading list has a tag."
-  },
-  "reader_tags_offers": {
-    "message": "Suggested tags",
-    "description": "The accessible name of the group of tags offered under the field of the tags dialog (D331): at most eight of the reading list's tags that the document does not have - the most used, or the ones the typed letters find."
-  },
-  "reader_tags_more": {
-    "message": "Type to find your other tags.",
-    "description": "Under the tags offered in the tags dialog (D331), while nothing is typed and the reading list has more tags than the dialog offers."
   },
   "reader_tags_change": {
     "message": "Change this document's tags",
@@ -1620,7 +1612,7 @@
   },
   "reader_tags_find": {
     "message": "Find a tag",
-    "description": "The placeholder and accessible name of the field in the panel of tags over the reading list (D332), shown when the reading list has more tags than the panel shows: typing finds a tag among all of them."
+    "description": "The placeholder and accessible name of the field at the top of the drop-down list of tags that filters the reading list (D332), shown when the open tab has more tags than the list's box shows: typing narrows the rows to the tags that hold the letters."
   },
   "reader_tags_filter_clear": {
     "message": "Clear the filter",
@@ -1631,18 +1623,8 @@
     "description": "Shown in place of the rows when the filter by tags (D332) leaves nothing of what the search's words left."
   },
   "reader_tags_mixed_hint": {
-    "message": "A half-filled tag is on some of the selected documents. It stays as it is until you press it.",
-    "description": "In the tags dialog opened over several selected documents (D332), shown only when a tag is on some of them: such a tag's button is drawn half filled."
-  },
-  "reader_tags_mixed_more": {
-    "message": "The other such tags ($COUNT$) are found by typing a name.",
-    "description": "In the tags dialog opened over several selected documents (D332), right after the sentence about half-filled tags, in the same paragraph: how many tags that only some of the documents have are not shown as buttons (the dialog shows at most eight). COUNT is a number in brackets, so that no plural forms are needed.",
-    "placeholders": { "count": { "content": "$1", "example": "95" } }
-  },
-  "reader_tag_count": {
-    "message": "$NAME$ ($COUNT$)",
-    "description": "A button of the panel of tags over the reading list (D332): the tag's name and how many documents a press on it would leave.",
-    "placeholders": { "name": { "content": "$1", "example": "work" }, "count": { "content": "$2", "example": "3" } }
+    "message": "A dash marks a tag that only some of the selected documents have. It stays as it is until you press it.",
+    "description": "In the tags dialog opened over several selected documents (D332), shown only when a tag is on some of them: such a tag's checkbox shows a dash (the indeterminate state)."
   },
   "reader_tags_unchoose": {
     "message": "Remove the tag “$NAME$” from the filter",

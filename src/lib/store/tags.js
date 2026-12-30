@@ -214,8 +214,8 @@ export function spelledAs(name, known) {
  * How the tags of several documents stand together (D332): the ones every
  * document wears, and the ones only some do - each once, in the spelling
  * it is first met in. The first in the order met; the second by how many
- * of the documents wear them, the most first, which is the order the
- * dialog cuts short (`SOME_SHOWN`).
+ * of the documents wear them, the most first: the order the dialog lists
+ * them in, after the ones all of them wear.
  *
  * @param {readonly (readonly string[] | undefined)[]} lists one list a document
  * @returns {{ all: string[], some: string[] }}
@@ -243,16 +243,6 @@ export function sharedTags(lists) {
   some.sort((a, b) => b.count - a.count);
   return { all, some: some.map((one) => one.name) };
 }
-
-/**
- * How many of the tags only some of several documents wear the dialog
- * shows (D332). Twenty documents can wear a hundred tags between them, and
- * a reader who came to put one tag on all of them would find the field
- * under a wall of half-filled buttons - the wall the dialog over one
- * document was rid of (Michał, 2026-12-30). The others are counted in a
- * sentence, stay on each document as they are, and are found by typing.
- */
-export const SOME_SHOWN = 8;
 
 /**
  * One document's tags after a dialog over several documents (D332): a tag
@@ -290,17 +280,9 @@ export function pressedNext(state, began) {
 }
 
 /**
- * How many tags a dialog offers under its field at most (D331). A reading
- * list may hold hundreds of tags; the dialog shows the document's own and
- * this many of the others - the ones worn most, or the ones the typed
- * letters find - so its height does not grow with the reading list.
- */
-export const TAG_OFFERS = 8;
-
-/**
  * Every tag of the reading list with the ones more documents wear first,
- * and the alphabet's order among the ones worn equally: what a dialog
- * offers before anything is typed.
+ * and the alphabet's order among the ones worn equally: the order a dialog
+ * lists them in, under the document's own.
  *
  * @param {readonly (readonly string[] | undefined)[]} lists one list a document
  * @param {string} [locale]
@@ -320,52 +302,44 @@ export function commonTags(lists, locale) {
 }
 
 /**
- * What a name does to the tags a dialog holds, typed or picked from the
- * offers: it is put on the document - in the spelling the reading list has
- * for it, where it has one - and stands among the document's own from then
- * on, after the ones already there; it is no longer one of the rest, which
- * the dialog offers from.
+ * The tags a dialog lists, in its order (D331): the document's own first,
+ * as it has them, then every other tag of the reading list as handed - the
+ * ones most documents wear first. The order holds while the dialog is up,
+ * so a row is where it was a moment ago.
  *
- * @param {{ own: readonly string[], worn: readonly string[], rest: readonly string[] }} held
- *   `own`: the tags the dialog shows as the document's, in their order -
- *   on or taken off since it opened; `worn`: the ones that are on; `rest`:
- *   every other tag of the reading list
- * @param {string} text what was typed, pasted or picked: one name, or
- *   several parted by commas
- * @returns {{ own: readonly string[], worn: readonly string[], rest: readonly string[] }}
+ * @param {readonly string[]} own the document's tags
+ * @param {readonly string[]} all every tag of the reading list
+ * @returns {string[]}
  */
-export function withTyped(held, text) {
-  let { own, worn, rest } = held;
-  for (const typed of typedTags(text)) {
-    const name = spelledAs(typed, [...own, ...rest]);
-    if (!hasTag(own, name)) own = [...own, name];
-    if (hasTag(rest, name)) rest = withoutTag(rest, name);
-    worn = withTag(worn, name);
-  }
-  return { own, worn, rest };
+export function listOrder(own, all) {
+  return [...own, ...all.filter((tag) => !hasTag(own, tag))];
 }
 
 /**
- * What a dialog offers under its field: at most `limit` of the tags the
- * document does not show as its own - as they stand (the most worn first)
- * while nothing is typed, and the ones the typed letters find otherwise
- * (`tagCloud`) - and the typed name as a new tag, where no tag has it.
- * `more` says that there are tags the limit left out.
+ * What a name does to the tags a dialog holds, typed or found by typing:
+ * it is put on the document - in the spelling the reading list has for it,
+ * where it has one - and brought to the head of the list. The search that
+ * led to it is over and the list goes back to its start, which is where
+ * the tag just put on is then seen. Names typed together stand in the
+ * order typed.
  *
- * @param {readonly string[]} rest the tags to offer from, in their order
- * @param {readonly string[]} own the tags the dialog shows as the document's
- * @param {string} typed what the field holds
- * @param {number} [limit]
- * @returns {{ tags: string[], create: string | null, more: boolean }}
+ * @param {{ order: readonly string[], worn: readonly string[] }} held
+ *   `order`: every tag the dialog lists; `worn`: the ones that are on
+ * @param {string} text what was typed, pasted or picked: one name, or
+ *   several parted by commas
+ * @returns {{ order: readonly string[], worn: readonly string[] }}
  */
-export function tagOffers(rest, own, typed, limit = TAG_OFFERS) {
-  const { tags, create } = tagCloud(rest, typed);
-  return {
-    tags: tags.slice(0, limit),
-    // A name the document already shows is that tag, not a new one.
-    create: create !== null && hasTag(own, create) ? null : create,
-    more: tags.length > limit,
-  };
+export function withTyped(held, text) {
+  let { worn } = held;
+  /** @type {string[]} */
+  const put = [];
+  for (const typed of typedTags(text)) {
+    const name = spelledAs(typed, held.order);
+    if (!hasTag(put, name)) put.push(name);
+    worn = withTag(worn, name);
+  }
+  if (put.length === 0) return held;
+  return { order: [...put, ...held.order.filter((tag) => !hasTag(put, tag))], worn };
 }
 
 /**

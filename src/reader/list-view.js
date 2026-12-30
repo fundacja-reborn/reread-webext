@@ -467,48 +467,43 @@ export function tagFacets(rows, filter, known) {
 }
 
 /**
- * How many tags the panel over the list shows at most, besides the chosen
- * ones (D332). The tags dialog's reason, on the list (Michał, 2026-12-30:
- * every tag as a button is a wall dozens of lines high once there are a
- * great many): the panel is a few lines, and a field in it - there once
- * the open tab has more tags than this - finds the rest.
+ * How many whole rows the box of the filter's list shows (D332; reader.css
+ * cuts the next one in half, which says the list goes on). Over more tags
+ * than this the list has a field that finds one.
  */
-export const PANEL_TAGS = 12;
+export const PANEL_ROWS = 7;
 
 /**
- * The buttons the panel shows, out of the numbers for every tag.
+ * The rows of the list the filter opens, out of the numbers for every tag.
  *
- * With nothing typed in the panel's field: the chosen tags and the most
- * worn of the others, up to the limit, in the alphabet's order, so none of
- * them moves under a finger. Most worn on the open tab, whatever is
- * searched or chosen there: the set does not change with a press, and a
- * tag that only the other tab's documents have - an archive's, say - does
- * not take a place from one that can be pressed.
+ * With nothing typed in its field: the open tab's tags, the ones most of
+ * its documents wear first - whatever is searched or chosen there, so a
+ * row is where it was after a press - and after them a chosen tag that
+ * only the other tab's documents have, which is how it is taken off. A tag
+ * of the other tab alone is otherwise not listed: an archive's tags would
+ * stand greyed among the ones that can be pressed.
  *
  * With letters typed: the tags the letters find among all of them - the
  * very name, then the ones that begin with it, then the ones that hold it,
- * the open tab's and the more worn first - up to the limit. A tag of the
- * other tab alone is found too, greyed, with nothing to its name: that
- * says where it is, where no button would say it does not exist.
+ * the open tab's first. A tag of the other tab alone is found too, greyed,
+ * with nothing to its name: that says where it is, where no row would say
+ * it does not exist.
  *
  * @template {{ name: string, chosen: boolean }} F
  * @param {readonly F[]} facets every tag, in the alphabet's order
  * @param {readonly string[]} common the open tab's tags, the most worn first
- * @param {string} typed what the panel's field holds
- * @param {number} [limit]
+ * @param {string} typed what the list's field holds
  * @returns {F[]}
  */
-export function panelTags(facets, common, typed, limit = PANEL_TAGS) {
+export function panelTags(facets, common, typed) {
+  const byKey = new Map(facets.map((facet) => [tagKey(facet.name), facet]));
+  const here = new Set(common.map(tagKey));
+  const elsewhere = facets.filter((facet) => !here.has(tagKey(facet.name)));
+  const listed = (/** @type {readonly string[]} */ names) => names.flatMap((name) => byKey.get(tagKey(name)) ?? []);
   if (tagName(typed) !== null) {
-    const here = new Set(common.map(tagKey));
-    const order = [...common, ...facets.map((facet) => facet.name).filter((name) => !here.has(tagKey(name)))];
-    const byKey = new Map(facets.map((facet) => [tagKey(facet.name), facet]));
-    return tagCloud(order, typed)
-      .tags.slice(0, limit)
-      .flatMap((name) => byKey.get(tagKey(name)) ?? []);
+    return listed(tagCloud([...common, ...elsewhere.map((facet) => facet.name)], typed).tags);
   }
-  const first = new Set(common.slice(0, limit).map(tagKey));
-  return facets.filter((facet) => facet.chosen || first.has(tagKey(facet.name)));
+  return [...listed(common), ...elsewhere.filter((facet) => facet.chosen)];
 }
 
 /**
