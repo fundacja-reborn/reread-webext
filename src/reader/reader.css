@@ -1210,8 +1210,8 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
   flex: none;
   height: 1lh;
   margin: 0;
-  margin-inline-start: 0.15em;
-  padding: 0 0.35em;
+  margin-inline-start: 0.3em;
+  padding: 0 0.2em;
   border: 0;
   border-radius: var(--ui-radius-s);
   background: none;
@@ -1246,7 +1246,8 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
   color: var(--page-fg);
 }
 
-/* The keyboard's ring goes round the link itself. */
+/* The keyboard's ring goes round the link itself - an icon's box starts
+   far enough after the words that the ring clears the last letter. */
 .reader-tags button:focus-visible,
 .reader-source a:focus-visible,
 .reader-note button:focus-visible,

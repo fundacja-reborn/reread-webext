@@ -8,10 +8,13 @@ import { describe, it } from "node:test";
  * The title is the first thing on the page: the read mark and Delete left
  * the box over it, where they stood before a text nobody had read yet, and
  * stay under the last line and in the menu. A document with no note says
- * its two empty lines in one. What shows under the pointer on the header's
- * icons is drawn inside their 44px box, clear of the text beside them, and
- * the ribbon that folds the bar hangs outside the column where the window
- * has the room.
+ * its two empty lines in one, and the ribbon that folds the bar hangs
+ * outside the column where the window has the room.
+ *
+ * Since D348 the lines under the title are small print - eight tenths of
+ * the text, one gap apart - and what a line does is a link a line high:
+ * the 44px boxes of D341 and the wash drawn inside them are gone, and the
+ * finger's reach is drawn out round the link without growing its line.
  */
 
 /** @param {string} path */
@@ -86,31 +89,56 @@ describe("the head of an open document (D341)", () => {
     assert.match(css, new RegExp(String.raw`\n\.reader-tags:not\(\[hidden\]\):has\(\+ \.reader-note:not\(\[hidden\]\) > #doc-note-add:not\(\[hidden\]\)\) \{\s*margin-inline-end: 1\.25em;\s*\}`));
   });
 
-  it("draws what shows under the pointer inside the 44px box, and the keyboard's ring on the same box", () => {
-    const press = ruleOf(".reader-tags button");
-    assert.match(press, /position: relative;\s*isolation: isolate;/);
-    assert.match(press, /min-width: 44px;\s*min-height: 44px;/, "the target is no longer a finger's");
-    assert.match(press, /border: 1px solid transparent;/);
+  it("sets the lines under the title as small print: eight tenths of the text, one gap apart (D348)", () => {
+    const block = ruleOf(".reader-facts");
+    assert.match(block, /--reader-header-gap: max\(0\.2em, 24px - 1lh\);\s*margin: 0 0 2rem;\s*color: var\(--page-muted\);\s*font-size: 0\.8em;/);
+    // Every line closes up to the next by that gap and by nothing else:
+    // 0.35rem whatever the size stood them further apart than the text's
+    // own lines.
+    assert.equal((css.match(/\{\s*margin-bottom: var\(--reader-header-gap\);\s*\}/g) ?? []).length, 3, "a line of the block closes up by a gap of its own");
+    assert.doesNotMatch(css, /\.reader-(?:byline|source|facts|pictures|tags)[^{}]*\{\s*margin-bottom: 0\.35rem;/);
+  });
 
-    // 7px inside the padding box is 8px inside the box: 28px round the icon.
-    const wash = ruleOf(".reader-tags button::before");
-    assert.match(wash, /position: absolute;\s*z-index: -1;\s*inset: 7px;\s*border: 1px solid transparent;/);
+  it("makes what a line does a link a line high, with the finger's reach drawn out round it (D348)", () => {
+    const link = ruleOf(".reader-tags button");
+    assert.match(link, /position: relative;\s*display: inline-flex;/);
+    assert.match(link, /height: 1lh;\s*margin: 0;\s*margin-inline-start: 0\.3em;\s*padding: 0 0\.2em;\s*border: 0;/, "the icon's link is not a line high");
+    // No box, and no negative margin to take one back: a 44px box made its
+    // line taller than the lines without one wherever a line was under
+    // 25px.
+    assert.doesNotMatch(link, /min-height|min-width|margin-block|isolation/);
+    for (const word of ["#doc-tags-add", ".reader-pictures button"]) {
+      const rule = word === "#doc-tags-add" ? ruleOf(word) : css.slice(css.indexOf("\n.reader-pictures button {"), css.indexOf("}", css.indexOf("\n.reader-pictures button {")));
+      assert.match(rule, /padding: 0;/, `${word} keeps a box round the word`);
+      assert.doesNotMatch(rule, /min-height|margin-block|calc\(/, `${word} keeps a box round the word`);
+      assert.match(rule, /color: var\(--page-fg\);\s*font: inherit;\s*text-decoration: underline;\s*text-underline-offset: 0\.2em;\s*white-space: nowrap;/);
+    }
 
-    const lit = ruleOf(".reader-tags button:hover::before");
-    assert.match(lit, /border-color: var\(--ui-outline\);\s*background: var\(--ui-fill-hover\);/);
-    // The box itself only changes its ink: a frame round all 44px crossed
-    // the end of the line's text.
-    const pressed = ruleOf(".reader-tags button:hover");
-    assert.doesNotMatch(pressed, /border-color|background/);
+    // The reach: 44px across an icon, half the gap to the next line above
+    // and below - two links on neighbouring lines meet halfway.
+    const reach = ruleOf(".reader-tags button::before");
+    assert.match(reach, /content: "";\s*position: absolute;\s*inset-block: calc\(var\(--reader-header-gap\) \/ -2\);\s*inset-inline: calc\(\(100% - 44px\) \/ 2\);/);
+    assert.doesNotMatch(reach, /border|background|z-index|outline/, "the reach draws something");
+    assert.match(css, /\.reader-tags button::before,\s*\.reader-source a::before,\s*\.reader-note button::before,\s*\.reader-pictures button::before \{/, "one of the header's links has no reach");
+    // A word's reach starts where the word does, 44px across at the least.
+    assert.match(css, /#doc-tags-add::before,\s*#doc-note-add::before \{\s*inset-inline: 0 auto;\s*width: 100%;\s*min-width: 44px;\s*\}/);
+    assert.match(css, /\n\.reader-pictures button::before \{\s*inset-inline: 0 auto;\s*width: 100%;\s*min-width: 44px;\s*\}/);
 
-    assert.match(css, /\.reader-tags button:focus-visible,\s*\.reader-source a:focus-visible,\s*\.reader-note button:focus-visible \{\s*outline: none;\s*\}/);
+    // Under the pointer nothing is drawn but the link's own ink - no wash
+    // to stand over the lines above and below - and a word stands on a
+    // heavier line.
+    assert.doesNotMatch(css, /\.reader-(?:tags|note|pictures) button:(?:hover|focus-visible)::before|\.reader-source a:(?:hover|focus-visible)::before/);
+    const lit = ruleOf(".reader-tags button:hover");
+    assert.match(lit, /color: var\(--page-fg\);/);
+    assert.doesNotMatch(lit, /border-color|background/);
+    assert.match(css, /#doc-tags-add:hover,\s*#doc-note-add:hover,\s*\.reader-pictures button:hover \{\s*text-decoration-thickness: 0\.14em;\s*\}/);
+    assert.doesNotMatch(css, /\.reader-pictures button:hover,\s*\.reader-pictures button:focus-visible \{[^}]*background/);
+
+    // The keyboard's ring goes round the link itself.
     assert.match(
       css,
-      /\.reader-tags button:focus-visible::before,\s*\.reader-source a:focus-visible::before,\s*\.reader-note button:focus-visible::before \{\s*outline: 2px solid var\(--page-accent\);\s*outline-offset: -2px;\s*\}/,
+      /\.reader-tags button:focus-visible,\s*\.reader-source a:focus-visible,\s*\.reader-note button:focus-visible,\s*\.reader-pictures button:focus-visible \{\s*outline: 2px solid var\(--page-accent\);\s*outline-offset: 1px;\s*\}/,
     );
-
-    // Under a word the wash is the word's width.
-    assert.match(ruleOf("#doc-tags-add::before"), /inset-inline: -1px;/);
   });
 
   it("draws a tag as a pill behind its name", () => {

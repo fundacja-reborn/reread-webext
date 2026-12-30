@@ -108,7 +108,10 @@ describe("the site under the title (D232) - the page", () => {
     assert.match(css, /\.reader-source\[hidden\]\s*\{\s*display: none;/, "a flex row that does not hide");
     // The quiet icon's dress is one rule shared with the note line's act
     // (D284), so the link's name stands first on the selector.
-    assert.match(css, /\.reader-source a,\n\.reader-note button \{[^}]*min-height: 44px;/, "the link has no touch target");
+    // A link a line high since D348; the finger's reach is drawn out round
+    // it, 44px across.
+    assert.match(css, /\.reader-source a,\n\.reader-note button \{[^}]*height: 1lh;/, "the link is not a line high");
+    assert.match(css, /\.reader-source a::before,[^{]*\{[^}]*inset-inline: calc\(\(100% - 44px\) \/ 2\);/, "the link has no touch target");
     assert.match(css, /\.reader-source a,\n\.reader-note button \{[^}]*text-decoration: none;/, "the arrow is underlined");
     assert.doesNotMatch(css, /#source-site \{[^}]*text-decoration/, "the name is dressed as a link");
   });
