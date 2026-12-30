@@ -346,10 +346,11 @@ describe("the tags of the open document (D331) - the page", () => {
 
   it("wears the header block's dress, closes up to its neighbours, and leaves a book's later stretches", () => {
     assert.match(css, /\.reader-tags,\n\.reader-note,\n\.reader-byline,/);
-    assert.match(css, /\.reader-tags button,\n\.reader-source a,\n\.reader-note button \{[^}]*min-height: 44px;/);
+    // The pencil after the tags is a link a line high (D348).
+    assert.match(css, /\.reader-tags button,\n\.reader-source a,\n\.reader-note button \{[^}]*height: 1lh;/);
     assert.match(
       css,
-      /\.reader-byline:has\(~ \.reader-tags:not\(\[hidden\]\)\),\n\.reader-source:has\(~ \.reader-tags:not\(\[hidden\]\)\),\n\.reader-facts:has\(~ \.reader-tags:not\(\[hidden\]\)\),\n\.reader-pictures:has\(~ \.reader-tags:not\(\[hidden\]\)\),\n\.reader-tags:has\(~ \.reader-note:not\(\[hidden\]\)\) \{\n  margin-bottom: 0\.35rem;/,
+      /\.reader-byline:has\(~ \.reader-tags:not\(\[hidden\]\)\),\n\.reader-source:has\(~ \.reader-tags:not\(\[hidden\]\)\),\n\.reader-facts:has\(~ \.reader-tags:not\(\[hidden\]\)\),\n\.reader-pictures:has\(~ \.reader-tags:not\(\[hidden\]\)\),\n\.reader-tags:has\(~ \.reader-note:not\(\[hidden\]\)\) \{\n  margin-bottom: var\(--reader-header-gap\);/,
     );
     // A flex row says its own hidden state.
     assert.match(css, /\.reader-tags\[hidden\] \{\n  display: none;\n\}/);

@@ -45,18 +45,19 @@ describe("the way to a document's first tag (D334) - the page", () => {
     assert.doesNotMatch(css, /#doc-tags-text:empty/);
   });
 
-  it("wears the dress of the pictures line's press: the page's text color, underlined, flush with the block's edge", async () => {
+  it("wears the dress of the pictures line's link: the page's text color, underlined, a word of the line", async () => {
     const css = (await source("src/reader/reader.css")).replace(/\/\*[\s\S]*?\*\//g, "");
     // One rule for the two lines' presses (the note's since D336).
     assert.match(css, /#doc-tags-add,\n#doc-note-add \{/);
     const rule = css.slice(css.indexOf("#doc-note-add {"), css.indexOf("}", css.indexOf("#doc-note-add {")));
-    // Half the pictures press's padding at the sides: the frame under the
-    // pointer ends where the line's name does (the gap is 0.35em).
-    assert.match(rule, /align-self: center;\s*justify-content: flex-start;\s*margin-inline-start: calc\(-0\.3rem - 1px\);\s*padding: 0\.35rem 0\.3rem;/);
+    // A link and not a box since D348: no padding, so the word starts where
+    // the line's name leaves it (the gap is the name's 0.35em).
+    assert.match(rule, /margin-inline-start: 0;\s*padding: 0;/);
     assert.match(rule, /color: var\(--page-fg\);\s*font: inherit;\s*text-decoration: underline;/);
     assert.match(rule, /white-space: nowrap;/);
-    // The finger-high box and the line's own height are the shared rule's.
-    assert.match(css, /\.reader-tags button,\n\.reader-source a,\n\.reader-note button \{[^}]*min-height: 44px;\s*margin-block: -0\.6rem;/);
+    // The line's own height is the shared rule's, and nothing takes a box
+    // back into the line: there is no box.
+    assert.match(css, /\.reader-tags button,\n\.reader-source a,\n\.reader-note button \{[^}]*height: 1lh;/);
     assert.doesNotMatch(rule, /min-height|margin-block/);
   });
 

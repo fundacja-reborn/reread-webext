@@ -1112,15 +1112,25 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
   max-width: 100%;
 }
 
+/* The lines under the title are the document's small print (D348,
+   Michał's screenshot of 2026-12-30): eight tenths of the text's size and
+   one line of that size apart, plus a fifth of an em. At nine tenths and
+   0.35rem apart they stood nearly as large as the first paragraph and
+   further apart than its lines, and four or five of them read as the
+   text's beginning. The size and the gap follow the Aa panel's size and
+   leading. The gap also never lets two of these lines stand closer than
+   24px, top to top: what a line does is a link a line high (below), and
+   that is the least a finger tells apart (WCAG 2.2, target size). */
 .reader-tags,
 .reader-note,
 .reader-byline,
 .reader-source,
 .reader-facts,
 .reader-pictures {
+  --reader-header-gap: max(0.2em, 24px - 1lh);
   margin: 0 0 2rem;
   color: var(--page-muted);
-  font-size: 0.9em;
+  font-size: 0.8em;
 }
 
 /* The byline and the facts line (D226) read as two lines of one block when
@@ -1132,7 +1142,7 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
 .reader-byline:has(~ :is(.reader-source, .reader-facts, .reader-pictures):not([hidden])),
 .reader-source:has(~ :is(.reader-facts, .reader-pictures):not([hidden])),
 .reader-facts:has(~ .reader-pictures:not([hidden])) {
-  margin-bottom: 0.35rem;
+  margin-bottom: var(--reader-header-gap);
 }
 
 /* The reader's note (D284) is the block's last line where it stands, and
@@ -1142,7 +1152,7 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
 .reader-source:has(~ .reader-note:not([hidden])),
 .reader-facts:has(~ .reader-note:not([hidden])),
 .reader-pictures:has(~ .reader-note:not([hidden])) {
-  margin-bottom: 0.35rem;
+  margin-bottom: var(--reader-header-gap);
 }
 
 /* The document's tags (D331) stand between the lines above and the note:
@@ -1153,7 +1163,7 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
 .reader-facts:has(~ .reader-tags:not([hidden])),
 .reader-pictures:has(~ .reader-tags:not([hidden])),
 .reader-tags:has(~ .reader-note:not([hidden])) {
-  margin-bottom: 0.35rem;
+  margin-bottom: var(--reader-header-gap);
 }
 
 /* The site under the title (D232) is information first and a door second
@@ -1161,14 +1171,9 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
    invitation to go back to the page, where the line is there to say where
    the text is from). So the name is text in the block's muted dress, as
    the list row says it, and the one link is the arrow leaving a frame
-   after it - the orphan quotes' door (D150) in the quiet act's dress the
-   highlights page gives it: the 44px box, muted at rest, the frame and
-   the page's text color under the pointer or the keyboard, no underline.
-   Laid out as a flex row so the box is the line's own height without
-   growing it (the pictures press's negative block margin) and the arrow
-   stands one gap from the name once the box's centring is taken back. A
-   flex row is a display of its own, so the hidden attribute is said again
-   here. */
+   after it - the orphan quotes' door (D150): muted at rest, the page's
+   text color under the pointer or the keyboard, no underline. A flex row
+   is a display of its own, so the hidden attribute is said again here. */
 .reader-source {
   display: flex;
   align-items: center;
@@ -1185,47 +1190,51 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
   overflow-wrap: anywhere;
 }
 
+/* What a line of the header does is a link in the line (D348, Michał's
+   word for it): an icon after the words - the site's arrow, the pencil
+   after the tags and after the note - or a word of the line (below). Each
+   was a 44px box drawn back into the line by a negative margin, with a
+   wash under the pointer (D341). The box made its line taller than the
+   lines without one wherever a line was under 25px, and the wash stood
+   over the lines above and below it. A link is a line high and draws
+   nothing but itself, so every line of the block is as tall as its text at
+   every size and leading. The icon stands half an em after the words,
+   where it stood at the default size. */
 .reader-tags button,
 .reader-source a,
 .reader-note button {
   position: relative;
-  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: none;
-  min-width: 44px;
-  min-height: 44px;
-  margin-block: -0.6rem;
-  margin-inline-start: -0.4rem;
-  padding: 0.35rem;
-  border: 1px solid transparent;
-  border-radius: 6px;
+  height: 1lh;
+  margin: 0;
+  margin-inline-start: 0.3em;
+  padding: 0 0.2em;
+  border: 0;
+  border-radius: var(--ui-radius-s);
   background: none;
   color: var(--page-muted);
   text-decoration: none;
   transition: color 120ms ease;
 }
 
-/* What shows under the pointer or the keyboard is drawn 8px inside the
-   44px box (D341): the box is the finger's, and it reaches over the end of
-   the line's text - the negative margin that stands the icon near the
-   words pulls the whole box with it - so a frame round the box crossed the
-   last letters by 6px. The wash is 28px round a 19px icon and begins after
-   the text; the icon and the target stay where they were. Under the icon,
-   not over it: the press is its own stacking context. The keyboard's ring
-   is drawn on the same box, so the two never disagree about where the
-   press is. */
+/* The finger's reach is wider and taller than the link: 44px across an
+   icon, and up and down to the middle of the gap to the next line - so two
+   links on neighbouring lines meet halfway, and neither answers a press on
+   the other's line. It is the link's own box drawn out with nothing in
+   it, so no line grows by it. The named price of D348: the reach was 44px
+   high, and is now the line and its gap - 26.6px at the default size,
+   never under 24px. */
 .reader-tags button::before,
 .reader-source a::before,
-.reader-note button::before {
+.reader-note button::before,
+.reader-pictures button::before {
   content: "";
   position: absolute;
-  z-index: -1;
-  inset: 7px;
-  border: 1px solid transparent;
-  border-radius: var(--ui-radius-s);
-  transition: border-color 120ms ease, background-color 120ms ease;
+  inset-block: calc(var(--reader-header-gap) / -2);
+  inset-inline: calc((100% - 44px) / 2);
 }
 
 .reader-tags button:hover,
@@ -1237,28 +1246,14 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
   color: var(--page-fg);
 }
 
-.reader-tags button:hover::before,
-.reader-tags button:focus-visible::before,
-.reader-source a:hover::before,
-.reader-source a:focus-visible::before,
-.reader-note button:hover::before,
-.reader-note button:focus-visible::before {
-  border-color: var(--ui-outline);
-  background: var(--ui-fill-hover);
-}
-
+/* The keyboard's ring goes round the link itself - an icon's box starts
+   far enough after the words that the ring clears the last letter. */
 .reader-tags button:focus-visible,
 .reader-source a:focus-visible,
-.reader-note button:focus-visible {
-  outline: none;
-}
-
-.reader-tags button:focus-visible::before,
-.reader-source a:focus-visible::before,
-.reader-note button:focus-visible::before {
+.reader-note button:focus-visible,
+.reader-pictures button:focus-visible {
   outline: 2px solid var(--page-accent);
-  /* Inside the box: round it the ring stood on the last tag's pill. */
-  outline-offset: -2px;
+  outline-offset: 1px;
 }
 
 /* The reader's note under the title (D284): the block's dress, the words
@@ -1266,9 +1261,9 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
    hairline the reader's words wear everywhere on this page (`.marks-note`,
    the search snippets), so they read as a comment on the text and not as
    one more fact about it. The act beside the words is the site line's
-   arrow in the note's clothes (the shared rule above): a flex row, so its
-   44px box rides the first line without growing it, and the hidden
-   attribute is said again for the same reason. */
+   arrow in the note's clothes (the shared rule above): a flex row, so it
+   rides the first line, and the hidden attribute is said again for the
+   same reason. */
 .reader-note {
   display: flex;
   align-items: flex-start;
@@ -1334,24 +1329,15 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
 
 /* The way to a document's first tag (D334), after the line's name: a
    word of the header and not an icon - an icon beside nothing says nothing
-   - in the dress of the pictures line's press (`.reader-pictures button`):
-   the page's text color, an underline to say it acts, the padding taken
-   back - with the frame's own pixel - so the word stands flush with the
-   block's edge. The box and the frame under the pointer are the shared
-   rule's above; centred on the line, where that rule's press rides the
-   first line of several, so the word stands at the height of the facts
-   above it (measured: 1px higher otherwise). The padding at the sides is
-   half the pictures press's: the frame under the pointer then ends where
-   the line's name does, instead of standing over its colon - and a word
-   shorter than the 44px box starts at the box's edge, not in its middle,
-   so the gap after the name is the same in every language. The note's
-   line has the same press after its own name (D336). */
+   - in the dress of the pictures line's link (`.reader-pictures button`):
+   the page's text color and an underline to say it acts, and since D348
+   nothing else. A word of the line with no box round it, so it starts
+   where the line's name leaves it in every language. The note's line has
+   the same link after its own name (D336). */
 #doc-tags-add,
 #doc-note-add {
-  align-self: center;
-  justify-content: flex-start;
-  margin-inline-start: calc(-0.3rem - 1px);
-  padding: 0.35rem 0.3rem;
+  margin-inline-start: 0;
+  padding: 0;
   color: var(--page-fg);
   font: inherit;
   text-decoration: underline;
@@ -1359,11 +1345,21 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
   white-space: nowrap;
 }
 
-/* Under a word the wash is as wide as the word's own box and the same
-   28px tall. */
+/* A word's reach starts where the word does and is as wide as the word -
+   44px where the word is shorter than that ("add"). */
 #doc-tags-add::before,
 #doc-note-add::before {
-  inset-inline: -1px;
+  inset-inline: 0 auto;
+  width: 100%;
+  min-width: 44px;
+}
+
+/* Under the pointer a word that acts stands on a heavier line: the one
+   answer a link gives, and one an e-ink panel draws. */
+#doc-tags-add:hover,
+#doc-note-add:hover,
+.reader-pictures button:hover {
+  text-decoration-thickness: 0.14em;
 }
 
 /* A document with no note says both of its empty lines in one (D341):
@@ -1416,33 +1412,31 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
   display: none;
 }
 
-/* The one press of the pictures line is a word of the header, not a
-   framed control: the page's own text color against the line's muted
-   sentence, an underline to say it acts, and the frame the acts over the
-   article wear under the pointer or the keyboard. The touch target keeps
-   the 44px of every act here; the negative block margin keeps the line the
-   height of its text, so the header grows no button-sized gap, and the
-   negative inline margin is the padding's width, so the word stands one
-   gap from the dot - and flush with the sentence's edge when it wraps,
-   the action rows' own trick. */
+/* The one link of the pictures line is a word of the header: the page's
+   own text color against the line's muted sentence and an underline to
+   say it acts. No box and no wash since D348 (the links' shared rules
+   above): the line is its text high, the word stands one gap from the dot,
+   and on a phone it wraps whole onto a line of its own, flush with the
+   sentence's edge. */
 .reader-pictures button {
-  min-height: 44px;
-  margin-block: -0.6rem;
-  margin-inline-start: -0.6rem;
-  padding: 0.35rem 0.6rem;
-  border-color: transparent;
+  position: relative;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-radius-s);
+  background: none;
   color: var(--page-fg);
   font: inherit;
   text-decoration: underline;
   text-underline-offset: 0.2em;
   white-space: nowrap;
-  background: none;
 }
 
-.reader-pictures button:hover,
-.reader-pictures button:focus-visible {
-  border-color: var(--ui-outline);
-  background: var(--ui-fill-hover);
+/* The word's reach, as the tags' and the note's words have it. */
+.reader-pictures button::before {
+  inset-inline: 0 auto;
+  width: 100%;
+  min-width: 44px;
 }
 
 #page {
