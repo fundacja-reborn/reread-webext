@@ -111,9 +111,9 @@ describe("the reading list page and the notes (D283, D308)", () => {
     assert.equal(en.reader_search_in_titles.message, "In titles and notes");
     // What a document is found by, as a list (D331 added the tag): the
     // Search button beside the field is the verb.
-    assert.equal(en.reader_filter_placeholder.message, "Title, site, note or tag");
+    assert.equal(en.reader_filter_placeholder.message, "Title, site, note, tag");
     const markup = await source("reader/reader.html");
-    assert.ok(markup.includes('placeholder="Title, site, note or tag"'), "the markup's fallback placeholder disagrees with the catalogue");
+    assert.ok(markup.includes('placeholder="Title, site, note, tag"'), "the markup's fallback placeholder disagrees with the catalogue");
   });
 });
 

@@ -584,7 +584,7 @@
   },
   "reader_empty_all_read": { "message": "Nichts mehr zu lesen - alles Gespeicherte ist als gelesen markiert." },
   "reader_empty_none_read": { "message": "Noch nichts ist als gelesen markiert." },
-  "reader_filter_placeholder": { "message": "Titel, Website, Notiz oder Tag" },
+  "reader_filter_placeholder": { "message": "Titel, Website, Notiz, Tag" },
   "reader_filter_label": { "message": "Die Leseliste durchsuchen" },
   "reader_filter_no_match": {
     "message": "Kein gespeicherter Artikel passt zu „$QUERY$“.",

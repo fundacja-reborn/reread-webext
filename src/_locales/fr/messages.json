@@ -615,7 +615,7 @@
   },
   "reader_empty_all_read": { "message": "Plus rien à lire - tout ce qui est enregistré est marqué comme lu." },
   "reader_empty_none_read": { "message": "Rien n'est encore marqué comme lu." },
-  "reader_filter_placeholder": { "message": "Titre, site, note ou étiquette" },
+  "reader_filter_placeholder": { "message": "Titre, site, note, étiquette" },
   "reader_filter_label": { "message": "Rechercher dans la liste de lecture" },
   "reader_filter_no_match": {
     "message": "Aucun article enregistré ne correspond à « $QUERY$ ».",

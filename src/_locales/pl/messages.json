@@ -774,7 +774,7 @@
   },
   "reader_empty_all_read": { "message": "Nie zostało nic do przeczytania – wszystko, co zapisane, jest oznaczone jako przeczytane." },
   "reader_empty_none_read": { "message": "Nic nie jest jeszcze oznaczone jako przeczytane." },
-  "reader_filter_placeholder": { "message": "Tytuł, witryna, notatka lub tag" },
+  "reader_filter_placeholder": { "message": "Tytuł, witryna, notatka, tag" },
   "reader_filter_label": { "message": "Szukaj w czytelni" },
   "reader_filter_no_match": {
     "message": "Brak artykułów pasujących do „$QUERY$”.",

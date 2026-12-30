@@ -838,7 +838,7 @@
   "reader_empty_all_read": { "message": "Nothing left to read - everything saved is marked as read." },
   "reader_empty_none_read": { "message": "Nothing is marked as read yet." },
   "reader_filter_placeholder": {
-    "message": "Title, site, note or tag",
+    "message": "Title, site, note, tag",
     "description": "The reading list's search box (D173): the things a document is found by, as a list - the Search button stands beside the field. The note is the reader's own note on a document (D282), searched with the title and the site since D283, and a tag is one of the reader's tags on it (D331); the texts behind the checkbox are not meant."
   },
   "reader_filter_label": { "message": "Search the reading list" },
