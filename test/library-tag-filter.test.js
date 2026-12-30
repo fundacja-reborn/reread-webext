@@ -425,7 +425,7 @@ describe("the filter by tags (D332) - the reader page", () => {
     // One sentence about typing, not two; and in a low window the offers
     // give way before the tags the documents have.
     assert.match(bodyOf(dialog, "draw"), /more\.hidden = !\(offers\.more && typed\.trim\(\)\.length === 0\) \|\| unseen > 0;/);
-    assert.match(file("src/reader/reader.css"), /#tags-cloud \{\s*flex-shrink: 100;\s*\}/);
+    assert.match(file("src/reader/reader.css"), /#tags-own \{\s*flex-shrink: 0;\s*max-height: 40dvh;\s*\}/);
     // A tag that is not shown is still held as mixed, so Save leaves it on
     // the documents that have it.
     assert.deepEqual(withShared(["hidden", "x"], ["new"], ["hidden"]), ["hidden", "new"]);

@@ -3529,11 +3529,15 @@ a.quiet-link[href]:focus-visible {
   display: none;
 }
 
-/* In a window too low for both groups the offers give way first: the tags
+/* In a window too low for both groups the offers alone give way: the tags
    the document has - or the ticked documents have - are what the dialog
-   is about, and an offer is found again by typing. */
-#tags-cloud {
-  flex-shrink: 100;
+   is about, and an offer is found again by typing. Not by a share of the
+   shortfall each: half a pixel taken off this group gave it a scrollbar
+   over nothing to scroll (Chrome, 463x616). It scrolls in its own box
+   only past the cap - a document with dozens of tags. */
+#tags-own {
+  flex-shrink: 0;
+  max-height: 40dvh;
 }
 
 .tag-chip {
