@@ -1311,6 +1311,22 @@
     "message": "$COUNT$ dokumentu usuniętego na urządzeniu, z którego jest ta kopia, zostanie usunięte tutaj:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
+  "reader_backup_part_kept_one": {
+    "message": "$COUNT$ dokument usunięty na urządzeniu, z którego jest ta kopia, zostaje tutaj, bo był tu później używany:",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_kept_few": {
+    "message": "$COUNT$ dokumenty usunięte na urządzeniu, z którego jest ta kopia, zostają tutaj, bo były tu później używane:",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_kept_many": {
+    "message": "$COUNT$ dokumentów usuniętych na urządzeniu, z którego jest ta kopia, zostaje tutaj, bo były tu później używane:",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_kept_other": {
+    "message": "$COUNT$ dokumentu usuniętego na urządzeniu, z którego jest ta kopia, zostaje tutaj, bo były tu później używane:",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
   "reader_backup_part_left_out_one": {
     "message": "$COUNT$ dokument usunięty tutaj jest pominięty; odznacz pole poniżej, żeby go przywrócić",
     "placeholders": { "count": { "content": "$1", "example": "1" } }

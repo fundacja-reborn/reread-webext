@@ -192,10 +192,10 @@ describe("which of the file's progress a device takes (D311)", () => {
   /** @returns {import("../src/lib/store/progress-file.js").ProgressLibrary} */
   const empty = () => ({ articles: [], books: [], positions: new Map() });
 
-  it("takes an article's place only when the file's was left later, or there is none here", () => {
-    const later = fileArticle("later", { position: place("https://example.com/later", 900) });
-    const earlier = fileArticle("earlier", { position: place("https://example.com/earlier", 100) });
-    const same = fileArticle("same", { position: place("https://example.com/same", 500) });
+  it("takes an article's place only when the reader moved to the file's later, or there is none here", () => {
+    const later = fileArticle("later", { position: place("https://example.com/later", 900, { blockIndex: 9 }) });
+    const earlier = fileArticle("earlier", { position: place("https://example.com/earlier", 100, { blockIndex: 9 }) });
+    const same = fileArticle("same", { position: place("https://example.com/same", 500, { blockIndex: 9 }) });
     const fresh = fileArticle("fresh", { position: place("https://example.com/fresh", 5) });
     const plan = planned(
       { articles: [later, earlier, same, fresh], books: [] },
@@ -216,7 +216,7 @@ describe("which of the file's progress a device takes (D311)", () => {
     // The file's text rides along: the page writes the place only where the
     // text stored here is the same one.
     assert.equal(plan.articlePlaces[0]?.content, "<p>Body of later</p>");
-    assert.deepEqual(plan.articlePlaces[0]?.position, place("https://example.com/later", 900));
+    assert.deepEqual(plan.articlePlaces[0]?.position, place("https://example.com/later", 900, { blockIndex: 9, movedAt: 900 }));
   });
 
   it("takes a read mark where the document is unread here, and from a file that keeps no moments never takes one away", () => {
@@ -251,14 +251,14 @@ describe("which of the file's progress a device takes (D311)", () => {
     // By name, under this device's own id - also when the reader renamed it here.
     const renamed = book("my-id", { title: "Dune (reread)", originalTitle: "Dune", author: "Frank Herbert" });
     const byName = planned({ articles: [], books: [there] }, { ...empty(), books: [renamed] });
-    assert.deepEqual(byName.bookPlaces, [place("my-id", 900)]);
+    assert.deepEqual(byName.bookPlaces, [place("my-id", 900, { movedAt: 900 })]);
     assert.deepEqual(byName.booksRead, [{ id: "my-id", readAt: 800, at: 800 }]);
     // By id first, whatever the names say.
     const byId = planned(
       { articles: [], books: [there] },
       { ...empty(), books: [book("their-id", { title: "Another name", author: null }), renamed] },
     );
-    assert.deepEqual(byId.bookPlaces, [place("their-id", 900)]);
+    assert.deepEqual(byId.bookPlaces, [place("their-id", 900, { movedAt: 900 })]);
     // Two copies of one book: nobody can say which the reader meant.
     const twins = planned(
       { articles: [], books: [there] },
@@ -821,7 +821,7 @@ describe("the progress box on the reading list page (D311)", () => {
     assert.match(guide, /A phrase whose meanings or spelling you saved there later than here takes them from the file\./);
     assert.match(guide, /A backup from an older version of re\/read has no dates for phrases: it can mark a phrase as learned, it never brings a learned phrase back to the pages, and it never changes meanings\./);
     assert.match(guide, /A backup of everything from another device of yours brings it back only when you put the phrase back to learning there later than you marked it as learned here, and only while the box \*\*Take what is newer in the copy too\*\* is ticked/);
-    assert.match(guide, /takes from the file the place you stopped at, when it was left later than the one here\./);
+    assert.match(guide, /takes from the file the place you stopped at, when you read on there later than here\./);
     // The later change wins, part by part (D356), and the guide says what
     // that costs: the earlier change, and for tags the whole set.
     assert.match(guide, /Its read mark, its tags and its title follow the file when you changed them there later than here: a document you marked as unread again there becomes unread here, a tag you took off there comes off here, and a title you changed there is changed here\./);

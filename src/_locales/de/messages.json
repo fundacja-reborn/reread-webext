@@ -901,6 +901,14 @@
     "message": "$COUNT$ Dokumente, die auf dem Gerät der Kopie gelöscht wurden, werden hier gelöscht:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
+  "reader_backup_part_kept_one": {
+    "message": "$COUNT$ Dokument, das auf dem Gerät der Kopie gelöscht wurde, bleibt hier, weil es hier später verwendet wurde:",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_kept_other": {
+    "message": "$COUNT$ Dokumente, die auf dem Gerät der Kopie gelöscht wurden, bleiben hier, weil sie hier später verwendet wurden:",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
   "reader_backup_part_left_out_one": {
     "message": "$COUNT$ hier gelöschtes Dokument wird ausgelassen; entfernen Sie das Kreuz unten, um es zurückzuholen",
     "placeholders": { "count": { "content": "$1", "example": "1" } }

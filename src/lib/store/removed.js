@@ -251,10 +251,11 @@ export function fromRemovedFile(text) {
 
 /**
  * The latest moment the reader did anything to a document: saved or
- * imported it, marked it read, changed its title or tags, read on in it,
- * drew a highlight or changed one, wrote or deleted its note. What an
- * incoming deletion is weighed against: a deletion made before any of
- * these does not delete the document.
+ * imported it, marked it read, changed its title or tags, read on in it
+ * (`placeMovedAt` - opening it alone is nothing done, D368), drew a
+ * highlight or changed one, wrote or deleted its note. What an incoming
+ * deletion is weighed against: a deletion made before any of these does not
+ * delete the document.
  *
  * @param {Touches} doc
  * @returns {number} zero for a document that dates nothing
@@ -300,15 +301,17 @@ export function lastBorn(doc) {
 
 /**
  * A document of this library, by the same key, with what the frame needs
- * to name it. For a highlight `docId` is its document's, `title` its words,
- * and `mark` the highlight itself; for a phrase `docId` is its row's id and
- * `title` the phrase.
+ * to name it: its title, and its site or its author (D369). For a
+ * highlight `docId` is its document's, `title` its words, and `mark` the
+ * highlight itself; for a phrase `docId` is its row's id and `title` the
+ * phrase.
  *
  * @typedef {{
  *   key: string,
  *   docId: string,
  *   kind: "article" | "book" | "mark" | "phrase",
  *   title: string,
+ *   hostname?: string,
  *   touched: number,
  *   mark?: Mark,
  * }} HeldDoc
@@ -319,7 +322,7 @@ export function lastBorn(doc) {
  *
  * @typedef {{
  *   toDelete: (HeldDoc & { at: number })[],
- *   outlived: number,
+ *   outlived: HeldDoc[],
  *   toRecord: Removal[],
  *   leftOut: Set<string>,
  * }} RemovalPlan
@@ -352,7 +355,7 @@ function latestByKey(rows, now) {
  *   anything was done to them here, each with the moment of the deletion.
  *   Every copy of a book the deletion names, since the key is the book's
  *   title and author;
- * - `outlived`: how many documents here stay because something was done to
+ * - `outlived`: the documents here that stay because something was done to
  *   them after the deletion. A deletion one copy outlived is not kept;
  * - `toRecord`: the file's deletions this device should keep - those it
  *   has just followed and those of documents it never held, so that they
@@ -380,7 +383,8 @@ export function removalPlan(file, library, now) {
   const toDelete = [];
   /** @type {Removal[]} */
   const toRecord = [];
-  let outlived = 0;
+  /** @type {HeldDoc[]} */
+  const outlived = [];
   for (const [key, removal] of theirs) {
     if (filed.has(key)) continue;
     let beaten = false;
@@ -389,7 +393,7 @@ export function removalPlan(file, library, now) {
       if (removal.at > doc.touched) toDelete.push({ ...doc, at: removal.at });
       else {
         beaten = true;
-        outlived += 1;
+        outlived.push(doc);
       }
     }
     if (beaten) continue;

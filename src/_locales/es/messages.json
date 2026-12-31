@@ -932,6 +932,14 @@
     "message": "$COUNT$ documentos eliminados en el dispositivo del que viene esta copia se eliminarán aquí:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
+  "reader_backup_part_kept_one": {
+    "message": "$COUNT$ documento eliminado en el dispositivo del que viene esta copia se queda aquí, porque se usó aquí más tarde:",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_kept_other": {
+    "message": "$COUNT$ documentos eliminados en el dispositivo del que viene esta copia se quedan aquí, porque se usaron aquí más tarde:",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
   "reader_backup_part_left_out_one": {
     "message": "$COUNT$ documento eliminado aquí se deja fuera; desmarca la casilla de abajo para recuperarlo",
     "placeholders": { "count": { "content": "$1", "example": "1" } }

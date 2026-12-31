@@ -64,7 +64,7 @@ describe("openedAgain - a saved page opened again from its site (D330)", () => {
   it("keeps the place as it stood and moves the clock to now", () => {
     const stood = { docId: "https://example.com/a", segmentIndex: 0, blockIndex: 12, updatedAt: 1000, percent: 40, offset: 7 };
     const wound = openedAgain(stood, "https://example.com/a", 5000);
-    assert.deepEqual(wound, { ...stood, updatedAt: 5000 });
+    assert.deepEqual(wound, { ...stood, updatedAt: 5000, movedAt: 1000 });
     assert.notEqual(wound, stood, "the row handed in is rewritten in place");
     assert.equal(stood.updatedAt, 1000);
   });
@@ -76,6 +76,7 @@ describe("openedAgain - a saved page opened again from its site (D330)", () => {
       segmentIndex: 0,
       blockIndex: 0,
       updatedAt: 5000,
+      movedAt: 0,
     });
   });
 
@@ -86,6 +87,7 @@ describe("openedAgain - a saved page opened again from its site (D330)", () => {
       segmentIndex: 0,
       blockIndex: 0,
       updatedAt: 5000,
+      movedAt: 0,
     });
   });
 

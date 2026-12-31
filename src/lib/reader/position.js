@@ -52,6 +52,15 @@ export const FOLD_REACH = 2;
  * Garnish like `percent`: a row without it, or with a broken one, is still
  * a whole position and restores by its block (`reopenedPage` in `pages.js`).
  *
+ * `movedAt` is when the place itself last changed by something the reader
+ * did - a scroll, a page turned, a jump, the voice reading on (D368).
+ * `updatedAt` cannot say it: opening a document winds that clock too, since
+ * the reading list stands in its order, and so do a new type size and
+ * leaving the page. Between two devices the row's clock let a document only
+ * opened on one outweigh the reading done on the other. Zero is a document
+ * opened and not moved in; a row without the field is one from before it,
+ * and is weighed by `updatedAt` as it always was (`placeMovedAt`).
+ *
  * @typedef {{
  *   docId: string,
  *   segmentIndex: number,
@@ -59,6 +68,7 @@ export const FOLD_REACH = 2;
  *   updatedAt: number,
  *   percent?: number,
  *   offset?: number,
+ *   movedAt?: number,
  * }} ReadingPosition
  */
 
@@ -109,6 +119,55 @@ export function positionRecord(docId, segmentIndex, blockIndex, now, percent, of
 }
 
 /**
+ * The moment a place is weighed by against another device's, and against a
+ * deletion made there (D368).
+ *
+ * @param {Pick<ReadingPosition, "updatedAt" | "movedAt">} position
+ * @returns {number} zero where the reader has only opened the document
+ */
+export function placeMovedAt({ updatedAt, movedAt }) {
+  return movedAt ?? updatedAt;
+}
+
+/**
+ * Whether two rows of one document name one place: the line, or the block
+ * where neither knows its line - and then the percent too, all there is to
+ * tell two places in one endless paragraph apart. Where the line is known
+ * the percent says nothing more, and it is another one in every window.
+ *
+ * @param {ReadingPosition} one
+ * @param {ReadingPosition} other
+ * @returns {boolean}
+ */
+export function samePlace(one, other) {
+  return (
+    one.segmentIndex === other.segmentIndex &&
+    one.blockIndex === other.blockIndex &&
+    one.offset === other.offset &&
+    (one.offset !== undefined || one.percent === other.percent)
+  );
+}
+
+/**
+ * The row a save writes, with the moment its place last moved (D368): now
+ * when the reader moved and the place is another one than the row had, and
+ * otherwise the moment that row was weighed by. Both are asked for. A place
+ * measured after the text was laid out anew names another line though
+ * nobody moved; and a scroll that ended where it began moved nothing.
+ *
+ * @param {ReadingPosition} record the place as measured, dated now
+ * @param {ReadingPosition | null} stood the document's row until now, if any
+ * @param {boolean} moved whether the reader has moved in the text since that row
+ * @returns {ReadingPosition}
+ */
+export function withMove(record, stood, moved) {
+  const before = stood !== null && stood.docId === record.docId ? stood : null;
+  const kept = before === null ? 0 : placeMovedAt(before);
+  const another = before === null || !samePlace(record, before);
+  return { ...record, movedAt: moved && another ? record.updatedAt : kept };
+}
+
+/**
  * The row of a document opened again without its place moving (D330): the
  * place as it stood, the clock at now - or, where no row stood, the top of
  * the text with nothing measured. The reading list stands in the order of
@@ -117,8 +176,8 @@ export function positionRecord(docId, segmentIndex, blockIndex, now, percent, of
  * wherever an earlier reading left it, under everything opened since.
  *
  * The same thing an opening from the list does to a row - restores the
- * place and writes it back under a new clock - and with the same meaning
- * for whoever compares clocks later: opened here, at this moment.
+ * place and writes it back under a new clock - and with the same meaning:
+ * opened here, at this moment, and read no further (`withMove`).
  *
  * @param {ReadingPosition | null} stood the row under this document, if any
  * @param {string} docId
@@ -127,22 +186,23 @@ export function positionRecord(docId, segmentIndex, blockIndex, now, percent, of
  */
 export function openedAgain(stood, docId, now) {
   if (typeof now !== "number" || !Number.isFinite(now)) return null;
-  if (stood === null || stood.docId !== docId) return positionRecord(docId, 0, 0, now);
-  return { ...stood, updatedAt: now };
+  const opened =
+    stood === null || stood.docId !== docId ? positionRecord(docId, 0, 0, now) : { ...stood, updatedAt: now };
+  return opened === null ? null : withMove(opened, stood, false);
 }
 
 /**
  * A row as it came back from the database, narrowed field by field. Anything
  * short of a whole position reads as no position at all - half an anchor
  * points nowhere. A broken percent drops alone, because the anchor it rode
- * on is still a place; so does a broken offset.
+ * on is still a place; so do a broken offset and a broken moment.
  *
  * @param {unknown} value
  * @returns {ReadingPosition | null}
  */
 export function asPosition(value) {
   if (typeof value !== "object" || value === null) return null;
-  const { docId, segmentIndex, blockIndex, updatedAt, percent, offset } =
+  const { docId, segmentIndex, blockIndex, updatedAt, percent, offset, movedAt } =
     /** @type {Record<string, unknown>} */ (value);
   if (typeof docId !== "string" || docId.length === 0) return null;
   if (!isIndex(segmentIndex) || !isIndex(blockIndex)) return null;
@@ -156,6 +216,7 @@ export function asPosition(value) {
     ...row,
     ...(isPercent(percent) ? { percent } : {}),
     ...(isIndex(offset) ? { offset } : {}),
+    ...(typeof movedAt === "number" && Number.isFinite(movedAt) && movedAt >= 0 ? { movedAt } : {}),
   };
 }
 

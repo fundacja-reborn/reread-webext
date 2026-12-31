@@ -1311,6 +1311,22 @@
     "message": "$COUNT$ документа, видаленого на пристрої, з якого ця копія, буде видалено тут:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
+  "reader_backup_part_kept_one": {
+    "message": "$COUNT$ документ, видалений на пристрої, з якого ця копія, залишається тут, бо його використовували тут пізніше:",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_kept_few": {
+    "message": "$COUNT$ документи, видалені на пристрої, з якого ця копія, залишаються тут, бо їх використовували тут пізніше:",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_kept_many": {
+    "message": "$COUNT$ документів, видалених на пристрої, з якого ця копія, залишаються тут, бо їх використовували тут пізніше:",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_kept_other": {
+    "message": "$COUNT$ документа, видаленого на пристрої, з якого ця копія, залишається тут, бо їх використовували тут пізніше:",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
   "reader_backup_part_left_out_one": {
     "message": "$COUNT$ документ, видалений тут, пропущено; зніміть позначку нижче, щоб повернути його",
     "placeholders": { "count": { "content": "$1", "example": "1" } }

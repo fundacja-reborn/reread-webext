@@ -19,7 +19,22 @@
  * breaks between two tags as it does between two facts.
  */
 
+import { t } from "../lib/i18n.js";
+import { shownHost } from "../lib/reader/source.js";
 import { tagLabel } from "../lib/store/tags.js";
+
+/**
+ * What a document is, in the facts its line begins with wherever the line
+ * stands - on its row in the list, under a search's result, in the import's
+ * frame (D369): an article's site, or a book's author and the quiet word
+ * "Book".
+ *
+ * @param {{ kind: string, hostname: string }} entry `hostname` is a book's author (`bookEntry`)
+ * @returns {string[]} an empty one where the document does not say
+ */
+export function originFacts({ kind, hostname }) {
+  return kind === "book" ? [hostname, t("reader_book_label")] : [shownHost(hostname)];
+}
 
 /**
  * @param {readonly string[]} facts in the order they are said; empty ones

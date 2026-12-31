@@ -39,6 +39,7 @@
 
 import { MAX_DOWNLOAD_BYTES, isStoredPictureType, sniffPictureType } from "../reader/pictures.js";
 import { asPosition } from "../reader/position.js";
+import { filePosition } from "./articles-file.js";
 import { SNIFF_BYTES, asPictureRef } from "./articles-archive.js";
 import { asBookMeta, asSegment } from "./book.js";
 import { identityTitle } from "./title.js";
@@ -111,22 +112,6 @@ export function bookTextEntryName(id) {
  *   pictures?: PictureRef[],
  * }} FileBook
  */
-
-/**
- * A position as the index writes it: without the id, which the row beside
- * it carries - the article file's own shape (`articles-file.js`).
- *
- * @param {ReadingPosition} position
- */
-function filePosition({ segmentIndex, blockIndex, updatedAt, percent, offset }) {
-  return {
-    segmentIndex,
-    blockIndex,
-    updatedAt,
-    ...(percent === undefined ? {} : { percent }),
-    ...(offset === undefined ? {} : { offset }),
-  };
-}
 
 /**
  * The index, as one string. Indented like every file here, because the

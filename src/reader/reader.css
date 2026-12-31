@@ -2193,6 +2193,13 @@ body.reader:has(#library:not([hidden])) {
   overflow-wrap: anywhere;
 }
 
+/* A document the frame is about to delete, or to keep (D369): its title in
+   the text's own ink, because it is what the decision is about, and under
+   it what it is, dressed as on its row in the list (`.library-item-detail`). */
+.import-doc-title {
+  color: var(--page-fg);
+}
+
 /* The import at work: the bar across the frame and under it the line that
    names the part being written. The bar is the settings page's download bar
    (`.model-progress`) - the browser's own, in the page's accent - at the
@@ -2384,7 +2391,8 @@ body.reader:has(#library:not([hidden])) {
   inset: 0;
 }
 
-.library-item-detail {
+.library-item-detail,
+.import-doc-detail {
   display: block;
   margin-top: 0.15rem;
   color: var(--page-muted);
@@ -2413,7 +2421,8 @@ body.reader:has(#library:not([hidden])) {
    a book with four authors - breaks inside itself like any text. `:has`,
    because the search's results and the quotes' rows wear the same line as
    plain text and are not clipped. */
-.library-item-detail:has(> .library-item-facts) {
+.library-item-detail:has(> .library-item-facts),
+.import-doc-detail {
   overflow: hidden;
 }
 

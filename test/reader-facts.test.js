@@ -142,12 +142,11 @@ describe("the facts line (D226) - the count of words", () => {
     const reader = await source("src/reader/reader.js");
     assert.match(
       reader,
-      /shownHost\(entry\.hostname\),\s*entry\.savedAt > 0 \? new Date\(entry\.savedAt\)\.toLocaleDateString\(\) : "",\s*length,\s*pictures,\s*\]/,
+      /const saved = entry\.kind === "book" \|\| entry\.savedAt <= 0 \? "" : new Date\(entry\.savedAt\)\.toLocaleDateString\(\);\s*const facts = \[\.\.\.originFacts\(entry\), saved, length, pictures\];/,
     );
     // A book's row said "Part 5 of 63" before the length until D270: the
     // stretches a long book is kept in are said nowhere, and the percent at
     // the row's end is of the whole book.
-    assert.match(reader, /\? \[entry\.hostname, t\("reader_book_label"\), length, pictures\]/);
   });
 
   it("says the row's length as the time alone - the words stay under the open document's title (D313)", async () => {

@@ -49,7 +49,7 @@ import { asOriginalTitle } from "./title.js";
  * A reading position as the file writes it: the row without its `docId`,
  * which is the article's own address - said once, on the article.
  *
- * @typedef {{ segmentIndex: number, blockIndex: number, updatedAt: number, percent?: number, offset?: number }} FilePosition
+ * @typedef {{ segmentIndex: number, blockIndex: number, updatedAt: number, percent?: number, offset?: number, movedAt?: number }} FilePosition
  */
 
 /**
@@ -164,17 +164,20 @@ export function fileOrder(articles) {
 
 /**
  * Where the reader stopped, without the id: the row beside it carries that.
+ * The one shape of a place in every file - the articles', the books', the
+ * progress' and the copy on the reader's server.
  *
  * @param {ReadingPosition} position
  * @returns {FilePosition}
  */
-export function filePosition({ segmentIndex, blockIndex, updatedAt, percent, offset }) {
+export function filePosition({ segmentIndex, blockIndex, updatedAt, percent, offset, movedAt }) {
   return {
     segmentIndex,
     blockIndex,
     updatedAt,
     ...(percent === undefined ? {} : { percent }),
     ...(offset === undefined ? {} : { offset }),
+    ...(movedAt === undefined ? {} : { movedAt }),
   };
 }
 
