@@ -3242,8 +3242,8 @@ a.marks-act {
 }
 
 /* A row out of sight is not laid out until it is scrolled to: a list of
-   5000 opens in 70 ms instead of 300 on a desktop, and an e-reader is some
-   ten times slower. Its height until then is that of a title on one line
+   5000 opens in under 100 ms instead of 300 on a desktop, and an e-reader
+   is many times slower than that. Its height until then is that of a title on one line
    with its detail, so the scrollbar tells the truth from the start. */
 .import-rows li {
   padding: 0.55rem 0;
@@ -4042,6 +4042,9 @@ a.quiet-link[href]:focus-visible {
 #library-import-run:disabled {
   border-color: var(--ui-outline);
   background: var(--ui-fill);
+  /* Said here too: the id above outranks the shared rule for a button that
+     cannot be pressed, and left "Importing..." in the paper's own colour. */
+  color: var(--page-disabled);
 }
 
 /* --- the rename dialog (D307): the note dialog's dress on one field --- */

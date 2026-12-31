@@ -160,6 +160,11 @@ describe("the import's progress on the reading list page", () => {
     assert.match(bodyOf(script, "dispatchImport"), /^\{\s*if \(importBusy\) return;/, "a file is taken while an import writes");
   });
 
+  it("can be read while it says it is importing: the button's grey is its own rule's to give (D371)", async () => {
+    const bare = (await source("reader/reader.css")).replace(/\/\*[\s\S]*?\*\//g, "");
+    assert.match(bare, /#library-import-run:disabled \{[^}]*color: var\(--page-disabled\);/);
+  });
+
   it("says why Import is grey while a download writes, and only then (D371)", async () => {
     const script = await source("reader/reader.js");
     const markup = await source("reader/reader.html");
