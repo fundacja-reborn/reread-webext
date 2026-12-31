@@ -36,7 +36,7 @@ import {
   restorePictures,
 } from "./library-copy.js";
 import { promisify, withLibrary } from "./library-db.js";
-import { noteOfRow, rebuildMarksBackup, restoreMarks } from "./marks.js";
+import { notePartOf, rebuildMarksBackup, restoreMarks } from "./marks.js";
 import { asSavedMeta } from "./saved-article.js";
 import { asTags, sameTags } from "./tags.js";
 import { retitled } from "./title.js";
@@ -100,9 +100,13 @@ export async function putArticle(article) {
     await promisify(stores.content.put({ url: article.url, content, dir, lang }));
     if (existing === undefined) return false;
     await promisify(stores.positions.delete(article.url));
-    const note = noteOfRow(await promisify(stores.marks.get(article.url)));
+    // The note stays with the address and its moment with the note (D358),
+    // also the moment of a note taken off.
+    const words = notePartOf(await promisify(stores.marks.get(article.url)));
     await promisify(stores.marks.delete(article.url));
-    if (note !== undefined) await promisify(stores.marks.put({ docId: article.url, marks: [], note }));
+    if (words.note !== undefined || words.noteAt !== undefined) {
+      await promisify(stores.marks.put({ docId: article.url, marks: [], ...words }));
+    }
     await promisify(stores.pictures.delete(pictureRange(article.url)));
     return true;
   });
@@ -496,12 +500,9 @@ export async function importArticles(articles, onStep) {
       await promisify(stores.content.put({ url: article.url, content, dir, lang }));
       if (marks !== undefined && marks.length > 0) {
         const standing = await promisify(stores.marks.get(article.url));
-        const note = noteOfRow(standing);
         const held = /** @type {{ marks?: unknown } | undefined} */ (standing)?.marks;
         if (standing === undefined || !Array.isArray(held) || held.length === 0) {
-          await promisify(
-            stores.marks.put({ docId: article.url, marks, ...(note === undefined ? {} : { note }) }),
-          );
+          await promisify(stores.marks.put({ docId: article.url, marks, ...notePartOf(standing) }));
         }
       }
       // Where the reader stopped (D213) comes back with the article it

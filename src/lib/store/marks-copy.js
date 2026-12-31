@@ -31,6 +31,13 @@
  * document that has none; one standing here is the reader's latest word
  * and stays. Running the same file again adds nothing.
  *
+ * One thing more, and only when the reader asks for what is newer in a
+ * backup of their own other device (D358, the import's box): a mark that
+ * stands on both takes the colour and the note the file changed later, and
+ * the document's note follows the file where it was changed - or taken
+ * off - later there. The moments ride in the file with what they date: a
+ * mark's `changedAt`, a document's `noteAt`.
+ *
  * A book's marks reach the plan laid against the book's own text (D223,
  * the reader page): the file's anchors count on the cut the book had
  * where the file was written, and a book imported again from its .epub
@@ -44,7 +51,8 @@
  * `marks.js`, and the reader page dresses the map it returns in titles.
  */
 
-import { asMark, asNote, compareMarks, mergePlan } from "../reader/marks.js";
+import { asMark, asNote, compareMarks, mergePlan, sameColorAndNote } from "../reader/marks.js";
+import { heldToNow } from "./changed.js";
 import { identityTitle } from "./title.js";
 
 /** @typedef {import("../reader/marks.js").Mark} Mark */
@@ -57,11 +65,22 @@ import { identityTitle } from "./title.js";
  * the reader page sets it (D223) once it has laid the document's marks
  * against one copy of the book in the library - the document then names
  * that copy and no other, so two copies cut differently each get the marks
- * laid against their own text.
+ * laid against their own text. `noteAt` is the moment the document's note
+ * was last changed or taken off (D358); a document left with that moment
+ * alone - its note taken off, no mark on it - is an entry too, because the
+ * moment is what the other device needs to take the note off as well.
  *
- * @typedef {{ kind: "article", url: string, title: string, marks: Mark[], note?: string }
- *   | { kind: "book", title: string, author: string | null, marks: Mark[], note?: string, docId?: string }} CopyDoc
+ * @typedef {{ kind: "article", url: string, title: string, marks: Mark[], note?: string, noteAt?: number }
+ *   | { kind: "book", title: string, author: string | null, marks: Mark[], note?: string, noteAt?: number, docId?: string }} CopyDoc
  */
+
+/**
+ * @param {unknown} value
+ * @returns {value is number} a finite moment after the epoch
+ */
+function isMoment(value) {
+  return typeof value === "number" && Number.isFinite(value) && value > 0;
+}
 
 /** What the file says it is, and the first thing reading one checks. */
 const FORMAT = "reread-highlights";
@@ -116,19 +135,23 @@ function compareDocs(a, b) {
 /**
  * The whole file, as one string. A document with neither a mark nor a note
  * is not written - the file lists the reader's words, and a title over
- * nothing would be a row about nothing. Indented, because the point of the
- * file is that somebody can open it and see their reading.
+ * nothing would be a row about nothing - unless it carries the moment its
+ * note was taken off (D358). Indented, because the point of the file is
+ * that somebody can open it and see their reading.
  *
  * @param {CopyDoc[]} docs
  * @returns {string}
  */
 export function toMarksCopy(docs) {
   const rows = docs
-    .filter((doc) => doc.marks.length > 0 || doc.note !== undefined)
+    .filter((doc) => doc.marks.length > 0 || doc.note !== undefined || doc.noteAt !== undefined)
     .sort(compareDocs)
     .map((doc) => {
       const marks = [...doc.marks].sort(compareMarks);
-      const note = doc.note === undefined ? {} : { note: doc.note };
+      const note = {
+        ...(doc.note === undefined ? {} : { note: doc.note }),
+        ...(doc.noteAt === undefined ? {} : { noteAt: doc.noteAt }),
+      };
       return doc.kind === "article"
         ? { kind: doc.kind, url: doc.url, title: doc.title, ...note, marks }
         : { kind: doc.kind, title: doc.title, author: doc.author, ...note, marks };
@@ -169,8 +192,9 @@ export function isMarksCopy(text) {
  * `asMark` - the entry is not refused over a broken mark, the lean every
  * file of this extension reads by - capped and put in reading order however
  * the file held them; the document's note through `asNote`, the door a
- * mark's note takes (D282); an entry left with no mark and no note is no
- * document of this file. What a document is found by must be there: an
+ * mark's note takes (D282), its moment only as a moment (D358); an entry
+ * left with no mark, no note and no moment is no document of this file.
+ * What a document is found by must be there: an
  * article's address, a book's title. A title an article lacks reads as its
  * address, the way the copy in `storage.local` names a row it has no title
  * for.
@@ -180,7 +204,7 @@ export function isMarksCopy(text) {
  */
 function asCopyDoc(value) {
   if (typeof value !== "object" || value === null) return null;
-  const { kind, url, title, author, marks, note } = /** @type {Record<string, unknown>} */ (value);
+  const { kind, url, title, author, marks, note, noteAt } = /** @type {Record<string, unknown>} */ (value);
   if (!Array.isArray(marks)) return null;
   const kept = marks
     .slice(0, MAX_MARKS_PER_DOC)
@@ -188,8 +212,12 @@ function asCopyDoc(value) {
     .filter((mark) => mark !== null)
     .sort(compareMarks);
   const words = asNote(note);
-  if (kept.length === 0 && words === undefined) return null;
-  const noted = words === undefined ? {} : { note: words };
+  const at = isMoment(noteAt) ? noteAt : undefined;
+  if (kept.length === 0 && words === undefined && at === undefined) return null;
+  const noted = {
+    ...(words === undefined ? {} : { note: words }),
+    ...(at === undefined ? {} : { noteAt: at }),
+  };
 
   if (kind === "article") {
     if (typeof url !== "string" || url.length === 0) return null;
@@ -239,14 +267,19 @@ export function fromMarksCopy(text) {
  * @property {Map<string, Mark[]>} marks keyed by `docId`
  * @property {Map<string, string>} [notes] each document's note (D282), keyed by `docId`; none
  *   when left out
+ * @property {Map<string, number>} [noteMoments] when each document's note was last changed or
+ *   taken off (D358), keyed by `docId`; none when left out
  */
 
 /**
  * One document of the library that receives marks or a note: the row as it
  * will stand once written - what stood there plus what is added, the note
- * that stood or the file's where none stood - and how many marks of it are
- * new. `noted` says the note is the file's: a target may receive a note and
- * no mark.
+ * that stood or the file's - and how many marks of it are new. `noted`
+ * says the document's note is written as the row has it - the file's words
+ * where none stood, the file's later words, or no words for a note the
+ * file took off later (D358) - with `noteAt`, the moment that came with
+ * it: a target may receive a note and no mark. `updated` counts the marks
+ * that stood here and took the colour or the note the file changed later.
  *
  * @typedef {{
  *   docId: string,
@@ -254,16 +287,24 @@ export function fromMarksCopy(text) {
  *   title: string,
  *   marks: Mark[],
  *   note?: string,
+ *   noteAt?: number,
  *   added: number,
+ *   updated: number,
  *   noted: boolean,
+ *   renoted: boolean,
  * }} MarksImportTarget
  */
 
 /**
  * @typedef {object} MarksImportPlan
- * @property {MarksImportTarget[]} targets the documents that receive at least one mark or a note
+ * @property {MarksImportTarget[]} targets the documents that receive at least one mark, a note or
+ *   a later version of either
  * @property {number} added marks that will be written, across the targets
- * @property {number} notes document notes that will be written (D282), across the targets
+ * @property {number} notes document notes that will be written where none stood (D282), across the targets
+ * @property {number} updated marks already here that take a colour or a note changed later in
+ *   the file (D358)
+ * @property {number} renoted documents whose note takes the file's later words, or is taken off
+ *   because the file took it off later (D358)
  * @property {number} twins marks left out because the same mark already stands
  * @property {number} overlapping marks left out because they meet a standing mark
  * @property {CopyDoc[]} missing the file's documents the library does not hold
@@ -338,17 +379,33 @@ function targetsOf(doc, library) {
  * say nothing), and a document the library does not hold is named so the
  * reader can import it first.
  *
+ * With `how.newer` - the reader asked for what is newer on their other
+ * device (D358) - two things standing here may follow the file, each only
+ * where the file's was changed later (a moment the file dates ahead of
+ * this device's clock held to `how.now`): a mark that is the same mark
+ * takes the file's colour and note, and the document's note takes the
+ * file's words or is taken off. What has no moment was never changed and
+ * is older than any moment, so a file from before the moments changes
+ * nothing that stands. A note the reader took off here (a moment and no
+ * words) is not "no note": no file brings it back unless its own is later
+ * and the reader asked.
+ *
  * @param {CopyDoc[]} documents
  * @param {MarksLibrary} library
+ * @param {{ newer?: boolean, now?: number }} [how]
  * @returns {MarksImportPlan}
  */
-export function marksImportPlan(documents, library) {
+export function marksImportPlan(documents, library, how = {}) {
+  const newer = how.newer === true;
+  const now = how.now ?? Number.POSITIVE_INFINITY;
   /** @type {Map<string, MarksImportTarget>} */
   const rows = new Map();
   /** @type {CopyDoc[]} */
   const missing = [];
   let added = 0;
   let notes = 0;
+  let updated = 0;
+  let renoted = 0;
   let twins = 0;
   let overlapping = 0;
 
@@ -362,23 +419,54 @@ export function marksImportPlan(documents, library) {
       let row = rows.get(target.docId);
       if (row === undefined) {
         const standing = library.notes?.get(target.docId);
+        const standingAt = library.noteMoments?.get(target.docId);
         row = {
           ...target,
           marks: [...(library.marks.get(target.docId) ?? [])],
           ...(standing === undefined ? {} : { note: standing }),
+          ...(standingAt === undefined ? {} : { noteAt: standingAt }),
           added: 0,
+          updated: 0,
           noted: false,
+          renoted: false,
         };
         rows.set(target.docId, row);
       }
-      if (doc.note !== undefined && row.note === undefined) {
-        row.note = doc.note;
-        row.noted = true;
-        notes += 1;
+      if (doc.note !== row.note) {
+        const theirs = heldToNow(doc.noteAt ?? 0, now);
+        if (doc.note !== undefined && row.note === undefined && row.noteAt === undefined) {
+          // No note here and none ever taken off: the file's lands, with
+          // the moment it carries.
+          row.note = doc.note;
+          if (theirs > 0) row.noteAt = theirs;
+          row.noted = true;
+          notes += 1;
+        } else if (newer && theirs > (row.noteAt ?? 0)) {
+          if (doc.note === undefined) delete row.note;
+          else row.note = doc.note;
+          row.noteAt = theirs;
+          row.noted = true;
+          if (!row.renoted) renoted += 1;
+          row.renoted = true;
+        }
       }
       for (const mark of doc.marks) {
-        if (row.marks.some((standing) => sameMark(standing, mark))) {
-          twins += 1;
+        const twin = row.marks.find((standing) => sameMark(standing, mark));
+        if (twin !== undefined) {
+          const theirs = heldToNow(mark.changedAt ?? 0, now);
+          if (newer && !sameColorAndNote(twin, mark) && theirs > (twin.changedAt ?? 0)) {
+            // The same mark, said otherwise later in the file: its colour
+            // and its note are the file's, everything else the row's own.
+            /** @type {Mark} */
+            const taken = { ...twin, color: mark.color, changedAt: theirs };
+            if (mark.note === undefined) delete taken.note;
+            else taken.note = mark.note;
+            row.marks = row.marks.map((one) => (one === twin ? taken : one));
+            row.updated += 1;
+            updated += 1;
+          } else {
+            twins += 1;
+          }
           continue;
         }
         if (mergePlan(row.marks, mark).absorbed.length > 0) {
@@ -393,13 +481,49 @@ export function marksImportPlan(documents, library) {
   }
 
   return {
-    targets: [...rows.values()].filter((row) => row.added > 0 || row.noted),
+    targets: [...rows.values()].filter((row) => row.added > 0 || row.updated > 0 || row.noted),
     added,
     notes,
+    updated,
+    renoted,
     twins,
     overlapping,
     missing,
   };
+}
+
+/**
+ * Whether a plan writes anything at all.
+ *
+ * @param {MarksImportPlan} plan
+ * @returns {boolean}
+ */
+export function planWrites(plan) {
+  return plan.added > 0 || plan.notes > 0 || plan.updated > 0 || plan.renoted > 0;
+}
+
+/**
+ * A plan's targets as the rows the store writes (`putMarksRows`): the marks
+ * as they will stand, and the document's note only where the plan changes
+ * it - marked `noted`, with the words (none for a note taken off) and
+ * their moment. A target whose note stays is written without a word of
+ * it, so the store keeps what stands.
+ *
+ * @param {MarksImportPlan} plan
+ * @returns {{ docId: string, marks: Mark[], noted?: true, note?: string, noteAt?: number }[]}
+ */
+export function rowsOfPlan(plan) {
+  return plan.targets.map((target) => ({
+    docId: target.docId,
+    marks: target.marks,
+    ...(target.noted
+      ? {
+          noted: /** @type {const} */ (true),
+          ...(target.note === undefined ? {} : { note: target.note }),
+          ...(target.noteAt === undefined ? {} : { noteAt: target.noteAt }),
+        }
+      : {}),
+  }));
 }
 
 /**

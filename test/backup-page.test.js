@@ -85,9 +85,13 @@ describe("the backup of everything on the reading list page", () => {
     // The marks are planned after the articles, against the library as it then stands.
     // The book documents are laid against their books' text first (D223,
     // `marks-reanchor.test.js`), then the plan against the library.
-    // The marks and the document notes in one read (D282): the plan lays
-    // both against the library as it stands at the press.
-    assert.match(running, /await restoreMarks\(\);\s*const \[articles, books, \{ marks, notes \}\] = await Promise\.all\(\[listArticles\(\), listBooks\(\), allMarksRows\(\)\]\);[\s\S]*?const plan = marksImportPlan\(laid\.documents, \{ articles, books, marks, notes \}\);/, "the highlights are not laid against the library at the press");
+    // The marks, the document notes and the notes' moments in one read
+    // (D282, D358): the plan lays them against the library as it stands at
+    // the press, and takes what the file changed later only with the box.
+    assert.match(running, /await restoreMarks\(\);\s*const \[articles, books, standing\] = await Promise\.all\(\[listArticles\(\), listBooks\(\), allMarksRows\(\)\]\);[\s\S]*?const how = \{ newer: takesProgress, now: Date\.now\(\) \};\s*const plan = marksImportPlan\(laid\.documents, \{ articles, books, \.\.\.standing \}, how\);/, "the highlights are not laid against the library at the press, or what is newer is taken without the box");
+    assert.match(running, /if \(planWrites\(plan\)\) await putMarksRows\(rowsOfPlan\(plan\)\);/, "the plan's rows do not reach the store as the plan lays them");
+    assert.match(running, /if \(plan\.updated > 0\) sentences\.push\(plural\(plan\.updated, "reader_backup_newer_marks_done"\)\);/, "the report does not say how many highlights changed");
+    assert.match(running, /if \(plan\.renoted > 0\) sentences\.push\(plural\(plan\.renoted, "reader_backup_newer_doc_notes_done"\)\);/, "the report does not say how many document notes changed");
   });
 
   it("offers a backup in the list's own frame: what the file is, one line per part, the settings' box", async () => {

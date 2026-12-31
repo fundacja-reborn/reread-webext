@@ -1076,7 +1076,7 @@
     "description": "The checkbox under a backup's offer, below reader_backup_settings_restore (D311, D356): whether what is already here follows the file where the file's version is the later one - the place the reader stopped at, the read mark, the tags and the title of a document, and the learned mark of a phrase. The lines of the offer above it say what and for how many. Ticked by default."
   },
   "reader_transfer_progress": {
-    "message": "With \"Take what is newer in the file too\" ticked, a document that is on both devices takes from the file the place you stopped at, when it was left later than the one here, and its read mark, its tags and its title, when you changed them there later than here; and a phrase that is on both devices takes its meanings and whether it is learned, when you changed them there later than here. The box is shown, already ticked, when a backup of everything has something newer for what is already here; untick it to leave everything here as it is.",
+    "message": "With \"Take what is newer in the file too\" ticked, a document that is on both devices takes from the file the place you stopped at, when it was left later than the one here, and its read mark, its tags and its title, when you changed them there later than here; and a phrase that is on both devices takes its meanings and whether it is learned, when you changed them there later than here; a highlight and a note on a whole document follow the same rule. The box is shown, already ticked, when a backup of everything has something newer for what is already here; untick it to leave everything here as it is.",
     "description": "Third paragraph of the .zip entry in the File format notes: the progress box, named by its own label (reader_backup_progress_take)."
   },
   "reader_backup_part_progress_one": {
@@ -1149,6 +1149,42 @@
   },
   "reader_backup_meanings_done_other": {
     "message": "Meanings changed in $COUNT$ phrases.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_newer_marks_one": {
+    "message": "A newer colour or note for $COUNT$ highlight already here",
+    "description": "One line of the backup offer's list of parts (D358): how many highlights already here have a colour or a note that was changed later in the file. Shown with the box reader_backup_progress_take.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_newer_marks_other": {
+    "message": "A newer colour or note for $COUNT$ highlights already here",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_newer_doc_notes_one": {
+    "message": "A newer note for $COUNT$ document already here",
+    "description": "One line of the backup offer's list of parts (D358): how many documents already here have a note on the whole document that was changed, or deleted, later in the file. Shown with the box reader_backup_progress_take.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_newer_doc_notes_other": {
+    "message": "A newer note for $COUNT$ documents already here",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_newer_marks_done_one": {
+    "message": "Colour or note changed in $COUNT$ highlight.",
+    "description": "The import report's sentence after the colour or the note changed later in the file was written to highlights already here (D358).",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_newer_marks_done_other": {
+    "message": "Colour or note changed in $COUNT$ highlights.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_newer_doc_notes_done_one": {
+    "message": "Note changed in $COUNT$ document.",
+    "description": "The import report's sentence after the note on a whole document changed later in the file was written, or deleted, here (D358).",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_newer_doc_notes_done_other": {
+    "message": "Note changed in $COUNT$ documents.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_progress_done_one": {

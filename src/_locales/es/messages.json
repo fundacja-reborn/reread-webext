@@ -821,7 +821,7 @@
     "description": "The checkbox under a backup's offer, below reader_backup_settings_restore (D311): whether the place the reader stopped at and the read mark of documents already here follow the file where the file's are newer, and phrases learned in the file are marked learned here. Ticked by default."
   },
   "reader_transfer_progress": {
-    "message": "Con «Tomar también lo que es más reciente en el archivo» marcado, un documento que está en los dos dispositivos toma del archivo el lugar donde dejaste de leer, si se dejó más tarde que el de aquí, y también su marca de leído, sus etiquetas y su título, si los cambiaste allí más tarde que aquí, y una frase que está en los dos dispositivos toma sus significados y si está aprendida o no, si los cambiaste allí más tarde que aquí. La casilla se muestra, ya marcada, cuando una copia de todo tiene algo más reciente para lo que ya está aquí; desmárcala para que todo quede aquí como está.",
+    "message": "Con «Tomar también lo que es más reciente en el archivo» marcado, un documento que está en los dos dispositivos toma del archivo el lugar donde dejaste de leer, si se dejó más tarde que el de aquí, y también su marca de leído, sus etiquetas y su título, si los cambiaste allí más tarde que aquí, y una frase que está en los dos dispositivos toma sus significados y si está aprendida o no, si los cambiaste allí más tarde que aquí; un resaltado y la nota sobre un documento entero siguen la misma regla. La casilla se muestra, ya marcada, cuando una copia de todo tiene algo más reciente para lo que ya está aquí; desmárcala para que todo quede aquí como está.",
     "description": "Third paragraph of the .zip entry in the File format notes: the progress box, named by its own label (reader_backup_progress_take)."
   },
   "reader_backup_part_progress_one": {
@@ -890,6 +890,38 @@
   },
   "reader_backup_meanings_done_other": {
     "message": "Significados cambiados en $COUNT$ frases.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_newer_marks_one": {
+    "message": "Un color o una nota más reciente para $COUNT$ resaltado que ya está aquí",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_newer_marks_other": {
+    "message": "Un color o una nota más reciente para $COUNT$ resaltados que ya están aquí",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_newer_doc_notes_one": {
+    "message": "Una nota más reciente para $COUNT$ documento que ya está aquí",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_newer_doc_notes_other": {
+    "message": "Una nota más reciente para $COUNT$ documentos que ya están aquí",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_newer_marks_done_one": {
+    "message": "Color o nota cambiados en $COUNT$ resaltado.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_newer_marks_done_other": {
+    "message": "Color o nota cambiados en $COUNT$ resaltados.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_newer_doc_notes_done_one": {
+    "message": "Nota cambiada en $COUNT$ documento.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_newer_doc_notes_done_other": {
+    "message": "Nota cambiada en $COUNT$ documentos.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_progress_done_one": {
