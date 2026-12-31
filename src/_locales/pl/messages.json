@@ -1360,19 +1360,19 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_removed_marks_one": {
-    "message": "$COUNT$ zakreślenie usunięte albo zmienione na długość na urządzeniu, z którego jest plik, zostanie usunięte tutaj:",
+    "message": "$COUNT$ zakreślenie usunięte, skrócone albo wydłużone na urządzeniu, z którego jest plik, zostanie usunięte tutaj:",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_part_removed_marks_few": {
-    "message": "$COUNT$ zakreślenia usunięte albo zmienione na długość na urządzeniu, z którego jest plik, zostaną usunięte tutaj:",
+    "message": "$COUNT$ zakreślenia usunięte, skrócone albo wydłużone na urządzeniu, z którego jest plik, zostaną usunięte tutaj:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_removed_marks_many": {
-    "message": "$COUNT$ zakreśleń usuniętych albo zmienionych na długość na urządzeniu, z którego jest plik, zostanie usuniętych tutaj:",
+    "message": "$COUNT$ zakreśleń usuniętych, skróconych albo wydłużonych na urządzeniu, z którego jest plik, zostanie usuniętych tutaj:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_removed_marks_other": {
-    "message": "$COUNT$ zakreślenia usuniętego albo zmienionego na długość na urządzeniu, z którego jest plik, zostanie usunięte tutaj:",
+    "message": "$COUNT$ zakreślenia usuniętego, skróconego albo wydłużonego na urządzeniu, z którego jest plik, zostanie usunięte tutaj:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_left_out_marks_one": {

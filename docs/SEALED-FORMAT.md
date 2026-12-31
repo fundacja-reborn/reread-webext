@@ -45,8 +45,34 @@ The content is cut into pieces of the size the header says; the last one may be 
 
 A file opens only when every piece does. Whoever opens it should also compare the name in the header with the name they asked for: the encryption shows that the file is one of yours, and the name shows that it is the one you wanted.
 
+## The folder of a copy
+
+The copy in your cloud is a folder named `reread-copy`. Every file in it is sealed as described above, and its name in the header is its name in the folder.
+
+| File | What it holds |
+|---|---|
+| `state-<device>` | what one device knows: a ZIP archive. `<device>` is a random number of 32 hexadecimal digits |
+| `content-<name>` | the text or the pictures of one document, or the first part of them |
+| `content-<name>-<n>` | the next parts, from `1`, when they do not fit in one file of 32 MiB |
+
+`<name>` is HMAC-SHA-256 with the naming key, 64 hexadecimal digits. The same document has the same name on each of your devices.
+
+**A state** is a backup of everything without the texts and the pictures, with the same files in it as the `.zip` that **Export** writes: `manifest.json`, `vocabulary.json`, `highlights.json`, `progress.json`, `removed.json`. One file is its own, `documents.json`: every article and book with its title, tags and reading position, and the names of the `content-` files that hold its text and its pictures.
+
+**A content** begins with two bytes: the number of its parts. What follows, joined with the further parts in order, is a ZIP archive:
+
+| Content | Files in the archive |
+|---|---|
+| an article's text | `article.json` |
+| a book's text | `book.json` |
+| the pictures of either | `pictures.json` and the pictures it names |
+
+Some programs that open ZIP archives warn about the two extra bytes at the beginning and open the archive anyway. If yours does not, remove the first two bytes.
+
+The state is written before the contents it names, so a name in a state is not yet a promise that the file is there. The first part of a content is written last: when it is there, the content is whole.
+
 ## What this does not protect against
 
-- The server sees how many files there are, how big each one is, and when it was written.
+- The server sees how many files there are, how big each one is, and when it was written; and from the `state-` files, how many devices write there.
 - The server can give back an older version of a file, or nothing.
 - Anybody who has the code can read everything that was sealed with it.

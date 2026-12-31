@@ -198,8 +198,10 @@ async function connect() {
     const joined = await joinFolder(webdavStorage(account, network), key);
     if (!joined.ok) {
       // Without a code typed, "another code" is a folder with somebody
-      // else's copy to this device - and the question is the same.
-      say(copySentence(joined.why === "other" && !code.ok ? "code" : joined.why), "error");
+      // else's copy to this device - and the question is the same. It is no
+      // mistake: every device but the first comes this way.
+      const why = joined.why === "other" && !code.ok ? "code" : joined.why;
+      say(copySentence(why), why === "code" ? "idle" : "error");
       show("cloud-code-row", true);
       // The field takes the focus once `ask` has given it back.
       setTimeout(() => field("cloud-code")?.focus(), 0);

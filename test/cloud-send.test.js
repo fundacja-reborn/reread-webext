@@ -377,3 +377,32 @@ describe("the browser's own question (D364)", () => {
     assert.equal(requests.length, 2);
   });
 });
+
+describe("what is written about the copy", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { FOLDER } = await import("../src/lib/cloud/webdav.js");
+  const { PART_BYTES } = await import("../src/lib/cloud/layout.js");
+  const { ARTICLE_ENTRY, BOOK_ENTRY, PICTURES_ENTRY } = await import("../src/reader/cloud-contents.js");
+  /** @param {string} path */
+  const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
+
+  it("describes the folder as the code writes it", async () => {
+    const format = await read("docs/SEALED-FORMAT.md");
+    const entries = stateEntries({ app: "0", now: NOW, device: "", articles: [], books: [], positions: new Map(), phrases: [], highlights: [], removed: [] }, []);
+    for (const name of [FOLDER, ARTICLE_ENTRY, BOOK_ENTRY, PICTURES_ENTRY, DOCUMENTS_ENTRY, ...entries.map((entry) => entry.name)]) {
+      assert.ok(format.includes(`\`${name}\``), `docs/SEALED-FORMAT.md does not name ${name}`);
+    }
+    assert.ok(format.includes(`one file of ${PART_BYTES / 1024 / 1024} MiB`));
+  });
+
+  it("is promised in the user guide, the README and the privacy policy", async () => {
+    const guide = await read("docs/GUIDE.md");
+    assert.ok(guide.includes("It connects only to that server, and only when you press a button: nothing is sent on its own."));
+    assert.ok(guide.includes(`the largest file re/read sends takes ${PART_BYTES / 1024 / 1024} MB`));
+    assert.ok((await read("README.md")).includes("only when you press **Connect**, **Check the connection** or **Send**, never on its own"));
+    const privacy = await read("PRIVACY.md");
+    assert.ok(privacy.includes("Nothing is sent on a schedule, in the background or when a page opens."));
+    assert.ok(privacy.includes("`reread-cloud`"), "PRIVACY does not name the database with the password");
+    assert.ok(privacy.includes("They are in no backup, no export and no safety copy."));
+  });
+});
