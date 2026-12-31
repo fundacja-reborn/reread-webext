@@ -94,8 +94,9 @@ const ASKED = { newer: true, now: NOW };
 
 describe("the moments of a highlight's changes (D358)", () => {
   it("names a highlight's colour and its note, each with a moment of its own", () => {
-    assert.deepEqual({ ...MarkPart }, { COLOR: "color", NOTE: "note" });
-    assert.deepEqual([...MARK_PARTS], ["color", "note"]);
+    // And the moment it came to be as it is (D360), which the reader does not edit.
+    assert.deepEqual({ ...MarkPart }, { COLOR: "color", NOTE: "note", RESTORED: "restored" });
+    assert.deepEqual([...MARK_PARTS], ["color", "note", "restored"]);
   });
 
   it("are kept on the record only as moments, and a mark never changed has no field", () => {
@@ -411,7 +412,7 @@ describe("who writes the moments of highlights and document notes (D358)", () =>
 
   it("a mark grown out of others keeps the moment of the note it inherits", async () => {
     const reader = await source("reader/reader.js");
-    assert.match(reader, /note: mergedNote\(plan\.absorbed\),[\s\S]{0,200}?changed: inheritedChanges\(plan\.absorbed\),/);
+    assert.match(reader, /note: mergedNote\(plan\.absorbed\),[\s\S]{0,400}?changed: \{\s*\.\.\.inheritedChanges\(plan\.absorbed\),/);
   });
 
   it("the document's note is dated by its three writers, and the store keeps the moment only when the note changes", async () => {
@@ -438,7 +439,7 @@ describe("who writes the moments of highlights and document notes (D358)", () =>
     assert.match(store, /\.\.\.\(doc\.noteAt === undefined \? \{\} : \{ noteAt: doc\.noteAt \}\),/, "the copy restores a note without its moment");
     const articles = await source("lib/store/articles.js");
     assert.match(articles, /const words = notePartOf\(await promisify\(stores\.marks\.get\(article\.url\)\)\);\s*await promisify\(stores\.marks\.delete\(article\.url\)\);\s*if \(words\.note !== undefined \|\| words\.noteAt !== undefined\) \{\s*await promisify\(stores\.marks\.put\(\{ docId: article\.url, marks: \[\], \.\.\.words \}\)\);/, "an article saved again loses the moment of its note");
-    assert.match(articles, /stores\.marks\.put\(\{ docId: article\.url, marks, \.\.\.notePartOf\(standing\) \}\)/);
+    assert.match(articles, /stores\.marks\.put\(\{ docId: article\.url, marks: written, \.\.\.notePartOf\(standing\) \}\)/);
     assert.doesNotMatch(articles, /noteOfRow/);
   });
 

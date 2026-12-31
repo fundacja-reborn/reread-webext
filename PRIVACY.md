@@ -40,7 +40,7 @@ kept with a phrase (below), which a private window adds to like any other.
 | Articles and books you saved to the reading list | So they open with no network, and after the original page has changed or gone |
 | Highlights, notes and reading positions | To open a document again the way you left it |
 | Tags you put on articles and books in the reading list | To find a document by them in the list |
-| For an article or a book you deleted, for twelve months: a one-way code (SHA-256) of its address, or of the book's title and author, and the date of the deletion | So that a backup can take the deletion to your other device, and the document does not come back with that device's next backup |
+| For an article, a book or a highlight you deleted, for twelve months: a one-way code (SHA-256) of its address, or of the book's title and author (for a highlight, of its document's address or title, the moment it was drawn and its words), and the date of the deletion | So that a backup can take the deletion to your other device, and what you deleted does not come back with that device's next backup |
 | For a saved article or a book that asked about the language pair in the reader: the pair you switched to over it, or the pair whose offer you closed | To open the document under its own pair, and not to offer the same pair over it again |
 | Settings, including the list of sites you switched re/read off on | To keep your choices between sessions |
 
@@ -55,8 +55,9 @@ the reading position - from the database and from the safety copy in `storage.lo
 What stays for twelve months is the date of the deletion with a one-way code of the address (for a
 book, of its title and author), and both are written into the backup of everything, never into a
 selection. The address cannot be read from the code, but someone who has your backup file and
-guesses an address can check whether you deleted it. Nothing of this is kept for a document deleted
-in a private window.
+guesses an address can check whether you deleted it. The same is kept for a single highlight you
+delete, or make longer or shorter, in a document that stays. Nothing of this is kept for anything
+deleted in a private window.
 Saved phrases are not part of an article: a phrase you saved while reading it is stored in
 your vocabulary, without any record of where it came from, and is kept there until you delete
 it from the Learned list - deleting the article does not delete the phrase. Marking a phrase
@@ -80,7 +81,7 @@ decision, and re/read has no part in it. The backup's file name carries the date
 in the settings, your name for the device; that name is kept in the settings on this device,
 is used for nothing else, and is the one setting a backup does not carry. Importing a backup writes only what is missing here and changes nothing already
 saved, with two exceptions that are yours to choose: the settings in it replace yours only when
-you tick the box, and the place you stopped at, the read mark, the tags and the title of a document already here, the meanings and the learned mark of a phrase already here, and the colour and the note of a highlight and the note on a whole document already here, follow the file only while the box for that is ticked (it is offered ticked for a backup of everything, and one press unticks it). With the same box, a document you deleted on the other device is deleted here, after the import frame has named it, unless you did something in it here after that deletion. To tell the later version from the earlier one, re/read keeps the date on which you last changed a document's title, its tags and its read mark, a phrase's meanings and its learned mark, a highlight's colour and note, and the note on a whole document, on your device and in the backup file.
+you tick the box, and the place you stopped at, the read mark, the tags and the title of a document already here, the meanings and the learned mark of a phrase already here, and the colour and the note of a highlight and the note on a whole document already here, follow the file only while the box for that is ticked (it is offered ticked for a backup of everything, and one press unticks it). With the same box, a document or a highlight you deleted on the other device is deleted here, after the import frame has named it, unless you did something in it here after that deletion. To tell the later version from the earlier one, re/read keeps the date on which you last changed a document's title, its tags and its read mark, a phrase's meanings and its learned mark, a highlight's colour and note, and the note on a whole document, on your device and in the backup file.
 
 ## What leaves your device
 

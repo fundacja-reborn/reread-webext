@@ -72,10 +72,14 @@ export const PHRASE_PARTS = Object.freeze([PhrasePart.MEANINGS, PhrasePart.LEARN
 export const MarkPart = Object.freeze({
   COLOR: "color",
   NOTE: "note",
+  // As a document's (D359): the moment a highlight came to be as it is,
+  // later than it was first drawn - brought back by an import after it was
+  // deleted, or given another shape by its handles.
+  RESTORED: "restored",
 });
 
 /** Every part a highlight may name; anything else in the field is dropped. */
-export const MARK_PARTS = Object.freeze([MarkPart.COLOR, MarkPart.NOTE]);
+export const MARK_PARTS = Object.freeze([MarkPart.COLOR, MarkPart.NOTE, MarkPart.RESTORED]);
 
 /**
  * A row's moments, part by part. Never empty: a row whose reader changed

@@ -15,6 +15,7 @@ import {
   keptRemovals,
   lastBorn,
   lastTouched,
+  markIdentity,
   removalKey,
   removalPlan,
   toRemovedFile,
@@ -294,6 +295,88 @@ describe("where the deletions are written and read (D359)", () => {
   });
 });
 
+describe("a highlight's deletion (D360)", () => {
+  const mark = { createdAt: 1000, text: "a quote" };
+
+  it("names the highlight by its document, the moment it was drawn and its words, and not by its place", async () => {
+    const one = markIdentity("https://example.com/one", mark);
+    assert.equal(one, markIdentity("https://example.com/one", { .../** @type {any} */ (mark), start: { block: 9, offset: 9 }, color: "pink", note: "x" }));
+    assert.notEqual(one, markIdentity("https://example.com/two", mark));
+    assert.notEqual(one, markIdentity("https://example.com/one", { ...mark, createdAt: 1001 }));
+    assert.notEqual(one, markIdentity("https://example.com/one", { ...mark, text: "a quote longer" }), "a highlight given another shape is the same one");
+    assert.equal(await removalKey(RemovedKind.MARK, one), "2f938400fd2776235fd20d557236ab53b1e9e08b2f289cfee34f11c73bf1bd95");
+    assert.deepEqual(asRemoval(gone(A, 5, "mark")), gone(A, 5, "mark"));
+  });
+
+  it("is weighed by when the highlight was drawn and what was changed on it since, in both directions", () => {
+    /** @type {HeldDoc} */
+    const here = { ...held(A, 0), kind: "mark", touched: lastTouched({ created: 1000, changed: { note: NOW - 5 } }) };
+    assert.equal(removalPlan({ removed: [gone(A, NOW - 6, "mark")], docs: [] }, { removed: [], docs: [here] }, NOW).toDelete.length, 0, "a note written later is deleted");
+    assert.equal(removalPlan({ removed: [gone(A, NOW - 4, "mark")], docs: [] }, { removed: [], docs: [here] }, NOW).toDelete.length, 1);
+    const born = lastBorn({ created: 1000, changed: { note: NOW } });
+    assert.equal(removalPlan({ removed: [], docs: [{ key: A, born }] }, { removed: [gone(A, NOW - 4, "mark")], docs: [] }, NOW).leftOut.size, 1, "a note written there brings a deleted highlight back");
+    const again = lastBorn({ created: 1000, changed: { restored: NOW } });
+    assert.equal(removalPlan({ removed: [], docs: [{ key: A, born: again }] }, { removed: [gone(A, NOW - 4, "mark")], docs: [] }, NOW).leftOut.size, 0);
+  });
+
+  it("is written by every press that takes a highlight away, and by no other write", async () => {
+    const reader = await source("reader/reader.js");
+    for (const name of ["commitSpan", "onMarkDeletePress", "removeNoticeMark"]) {
+      assert.match(bodyOf(reader, name), /await putMarks\(target\.url, docMarks, Date\.now\(\)\);/, name);
+    }
+    assert.match(bodyOf(reader, "deleteMarkRow"), /await putMarks\(row\.docId, kept, Date\.now\(\)\);/);
+    assert.equal([...reader.matchAll(/putMarks\([^;]*Date\.now\(\)\)/g)].length, 4);
+    // A place healed, a deletion a file brought: the list, and nothing remembered by it.
+    assert.match(bodyOf(reader, "adoptHealedMarks"), /void putMarks\(target\.url, docMarks\)\.catch/);
+    assert.match(bodyOf(reader, "deleteMarksHere"), /await putMarks\(docId, kept\);/);
+  });
+
+  it("dates a highlight given another shape, so its old words do not count as deleted when it has them again", async () => {
+    assert.match(bodyOf(await source("reader/reader.js"), "commitSpan"), /\.\.\.\(reshaped === undefined \? \{\} : \{ \[MarkPart\.RESTORED\]: Date\.now\(\) \}\),/);
+  });
+
+  it("is worked out before the transaction that writes the list, by comparing it with the one that stood", async () => {
+    const store = await source("lib/store/marks.js");
+    const writing = bodyOf(store, "putMarks");
+    assert.match(writing, /const changes = at === undefined \? null : await markChanges\(docId, await getMarks\(docId\), marks, at\);\s*await withLibrary\("readwrite"/);
+    assert.match(writing, /for \(const removal of changes\?\.removals \?\? \[\]\) await rememberRemoval\(stores, removal\);\s*for \(const key of changes\?\.fresh \?\? \[\]\) await promisify\(stores\.removed\.delete\(key\)\);/);
+    const comparing = bodyOf(await source("lib/store/removed-rows.js"), "markChanges");
+    assert.match(comparing, /if \(!remembersRemovals\(\)\) return/);
+    assert.match(comparing, /const gone = standing\.filter\(\(mark\) => !after\.has\(self\(mark\)\)\);\s*const came = next\.filter\(\(mark\) => !before\.has\(self\(mark\)\)\);/);
+    // An import that writes a deleted highlight again forgets the deletion.
+    assert.match(bodyOf(store, "putMarksRows"), /const keys = await markKeysIfRemoved\(rows\);\s*await withLibrary[\s\S]*?const marks = await forgetMarks\(stores, keys, listed, Date\.now\(\)\);/);
+    assert.match(bodyOf(await source("lib/store/articles.js"), "importArticles"), /const written = await forgetMarks\(stores, markKeys, marks, now\);/);
+  });
+
+  it("is followed before the file's highlights are added: a new shape would overlap the old one", async () => {
+    const running = bodyOf(await source("reader/reader.js"), "runBackup");
+    const deleting = running.indexOf("await deleteMarksHere(leavingMarks);");
+    const planning = running.indexOf("const plan = marksImportPlan(");
+    assert.ok(deleting !== -1 && deleting < planning);
+    assert.match(running, /const leavingMarks = \(removal\?\.marks \?\? \[\]\)\.filter\(\(mark\) => namedMarks\.has\(/, "a highlight the frame did not name is deleted");
+    // The ones deleted here stay out of both entries that hold them.
+    assert.match(running, /marks: comingMarks\(article\.marks\) \}\)\);/);
+    assert.match(running, /\.map\(\(doc\) => \(\{ \.\.\.doc, marks: comingMarks\(doc\.marks\) \}\)\);/);
+  });
+
+  it("is named in the frame by its words, and is counted once: not again when its document goes or stays out", async () => {
+    const reader = await source("reader/reader.js");
+    assert.match(bodyOf(reader, "renderBackupOffer"), /if \(index === removingMarksAt\) \{\s*item\.append\(titlesList\(removingMarks\.map\(\(mark\) => firstWords\(mark\.title\)\), REMOVAL_TITLES\)\);/);
+    const plan = bodyOf(reader, "removalsOf");
+    assert.match(plan, /doc\.kind === "mark" && !going\.has\(doc\.docId\)/);
+    assert.match(plan, /leftOutMarks: outMarks\.filter\(\(key\) => !plan\.leftOut\.has\(markDocs\.get\(key\) \?\? ""\)\)\.length,/);
+  });
+
+  it("is promised in the user guide and the privacy note", async () => {
+    const guide = await readFile(new URL("../docs/GUIDE.md", import.meta.url), "utf8");
+    assert.match(guide, /A single highlight follows the same rule: one you deleted on the other device is deleted here, and one you deleted here is not brought back\./);
+    assert.match(guide, /A highlight you made longer or shorter there takes its new length here\./);
+    assert.doesNotMatch(guide, /A highlight you deleted on one device is not deleted on the other/);
+    const privacy = await readFile(new URL("../PRIVACY.md", import.meta.url), "utf8");
+    assert.match(privacy, /for a highlight, of its document's address or title, the moment it was drawn and its words/);
+  });
+});
+
 describe("the import that follows deletions (D359)", () => {
   it("names what it would delete before the press, and deletes only what it named", async () => {
     const reader = await source("reader/reader.js");
@@ -310,7 +393,7 @@ describe("the import that follows deletions (D359)", () => {
     assert.match(listing, /item\.textContent = title;/);
     assert.doesNotMatch(listing, /innerHTML/);
     const running = bodyOf(reader, "runBackup");
-    assert.match(running, /const leaving = removal\.toDelete\.filter\(\(doc\) => named\.has\(doc\.docId\)\);/);
+    assert.match(running, /const leaving = removal\.documents\.filter\(\(doc\) => named\.has\(doc\.docId\)\);/);
     assert.match(running, /for \(const doc of leaving\) \{/);
     assert.match(running, /await recordRemoved\(removal\.toRecord\.filter\(\(row\) => !unnamed\.has\(row\.key\)\)\);/);
   });
@@ -321,7 +404,7 @@ describe("the import that follows deletions (D359)", () => {
     assert.match(running, /const removal = takesProgress\s*\? await removalsOf\(/);
     const offering = bodyOf(reader, "offerParts");
     assert.match(offering, /const removed = parts\.manifest\?\.scope === "everything" \? \(parts\.removed\?\.removed \?\? \[\]\) : \[\];/);
-    assert.match(offering, /parts\.manifest\?\.scope === "everything" \? await removalsOf\(\{ removed, articles, books: filed \}\) : null;/);
+    assert.match(offering, /parts\.manifest\?\.scope === "everything" \? await removalsOf\(\{ removed, articles, books: filed, highlights \}\) : null;/);
     // The deletions after every part that adds or moves.
     assert.ok(running.indexOf("await takeProgress(") < running.indexOf("for (const doc of leaving)"));
   });
@@ -339,7 +422,7 @@ describe("the import that follows deletions (D359)", () => {
     assert.match(guide, /A document you deleted here is not brought back by the file, unless you saved or imported it on the other device again after that/);
     assert.match(guide, /Deletions are remembered for twelve months\./);
     const privacy = await readFile(new URL("../PRIVACY.md", import.meta.url), "utf8");
-    assert.match(privacy, /for twelve months: a one-way code \(SHA-256\) of its address, or of the book's title and author, and the date of the deletion/);
+    assert.match(privacy, /for twelve months: a one-way code \(SHA-256\) of its address, or of the book's title and author/);
     assert.match(privacy, /guesses an address can check whether you deleted it/);
     const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
     assert.match(readme, /it also takes what you changed or deleted later on your other device/);
