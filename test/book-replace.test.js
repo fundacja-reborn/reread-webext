@@ -432,6 +432,16 @@ describe("the position row the new copy gets", () => {
     });
   });
 
+  it("keeps the moment the reader moved to it, and gives none to a row without one (D368)", () => {
+    const text = [[telling(1)], [telling(2), telling(3)]];
+    const newer = [[telling(1), telling(2), telling(3), telling(4)]];
+    for (const movedAt of [0, 900]) {
+      assert.equal(carriedPosition(text, newer, { ...place, movedAt }, "new")?.movedAt, movedAt);
+      assert.equal(carriedPosition(text, text, { ...place, movedAt }, "new")?.movedAt, movedAt);
+    }
+    assert.ok(!("movedAt" in (carriedPosition(text, newer, place, "new") ?? {})));
+  });
+
   it("is none when the place cannot be carried", () => {
     assert.equal(carriedPosition([[telling(1)]], [], { ...place, segmentIndex: 0, blockIndex: 0 }, "new"), null);
   });

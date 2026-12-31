@@ -170,7 +170,7 @@ describe("a deletion on the other device (D359)", () => {
     const plan = removalPlan({ removed: [gone(A, NOW - DAY)], docs: [] }, { removed: [], docs: [held(A, NOW - 2 * DAY), held(B, 1)] }, NOW);
     assert.deepEqual(plan.toDelete, [{ ...held(A, NOW - 2 * DAY), at: NOW - DAY }]);
     assert.deepEqual(plan.toRecord, [gone(A, NOW - DAY)]);
-    assert.equal(plan.outlived, 0);
+    assert.deepEqual(plan.outlived, []);
     assert.equal(plan.leftOut.size, 0);
   });
 
@@ -178,7 +178,7 @@ describe("a deletion on the other device (D359)", () => {
     for (const touched of [NOW - DAY, NOW - DAY + 1]) {
       const plan = removalPlan({ removed: [gone(A, NOW - DAY)], docs: [] }, { removed: [], docs: [held(A, touched)] }, NOW);
       assert.deepEqual(plan.toDelete, []);
-      assert.equal(plan.outlived, 1);
+      assert.deepEqual(plan.outlived, [held(A, touched)], "the frame has no document to name");
       assert.deepEqual(plan.toRecord, []);
     }
   });
@@ -210,7 +210,7 @@ describe("a deletion on the other device (D359)", () => {
     const two = [held(A, 5, { docId: "one", kind: "book" }), held(A, NOW, { docId: "two", kind: "book" })];
     const plan = removalPlan({ removed: [gone(A, NOW - DAY, "book")], docs: [] }, { removed: [], docs: two }, NOW);
     assert.deepEqual(plan.toDelete.map((doc) => doc.docId), ["one"]);
-    assert.equal(plan.outlived, 1);
+    assert.deepEqual(plan.outlived.map((doc) => doc.docId), ["two"]);
     assert.deepEqual(plan.toRecord, []);
   });
 
@@ -461,7 +461,7 @@ describe("the import that follows deletions (D359)", () => {
     const reader = await source("reader/reader.js");
     const rendering = bodyOf(reader, "renderBackupOffer");
     assert.match(rendering, /if \(removing\.length > 0\) lines\.push\(plural\(removing\.length, "reader_backup_part_removed"\)\);/);
-    assert.match(rendering, /if \(index === removingAt\) item\.append\(titlesList\(removing\.map\(\(doc\) => doc\.title\), REMOVAL_TITLES\)\);/);
+    assert.match(rendering, /if \(index === removingAt\) item\.append\(documentsList\(removing, REMOVAL_TITLES\)\);/);
     assert.match(rendering, /plural\(offer\.progress\.leftOut, "reader_backup_part_left_out"\)/);
     // The sample of the file's articles stands under the line that counts
     // them: after the whole list it read as more documents to be deleted.
@@ -490,7 +490,7 @@ describe("the import that follows deletions (D359)", () => {
 
   it("weighs a document here by everything its rows date", async () => {
     const plan = bodyOf(await source("reader/reader.js"), "removalsOf");
-    assert.match(plan, /lastTouched\(\{\s*created,\s*readAt: row\.readAt,\s*changed: row\.changed,\s*positionAt: positions\.get\(docId\)\?\.updatedAt,\s*marks: standing\.marks\.get\(docId\),\s*noteAt: standing\.noteMoments\.get\(docId\),\s*\}\)/);
+    assert.match(plan, /lastTouched\(\{\s*created,\s*readAt: row\.readAt,\s*changed: row\.changed,\s*positionAt: placeAt\(positions\.get\(docId\)\),\s*marks: standing\.marks\.get\(docId\),\s*noteAt: standing\.noteMoments\.get\(docId\),\s*\}\)/);
   });
 
   it("is promised in the user guide, the privacy note and the README", async () => {

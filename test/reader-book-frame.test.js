@@ -82,7 +82,7 @@ describe("the reader's page over a book", () => {
     // whole book, and no longer "Part 5 of 63" beside it.
     const row = fn("detailLine", "refreshMarks");
     assert.doesNotMatch(row, /reader_book_part_of/);
-    assert.match(row, /\? \[entry\.hostname, t\("reader_book_label"\), length, pictures\]/);
+    assert.match(row, /const facts = \[\.\.\.originFacts\(entry\), saved, length, pictures\];/);
     // And the steps are not the lists' pager in another dress.
     assert.doesNotMatch(page, /class="pager segment-nav"/);
   });

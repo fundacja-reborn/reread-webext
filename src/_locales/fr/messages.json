@@ -932,6 +932,14 @@
     "message": "$COUNT$ documents supprimés sur l'appareil d'où vient cette copie seront supprimés ici :",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
+  "reader_backup_part_kept_one": {
+    "message": "$COUNT$ document supprimé sur l'appareil d'où vient cette copie reste ici, car il a été utilisé ici plus tard :",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_kept_other": {
+    "message": "$COUNT$ documents supprimés sur l'appareil d'où vient cette copie restent ici, car ils ont été utilisés ici plus tard :",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
   "reader_backup_part_left_out_one": {
     "message": "$COUNT$ document supprimé ici est laissé de côté ; décochez la case ci-dessous pour le récupérer",
     "placeholders": { "count": { "content": "$1", "example": "1" } }

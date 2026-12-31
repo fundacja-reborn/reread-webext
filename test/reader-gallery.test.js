@@ -366,12 +366,12 @@ describe("a look through a document's pictures (D319) - the reader page", () => 
     const back = bodyOf(reader, "returnToReading");
     // The notice first: it is part of the chrome the restore measures.
     assert.match(back, /const before = readingBefore;\s*const target = shown;[\s\S]*?hideNotice\(\);\s*if \(before === null \|\| target === null \|\| target\.url !== before\.url\) return;/);
-    assert.match(back, /await putPosition\(position\)\.catch\(\(\) => undefined\);\s*if \(shown === target\) await openBook\(target\.url, position\.segmentIndex\);/);
+    assert.match(back, /const now = Date\.now\(\);\s*await putPosition\(\{ \.\.\.position, updatedAt: now, movedAt: now \}\)\.catch\(\(\) => undefined\);\s*if \(shown === target\) await openBook\(target\.url, position\.segmentIndex\);/);
     // Scrolled over the same render, to the very line of the window: a
     // place counted in blocks cannot name the title over the first
     // paragraph (found in Chrome before the first review - the way back to
     // an article's top landed under its header).
-    assert.match(back, /if \(!paged\(\) && before\.view === target\) scrollTo\(0, before\.scrolled\);\s*else restorePosition\(position, target\.origin === "book" \? target\.segmentIndex : 0\);\s*savePositionNow\(\);/);
+    assert.match(back, /if \(!paged\(\) && before\.view === target\) scrollTo\(0, before\.scrolled\);\s*else restorePosition\(position, target\.origin === "book" \? target\.segmentIndex : 0\);\s*readerMoved = true;\s*savePositionNow\(\);/);
     assert.match(bodyOf(reader, "hideNotice"), /noticeOffer = null;\s*readingBefore = null;/);
     assert.match(bodyOf(reader, "showNotice"), /noticeOffer = null;\s*readingBefore = null;/, "another sentence leaves the old way back standing under it");
   });

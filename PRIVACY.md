@@ -40,7 +40,7 @@ kept with a phrase (below), which a private window adds to like any other.
 | Translation models you downloaded | So translation works offline |
 | Dictionaries you installed | So dictionary lookups work offline |
 | Articles and books you saved to the reading list | So they open with no network, and after the original page has changed or gone |
-| Highlights, notes and reading positions | To open a document again the way you left it |
+| Highlights, notes and reading positions, with the dates on which you last opened each document and last moved in it | To open a document again the way you left it, and to know which of your devices has the later place |
 | Tags you put on articles and books in the reading list | To find a document by them in the list |
 | For an article, a book, a highlight or a saved phrase you deleted, for twelve months: a one-way code (SHA-256) of its address, or of the book's title and author (for a highlight, of its document's address or title, the moment it was drawn and its words; for a saved phrase, of its language pair and its words), and the date of the deletion | So that a backup can take the deletion to your other device, and what you deleted does not come back with that device's next backup |
 | For a saved article or a book that asked about the language pair in the reader: the pair you switched to over it, or the pair whose offer you closed | To open the document under its own pair, and not to offer the same pair over it again |

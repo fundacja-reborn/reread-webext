@@ -30,7 +30,6 @@
 import { prosePieces } from "../content/scan.js";
 import { plural, t } from "../lib/i18n.js";
 import { buildArticle } from "../lib/reader/article.js";
-import { shownHost } from "../lib/reader/source.js";
 import {
   DOC_HIT_LIMIT,
   LIBRARY_BATCH,
@@ -43,6 +42,7 @@ import { getBookSegment, listBooks } from "../lib/store/books.js";
 import { allDocNotes } from "../lib/store/marks.js";
 import { Segment, listedRows } from "../lib/store/saved-article.js";
 import { collectHits, storedBlockText } from "./doc-search.js";
+import { originFacts } from "./row-facts.js";
 import { rowNote } from "./row-note.js";
 import { DETAIL_JOIN, NO_TAG_FILTER, articleEntry, bookEntry, passesTags, searchableArticle } from "./list-view.js";
 
@@ -215,11 +215,7 @@ async function loadDocs(tags) {
  */
 function detailOf(entry) {
   const tab = entry.readAt === null ? t("reader_segment_unread") : t("reader_segment_read");
-  const parts =
-    entry.kind === "book"
-      ? [entry.hostname, t("reader_book_label"), tab]
-      : [shownHost(entry.hostname), tab];
-  return parts.filter((part) => part.length > 0).join(DETAIL_JOIN);
+  return [...originFacts(entry), tab].filter((part) => part.length > 0).join(DETAIL_JOIN);
 }
 
 /**

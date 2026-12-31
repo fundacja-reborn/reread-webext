@@ -10,12 +10,13 @@
  * move these things in a document that is on both, and only when the reader
  * ticks the box for it - each where the file's version is the later one:
  *
- * - the place: the file's, when it was left later than the one here - and
- *   only where the place means the same paragraph, which is an article with
- *   the same text (the page checks it; `progressPlan` hands it the text to
- *   compare - or the same saving, in a copy whose texts are files of their
- *   own, D365) and a book cut the same way (its cut's version, its parts and
- *   its length);
+ * - the place: the file's, when the reader moved to it later than to the
+ *   one here (D368: opening a document moves nothing) - and only where the
+ *   place means the same paragraph, which is an article with the same text
+ *   (the page checks it; `progressPlan` hands it the text to compare - or
+ *   the same saving, in a copy whose texts are files of their own, D365)
+ *   and a book cut the same way (its cut's version, its parts and its
+ *   length);
  * - the read mark (D356): the file's, when it was put on or taken off later
  *   than the one here was last touched. A mark is a moment itself; taking
  *   one off is dated by the row's `changed` (`changed.js`). A row unread
@@ -48,7 +49,8 @@
  * Everything here is a value in and a value out; the stores are the page's.
  */
 
-import { asPosition } from "../reader/position.js";
+import { asPosition, placeMovedAt, samePlace } from "../reader/position.js";
+import { filePosition } from "./articles-file.js";
 import { DOC_PARTS, DocPart, asChanged, changedAt, heldToNow, laterChanges, readChangedAt, renameMoment, titleChangedAt } from "./changed.js";
 import { addedTags, allTags, asTags, sameTags, spelledAs } from "./tags.js";
 import { cleanTitle, identityTitle, retitled } from "./title.js";
@@ -169,20 +171,7 @@ export function toProgressFile(shelf, positions) {
   const books = shelf
     .map((meta) => bookProgress(meta, positions.get(meta.id)))
     .filter(saysSomething)
-    .map(({ position, ...row }) => {
-      if (position === undefined) return row;
-      const { segmentIndex, blockIndex, updatedAt, percent, offset } = position;
-      return {
-        ...row,
-        position: {
-          segmentIndex,
-          blockIndex,
-          updatedAt,
-          ...(percent === undefined ? {} : { percent }),
-          ...(offset === undefined ? {} : { offset }),
-        },
-      };
-    });
+    .map(({ position, ...row }) => (position === undefined ? row : { ...row, position: filePosition(position) }));
   return JSON.stringify({ format: FORMAT, version: VERSION, books }, null, 2) + "\n";
 }
 
@@ -384,14 +373,39 @@ function finderOf(books) {
 }
 
 /**
- * Whether the file's place is the later of the two - or the only one.
+ * Whether the reader moved to the file's place later than to the one here
+ * (D368) - or it is the only one. A document opened there and not moved in
+ * has no place to give.
  *
  * @param {ReadingPosition} theirs
  * @param {ReadingPosition | undefined} mine
+ * @param {number} now
  * @returns {boolean}
  */
-function isLater(theirs, mine) {
-  return mine === undefined || theirs.updatedAt > mine.updatedAt;
+function isLater(theirs, mine, now) {
+  if (mine === undefined) return theirs.movedAt !== 0;
+  return heldToNow(placeMovedAt(theirs), now) > placeMovedAt(mine);
+}
+
+/**
+ * The file's place as the row here is to say it: its move with its own
+ * date, and the clock the reading list stands in the order of at the later
+ * of the two - a document opened here since does not go back in the list
+ * because its place came from the other device. A place out of a file from
+ * before the moves were dated gets the date it was weighed by, or the
+ * clock here would become it.
+ *
+ * @param {ReadingPosition} theirs
+ * @param {ReadingPosition | undefined} mine
+ * @param {number} now
+ * @returns {ReadingPosition}
+ */
+function takenPlace(theirs, mine, now) {
+  return {
+    ...theirs,
+    updatedAt: Math.max(mine?.updatedAt ?? 0, heldToNow(theirs.updatedAt, now)),
+    movedAt: heldToNow(placeMovedAt(theirs), now),
+  };
 }
 
 /**
@@ -496,9 +510,15 @@ export function progressPlan(file, library, now) {
     const mine = here.get(article.url);
     if (mine === undefined || spoken.has(article.url)) continue;
     spoken.add(article.url);
-    if (article.position !== undefined && isLater(article.position, library.positions.get(article.url))) {
+    const place = library.positions.get(article.url);
+    if (article.position !== undefined && isLater(article.position, place, now)) {
       if (article.content === "" && article.savedAt !== mine.savedAt) plan.recut += 1;
-      else plan.articlePlaces.push({ url: article.url, position: article.position, content: article.content });
+      // The place both have come to is no news: a clock that runs ahead
+      // there is held to the present, which is a later one at every import.
+      else if (place === undefined || !samePlace(article.position, place)) {
+        const position = takenPlace(article.position, place, now);
+        plan.articlePlaces.push({ url: article.url, position, content: article.content });
+      }
     }
     const read = laterRead(article, mine, now);
     if (read !== null) plan.articlesRead.push({ url: article.url, ...read });
@@ -515,11 +535,14 @@ export function progressPlan(file, library, now) {
     const mine = bookHere(book);
     if (mine === undefined || taken.has(mine.id)) continue;
     taken.add(mine.id);
-    if (book.position !== undefined && isLater(book.position, library.positions.get(mine.id))) {
+    const place = library.positions.get(mine.id);
+    if (book.position !== undefined && isLater(book.position, place, now)) {
       const sameCut =
         (mine.cut ?? 1) === book.cut && mine.segmentCount === book.segmentCount && mine.totalChars === book.totalChars;
-      if (sameCut) plan.bookPlaces.push({ ...book.position, docId: mine.id });
-      else plan.recut += 1;
+      if (!sameCut) plan.recut += 1;
+      else if (place === undefined || !samePlace(book.position, place)) {
+        plan.bookPlaces.push({ ...takenPlace(book.position, place, now), docId: mine.id });
+      }
     }
     const read = laterRead(book, mine, now);
     if (read !== null) plan.booksRead.push({ id: mine.id, ...read });

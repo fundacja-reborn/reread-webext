@@ -506,7 +506,7 @@ describe("what of a copy is news (D365)", () => {
     const plan = (/** @type {number} */ savedAt) =>
       progressPlan(
         { articles: [article(url, { content: "", savedAt, position })], books: [] },
-        { articles: [article(url)], books: [], positions: new Map([[url, /** @type {any} */ ({ ...position, updatedAt: 1 })]]) },
+        { articles: [article(url)], books: [], positions: new Map([[url, /** @type {any} */ ({ ...position, blockIndex: 2, updatedAt: 1 })]]) },
         NOW,
       );
     assert.deepEqual([plan(5).articlePlaces.length, plan(5).recut], [1, 0]);

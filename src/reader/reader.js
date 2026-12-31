@@ -119,7 +119,7 @@ import {
   rememberedPicture,
   segmentSide,
 } from "../lib/reader/gallery.js";
-import { shownHost, sourceOf, webAddress } from "../lib/reader/source.js";
+import { sourceOf, webAddress } from "../lib/reader/source.js";
 import { bodyBoxes, lostParts, mendBody, partsHeld } from "../lib/reader/split-body.js";
 import { freshTitle, pageHeadings, withoutSiteName } from "../lib/reader/page-title.js";
 import {
@@ -209,8 +209,10 @@ import {
   fineScrollTop,
   measuredPercent,
   openedAgain,
+  placeMovedAt,
   positionRecord,
   restoredIndex,
+  withMove,
 } from "../lib/reader/position.js";
 import { chapterOf, hitsInText, isSearchableQuery } from "../lib/reader/search.js";
 import { isUnderlineWeight } from "../lib/underline.js";
@@ -242,7 +244,7 @@ import {
   setWords,
 } from "../lib/store/articles.js";
 import { captionActPicture, dressCaptions } from "./caption-acts.js";
-import { rowFacts } from "./row-facts.js";
+import { originFacts, rowFacts } from "./row-facts.js";
 import { rowNote } from "./row-note.js";
 import { openTagsDialog, tagsDialogOpen } from "./tags-dialog.js";
 import { openTagsManage, tagsManageOpen } from "./tags-manage.js";
@@ -1522,7 +1524,8 @@ let pendingImport = null;
  *     meanings: number,
  *     marks: number,
  *     docNotes: number,
- *     removing: { docId: string, title: string }[],
+ *     removing: import("../lib/store/removed.js").HeldDoc[],
+ *     staying: import("../lib/store/removed.js").HeldDoc[],
  *     leftOut: number,
  *     removingMarks: { docId: string, key: string, title: string }[],
  *     leftOutMarks: number,
@@ -2308,6 +2311,7 @@ function renderArticle(piece) {
   updateMarker();
   updateChromeTab();
   scrollTo(0, 0);
+  windowStands();
   // The action rows are the caller's move, not taken here: the two callers
   // that restore a position must have them laid out BEFORE the scroll - the
   // bar stands above the article, and appearing later it would push the
@@ -2664,6 +2668,40 @@ function shownPictureSet(rows) {
 /** The debounced save a scroll has started, if one is pending. */
 let positionTimer = /** @type {ReturnType<typeof setTimeout> | null} */ (null);
 
+/**
+ * What tells the reader's own moves from everything else that moves the
+ * window or winds the row's clock (D368, `withMove`): the row of the
+ * document on screen as it was last read or written; whether the reader has
+ * moved since; and where the window stood when it was last put somewhere,
+ * or the text laid out anew, without them. A scroll that finds it still
+ * there is the echo of that, and no move.
+ *
+ * @type {import("../lib/reader/position.js").ReadingPosition | null}
+ */
+let keptPlace = null;
+let readerMoved = false;
+let standsAt = 0;
+
+/** The window put somewhere, or left somewhere, by something that is not the reader. */
+function windowStands() {
+  standsAt = window.scrollY;
+}
+
+/**
+ * A document has been rendered, and `position` is its row: what the next
+ * save is laid against. Rendered over itself - its pictures just fetched,
+ * another part of the same book - the text that left wrote its row after
+ * this one was read, and that one stands.
+ *
+ * @param {string} docId
+ * @param {import("../lib/reader/position.js").ReadingPosition | null} position
+ */
+function placeOpened(docId, position) {
+  const later = keptPlace?.docId === docId && keptPlace.updatedAt > (position?.updatedAt ?? 0);
+  if (!later) keptPlace = position;
+  readerMoved = false;
+}
+
 /** The article's rebuilt root: its children are the top-level blocks. */
 function contentRoot() {
   return contentElement?.firstElementChild ?? null;
@@ -2861,8 +2899,12 @@ function savePositionNow() {
     clearTimeout(positionTimer);
     positionTimer = null;
   }
-  const record = positionNow();
-  if (record !== null) void putPosition(record).catch(() => undefined);
+  const measured = positionNow();
+  if (measured === null) return;
+  keptPlace = withMove(measured, keptPlace, readerMoved);
+  readerMoved = false;
+  windowStands();
+  void putPosition(keptPlace).catch(() => undefined);
 }
 
 /**
@@ -2892,6 +2934,8 @@ document.addEventListener(
   "scroll",
   () => {
     if (shown === null || shown.origin === "live") return;
+    // Under a pixel is an engine's rounding of where it was put.
+    if (Math.abs(window.scrollY - standsAt) >= 1) readerMoved = true;
     if (positionTimer !== null) clearTimeout(positionTimer);
     positionTimer = setTimeout(savePositionNow, POSITION_SAVE_DELAY);
   },
@@ -4067,6 +4111,7 @@ function turnPage(turn, reason = "turn") {
   if (pages === null) return;
   const target = turnTarget(pages.tops, pageShown(pages), turn);
   if (target !== null) {
+    readerMoved = true;
     showPageOf(pages, target, turn === "first" || turn === "last" ? "jump" : reason);
     return;
   }
@@ -4154,14 +4199,20 @@ function revealOnPage(range, kind) {
   // a word turns the page on, never back.
   if (!onPage(scrolled, top, pageBand().top)) {
     const first = lines[0];
-    if (first !== undefined && kind === "sentence") showPageOf(pages, pageAt(pages.tops, first), "speech");
+    if (first !== undefined && kind === "sentence") {
+      readerMoved = true;
+      showPageOf(pages, pageAt(pages.tops, first), "speech");
+    }
     return true;
   }
   const target = revealTarget(pages.tops, shownPage, lines, kind === "word");
   // The voice turns its own pages (D251): no flash, because a page nobody
   // is looking at flashing is a refresh a minute for nothing, and no smooth
   // scroll, because the voice reads on while it runs.
-  if (target !== null) showPageOf(pages, target, "speech");
+  if (target !== null) {
+    readerMoved = true;
+    showPageOf(pages, target, "speech");
+  }
   return true;
 }
 
@@ -4192,7 +4243,20 @@ function settlePage() {
   const page = pageShown(pages);
   const top = pages.tops[page] ?? 0;
   if (onPage(window.scrollY, top, pageBand().top)) refreshCurtain();
-  else showPageOf(pages, page);
+  else {
+    showPageOf(pages, page);
+    windowStands();
+  }
+}
+
+/**
+ * The window squared after the text was laid out anew under it. Wherever
+ * that left it - on its page, at the end of a text grown shorter, moved by
+ * the browser to keep its line in place - the reader did not move (D368).
+ */
+function settleLayout() {
+  settlePage();
+  windowStands();
 }
 
 /**
@@ -4636,9 +4700,9 @@ document.addEventListener("scrollend", () => settlePage(), { capture: true, pass
 // viewport), a picture arrived, the type grew: the pages are cut again on
 // the next ask - from the page being read (D238), so its first line stays
 // - and the window squares with that page.
-window.addEventListener("resize", () => settlePage());
+window.addEventListener("resize", () => settleLayout());
 window.visualViewport?.addEventListener("resize", () => settlePage());
-new ResizeObserver(() => settlePage()).observe(document.body);
+new ResizeObserver(() => settleLayout()).observe(document.body);
 // A bar standing up or down at the foot - the voice's, the pen's - shortens
 // or lengthens the band without touching the body's box: read by pages the
 // body keeps its own screen of padding whatever stands at the foot, so the
@@ -6103,6 +6167,7 @@ async function openSaved(url, target) {
   }
   const shownSet = shownPictureSet(pictures);
   renderSaved(saved, shownSet.resolve);
+  placeOpened(url, position);
   shownPictures = shownSet.addresses;
   // A row from before the count (D226) gets it now, from the text the
   // render just counted for the header - behind the reading, never in its
@@ -6128,7 +6193,9 @@ async function openSaved(url, target) {
   // orders the list - so the open itself must wind it, or a document read
   // without a single scroll would never rise. Written after the restore, the
   // save re-measures the place the restore just took: the same anchor, a
-  // fresh `updatedAt`.
+  // fresh `updatedAt`, and no move (D368) - unless the text was opened at a
+  // spot asked for.
+  readerMoved = landed;
   savePositionNow();
 }
 
@@ -7484,6 +7551,7 @@ async function openBook(id, wanted, target) {
     pictures: shownSet.resolve,
     answer: book.pair ?? null,
   });
+  placeOpened(id, position);
   shownPictures = shownSet.addresses;
   shownBookRows = new Map(pictures.map((row) => [row.src, row.index]));
   const frame = bookFrame({ index, count: book.segmentCount });
@@ -7519,7 +7587,9 @@ async function openBook(id, wanted, target) {
   if (!landed) restorePosition(position, index);
   // Same reason as `openSaved`: the open winds the position row's clock. For
   // a book this also writes which part is on screen, so a part reached with
-  // Next and left without a scroll is still the part the book reopens at.
+  // Next and left without a scroll is still the part the book reopens at -
+  // and another part than the remembered one is a move.
+  readerMoved = landed || index !== remembered;
   savePositionNow();
 }
 
@@ -7698,6 +7768,7 @@ function scrollToRect(rect) {
  * @param {number} docY the spot, in document coordinates
  */
 function landAt(docY) {
+  readerMoved = true;
   if (landOnPageOf(docY)) return;
   scrollTo(0, Math.max(0, docY - chromeFold() - 8));
 }
@@ -7821,6 +7892,7 @@ function leaveDocView() {
   epoch += 1;
   // Before `shown` moves: the pending save is about the article on screen.
   flushPosition();
+  keptPlace = null;
   shown = null;
   // A save of pictures was pressed on the article leaving the screen, and
   // is stopped with it (D145); the pictures it showed are given back - the
@@ -9025,15 +9097,8 @@ function detailLine(entry) {
   // quiet word "Book". How far in the book the reading is, is the percent's
   // to say - of the whole book, as it always was; the stretches a long book
   // is kept in are this extension's housekeeping and are said nowhere (D270).
-  const facts =
-    entry.kind === "book"
-      ? [entry.hostname, t("reader_book_label"), length, pictures]
-      : [
-          shownHost(entry.hostname),
-          entry.savedAt > 0 ? new Date(entry.savedAt).toLocaleDateString() : "",
-          length,
-          pictures,
-        ];
+  const saved = entry.kind === "book" || entry.savedAt <= 0 ? "" : new Date(entry.savedAt).toLocaleDateString();
+  const facts = [...originFacts(entry), saved, length, pictures];
   // Each fact a box of its own (`rowFacts`, D315), so a line too long for a
   // narrow screen breaks between facts and never leaves the mark that
   // parts them at a line's end. The place in the reading closes the line
@@ -10684,7 +10749,7 @@ async function offerParts(name, parts) {
           removal,
           phraseRemoval,
         });
-  /** @type {{ books: typeof bookProgress, documents: number, tagged: number, titled: number, learned: number, relearned: number, meanings: number, marks: number, docNotes: number, removing: { docId: string, title: string }[], leftOut: number, removingMarks: { docId: string, key: string, title: string }[], leftOutMarks: number, removingPhrases: { key: string, title: string }[], leftOutPhrases: number } | null} */
+  /** @type {NonNullable<typeof pendingBackup>["progress"]} */
   let progress = null;
   if (
     parts.manifest?.scope === "everything" &&
@@ -10742,9 +10807,12 @@ async function offerParts(name, parts) {
       titled: plannedTitled(plan),
       ...newer,
       ...newerMarks,
-      // The documents here the file would delete, by title, and how many
-      // of the file's documents stay out because they were deleted here.
-      removing: (removal?.documents ?? []).map(({ docId, title }) => ({ docId, title })),
+      // The documents here the file would delete, by title, the ones it
+      // would have deleted if they had not been used here since (D368),
+      // and how many of the file's documents stay out because they were
+      // deleted here.
+      removing: removal?.documents ?? [],
+      staying: removal?.staying ?? [],
       leftOut: removal?.leftOutDocuments ?? 0,
       // The highlights the same way (D360), named by their words.
       removingMarks: (removal?.marks ?? []).map(({ docId, key, title }) => ({ docId, key, title })),
@@ -10885,6 +10953,12 @@ function renderBackupOffer() {
     const removing = offer.progress === null ? [] : offer.progress.removing;
     const removingAt = removing.length > 0 ? lines.length : -1;
     if (removing.length > 0) lines.push(plural(removing.length, "reader_backup_part_removed"));
+    // And what was deleted there and stays, with the reason (D368): a
+    // document the reader deleted on the other device is still here after
+    // the import, and nothing else would say that this is as it should be.
+    const staying = offer.progress === null ? [] : offer.progress.staying;
+    const stayingAt = staying.length > 0 ? lines.length : -1;
+    if (staying.length > 0) lines.push(plural(staying.length, "reader_backup_part_kept"));
     if (offer.progress !== null && offer.progress.leftOut > 0) {
       lines.push(plural(offer.progress.leftOut, "reader_backup_part_left_out"));
     }
@@ -10913,7 +10987,8 @@ function renderBackupOffer() {
         if (index === 0 && offer.articles.length > 0) {
           item.append(titlesList(offer.sample ?? offer.articles.map((article) => article.title), SAMPLE_TITLES));
         }
-        if (index === removingAt) item.append(titlesList(removing.map((doc) => doc.title), REMOVAL_TITLES));
+        if (index === removingAt) item.append(documentsList(removing, REMOVAL_TITLES));
+        if (index === stayingAt) item.append(documentsList(staying, REMOVAL_TITLES));
         if (index === removingMarksAt) {
           item.append(titlesList(removingMarks.map((mark) => firstWords(mark.title)), REMOVAL_TITLES));
         }
@@ -11465,13 +11540,15 @@ async function takeMoments(articles, books) {
  * }} file the file's deletions and documents
  * @returns {Promise<(Pick<import("../lib/store/removed.js").RemovalPlan, "toRecord" | "leftOut"> & {
  *   documents: import("../lib/store/removed.js").RemovalPlan["toDelete"],
+ *   staying: import("../lib/store/removed.js").RemovalPlan["outlived"],
  *   marks: import("../lib/store/removed.js").RemovalPlan["toDelete"],
  *   leftOutDocuments: number,
  *   leftOutMarks: number,
  *   filedKeys: Map<string, string>,
  *   markKeys: Map<import("../lib/reader/marks.js").Mark, string>,
- * }) | null>} the documents and the highlights to delete here, what stays out of the file's, and
- *   the keys: of the file's documents by address or id, of its highlights by the record itself
+ * }) | null>} the documents and the highlights to delete here, the documents deleted there that
+ *   stay because they were used here since (D368), what stays out of the file's, and the keys: of
+ *   the file's documents by address or id, of its highlights by the record itself
  */
 async function removalsOf({ removed, ...parts }) {
   // The phrases' rows ride in the same entry and are the vocabulary's
@@ -11533,6 +11610,8 @@ async function removalsOf({ removed, ...parts }) {
       allPositions(),
       allMarksRows(),
     ]);
+    /** @param {import("../lib/reader/position.js").ReadingPosition | undefined} place */
+    const placeAt = (place) => (place === undefined ? undefined : placeMovedAt(place));
     /**
      * @param {string} docId
      * @param {{ readAt: number | null, changed?: import("../lib/store/changed.js").Changed }} row
@@ -11543,7 +11622,7 @@ async function removalsOf({ removed, ...parts }) {
         created,
         readAt: row.readAt,
         changed: row.changed,
-        positionAt: positions.get(docId)?.updatedAt,
+        positionAt: placeAt(positions.get(docId)),
         marks: standing.marks.get(docId),
         noteAt: standing.noteMoments.get(docId),
       });
@@ -11564,13 +11643,15 @@ async function removalsOf({ removed, ...parts }) {
       await holdMarks(meta.url, articleIdentity(meta.url));
       const key = await removalKey(RemovedKind.ARTICLE, articleIdentity(meta.url));
       if (!named.has(key)) continue;
-      held.push({ key, docId: meta.url, kind: "article", title: meta.title, touched: touchedOf(meta.url, meta, meta.savedAt) });
+      const { title, hostname } = articleEntry(meta, null);
+      held.push({ key, docId: meta.url, kind: "article", title, hostname, touched: touchedOf(meta.url, meta, meta.savedAt) });
     }
     for (const book of shelf) {
       await holdMarks(book.id, bookIdentity(book));
       const key = await removalKey(RemovedKind.BOOK, bookIdentity(book));
       if (!named.has(key)) continue;
-      held.push({ key, docId: book.id, kind: "book", title: book.title, touched: touchedOf(book.id, book, book.addedAt) });
+      const { title, hostname } = bookEntry(book, null);
+      held.push({ key, docId: book.id, kind: "book", title, hostname, touched: touchedOf(book.id, book, book.addedAt) });
     }
   }
   const plan = removalPlan({ removed: file.removed, docs: filed }, { removed: mine, docs: held }, Date.now());
@@ -11582,6 +11663,7 @@ async function removalsOf({ removed, ...parts }) {
     toRecord: plan.toRecord,
     leftOut: plan.leftOut,
     documents,
+    staying: plan.outlived.filter((doc) => doc.kind !== "mark"),
     marks,
     leftOutDocuments: plan.leftOut.size - outMarks.length,
     leftOutMarks: outMarks.filter((key) => !plan.leftOut.has(markDocs.get(key) ?? "")).length,
@@ -11706,6 +11788,30 @@ function titlesList(titles, most) {
     more.className = "import-more";
     more.textContent = plural(rest, "reader_import_more");
     list.append(more);
+  }
+  return list;
+}
+
+/**
+ * Documents the frame asks about, each by its title and, under it, what it
+ * is (D369): an article's site, a book's author and the word, as on its row
+ * in the reading list. A page about a book is titled like the book, and the
+ * title alone does not say which of the two goes.
+ *
+ * @param {import("../lib/store/removed.js").HeldDoc[]} documents
+ * @param {number} most
+ * @returns {HTMLUListElement}
+ */
+function documentsList(documents, most) {
+  const list = titlesList(documents.map(({ title }) => title), most);
+  for (const [at, { kind, title, hostname = "" }] of documents.slice(0, most).entries()) {
+    const name = document.createElement("span");
+    name.className = "import-doc-title";
+    name.textContent = title;
+    const detail = document.createElement("span");
+    detail.className = "import-doc-detail";
+    detail.append(rowFacts(originFacts({ kind, hostname })));
+    list.children[at]?.replaceChildren(name, ...(detail.textContent === "" ? [] : [detail]));
   }
   return list;
 }
@@ -13093,7 +13199,7 @@ function applyAppearance(reader) {
   // with that page. The layout just switched, there is no table to keep,
   // and the page is the one under the line at the top of the screen.
   pagesStale = true;
-  settlePage();
+  settleLayout();
 }
 
 /**
@@ -13610,12 +13716,14 @@ async function returnToReading() {
   if (before === null || target === null || target.url !== before.url) return;
   const { position } = before;
   if (target.origin === "book" && position.segmentIndex !== target.segmentIndex) {
-    await putPosition(position).catch(() => undefined);
+    const now = Date.now();
+    await putPosition({ ...position, updatedAt: now, movedAt: now }).catch(() => undefined);
     if (shown === target) await openBook(target.url, position.segmentIndex);
     return;
   }
   if (!paged() && before.view === target) scrollTo(0, before.scrolled);
   else restorePosition(position, target.origin === "book" ? target.segmentIndex : 0);
+  readerMoved = true;
   savePositionNow();
 }
 

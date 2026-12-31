@@ -474,7 +474,7 @@ export function carriedPosition(older, newer, place, docId) {
   const carried = carriedPlace(older, newer, place);
   if (carried === null) return null;
   if (carried.how === "same") return { ...place, docId };
-  return positionRecord(
+  const record = positionRecord(
     docId,
     carried.segmentIndex,
     carried.blockIndex,
@@ -482,4 +482,6 @@ export function carriedPosition(older, newer, place, docId) {
     partPercent(newer[carried.segmentIndex] ?? [], carried.blockIndex, carried.offset ?? 0),
     carried.offset ?? null,
   );
+  // The same line of the same book: the reader moved to it when they did.
+  return record === null || place.movedAt === undefined ? record : { ...record, movedAt: place.movedAt };
 }

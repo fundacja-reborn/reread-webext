@@ -157,6 +157,12 @@ describe("the facts on a row's line", () => {
     // than the line.
     assert.match(fact, /display: inline-block;/);
     assert.match(fact, /max-width: 100%;/);
+    // Its next lines start under its first word, clear of the clipped edge:
+    // the mark's room is the fact's padding, and the mark is drawn into it
+    // (D369; found in Chrome at 360 px - "Harrington" read "arrington").
+    assert.match(fact, /box-sizing: border-box;/);
+    assert.match(fact, /padding-inline-start: var\(--fact-mark\);/);
+    assert.match(mark, /margin-inline-start: calc\(-1 \* var\(--fact-mark\)\);/);
     assert.doesNotMatch(fact, /white-space: nowrap/, "a fact longer than the line would be cut off");
   });
 

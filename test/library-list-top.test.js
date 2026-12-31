@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { LIBRARY_SORTS } from "../src/lib/config.js";
+import { originFacts } from "../src/reader/row-facts.js";
 import { bodyOf } from "./openings.js";
 
 // The reading list's top and its selection after the review of 2026-11-29
@@ -248,7 +249,7 @@ describe("a row of the reading list", () => {
   });
 
   it("is joined by the one mark, like a search result's line and a quote's", () => {
-    assert.match(file("src/reader/library-search.js"), /return parts\.filter\(\(part\) => part\.length > 0\)\.join\(DETAIL_JOIN\);/);
+    assert.match(file("src/reader/library-search.js"), /return \[\.\.\.originFacts\(entry\), tab\]\.filter\(\(part\) => part\.length > 0\)\.join\(DETAIL_JOIN\);/);
     assert.match(bodyOf(script, "markRowElement"), /\.join\(DETAIL_JOIN\);/);
     assert.ok(!file("src/reader/library-search.js").includes('.join(" - ")'));
   });
@@ -256,8 +257,10 @@ describe("a row of the reading list", () => {
   it("names an article's site without its www., and leaves a book's author as written", () => {
     const from = script.indexOf("function detailLine(entry) {");
     const line = script.slice(from, script.indexOf("\n}\n", from));
-    assert.match(line, /\? \[entry\.hostname, t\("reader_book_label"\), length, pictures\]\s*: \[\s*shownHost\(entry\.hostname\),/);
-    assert.match(file("src/reader/library-search.js"), /: \[shownHost\(entry\.hostname\), tab\];/);
+    // One rule for every place that says what a document is (D369).
+    assert.match(line, /const facts = \[\.\.\.originFacts\(entry\), saved, length, pictures\];/);
+    assert.deepEqual(originFacts({ kind: "article", hostname: "www.example.com" }), ["example.com"]);
+    assert.deepEqual(originFacts({ kind: "book", hostname: "www.Somebody" }), ["www.Somebody", "Book"]);
   });
 });
 
