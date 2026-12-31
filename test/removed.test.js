@@ -16,11 +16,13 @@ import {
   lastBorn,
   lastTouched,
   markIdentity,
+  phraseIdentity,
   removalKey,
   removalPlan,
   toRemovedFile,
 } from "../src/lib/store/removed.js";
 import { savedArticle } from "../src/lib/store/saved-article.js";
+import { Message, asRequest } from "../src/lib/protocol.js";
 
 /**
  * What the reader deleted, remembered so that a backup can carry it (D359).
@@ -93,7 +95,7 @@ describe("a deletion's row (D359)", () => {
   it("is read back only when it is one", () => {
     assert.deepEqual(asRemoval({ key: A, kind: "article", at: 5, title: "leaked" }), gone(A, 5));
     assert.deepEqual(asRemoval(gone(B, 5, "book")), gone(B, 5, "book"));
-    for (const broken of [null, "x", {}, gone("short", 5), gone(A.toUpperCase(), 5), gone(A, 0), gone(A, Number.NaN), { ...gone(A, 5), at: "5" }, gone(A, 5, "phrase")]) {
+    for (const broken of [null, "x", {}, gone("short", 5), gone(A.toUpperCase(), 5), gone(A, 0), gone(A, Number.NaN), { ...gone(A, 5), at: "5" }, gone(A, 5, "folder")]) {
       assert.equal(asRemoval(broken), null, JSON.stringify(broken));
     }
   });
@@ -271,7 +273,7 @@ describe("where the deletions are written and read (D359)", () => {
     assert.match(bodyOf(rows, "remembersRemovals"), /return copiesWritable\(\);/);
     assert.match(bodyOf(rows, "removalOf"), /if \(at === undefined \|\| !remembersRemovals\(\)\) return null;/);
     assert.match(bodyOf(rows, "recordRemoved"), /if \(removals\.length === 0 \|\| !remembersRemovals\(\)\) return;/);
-    assert.match(bodyOf(rows, "rememberRemoval"), /if \(standing !== null && standing\.at >= removal\.at\) return;/);
+    assert.match(bodyOf(await source("lib/store/removed-store.js"), "rememberRemoval"), /if \(standing !== null && standing\.at >= removal\.at\) return;/);
   });
 
   it("every write that makes a document exist forgets its deletion in the same transaction, the key worked out before", async () => {
@@ -284,14 +286,14 @@ describe("where the deletions are written and read (D359)", () => {
     assert.match(importing, /const article = await forgetRemoval\(stores, removedKeys\.get\(filed\.url\), filed, filed\.savedAt, now\);/);
     const books = await source("lib/store/books.js");
     assert.match(bodyOf(books, "putBook"), /const row = await forgetRemoval\(stores, removedKey, book, book\.addedAt, Date\.now\(\)\);\s*await promisify\(stores\.books\.put\(row\)\);/);
-    const forgetting = bodyOf(await source("lib/store/removed-rows.js"), "forgetRemoval");
+    const forgetting = bodyOf(await source("lib/store/removed-store.js"), "forgetRemoval");
     assert.match(forgetting, /await promisify\(stores\.removed\.delete\(key\)\);\s*if \(lastBorn\(\{ created, changed: row\.changed \}\) > standing\.at\) return row;\s*return withChange\(\{ \.\.\.row \}, DocPart\.RESTORED, now\);/);
   });
 
   it("the rows past twelve months go at every opening of the page", async () => {
     assert.match(bodyOf(await source("lib/store/books.js"), "sweepOrphanSegments"), /await sweepRemoved\(stores, Date\.now\(\)\);/);
     assert.match(await source("reader/reader.js"), /void sweepOrphanSegments\(\)\.catch/);
-    assert.match(bodyOf(await source("lib/store/removed-rows.js"), "sweepRemoved"), /if \(typeof at === "number" && at > now - REMOVED_KEPT_MS\) continue;/);
+    assert.match(bodyOf(await source("lib/store/removed-store.js"), "sweepRemoved"), /if \(typeof at === "number" && at > now - REMOVED_KEPT_MS\) continue;/);
   });
 });
 
@@ -374,6 +376,83 @@ describe("a highlight's deletion (D360)", () => {
     assert.doesNotMatch(guide, /A highlight you deleted on one device is not deleted on the other/);
     const privacy = await readFile(new URL("../PRIVACY.md", import.meta.url), "utf8");
     assert.match(privacy, /for a highlight, of its document's address or title, the moment it was drawn and its words/);
+  });
+});
+
+describe("a saved phrase's deletion (D361)", () => {
+  const bank = { langFrom: "en", langTo: "pl", normalized: "bank" };
+
+  it("names the phrase by its pair and its normalized words, the key it is saved under", async () => {
+    assert.equal(await removalKey(RemovedKind.PHRASE, phraseIdentity(bank)), "ea48f180f2d8c06f73fa4d117a61c1007a42c40a398c08fe48ef9e2b37ef3fe0");
+    for (const other of [{ ...bank, langFrom: "de" }, { ...bank, langTo: "uk" }, { ...bank, normalized: "banks" }]) {
+      assert.notEqual(phraseIdentity(other), phraseIdentity(bank));
+    }
+    assert.deepEqual(asRemoval(gone(A, 5, "phrase")), gone(A, 5, "phrase"));
+  });
+
+  it("goes to the background with the box and never without it, and a list that will not read refuses the message", () => {
+    const rows = [{ langFrom: "en", langTo: "pl", text: "bank", translations: ["brzeg"] }];
+    const base = { kind: Message.RESTORE_VOCABULARY, rows };
+    const deletions = { leaving: [bank], removed: [gone(A, 5, "phrase")] };
+    const asked = asRequest({ ...base, newer: true, ...deletions });
+    assert.ok(asked !== null && asked.kind === Message.RESTORE_VOCABULARY);
+    assert.deepEqual([asked.leaving, asked.removed], [[bank], [gone(A, 5, "phrase")]]);
+    const unasked = asRequest({ ...base, ...deletions });
+    assert.ok(unasked !== null && !("leaving" in unasked) && !("removed" in unasked), "phrases are deleted without the box");
+    const plain = asRequest({ ...base, newer: true, leaving: [], removed: [] });
+    assert.ok(plain !== null && !("leaving" in plain) && !("removed" in plain));
+    for (const broken of [{ leaving: "bank" }, { leaving: [{ ...bank, normalized: "" }] }, { leaving: [null] }, { removed: [{ key: "x" }] }, { removed: {} }]) {
+      assert.equal(asRequest({ ...base, newer: true, ...broken }), null, JSON.stringify(broken));
+    }
+  });
+
+  it("is remembered for the reader's own press on the phrases page, and not for the step the touch chain takes back", async () => {
+    assert.match(bodyOf(await source("vocab/vocab.js"), "deleteOne"), /kind: Message\.DELETE_PHRASE, text: phrase\.phrase, remember: true \}/);
+    assert.match(await source("content/reading.js"), /void ask\(\{ kind: Message\.DELETE_PHRASE, text: kept\.text \}\);/, "a word the reader never decided about would be deleted on their other device");
+    assert.match(bodyOf(await source("background/vocabulary.js"), "deletePhrase"), /const at = request\.remember === true \? Date\.now\(\) : undefined;/);
+    const store = await source("lib/store/vocab.js");
+    assert.match(bodyOf(store, "deletePhrase"), /const removal = at === undefined \? null : \{ key: await removedKey\(key\), kind: RemovedKind\.PHRASE, at \};[\s\S]*?if \(id === undefined\) return false;\s*if \(removal !== null\) await rememberRemoval\(stores, removal\);\s*await promisify\(store\.delete\(id\)\);/);
+    assert.match(bodyOf(store, "deleteLearned"), /if \(key !== undefined\) await rememberRemoval\(stores, \{ key, kind: RemovedKind\.PHRASE, at \}\);\s*await promisify\(store\.delete\(phrase\.id\)\);/);
+  });
+
+  it("has a store of its own in the vocabulary's database, made for a new one and an old one alike", async () => {
+    const store = await source("lib/store/vocab.js");
+    assert.match(store, /const DB_VERSION = 2;/);
+    assert.match(store, /if \(!db\.objectStoreNames\.contains\(REMOVED\)\) db\.createObjectStore\(REMOVED, \{ keyPath: "key" \}\);\s*if \(db\.objectStoreNames\.contains\(PHRASES\)\) return;/, "an older vocabulary gets no store of deletions");
+    assert.match(store, /db\.transaction\(\[PHRASES, REMOVED\], mode\)/);
+  });
+
+  it("is forgotten by every write that saves the phrase again, the keys worked out before the transaction", async () => {
+    const store = await source("lib/store/vocab.js");
+    for (const name of ["putPhrase", "putMissingPhrases", "restorePhrases"]) {
+      const writing = bodyOf(store, name);
+      assert.ok(writing.indexOf("await keysIfRemoved(") !== -1 && writing.indexOf("await keysIfRemoved(") < writing.indexOf('withPhrases("readwrite"'), name);
+      assert.match(writing, /await forgetRemoval\(stores, keys\.get\(phrase\), phrase, phrase\.createdAt, Date\.now\(\)\);/, name);
+    }
+    assert.match(await source("background/vocabulary.js"), /await sweepRemovedPhrases\(Date\.now\(\)\);/, "a deletion is kept past its twelve months");
+  });
+
+  it("is laid against the vocabulary by the documents' rules, named in the frame, and written by the background", async () => {
+    const reader = await source("reader/reader.js");
+    const plan = bodyOf(reader, "phraseRemovalsOf");
+    assert.match(plan, /if \(theirs\.length === 0 && mine\.length === 0\) return null;/);
+    assert.match(plan, /born: lastBorn\(\{ created: row\.createdAt \?\? 0, changed: row\.changed \}\),/);
+    assert.match(plan, /touched: Math\.max\(\s*phrase\.learnedAt \?\? 0,\s*lastTouched\(\{ created: phrase\.createdAt, changed: phrase\.changed \}\),\s*\),/);
+    assert.match(bodyOf(reader, "removalsOf"), /removed\.filter\(\(row\) => row\.kind !== RemovedKind\.PHRASE\)/, "a phrase's deletion is written into the reading list's database");
+    assert.match(bodyOf(reader, "renderBackupOffer"), /item\.append\(titlesList\(removingPhrases\.map\(\(phrase\) => firstWords\(phrase\.title\)\), REMOVAL_TITLES\)\);/);
+    const running = bodyOf(reader, "runBackup");
+    assert.match(running, /const leavingPhrases = \(phraseRemoval\?\.leaving \?\? \[\]\)\.filter\(\(one\) => namedPhrases\.has\(one\.key\)\);/);
+    assert.match(running, /const phraseRemoval = takesProgress\s*\?/);
+    assert.match(running, /if \(comingPhrases\.length > 0 \|\| leavingPhrases\.length > 0 \|\| phraseDeletions\.length > 0\) \{/, "a file with no phrase left cannot delete one");
+    const restoring = bodyOf(await source("background/vocabulary.js"), "restoreFromBackup");
+    assert.match(restoring, /await followRemovals\(leaving, deletions\);/);
+  });
+
+  it("is promised in the user guide and the privacy note", async () => {
+    const guide = await readFile(new URL("../docs/GUIDE.md", import.meta.url), "utf8");
+    assert.match(guide, /A saved phrase you deleted for good from the \*\*Learned\*\* list follows the same rule/);
+    const privacy = await readFile(new URL("../PRIVACY.md", import.meta.url), "utf8");
+    assert.match(privacy, /for a saved phrase, of its language pair and its words/);
   });
 });
 

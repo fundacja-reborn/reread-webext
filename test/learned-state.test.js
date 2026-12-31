@@ -35,12 +35,12 @@ describe("Learned as a state (D224) - the background", () => {
     // device that still holds the phrase as learned must not mark it again.
     assert.match(bodyOf(background, "unlearnPhrase"), /markPhrase\(request\.text, \(key\) => unlearnRow\(key, Date\.now\(\)\)\)/, "back to learning does not unmark, or keeps no moment");
     assert.match(bodyOf(await source("lib/store/vocab.js"), "unlearnPhrase"), /const next = unlearned\(existing, now\);/, "the store drops the moment of the press");
-    assert.match(bodyOf(background, "deletePhrase"), /markPhrase\(request\.text, deleteRow\)/, "the deletion for good does not delete");
+    assert.match(bodyOf(background, "deletePhrase"), /markPhrase\(request\.text, \(key\) => deleteRow\(key, at\)\)/, "the deletion for good does not delete");
     const road = bodyOf(background, "markPhrase");
     assert.match(road, /const normalized = normalize\(text\);/, "the phrase is not normalized on the shared road");
     assert.match(road, /if \(changed \|\| restored > 0\) await afterWrite\(config\);/, "the copies are rebuilt for nothing, or not at all");
     const whole = bodyOf(background, "deleteLearned");
-    assert.match(whole, /const deleted = await deleteLearnedRows\(pair\);/, "the shelf-wide deletion does not reach the store");
+    assert.match(whole, /const deleted = await deleteLearnedRows\(pair, Date\.now\(\)\);/, "the shelf-wide deletion does not reach the store");
     assert.match(whole, /if \(deleted > 0 \|\| restored > 0\) await afterWrite\(config\);/, "the copies are rebuilt for nothing, or not at all");
     assert.match(whole, /return ok\(\{ deleted \}\);/, "the page is not told how many went");
   });
@@ -62,7 +62,7 @@ describe("Learned as a state (D224) - the background", () => {
     assert.match(bodyOf(store, "countPhrases"), /if \(existing === undefined \|\| isLearned\(existing\)\) continue;/, "a count lands on a learned row");
     assert.match(bodyOf(store, "fillSentences"), /if \(existing === undefined \|\| isLearned\(existing\)\) continue;/, "a sentence lands on a learned row");
     assert.match(bodyOf(store, "learnPhrase"), /const next = learned\(existing, now\);\s*if \(next === existing\) return false;/, "Learned writes a row already learned");
-    assert.match(bodyOf(store, "deleteLearned"), /if \(!isLearned\(phrase\)\) continue;\s*await promisify\(store\.delete\(phrase\.id\)\);/, "the shelf-wide deletion takes a phrase still being learned");
+    assert.match(bodyOf(store, "deleteLearned"), /if \(!isLearned\(phrase\)\) continue;[\s\S]*?await promisify\(store\.delete\(phrase\.id\)\);/, "the shelf-wide deletion takes a phrase still being learned");
   });
 });
 

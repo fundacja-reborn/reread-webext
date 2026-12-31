@@ -1143,7 +1143,7 @@ async function returnToLearning(phrase, trigger) {
  * @param {HTMLButtonElement} trigger the row's own Delete button, armed
  */
 async function deleteOne(phrase, trigger) {
-  await actOnRow({ kind: Message.DELETE_PHRASE, text: phrase.phrase }, trigger, "button.quiet-delete");
+  await actOnRow({ kind: Message.DELETE_PHRASE, text: phrase.phrase, remember: true }, trigger, "button.quiet-delete");
 }
 
 /**

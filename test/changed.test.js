@@ -288,8 +288,9 @@ describe("who writes the moments (D356)", () => {
 
 describe("the moments of a saved phrase (D357)", () => {
   it("names what it means, with how it is written, and whether it is learned", () => {
-    assert.deepEqual({ ...PhrasePart }, { MEANINGS: "meanings", LEARNED: "learned" });
-    assert.deepEqual([...PHRASE_PARTS], ["meanings", "learned"]);
+    // And the moment a deleted phrase was brought back (D361), which the reader does not edit.
+    assert.deepEqual({ ...PhrasePart }, { MEANINGS: "meanings", LEARNED: "learned", RESTORED: "restored" });
+    assert.deepEqual([...PHRASE_PARTS], ["meanings", "learned", "restored"]);
     // A phrase's field never keeps a document's part, nor a document's a phrase's.
     assert.deepEqual(asChanged({ meanings: 5, learned: 6, title: 7 }, PHRASE_PARTS), { meanings: 5, learned: 6 });
     assert.equal(asChanged({ meanings: 5 }, DOC_PARTS), undefined);
@@ -319,7 +320,7 @@ describe("who writes a phrase's moments (D357)", () => {
 
   it("the store takes the save's moment by the rule of a row saved again, and marks with the moment of the press", async () => {
     const store = await source("lib/store/vocab.js");
-    assert.match(bodyOf(store, "putPhrase"), /store\.put\(existing === undefined \? phrase : resaved\(existing, phrase\)\)/);
+    assert.match(bodyOf(store, "putPhrase"), /store\.put\(existing === undefined \? row : resaved\(existing, phrase\)\)/);
     assert.match(bodyOf(store, "learnPhrase"), /const next = learned\(existing, now\);/);
     assert.match(bodyOf(store, "unlearnPhrase"), /const next = unlearned\(existing, now\);/);
   });

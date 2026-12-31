@@ -38,7 +38,8 @@ import {
 } from "./library-copy.js";
 import { promisify, withLibrary } from "./library-db.js";
 import { rebuildMarksBackup, restoreMarks } from "./marks.js";
-import { forgetRemoval, keyIfRemoved, rememberRemoval, removalOf, sweepRemoved } from "./removed-rows.js";
+import { keyIfRemoved, removalOf } from "./removed-rows.js";
+import { forgetRemoval, rememberRemoval, sweepRemoved } from "./removed-store.js";
 import { RemovedKind, bookIdentity } from "./removed.js";
 import { asTags, sameTags } from "./tags.js";
 import { retitled } from "./title.js";

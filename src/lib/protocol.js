@@ -14,6 +14,7 @@
 // The one import here, and a pure one: the shape of a row's change moments
 // has a single rule, and the wire reads it by that rule (D357).
 import { PHRASE_PARTS, asChanged } from "./store/changed.js";
+import { asRemoval } from "./store/removed.js";
 
 /**
  * Message kinds. The `kind` field is the discriminator on every request.
@@ -299,7 +300,9 @@ export const ErrorCode = Object.freeze({
  * @typedef {{ kind: typeof Message.SAVE_PHRASE, text: string, translations: string[], context?: string }} SavePhraseRequest
  * @typedef {{ kind: typeof Message.FORGET_PHRASE, text: string }} ForgetPhraseRequest
  * @typedef {{ kind: typeof Message.UNLEARN_PHRASE, text: string }} UnlearnPhraseRequest
- * @typedef {{ kind: typeof Message.DELETE_PHRASE, text: string }} DeletePhraseRequest
+ * @typedef {{ kind: typeof Message.DELETE_PHRASE, text: string, remember?: true }} DeletePhraseRequest
+ *   `remember` (D361): the reader's own deletion, from the phrases page, which a backup takes to
+ *   their other devices - never sent by the touch chain, whose step was not a decision
  * @typedef {{ kind: typeof Message.DELETE_LEARNED }} DeleteLearnedRequest
  * @typedef {{ deleted: number }} DeleteLearnedReport
  * @typedef {{ kind: typeof Message.LIST_PHRASES }} ListPhrasesRequest
@@ -320,12 +323,22 @@ export const ErrorCode = Object.freeze({
  *   learnedAt?: number,
  *   changed?: import("./store/changed.js").Changed,
  * }} RestoreRow one phrase as the backup of everything carries it (D213) - its pair in the row, so one file holds every pair; `learnedAt` since D224, for a phrase the reader had marked learned; `changed` since D357, the moments the reader last changed its meanings and its learned state
- * @typedef {{ kind: typeof Message.RESTORE_VOCABULARY, rows: RestoreRow[], newer?: true }} RestoreVocabularyRequest
+ * @typedef {{
+ *   kind: typeof Message.RESTORE_VOCABULARY,
+ *   rows: RestoreRow[],
+ *   newer?: true,
+ *   leaving?: PhraseName[],
+ *   removed?: import("./store/removed.js").Removal[],
+ * }} RestoreVocabularyRequest
  *   `newer` (D311, D357): the reader ticked the import's box for what is newer on another
- *   device, so a saved phrase takes the learned state and the meanings the file decided later
- * @typedef {{ added: number, skipped: number, sentenced: number, counted: number, learned: number, relearned: number, meanings: number, invalid: number }} RestoreReport
+ *   device, so a saved phrase takes the learned state and the meanings the file decided later;
+ *   `leaving` and `removed` (D361), with the same box: the phrases deleted on that device that go
+ *   here too, and the file's deletions to remember
+ * @typedef {{ added: number, skipped: number, sentenced: number, counted: number, learned: number, relearned: number, meanings: number, removed: number, invalid: number }} RestoreReport
  *   `learned`, `relearned`, `meanings` (D357): the saved phrases the file marked learned, put
- *   back to learning, and gave other meanings or another spelling
+ *   back to learning, and gave other meanings or another spelling; `removed` (D361): the ones
+ *   deleted here because they were deleted on the file's device
+ * @typedef {{ langFrom: string, langTo: string, normalized: string }} PhraseName a saved phrase by the key it is saved under
  * @typedef {{ kind: typeof Message.COUNT_PHRASES, recalled: string[], read: Array<[string, number]>, sentences: Array<[string, string]> }} CountPhrasesRequest
  * @typedef {{ kind: typeof Message.READ_PAGE }} ReadPageRequest
  * @typedef {TranslateRequest
@@ -540,6 +553,39 @@ function isTally(value) {
 }
 
 /**
+ * A list whose every item reads, or null: for the lists where one broken
+ * item means the sender is not what it says it is.
+ *
+ * @template T
+ * @param {unknown} value
+ * @param {(item: unknown) => T | null} read
+ * @returns {T[] | null}
+ */
+function asEvery(value, read) {
+  if (!Array.isArray(value)) return null;
+  /** @type {T[]} */
+  const items = [];
+  for (const one of value) {
+    const item = read(one);
+    if (item === null) return null;
+    items.push(item);
+  }
+  return items;
+}
+
+/**
+ * @param {unknown} value
+ * @returns {PhraseName | null}
+ */
+function asPhraseName(value) {
+  if (typeof value !== "object" || value === null) return null;
+  const { langFrom, langTo, normalized } = /** @type {Record<string, unknown>} */ (value);
+  if (typeof langFrom !== "string" || typeof langTo !== "string") return null;
+  if (typeof normalized !== "string" || normalized.length === 0) return null;
+  return { langFrom, langTo, normalized };
+}
+
+/**
  * One row of the vocabulary as the backup of everything carries it (D213),
  * narrowed field by field - the shape the file and the wire share, so a
  * file read on the page and a row that reaches the background are one
@@ -676,7 +722,10 @@ export function asRequest(message) {
 
   if (kind === Message.DELETE_PHRASE) {
     if (typeof text !== "string") return null;
-    return { kind: Message.DELETE_PHRASE, text };
+    // Only a plain true asks for the deletion to be remembered (D361).
+    return /** @type {Record<string, unknown>} */ (message)["remember"] === true
+      ? { kind: Message.DELETE_PHRASE, text, remember: true }
+      : { kind: Message.DELETE_PHRASE, text };
   }
 
   if (kind === Message.SAVE_PHRASE) {
@@ -730,9 +779,23 @@ export function asRequest(message) {
     // The box for what is newer on the other device (D311, D357) is an
     // extra: only a plain true asks for it, and anything else is the import
     // as it was.
-    return /** @type {Record<string, unknown>} */ (message)["newer"] === true
-      ? { kind: Message.RESTORE_VOCABULARY, rows: clean, newer: true }
-      : { kind: Message.RESTORE_VOCABULARY, rows: clean };
+    if (/** @type {Record<string, unknown>} */ (message)["newer"] !== true) {
+      return { kind: Message.RESTORE_VOCABULARY, rows: clean };
+    }
+    // The deletions go with that box and never without it (D361). One that
+    // will not read refuses the message, as a broken row does: this list
+    // deletes, and half of it understood is not understood.
+    const { leaving, removed } = /** @type {Record<string, unknown>} */ (message);
+    const names = leaving === undefined ? [] : asEvery(leaving, asPhraseName);
+    const removals = removed === undefined ? [] : asEvery(removed, asRemoval);
+    if (names === null || removals === null) return null;
+    return {
+      kind: Message.RESTORE_VOCABULARY,
+      rows: clean,
+      newer: true,
+      ...(names.length === 0 ? {} : { leaving: names }),
+      ...(removals.length === 0 ? {} : { removed: removals }),
+    };
   }
 
   if (kind === Message.COUNT_PHRASES) {

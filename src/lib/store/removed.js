@@ -15,7 +15,8 @@
  * `key` is the SHA-256 of what the thing is - an article's address; a
  * book's title, as it came, and its author, because a book's `id` is drawn
  * at import and is another one on every device; a highlight's document,
- * the moment it was drawn and its words (D360) - and never the address or
+ * the moment it was drawn and its words (D360); a saved phrase's pair and
+ * its normalized words, the key it is saved under (D361) - and never the address or
  * the title itself. The addresses somebody deleted are a trace of their
  * reading; a digest lets the same document be recognised on another device
  * and lets nobody read the list. It does let a guessed address be checked,
@@ -36,7 +37,9 @@
  * fault this module exists to end.
  *
  * Everything here is a value in and a value out. The rows live in the
- * reading list's database (`removed-rows.js`); the digest is the
+ * reading list's database (`removed-rows.js`), the phrases' in the
+ * vocabulary's own (`vocab.js`): no transaction reaches across two, and
+ * the row must be written by the one that deletes. The digest is the
  * platform's (`crypto.subtle`), the only asynchronous thing here.
  */
 
@@ -48,6 +51,7 @@ export const RemovedKind = Object.freeze({
   ARTICLE: "article",
   BOOK: "book",
   MARK: "mark",
+  PHRASE: "phrase",
 });
 
 /**
@@ -55,7 +59,7 @@ export const RemovedKind = Object.freeze({
  *
  * @type {readonly string[]}
  */
-export const REMOVED_KINDS = Object.freeze([RemovedKind.ARTICLE, RemovedKind.BOOK, RemovedKind.MARK]);
+export const REMOVED_KINDS = Object.freeze([RemovedKind.ARTICLE, RemovedKind.BOOK, RemovedKind.MARK, RemovedKind.PHRASE]);
 
 /** The entry's name inside the backup of everything. */
 export const REMOVED_ENTRY = "removed.json";
@@ -149,6 +153,17 @@ export function bookIdentity(book) {
  */
 export function markIdentity(document, mark) {
   return `${document}\n${mark.createdAt}\n${mark.text}`;
+}
+
+/**
+ * What a saved phrase is, across devices (D361): its language pair and its
+ * normalized words - the key the store itself holds unique.
+ *
+ * @param {{ langFrom: string, langTo: string, normalized: string }} phrase
+ * @returns {string}
+ */
+export function phraseIdentity({ langFrom, langTo, normalized }) {
+  return `${langFrom}\n${langTo}\n${normalized}`;
 }
 
 /**
@@ -286,12 +301,13 @@ export function lastBorn(doc) {
 /**
  * A document of this library, by the same key, with what the frame needs
  * to name it. For a highlight `docId` is its document's, `title` its words,
- * and `mark` the highlight itself.
+ * and `mark` the highlight itself; for a phrase `docId` is its row's id and
+ * `title` the phrase.
  *
  * @typedef {{
  *   key: string,
  *   docId: string,
- *   kind: "article" | "book" | "mark",
+ *   kind: "article" | "book" | "mark" | "phrase",
  *   title: string,
  *   touched: number,
  *   mark?: Mark,

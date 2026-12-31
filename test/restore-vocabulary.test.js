@@ -37,8 +37,8 @@ describe("restoring the vocabulary from the backup of everything", () => {
     // A phrase marked learned leaves the mirror, and with it the pages'
     // underlines; one put back to learning returns to it; a changed meaning
     // is what the bubble shows.
-    assert.match(restoring, /const written =\s*report\.added \+ report\.sentenced \+ report\.counted \+ report\.learned \+ report\.relearned \+ report\.meanings;\s*if \(written > 0 \|\| restored > 0\) await afterWrite\(config\);/, "a change never reaches the mirror and the copy");
-    assert.match(restoring, /return ok\(\{ \.\.\.report, invalid \}\);/, "the report leaves the broken rows out");
+    assert.match(restoring, /const written =\s*report\.added \+ report\.sentenced \+ report\.counted \+ report\.learned \+ report\.relearned \+ report\.meanings \+ removed;\s*if \(written > 0 \|\| restored > 0\) await afterWrite\(config\);/, "a change never reaches the mirror and the copy");
+    assert.match(restoring, /return ok\(\{ \.\.\.report, removed, invalid \}\);/, "the report leaves the broken rows out");
   });
 
   it("answers at the router's door, and nowhere a content script listens", async () => {

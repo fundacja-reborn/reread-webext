@@ -507,6 +507,9 @@ describe("asRequest", () => {
   it("accepts the learned shelf's three acts (D224): the two by the phrase alone, the shelf-wide one bare", () => {
     assert.deepEqual(asRequest({ kind: Message.UNLEARN_PHRASE, text: "bank" }), { kind: Message.UNLEARN_PHRASE, text: "bank" });
     assert.deepEqual(asRequest({ kind: Message.DELETE_PHRASE, text: "bank" }), { kind: Message.DELETE_PHRASE, text: "bank" });
+    // Only a plain true asks for the deletion to be remembered (D361).
+    assert.deepEqual(asRequest({ kind: Message.DELETE_PHRASE, text: "bank", remember: true }), { kind: Message.DELETE_PHRASE, text: "bank", remember: true });
+    assert.deepEqual(asRequest({ kind: Message.DELETE_PHRASE, text: "bank", remember: "yes" }), { kind: Message.DELETE_PHRASE, text: "bank" });
     assert.equal(asRequest({ kind: Message.UNLEARN_PHRASE }), null);
     assert.equal(asRequest({ kind: Message.DELETE_PHRASE, text: 42 }), null);
     assert.deepEqual(asRequest({ kind: Message.DELETE_LEARNED }), { kind: Message.DELETE_LEARNED });
