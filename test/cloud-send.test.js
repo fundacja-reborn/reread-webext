@@ -11,6 +11,7 @@ import { DOCUMENTS_ENTRY, contentsNamed, contentsOf, stateEntries } from "../src
 import { StorageError, StorageFault } from "../src/lib/cloud/storage.js";
 import { patienceFor } from "../src/lib/cloud/webdav.js";
 import { articleEntries, bookEntries, namedInState, packed } from "../src/reader/cloud-contents.js";
+import { NOW, folder } from "./cloud-folder.js";
 
 /**
  * One sending (D364), against a folder in memory: what goes first, what is
@@ -18,57 +19,10 @@ import { articleEntries, bookEntries, namedInState, packed } from "../src/reader
  */
 
 const fflate = await import(new URL("../vendor/fflate/browser.js", import.meta.url).href);
-const NOW = Date.parse("2026-12-31T12:00:00Z");
 const KEY = new Uint8Array(32).fill(9);
 const KEYS = await keysOf(KEY);
 /** @param {string} text */
 const bytes = (text) => new Uint8Array(new TextEncoder().encode(text));
-
-/** A folder in memory, and what was asked of it. */
-function folder() {
-  /** @type {Map<string, { content: import("../src/lib/cloud/key.js").Bytes, modified: number }>} */
-  const files = new Map();
-  /** @type {string[]} */
-  const asked = [];
-  const how = {
-    made: true,
-    now: NOW,
-    /** @type {(act: string, name: string) => void} */
-    before: () => {},
-  };
-  /** @param {string} act @param {string} [name] */
-  const ask = (act, name = "") => {
-    asked.push(name === "" ? act : `${act} ${name}`);
-    how.before(act, name);
-    if (!how.made && act !== "prepare") throw new StorageError(StorageFault.MISSING);
-  };
-  /** @type {import("../src/lib/cloud/storage.js").Storage} */
-  const storage = {
-    async prepare() {
-      ask("prepare");
-      how.made = true;
-    },
-    async list() {
-      ask("list");
-      return { files: [...files].map(([name, file]) => ({ name, size: file.content.length, modified: file.modified })), now: how.now };
-    },
-    async get(name) {
-      ask("get", name);
-      const file = files.get(name);
-      if (file === undefined) throw new StorageError(StorageFault.MISSING);
-      return file.content;
-    },
-    async put(name, content) {
-      ask("put", name);
-      files.set(name, { content, modified: how.now });
-    },
-    async remove(name) {
-      ask("remove", name);
-      files.delete(name);
-    },
-  };
-  return { storage, files, asked, how };
-}
 
 /** @param {string} url @param {object} [more] */
 const article = (url, more = {}) => /** @type {any} */ ({ url, title: `On ${url}`, hostname: "example.com", savedAt: 5, words: 100, ...more });
@@ -317,13 +271,13 @@ describe("what a device keeps of its connection (D364)", () => {
         stored = mark;
       },
     };
-    const mark = await changeCloudMark({ connected: true, sentAt: 5, left: 2 }, deps);
+    const mark = await changeCloudMark({ connected: true, sentAt: 5, left: 2, receivedAt: 7 }, deps);
     assert.match(mark.device, /^[0-9a-f]{32}$/);
     const gone = await changeCloudMark({ connected: false, sentAt: null, left: 0 }, deps);
-    assert.deepEqual(gone, { device: mark.device, connected: false, sentAt: null, left: 0 });
-    assert.deepEqual(Object.keys(/** @type {object} */ (stored)).sort(), ["connected", "device", "left", "sentAt"]);
+    assert.deepEqual(gone, { device: mark.device, connected: false, sentAt: null, left: 0, receivedAt: 7 });
+    assert.deepEqual(Object.keys(/** @type {object} */ (stored)).sort(), ["connected", "device", "left", "receivedAt", "sentAt"]);
     assert.equal(asCloudMark({ device: "../x", connected: true }), null);
-    assert.deepEqual(asCloudMark({ device: mark.device, connected: "yes", sentAt: -1, left: 1.5 }), { device: mark.device, connected: false, sentAt: null, left: 0 });
+    assert.deepEqual(asCloudMark({ device: mark.device, connected: "yes", sentAt: -1, left: 1.5, receivedAt: "7" }), { device: mark.device, connected: false, sentAt: null, left: 0, receivedAt: null });
   });
 
   it("is a connection only when it is whole", () => {
@@ -349,7 +303,7 @@ describe("the browser's own question (D364)", () => {
     globalThis.browser = /** @type {any} */ ({ runtime: { id: "test", getManifest: () => manifest }, permissions });
     try {
       const { agreedToSend, browserAsks } = await import("../src/lib/cloud/consent.js");
-      return { asks: browserAsks(), agreed: await agreedToSend() };
+      return { asks: browserAsks(), agreed: await agreedToSend(() => {}) };
     } finally {
       globalThis.browser = before;
     }
@@ -365,6 +319,7 @@ describe("the browser's own question (D364)", () => {
         requests.push(what);
         return answer;
       },
+      contains: async () => answer,
     });
     const gecko = { gecko: { data_collection_permissions: { required: ["none"], optional } } };
     assert.deepEqual(await asked({ browser_specific_settings: gecko }, permissions(true)), { asks: true, agreed: true });
@@ -397,9 +352,9 @@ describe("what is written about the copy", async () => {
 
   it("is promised in the user guide, the README and the privacy policy", async () => {
     const guide = await read("docs/GUIDE.md");
-    assert.ok(guide.includes("It connects only to that server, and only when you press a button: nothing is sent on its own."));
+    assert.ok(guide.includes("It connects only to that server, and only when you press a button: nothing is sent or downloaded on its own."));
     assert.ok(guide.includes(`the largest file re/read sends takes ${PART_BYTES / 1024 / 1024} MB`));
-    assert.ok((await read("README.md")).includes("only when you press **Connect**, **Check the connection** or **Send**, never on its own"));
+    assert.ok((await read("README.md")).includes("only when you press **Connect**, **Check the connection**, **Send** or **Download**, never on its own"));
     const privacy = await read("PRIVACY.md");
     assert.ok(privacy.includes("Nothing is sent on a schedule, in the background or when a page opens."));
     assert.ok(privacy.includes("`reread-cloud`"), "PRIVACY does not name the database with the password");

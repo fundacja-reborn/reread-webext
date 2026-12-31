@@ -26,7 +26,7 @@
 import { carriedRow } from "../book/replace.js";
 import { asPictureRow } from "../reader/pictures.js";
 import { asBookMeta, asSegment } from "./book.js";
-import { DocPart, withChange } from "./changed.js";
+import { DocPart, laterChanges, withChange } from "./changed.js";
 import { segmentsOf } from "./library-backup.js";
 import {
   copyBook,
@@ -442,6 +442,26 @@ export async function setBookReadAt(id, readAt, at) {
   });
   if (updated !== null) await patchBookCopy(updated);
   return updated;
+}
+
+/**
+ * A book's row dated later than it was - an article's rule
+ * (`setArticleMoments`, D365).
+ *
+ * @param {string} id
+ * @param {import("./changed.js").Changed} moments
+ * @returns {Promise<void>}
+ */
+export async function setBookMoments(id, moments) {
+  const updated = await withLibrary("readwrite", async (stores) => {
+    const row = asBookMeta(await promisify(stores.books.get(id)));
+    const changed = laterChanges(row?.changed, moments);
+    if (row === null || changed === undefined) return null;
+    const updated = { ...row, changed };
+    await promisify(stores.books.put(updated));
+    return updated;
+  });
+  if (updated !== null) await patchBookCopy(updated);
 }
 
 /**

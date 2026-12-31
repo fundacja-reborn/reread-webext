@@ -1092,11 +1092,11 @@
     "message": "Налаштування відновлено."
   },
   "reader_backup_progress_take": {
-    "message": "Перенести також те, що у файлі новіше",
+    "message": "Перенести також те, що у копії новіше",
     "description": "The checkbox under a backup's offer, below reader_backup_settings_restore (D311): whether the place the reader stopped at and the read mark of documents already here follow the file where the file's are newer, and phrases learned in the file are marked learned here. Ticked by default."
   },
   "reader_transfer_progress": {
-    "message": "Якщо поле «Перенести також те, що у файлі новіше» позначене, документ, який є на обох пристроях, бере з файлу місце, де ви зупинилися, якщо воно пізніше, ніж тут, а також позначку «Прочитано», теги і назву, якщо ви змінили їх там пізніше, ніж тут; а фраза, яка є на обох пристроях, бере з файлу значення і те, чи вона вивчена, якщо ви змінили їх там пізніше, ніж тут; позначення і нотатка до цілого документа підлягають тому самому правилу. Документ, видалений на іншому пристрої, видаляється і тут, якщо після цього ви нічого в ньому тут не робили, а документ, видалений тут, не повертається з файлу. Так само й з окремим позначенням і збереженою фразою. Поле видно й одразу позначено, коли копія всього має щось новіше для того, що вже є тут; зніміть позначку, щоб усе тут залишилося без змін.",
+    "message": "Якщо поле «Перенести також те, що у копії новіше» позначене, документ, який є на обох пристроях, бере з файлу місце, де ви зупинилися, якщо воно пізніше, ніж тут, а також позначку «Прочитано», теги і назву, якщо ви змінили їх там пізніше, ніж тут; а фраза, яка є на обох пристроях, бере з файлу значення і те, чи вона вивчена, якщо ви змінили їх там пізніше, ніж тут; позначення і нотатка до цілого документа підлягають тому самому правилу. Документ, видалений на іншому пристрої, видаляється і тут, якщо після цього ви нічого в ньому тут не робили, а документ, видалений тут, не повертається з файлу. Так само й з окремим позначенням і збереженою фразою. Поле видно й одразу позначено, коли копія всього має щось новіше для того, що вже є тут; зніміть позначку, щоб усе тут залишилося без змін.",
     "description": "Third paragraph of the .zip entry in the File format notes: the progress box, named by its own label (reader_backup_progress_take)."
   },
   "reader_backup_part_progress_one": {
@@ -1134,20 +1134,20 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_learned_one": {
-    "message": "$COUNT$ фраза вивчена у файлі, а тут ще ні",
+    "message": "$COUNT$ фраза вивчена на іншому пристрої, а тут ще ні",
     "description": "One line of the backup offer's list of parts (D311): how many saved phrases the file holds as learned while this device is still learning them. Shown with the box reader_backup_progress_take.",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_part_learned_few": {
-    "message": "$COUNT$ фрази вивчені у файлі, а тут ще ні",
+    "message": "$COUNT$ фрази вивчені на іншому пристрої, а тут ще ні",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_learned_many": {
-    "message": "$COUNT$ фраз вивчено у файлі, а тут ще ні",
+    "message": "$COUNT$ фраз вивчено на іншому пристрої, а тут ще ні",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_learned_other": {
-    "message": "$COUNT$ фрази вивчено у файлі, а тут ще ні",
+    "message": "$COUNT$ фрази вивчено на іншому пристрої, а тут ще ні",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_learned_done_one": {
@@ -1168,19 +1168,19 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_relearned_one": {
-    "message": "$COUNT$ фраза вивчена тут, а у файлі повернута до вивчення",
+    "message": "$COUNT$ фраза вивчена тут, а на іншому пристрої повернута до вивчення",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_part_relearned_few": {
-    "message": "$COUNT$ фрази вивчені тут, а у файлі повернуті до вивчення",
+    "message": "$COUNT$ фрази вивчені тут, а на іншому пристрої повернуті до вивчення",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_relearned_many": {
-    "message": "$COUNT$ фраз вивчено тут, а у файлі повернуто до вивчення",
+    "message": "$COUNT$ фраз вивчено тут, а на іншому пристрої повернуто до вивчення",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_relearned_other": {
-    "message": "$COUNT$ фрази вивчено тут, а у файлі повернуто до вивчення",
+    "message": "$COUNT$ фрази вивчено тут, а на іншому пристрої повернуто до вивчення",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_meanings_one": {
@@ -1296,19 +1296,19 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_removed_one": {
-    "message": "$COUNT$ документ, видалений на пристрої, з якого цей файл, буде видалено тут:",
+    "message": "$COUNT$ документ, видалений на пристрої, з якого ця копія, буде видалено тут:",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_part_removed_few": {
-    "message": "$COUNT$ документи, видалені на пристрої, з якого цей файл, буде видалено тут:",
+    "message": "$COUNT$ документи, видалені на пристрої, з якого ця копія, буде видалено тут:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_removed_many": {
-    "message": "$COUNT$ документів, видалених на пристрої, з якого цей файл, буде видалено тут:",
+    "message": "$COUNT$ документів, видалених на пристрої, з якого ця копія, буде видалено тут:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_removed_other": {
-    "message": "$COUNT$ документа, видаленого на пристрої, з якого цей файл, буде видалено тут:",
+    "message": "$COUNT$ документа, видаленого на пристрої, з якого ця копія, буде видалено тут:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_left_out_one": {
@@ -1360,19 +1360,19 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_removed_marks_one": {
-    "message": "$COUNT$ позначення, видалене або змінене за довжиною на пристрої, з якого цей файл, буде видалено тут:",
+    "message": "$COUNT$ позначення, видалене або змінене за довжиною на пристрої, з якого ця копія, буде видалено тут:",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_part_removed_marks_few": {
-    "message": "$COUNT$ позначення, видалені або змінені за довжиною на пристрої, з якого цей файл, буде видалено тут:",
+    "message": "$COUNT$ позначення, видалені або змінені за довжиною на пристрої, з якого ця копія, буде видалено тут:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_removed_marks_many": {
-    "message": "$COUNT$ позначень, видалених або змінених за довжиною на пристрої, з якого цей файл, буде видалено тут:",
+    "message": "$COUNT$ позначень, видалених або змінених за довжиною на пристрої, з якого ця копія, буде видалено тут:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_removed_marks_other": {
-    "message": "$COUNT$ позначення, видаленого або зміненого за довжиною на пристрої, з якого цей файл, буде видалено тут:",
+    "message": "$COUNT$ позначення, видаленого або зміненого за довжиною на пристрої, з якого ця копія, буде видалено тут:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_left_out_marks_one": {
@@ -1424,19 +1424,19 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_removed_phrases_one": {
-    "message": "$COUNT$ збережену фразу, видалену на пристрої, з якого цей файл, буде видалено тут:",
+    "message": "$COUNT$ збережену фразу, видалену на пристрої, з якого ця копія, буде видалено тут:",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_part_removed_phrases_few": {
-    "message": "$COUNT$ збережені фрази, видалені на пристрої, з якого цей файл, буде видалено тут:",
+    "message": "$COUNT$ збережені фрази, видалені на пристрої, з якого ця копія, буде видалено тут:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_removed_phrases_many": {
-    "message": "$COUNT$ збережених фраз, видалених на пристрої, з якого цей файл, буде видалено тут:",
+    "message": "$COUNT$ збережених фраз, видалених на пристрої, з якого ця копія, буде видалено тут:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_removed_phrases_other": {
-    "message": "$COUNT$ збереженої фрази, видаленої на пристрої, з якого цей файл, буде видалено тут:",
+    "message": "$COUNT$ збереженої фрази, видаленої на пристрої, з якого ця копія, буде видалено тут:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_left_out_phrases_one": {
@@ -1554,20 +1554,20 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_progress_kept_one": {
-    "message": "$COUNT$ документ зберіг своє місце: його текст тут інший, ніж у файлі.",
+    "message": "$COUNT$ документ зберіг своє місце: його текст тут інший, ніж у копії.",
     "description": "After reader_backup_progress_done: documents whose place was not taken because the stored text differs from the file's (an article saved separately on each device, a book cut differently).",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_progress_kept_few": {
-    "message": "$COUNT$ документи зберегли своє місце: їхній текст тут інший, ніж у файлі.",
+    "message": "$COUNT$ документи зберегли своє місце: їхній текст тут інший, ніж у копії.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_progress_kept_many": {
-    "message": "$COUNT$ документів зберегли своє місце: їхній текст тут інший, ніж у файлі.",
+    "message": "$COUNT$ документів зберегли своє місце: їхній текст тут інший, ніж у копії.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_progress_kept_other": {
-    "message": "$COUNT$ документа зберегли своє місце: їхній текст тут інший, ніж у файлі.",
+    "message": "$COUNT$ документа зберегли своє місце: їхній текст тут інший, ніж у копії.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_newer": {
@@ -1595,7 +1595,7 @@
     "message": "Відтоді нічого не додалося."
   },
   "reader_cloud_hint": {
-    "message": "Надсилає на ваш сервер зашифровану копію всієї читальні з виділеннями, місцями читання та збереженими фразами. Документи, які вже там є, повторно не надсилаються."
+    "message": "«Надіслати» зберігає на вашому сервері зашифровану копію всієї читальні з позначеннями, місцями читання та збереженими фразами. «Завантажити» додає сюди те, що надіслали інші ваші пристрої. Документи, які вже є з іншого боку, повторно не передаються. Копія шифрується на цьому пристрої (наскрізне шифрування), а ключ нікуди не надсилається."
   },
   "reader_cloud_send": {
     "message": "Надіслати"
@@ -1616,7 +1616,7 @@
     "message": "З'єднання із сервером..."
   },
   "reader_cloud_stage_state": {
-    "message": "Фрази, виділення та місця читання..."
+    "message": "Фрази, позначення та місця читання..."
   },
   "reader_cloud_stage_content": {
     "message": "Файл $AT$ з $COUNT$: $TITLE$",
@@ -1637,7 +1637,7 @@
     }
   },
   "reader_cloud_done_light": {
-    "message": "Надіслано фрази, виділення та місця читання. Нових документів не було."
+    "message": "Надіслано фрази, позначення та місця читання. Нових документів не було."
   },
   "reader_cloud_stopped": {
     "message": "Зупинено. Усе надіслане залишається на сервері; наступне «Надіслати» продовжить із цього місця."
@@ -1665,6 +1665,170 @@
   },
   "reader_cloud_in_settings": {
     "message": "Нічого не надіслано. З'єднання є в налаштуваннях, у частині Дані та копії: «Змінити з'єднання»."
+  },
+  "reader_cloud_receiving": {
+    "message": "Завантаження..."
+  },
+  "reader_cloud_receive_anyway": {
+    "message": "Завантажити все одно"
+  },
+  "reader_cloud_receive_progress_label": {
+    "message": "Перебіг завантаження"
+  },
+  "reader_cloud_receive_keep_open": {
+    "message": "Не закривайте цю сторінку до кінця завантаження. Якщо його зупинити, усе завантажене залишиться тут, а наступне «Завантажити» продовжить із цього місця."
+  },
+  "reader_cloud_stage_reading": {
+    "message": "Читання копій..."
+  },
+  "reader_cloud_stage_document": {
+    "message": "Документ $AT$ з $COUNT$: $TITLE$",
+    "placeholders": {
+      "at": { "content": "$1", "example": "3" },
+      "count": { "content": "$2", "example": "12" },
+      "title": { "content": "$3", "example": "The Title of the Article" }
+    }
+  },
+  "reader_cloud_offer": {
+    "message": "Копія з пристрою $NAME$, надіслана $WHEN$:",
+    "placeholders": {
+      "name": { "content": "$1", "example": "mac" },
+      "when": { "content": "$2", "example": "Dec 31, 2026, 6:09 PM" }
+    }
+  },
+  "reader_cloud_offer_unnamed": {
+    "message": "Копія з іншого вашого пристрою, надіслана $WHEN$:",
+    "placeholders": {
+      "when": { "content": "$1", "example": "Dec 31, 2026, 6:09 PM" }
+    }
+  },
+  "reader_cloud_offer_which": {
+    "message": "Пристрій $AT$ з $COUNT$.",
+    "placeholders": {
+      "at": { "content": "$1", "example": "1" },
+      "count": { "content": "$2", "example": "2" }
+    }
+  },
+  "reader_cloud_offer_size": {
+    "message": "До завантаження із сервера: $SIZE$",
+    "placeholders": {
+      "size": { "content": "$1", "example": "3.4 MB" }
+    }
+  },
+  "reader_cloud_offer_old": {
+    "message": "Цій копії понад рік. re/read пам'ятає видалення протягом 12 місяців, тому документи й фрази, видалені раніше, можуть повернутися."
+  },
+  "reader_cloud_receive_nothing": {
+    "message": "Усе з копії вже є на цьому пристрої."
+  },
+  "reader_cloud_receive_none": {
+    "message": "На сервері ще немає копії з іншого пристрою. Натисніть «Надіслати» на тому пристрої."
+  },
+  "reader_cloud_receive_stopped": {
+    "message": "Зупинено. Усе завантажене залишається тут; наступне «Завантажити» продовжить із цього місця."
+  },
+  "reader_cloud_receive_cut_short": {
+    "message": "Завантажено не все."
+  },
+  "reader_cloud_receive_failed": {
+    "message": "Нічого не завантажено."
+  },
+  "reader_cloud_receive_missing": {
+    "message": "Цих документів ще немає на сервері повністю, тому їх не додано: $TITLES$. Натисніть «Надіслати» на пристрої, де вони є.",
+    "placeholders": {
+      "titles": { "content": "$1", "example": "The Title of the Article, Another Article" }
+    }
+  },
+  "reader_cloud_receive_damaged": {
+    "message": "Ці документи не вдалося відкрити, бо їхні файли на сервері пошкоджено: $TITLES$.",
+    "placeholders": {
+      "titles": { "content": "$1", "example": "The Title of the Article" }
+    }
+  },
+  "reader_cloud_receive_unopened": {
+    "message": "Копії з інших пристроїв, які не вдалося відкрити: $COUNT$.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "1" }
+    }
+  },
+  "reader_cloud_receive_in_settings": {
+    "message": "Нічого не завантажено. З'єднання є в налаштуваннях, у частині Дані та копії: «Змінити з'єднання»."
+  },
+  "reader_cloud_part_phrases_one": {
+    "message": "$COUNT$ нова фраза ($PAIRS$)",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" },
+      "pairs": { "content": "$2", "example": "English → Polish" }
+    }
+  },
+  "reader_cloud_part_phrases_few": {
+    "message": "$COUNT$ нові фрази ($PAIRS$)",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" },
+      "pairs": { "content": "$2", "example": "English → Polish" }
+    }
+  },
+  "reader_cloud_part_phrases_many": {
+    "message": "$COUNT$ нових фраз ($PAIRS$)",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" },
+      "pairs": { "content": "$2", "example": "English → Polish" }
+    }
+  },
+  "reader_cloud_part_phrases_other": {
+    "message": "$COUNT$ нової фрази ($PAIRS$)",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" },
+      "pairs": { "content": "$2", "example": "English → Polish" }
+    }
+  },
+  "reader_cloud_part_highlights_one": {
+    "message": "$COUNT$ нове позначення",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_part_highlights_few": {
+    "message": "$COUNT$ нові позначення",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_part_highlights_many": {
+    "message": "$COUNT$ нових позначень",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_part_highlights_other": {
+    "message": "$COUNT$ нового позначення",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_part_doc_notes_one": {
+    "message": "$COUNT$ нова нотатка до документа",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_part_doc_notes_few": {
+    "message": "$COUNT$ нові нотатки до документів",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_part_doc_notes_many": {
+    "message": "$COUNT$ нових нотаток до документів",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_part_doc_notes_other": {
+    "message": "$COUNT$ нової нотатки до документів",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
   },
   "reader_last_backup_never": {
     "message": "Файлу копії ще немає."
@@ -1867,25 +2031,73 @@
     "placeholders": { "count": { "content": "$1", "example": "1,5" } }
   },
   "reader_backup_phrases_counted_one": {
-    "message": "$COUNT$ збережена фраза отримала вищі лічильники з файлу.",
+    "message": "$COUNT$ збережена фраза отримала вищі лічильники з копії.",
     "placeholders": {
       "count": { "content": "$1", "example": "12" }
     }
   },
   "reader_backup_phrases_counted_few": {
-    "message": "$COUNT$ збережені фрази отримали вищі лічильники з файлу.",
+    "message": "$COUNT$ збережені фрази отримали вищі лічильники з копії.",
     "placeholders": {
       "count": { "content": "$1", "example": "12" }
     }
   },
   "reader_backup_phrases_counted_many": {
-    "message": "$COUNT$ збережених фраз отримали вищі лічильники з файлу.",
+    "message": "$COUNT$ збережених фраз отримали вищі лічильники з копії.",
     "placeholders": {
       "count": { "content": "$1", "example": "12" }
     }
   },
   "reader_backup_phrases_counted_other": {
-    "message": "$COUNT$ збереженої фрази отримали вищі лічильники з файлу.",
+    "message": "$COUNT$ збереженої фрази отримали вищі лічильники з копії.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_backup_part_counted_one": {
+    "message": "Вищі лічильники або відсутнє речення для $COUNT$ фрази, яка вже є тут",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_backup_part_counted_few": {
+    "message": "Вищі лічильники або відсутнє речення для $COUNT$ фраз, які вже є тут",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_backup_part_counted_many": {
+    "message": "Вищі лічильники або відсутнє речення для $COUNT$ фраз, які вже є тут",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_backup_part_counted_other": {
+    "message": "Вищі лічильники або відсутнє речення для $COUNT$ фрази, яка вже є тут",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_backup_phrases_sentenced_one": {
+    "message": "Речення з копії додано до $COUNT$ вже збереженої фрази.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_backup_phrases_sentenced_few": {
+    "message": "Речення з копії додано до $COUNT$ вже збережених фраз.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_backup_phrases_sentenced_many": {
+    "message": "Речення з копії додано до $COUNT$ вже збережених фраз.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_backup_phrases_sentenced_other": {
+    "message": "Речення з копії додано до $COUNT$ вже збереженої фрази.",
     "placeholders": {
       "count": { "content": "$1", "example": "12" }
     }
@@ -3307,7 +3519,7 @@
     "description": "Settings, Backups: the label of the field where the reader may name this device or browser profile (D310)."
   },
   "options_device_name_hint": {
-    "message": "Необов'язково. Коротка назва цього пристрою або профілю браузера, наприклад mac. Вона додається до назви файлу копії, щоб розрізняти файли, записані на різних пристроях. У назві файлу залишаються лише літери a-z, цифри, дефіс і підкреслення. Кожен інший символ, зокрема кирилична літера, замінюється дефісом, тому назву варто писати латинкою. Назва не входить до налаштувань у копії, тому залишається на цьому пристрої.",
+    "message": "Необов'язково, потрібно лише для копії у вашій хмарі. Коротка назва цього пристрою або профілю браузера, наприклад mac. Вона додається до назви файлу копії, щоб розрізняти файли, записані на різних пристроях. У назві файлу залишаються лише літери a-z, цифри, дефіс і підкреслення. Кожен інший символ, зокрема кирилична літера, замінюється дефісом, тому назву варто писати латинкою. Назва не входить до налаштувань у файлі копії. Якщо ви користуєтеся копією у вашій хмарі, назву записано в ній у зашифрованому вигляді, щоб інші пристрої могли її показати.",
     "description": "Under the device name field. 'mac' is an example of a name and stays as it is."
   },
   "options_device_name_file": {
@@ -3626,6 +3838,9 @@
   "cloud_code_slip": {
     "message": "У коді є помилка. Він має 14 груп по чотири літери й цифри."
   },
+  "cloud_waiting_consent": {
+    "message": "Очікування вашої згоди у вікні браузера..."
+  },
   "cloud_no_consent": {
     "message": "Нічого не надіслано, бо браузер не отримав вашої згоди."
   },
@@ -3644,11 +3859,20 @@
       "count": { "content": "$1", "example": "12" }
     }
   },
+  "cloud_no_consent_receive": {
+    "message": "Нічого не завантажено, бо браузер не отримав вашої згоди."
+  },
+  "cloud_last_received": {
+    "message": "Востаннє завантажено на цей пристрій: $WHEN$.",
+    "placeholders": {
+      "when": { "content": "$1", "example": "Dec 31, 2026, 6:09 PM" }
+    }
+  },
   "options_keywords_cloud": {
     "message": "хмара, сервер, WebDAV, Nextcloud, синхронізація, шифрування"
   },
   "options_cloud_intro": {
-    "message": "Необов'язково. re/read може зберігати зашифровану копію вашої читальні, виділень і збережених фраз на вашому власному сервері (WebDAV, наприклад Nextcloud). Він з'єднується лише з цим сервером і лише тоді, коли ви натискаєте кнопку."
+    "message": "Необов'язково. re/read може зберігати зашифровану копію вашої читальні, позначень і збережених фраз на вашому власному сервері (WebDAV, наприклад Nextcloud). Він з'єднується лише з цим сервером і лише тоді, коли ви натискаєте кнопку. Копія шифрується на цьому пристрої перед надсиланням (наскрізне шифрування). Без ключа її ніхто не прочитає, навіть той, хто має доступ до сервера. Ключем є код, який ви вводите на своїх пристроях; re/read нікуди його не надсилає."
   },
   "options_cloud_private": {
     "message": "Копію не можна налаштувати в приватному вікні: браузер видаляє все, що re/read у ньому зберігає."
@@ -3678,13 +3902,22 @@
     "message": "14 груп по чотири літери й цифри. Пристрій, на якому створено копію, показує його тут, під «Показати код»."
   },
   "options_cloud_browser_asks": {
-    "message": "Firefox попросить вашої згоди на збирання даних: інформації для автентифікації, активності перегляду та вмісту вебсайтів. re/read надсилає їх лише на сервер, адресу якого ви тут укажете. Копію зашифровано."
+    "message": "Firefox попросить вашої згоди на збирання даних: інформації для автентифікації, активності перегляду та вмісту вебсайтів. re/read надсилає їх лише на сервер, адресу якого ви тут укажете. Копія шифрується на цьому пристрої перед надсиланням."
   },
   "options_cloud_connect": {
     "message": "З'єднати"
   },
   "options_cloud_connecting": {
     "message": "З'єднання із сервером..."
+  },
+  "options_cloud_same_name": {
+    "message": "У цій копії вже є пристрій з назвою «$NAME$». Якщо це інший пристрій, змініть назву цього в полі «Назва цього пристрою», щоб їх розрізняти.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "mac"
+      }
+    }
   },
   "options_cloud_connected_new": {
     "message": "З'єднано. Це нова копія: запишіть її код."
@@ -3700,7 +3933,7 @@
     }
   },
   "options_cloud_where_to_send": {
-    "message": "Щоб надіслати копію, натисніть «Надіслати» внизу читальні, у частині «Імпорт та експорт»."
+    "message": "Щоб надіслати копію або завантажити те, що надіслали інші пристрої, натисніть «Надіслати» або «Завантажити» внизу читальні, у частині «Імпорт та експорт»."
   },
   "options_cloud_show_code": {
     "message": "Показати код"
@@ -3709,7 +3942,25 @@
     "message": "Приховати код"
   },
   "options_cloud_code_keep": {
-    "message": "Запишіть цей код і зберігайте його окремо від своїх пристроїв. Він потрібен, щоб під'єднати інший пристрій, і без нього ніхто не відкриє копію: ні ви, ні сервер, ні автори re/read."
+    "message": "Збережіть цей код у безпечному місці, наприклад у менеджері паролів. Він потрібен, щоб під'єднати інший пристрій. Без нього ніхто не відкриє копію, зокрема й ви, а з ним її може прочитати кожен, хто має доступ до сервера."
+  },
+  "options_cloud_device_hint": {
+    "message": "Обов'язково. Під цією назвою ви побачите копію з цього пристрою на інших, наприклад mac, tablet або boox. Ця сама назва додається до назви файлу копії."
+  },
+  "options_cloud_device_wanted": {
+    "message": "Введіть назву цього пристрою."
+  },
+  "options_cloud_fill_all": {
+    "message": "Заповніть усі поля."
+  },
+  "options_cloud_code_copy": {
+    "message": "Копіювати код"
+  },
+  "options_cloud_code_copied": {
+    "message": "Код скопійовано."
+  },
+  "options_cloud_code_not_copied": {
+    "message": "Не вдалося скопіювати код. Його виділено, тож ви можете скопіювати його самостійно."
   },
   "options_cloud_check": {
     "message": "Перевірити з'єднання"

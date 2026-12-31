@@ -741,7 +741,7 @@ describe("the progress box on the reading list page (D311)", () => {
     // The highlights and the documents' notes changed later in the file
     // (D358), counted by the plan the press makes - a book's marks laid
     // against its text first - and only for a file that dates a change.
-    assert.match(offering, /if \(highlights\.some\(\(doc\) => doc\.noteAt !== undefined \|\| doc\.marks\.some\(\(mark\) => mark\.changed !== undefined\)\)\) \{/, "the highlights are planned for a file that dates nothing");
+    assert.match(offering, /const newerMarks = \{ marks: news\?\.updated \?\? 0, docNotes: news\?\.renoted \?\? 0 \};\s*if \(news === null && highlights\.some\(\(doc\) => doc\.noteAt !== undefined \|\| doc\.marks\.some\(\(mark\) => mark\.changed !== undefined\)\)\) \{/, "the highlights are planned for a file that dates nothing");
     assert.match(offering, /const laid = await layBookMarks\(highlights, shelf, new Set\(\)\);\s*const plan = marksImportPlan\(\s*laid\.documents,\s*\{ articles: here, books: shelf, \.\.\.standing \},\s*\{ newer: true, now: Date\.now\(\) \},\s*\);\s*newerMarks\.marks = plan\.updated;\s*newerMarks\.docNotes = plan\.renoted;/, "the offer does not count the highlights by the plan of the press");
     // The plan is made at this device's clock (D356): a moment the file
     // dates later than now is held to it.
@@ -783,10 +783,10 @@ describe("the progress box on the reading list page (D311)", () => {
     assert.ok(marks > 0 && progress > marks && settings > progress, "the progress is not taken between the highlights and the settings");
     assert.match(
       running,
-      /const takesProgress =\s*offered\.progress !== null &&\s*importReadingProgress !== null &&\s*importReadingProgressRow\?\.hidden === false &&\s*importReadingProgress\.checked;/,
+      /const takesProgress =\s*offered\.progress !== null &&\s*importReadingProgress !== null &&\s*\(importReadingProgressRow\?\.hidden === false \|\| cloud !== undefined\) &&\s*importReadingProgress\.checked;/,
       "the box as it stands at the press does not decide",
     );
-    assert.match(running, /if \(takesProgress && offered\.progress !== null\) \{\s*const report = await takeProgress\(/, "the progress is taken without the box");
+    assert.match(running, /if \(takesProgress && !cut && offered\.progress !== null\) \{\s*const report = await takeProgress\(/, "the progress is taken without the box");
     assert.match(running, /if \(report\.learned > 0\) sentences\.push\(plural\(report\.learned, "reader_backup_learned_done"\)\);/, "the report does not say how many phrases were marked learned");
     const taking = bodyOf(script, "takeProgress");
     assert.match(taking, /const plan = progressPlan\(\{ articles, books \}, \{ articles: metas, books: shelf, positions \}, Date\.now\(\)\);/, "the plan is not made against the library as it stands at the press, at the device's clock");
@@ -813,14 +813,14 @@ describe("the progress box on the reading list page (D311)", () => {
 
   it("is promised in the user guide and in the privacy note", async () => {
     const guide = await readFile(new URL("../docs/GUIDE.md", import.meta.url), "utf8");
-    assert.match(guide, /\*\*Take what is newer in the file too\*\*/);
+    assert.match(guide, /\*\*Take what is newer in the copy too\*\*/);
     assert.match(guide, /A phrase marked as learned in the file is marked as learned here as well/);
     // The phrases follow the rule of the later change too (D357), and the
     // guide says what a backup without dates still does.
     assert.match(guide, /A phrase you put back to learning there, later than you marked it as learned here, is underlined here again\./);
     assert.match(guide, /A phrase whose meanings or spelling you saved there later than here takes them from the file\./);
     assert.match(guide, /A backup from an older version of re\/read has no dates for phrases: it can mark a phrase as learned, it never brings a learned phrase back to the pages, and it never changes meanings\./);
-    assert.match(guide, /A backup of everything from another device of yours brings it back only when you put the phrase back to learning there later than you marked it as learned here, and only while the box \*\*Take what is newer in the file too\*\* is ticked/);
+    assert.match(guide, /A backup of everything from another device of yours brings it back only when you put the phrase back to learning there later than you marked it as learned here, and only while the box \*\*Take what is newer in the copy too\*\* is ticked/);
     assert.match(guide, /takes from the file the place you stopped at, when it was left later than the one here\./);
     // The later change wins, part by part (D356), and the guide says what
     // that costs: the earlier change, and for tags the whole set.

@@ -1284,6 +1284,12 @@
           -->
           <div id="library-import-confirm" class="import-confirm" hidden>
             <p id="library-import-summary"></p>
+            <!-- A copy from the reader's server stands in this frame too
+                 (D365), under the section it was asked for in: the script
+                 moves the frame there and back. Two lines are its own - one
+                 about a copy older than the deletions re/read remembers,
+                 and what there is to download. -->
+            <p id="library-import-old" data-i18n="reader_cloud_offer_old" hidden>This copy is more than a year old. re/read keeps a record of deletions for 12 months, so documents and phrases deleted before that may come back.</p>
             <!-- The backup of everything (D213): one line per part the file
                  holds, over the sample of titles, and under it the box that
                  decides about the settings - both shown by script for a
@@ -1293,6 +1299,7 @@
                  replace nobody's. -->
             <ul id="library-import-parts" class="import-sample" hidden></ul>
             <ul id="library-import-sample" class="import-sample"></ul>
+            <p id="library-import-size" class="import-size" hidden></p>
             <p class="hint transfer-option" id="library-import-settings-row" hidden>
               <label>
                 <input type="checkbox" id="library-import-settings" />
@@ -1309,7 +1316,7 @@
             <p class="hint transfer-option" id="library-import-reading-progress-row" hidden>
               <label>
                 <input type="checkbox" id="library-import-reading-progress" />
-                <span data-i18n="reader_backup_progress_take">Take what is newer in the file too</span>
+                <span data-i18n="reader_backup_progress_take">Take what is newer in the copy too</span>
               </label>
             </p>
             <p class="transfer">
@@ -1409,7 +1416,7 @@
                   The settings are restored only when you tick "Restore the settings too".
                 </p>
                 <p data-i18n="reader_transfer_progress">
-                  With "Take what is newer in the file too" ticked, a document that is on both devices takes from the file the place you stopped at, when it was left later than the one here, and its read mark, its tags and its title, when you changed them there later than here; and a phrase that is on both devices takes its meanings and whether it is learned, when you changed them there later than here; a highlight and a note on a whole document follow the same rule. A document deleted on the other device is deleted here too, unless you did something in it here after that, and a document deleted here is not brought back by the file. The same holds for a single highlight and for a saved phrase. The box is shown, already ticked, when a backup of everything has something newer for what is already here; untick it to leave everything here as it is.
+                  With "Take what is newer in the copy too" ticked, a document that is on both devices takes from the file the place you stopped at, when it was left later than the one here, and its read mark, its tags and its title, when you changed them there later than here; and a phrase that is on both devices takes its meanings and whether it is learned, when you changed them there later than here; a highlight and a note on a whole document follow the same rule. A document deleted on the other device is deleted here too, unless you did something in it here after that, and a document deleted here is not brought back by the file. The same holds for a single highlight and for a saved phrase. The box is shown, already ticked, when a backup of everything has something newer for what is already here; untick it to leave everything here as it is.
                 </p>
               </li>
               <li>
@@ -1437,19 +1444,23 @@
                not inside a selection. Under the files, because it is the
                same errand by another road - and a section of its own,
                because nothing of it is a file: the Export above writes one,
-               this sends to the reader's server. The bar and the line are
-               the export's; Stop stands with them, because here stopping
-               loses nothing - what was sent stays, and the next press goes
-               on from there. -->
+               this sends to the reader's server. Download (D365) reads what
+               the reader's other devices sent there and shows it in the
+               import's own frame before anything changes here. The bar and
+               the line are the export's; Stop stands with them, because here
+               stopping loses nothing - what was sent, or brought here,
+               stays, and the next press goes on from there. -->
           <section id="cloud-copy" class="cloud-copy" aria-labelledby="cloud-copy-title" hidden>
             <h3 id="cloud-copy-title" data-i18n="cloud_title">Copy in your cloud</h3>
             <p class="hint" data-i18n="reader_cloud_hint">
-              Sends an encrypted copy of everything in the reading list, with the highlights, the reading positions and the saved phrases, to your server. Documents already there are not sent again.
+              "Send" writes an encrypted copy of the whole reading list to your server, with the highlights, the reading positions and the saved phrases. "Download" adds here what your other devices have sent. Documents that are already on the other side are not transferred again. The copy is encrypted on this device (end-to-end encryption), and the key is not sent anywhere.
             </p>
             <p class="transfer">
               <button type="button" id="cloud-send" data-i18n="reader_cloud_send">Send</button>
+              <button type="button" id="cloud-receive" data-i18n="action_download">Download</button>
             </p>
             <p class="hint" id="cloud-last-sent"></p>
+            <p class="hint" id="cloud-last-received" hidden></p>
             <div id="cloud-progress" class="export-progress" hidden>
               <progress
                 id="cloud-progress-bar"
@@ -1460,12 +1471,12 @@
                 data-i18n-aria-label="reader_cloud_progress_label"
               ></progress>
               <p id="cloud-stage" class="export-stage"></p>
-              <p class="hint" data-i18n="reader_cloud_keep_open">Keep this page open until the sending ends. If you stop it, what has been sent stays on the server and the next "Send" goes on from there.</p>
+              <p class="hint" id="cloud-keep-open" data-i18n="reader_cloud_keep_open">Keep this page open until the sending ends. If you stop it, what has been sent stays on the server and the next "Send" goes on from there.</p>
               <p class="transfer">
                 <button type="button" id="cloud-stop" data-i18n="reader_cloud_stop">Stop</button>
               </p>
             </div>
-            <p id="cloud-status" class="status report" role="status"></p>
+            <p id="cloud-status" class="status report cloud-report" role="status"></p>
           </section>
         </section>
       </section>

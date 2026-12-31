@@ -22,9 +22,13 @@
  * of date.
  */
 
-import { backupEntries } from "../store/backup-file.js";
+import { asPosition } from "../reader/position.js";
 import { filePosition } from "../store/articles-file.js";
+import { backupEntries } from "../store/backup-file.js";
+import { asBookMeta } from "../store/book.js";
+import { isBookId } from "../store/books-file.js";
 import { articleIdentity, bookIdentity } from "../store/removed.js";
+import { asSavedMeta, savedArticle } from "../store/saved-article.js";
 import { contentName } from "./layout.js";
 
 /**
@@ -240,6 +244,96 @@ export function stateEntries(library, contents) {
     }),
     { name: DOCUMENTS_ENTRY, data: new TextEncoder().encode(documentsText(library, contents)), deflate: true },
   ];
+}
+
+/**
+ * One document of another device's list: its row as that device has it,
+ * where its reader stopped there, and the names its text and its pictures
+ * stand under - null for a name that is not one, which reads as a content
+ * that is not on the server.
+ *
+ * @template Row
+ * @typedef {{ row: Row, position: ReadingPosition | null, text: string | null, pictures: string | null }} Listed
+ */
+
+/**
+ * @param {unknown} name
+ * @returns {string | null}
+ */
+const asContentName = (name) => (typeof name === "string" && CONTENT_NAME.test(name) ? name : null);
+
+/**
+ * @template Row
+ * @param {Record<string, unknown>} entry
+ * @param {Row} row
+ * @param {string} docId
+ * @returns {Listed<Row>}
+ */
+function listed(entry, row, docId) {
+  const { position, text, pictures } = entry;
+  const named = /** @type {{ content?: unknown } | null | undefined} */ (pictures)?.content;
+  return {
+    row,
+    position: typeof position === "object" && position !== null ? asPosition({ ...position, docId }) : null,
+    text: asContentName(text),
+    pictures: asContentName(named),
+  };
+}
+
+/**
+ * Reads what `documentsText` writes: every document another device has.
+ * The rows go through the rules a row from the database does, an article's
+ * address through the one a save does as well - it becomes a link. A row
+ * that is no document is counted and left out, the rule of every file here.
+ *
+ * @param {string} text
+ * @returns {{ ok: true, device: string, articles: Listed<SavedMeta>[], books: Listed<BookMeta>[], invalid: number }
+ *   | { ok: false, fault: "newer" | "damaged" }} `device` is the name its reader gave it, or empty
+ */
+export function fromDocuments(text) {
+  /** @type {unknown} */
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return { ok: false, fault: "damaged" };
+  }
+  if (typeof parsed !== "object" || parsed === null) return { ok: false, fault: "damaged" };
+  const { format, version, device, articles, books } = /** @type {Record<string, unknown>} */ (parsed);
+  if (format !== FORMAT || typeof version !== "number") return { ok: false, fault: "damaged" };
+  if (version > VERSION) return { ok: false, fault: "newer" };
+  if (!Array.isArray(articles) || !Array.isArray(books)) return { ok: false, fault: "damaged" };
+  let invalid = 0;
+  /**
+   * @template Row
+   * @param {unknown[]} entries
+   * @param {(entry: Record<string, unknown>) => Listed<Row> | null} read
+   * @returns {Listed<Row>[]}
+   */
+  const each = (entries, read) =>
+    entries.flatMap((entry) => {
+      const one = typeof entry === "object" && entry !== null ? read(/** @type {Record<string, unknown>} */ (entry)) : null;
+      if (one === null) invalid += 1;
+      return one ?? [];
+    });
+  return {
+    ok: true,
+    device: typeof device === "string" ? device : "",
+    articles: each(articles, (entry) => {
+      const row = asSavedMeta(entry);
+      const address = row === null ? null : savedArticle({ ...row, content: " " });
+      if (row === null || address === null) return null;
+      delete row.pair;
+      return listed(entry, { ...row, hostname: address.hostname }, row.url);
+    }),
+    books: each(books, (entry) => {
+      const row = asBookMeta(entry);
+      if (row === null || !isBookId(row.id)) return null;
+      delete row.pair;
+      return listed(entry, row, row.id);
+    }),
+    invalid,
+  };
 }
 
 /**

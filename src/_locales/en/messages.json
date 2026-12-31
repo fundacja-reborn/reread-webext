@@ -1072,11 +1072,11 @@
     "description": "The report's sentence after the settings were restored from the backup."
   },
   "reader_backup_progress_take": {
-    "message": "Take what is newer in the file too",
+    "message": "Take what is newer in the copy too",
     "description": "The checkbox under a backup's offer, below reader_backup_settings_restore (D311, D356): whether what is already here follows the file where the file's version is the later one - the place the reader stopped at, the read mark, the tags and the title of a document, and the learned mark of a phrase. The lines of the offer above it say what and for how many. Ticked by default."
   },
   "reader_transfer_progress": {
-    "message": "With \"Take what is newer in the file too\" ticked, a document that is on both devices takes from the file the place you stopped at, when it was left later than the one here, and its read mark, its tags and its title, when you changed them there later than here; and a phrase that is on both devices takes its meanings and whether it is learned, when you changed them there later than here; a highlight and a note on a whole document follow the same rule. A document deleted on the other device is deleted here too, unless you did something in it here after that, and a document deleted here is not brought back by the file. The same holds for a single highlight and for a saved phrase. The box is shown, already ticked, when a backup of everything has something newer for what is already here; untick it to leave everything here as it is.",
+    "message": "With \"Take what is newer in the copy too\" ticked, a document that is on both devices takes from the file the place you stopped at, when it was left later than the one here, and its read mark, its tags and its title, when you changed them there later than here; and a phrase that is on both devices takes its meanings and whether it is learned, when you changed them there later than here; a highlight and a note on a whole document follow the same rule. A document deleted on the other device is deleted here too, unless you did something in it here after that, and a document deleted here is not brought back by the file. The same holds for a single highlight and for a saved phrase. The box is shown, already ticked, when a backup of everything has something newer for what is already here; untick it to leave everything here as it is.",
     "description": "Third paragraph of the .zip entry in the File format notes: the progress box, named by its own label (reader_backup_progress_take)."
   },
   "reader_backup_part_progress_one": {
@@ -1098,12 +1098,12 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_learned_one": {
-    "message": "$COUNT$ phrase learned in the file and still being learned here",
+    "message": "$COUNT$ phrase learned on the other device and still being learned here",
     "description": "One line of the backup offer's list of parts (D311): how many saved phrases the file holds as learned while this device is still learning them. Shown with the box reader_backup_progress_take.",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_part_learned_other": {
-    "message": "$COUNT$ phrases learned in the file and still being learned here",
+    "message": "$COUNT$ phrases learned on the other device and still being learned here",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_learned_done_one": {
@@ -1116,12 +1116,12 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_relearned_one": {
-    "message": "$COUNT$ phrase learned here and put back to learning in the file",
+    "message": "$COUNT$ phrase learned here and put back to learning on the other device",
     "description": "One line of the backup offer's list of parts (D357): how many saved phrases are learned on this device and were put back to learning later in the file. Shown with the box reader_backup_progress_take.",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_part_relearned_other": {
-    "message": "$COUNT$ phrases learned here and put back to learning in the file",
+    "message": "$COUNT$ phrases learned here and put back to learning on the other device",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_meanings_one": {
@@ -1188,12 +1188,12 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_removed_one": {
-    "message": "$COUNT$ document deleted on the device the file comes from will be deleted here:",
+    "message": "$COUNT$ document deleted on the device this copy comes from will be deleted here:",
     "description": "One line of the backup offer's list of parts (D359): how many documents that are here were deleted, later than anything was done to them here, on the device that wrote the file. The titles of those documents follow under the line, so it ends with a colon. They are deleted only while the box reader_backup_progress_take is ticked.",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_part_removed_other": {
-    "message": "$COUNT$ documents deleted on the device the file comes from will be deleted here:",
+    "message": "$COUNT$ documents deleted on the device this copy comes from will be deleted here:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_left_out_one": {
@@ -1224,12 +1224,12 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_removed_marks_one": {
-    "message": "$COUNT$ highlight deleted or changed in length on the device the file comes from will be deleted here:",
+    "message": "$COUNT$ highlight deleted or changed in length on the device this copy comes from will be deleted here:",
     "description": "One line of the backup offer's list of parts (D360): how many highlights that are here were deleted, or made longer or shorter by their handles or by drawing over them, on the device that wrote the file. The first words of each follow under the line, so it ends with a colon. A highlight changed in length comes back in its new length with the same import. Deleted only while the box reader_backup_progress_take is ticked.",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_part_removed_marks_other": {
-    "message": "$COUNT$ highlights deleted or changed in length on the device the file comes from will be deleted here:",
+    "message": "$COUNT$ highlights deleted or changed in length on the device this copy comes from will be deleted here:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_left_out_marks_one": {
@@ -1260,12 +1260,12 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_removed_phrases_one": {
-    "message": "$COUNT$ saved phrase deleted on the device the file comes from will be deleted here:",
+    "message": "$COUNT$ saved phrase deleted on the device this copy comes from will be deleted here:",
     "description": "One line of the backup offer's list of parts (D361): how many saved phrases that are here were deleted for good, later than anything was changed on them here, on the device that wrote the file. The phrases follow under the line, so it ends with a colon. Deleted only while the box reader_backup_progress_take is ticked.",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_part_removed_phrases_other": {
-    "message": "$COUNT$ saved phrases deleted on the device the file comes from will be deleted here:",
+    "message": "$COUNT$ saved phrases deleted on the device this copy comes from will be deleted here:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_left_out_phrases_one": {
@@ -1332,12 +1332,12 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_progress_kept_one": {
-    "message": "$COUNT$ document kept its place: its text here is not the same as in the file.",
+    "message": "$COUNT$ document kept its place: its text here is not the same as in the copy.",
     "description": "After reader_backup_progress_done: documents whose place was not taken because the stored text differs from the file's (an article saved separately on each device, a book cut differently).",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_progress_kept_other": {
-    "message": "$COUNT$ documents kept their place: their text here is not the same as in the file.",
+    "message": "$COUNT$ documents kept their place: their text here is not the same as in the copy.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_newer": {
@@ -1370,7 +1370,7 @@
     "description": "After reader_last_backup when no part has grown since the last backup."
   },
   "reader_cloud_hint": {
-    "message": "Sends an encrypted copy of everything in the reading list, with the highlights, the reading positions and the saved phrases, to your server. Documents already there are not sent again.",
+    "message": "\"Send\" writes an encrypted copy of the whole reading list to your server, with the highlights, the reading positions and the saved phrases. \"Download\" adds here what your other devices have sent. Documents that are already on the other side are not transferred again. The copy is encrypted on this device (end-to-end encryption), and the key is not sent anywhere.",
     "description": "Under the heading cloud_title in the reading list, on a device connected to the reader's server."
   },
   "reader_cloud_send": {
@@ -1450,6 +1450,148 @@
   "reader_cloud_in_settings": {
     "message": "Nothing was sent. The connection is in the settings, under Data and copies: \"Change the connection\".",
     "description": "Follows cloud_copy_wants_code, cloud_copy_newer or cloud_copy_damaged in the reading list. The words in quotation marks are options_cloud_change."
+  },
+  "reader_cloud_receiving": {
+    "message": "Downloading..."
+  },
+  "reader_cloud_receive_anyway": {
+    "message": "Download anyway",
+    "description": "The button of a frame about a copy more than a year old; see reader_cloud_offer_old."
+  },
+  "reader_cloud_receive_progress_label": {
+    "message": "Download progress"
+  },
+  "reader_cloud_receive_keep_open": {
+    "message": "Keep this page open until the download ends. If you stop it, what has been downloaded stays here and the next \"Download\" goes on from there.",
+    "description": "Under the bar while a copy is being downloaded; the word Download is action_download."
+  },
+  "reader_cloud_stage_reading": {
+    "message": "Reading the copies...",
+    "description": "The line under the bar while what the reader's other devices sent is being read, before anything is offered."
+  },
+  "reader_cloud_stage_document": {
+    "message": "Document $AT$ of $COUNT$: $TITLE$",
+    "description": "The line under the bar while a document is being downloaded: its text and its pictures together.",
+    "placeholders": {
+      "at": { "content": "$1", "example": "3" },
+      "count": { "content": "$2", "example": "12" },
+      "title": { "content": "$3", "example": "The Title of the Article" }
+    }
+  },
+  "reader_cloud_offer": {
+    "message": "Copy from the device $NAME$, sent $WHEN$:",
+    "description": "The first line of the frame that shows what a download would change here; a list follows. The name is the one the reader gave that device.",
+    "placeholders": {
+      "name": { "content": "$1", "example": "mac" },
+      "when": { "content": "$2", "example": "Dec 31, 2026, 6:09 PM" }
+    }
+  },
+  "reader_cloud_offer_unnamed": {
+    "message": "Copy from your other device, sent $WHEN$:",
+    "description": "The same line for a device the reader gave no name.",
+    "placeholders": {
+      "when": { "content": "$1", "example": "Dec 31, 2026, 6:09 PM" }
+    }
+  },
+  "reader_cloud_offer_which": {
+    "message": "Device $AT$ of $COUNT$.",
+    "description": "Before that line, when several other devices have sent a copy: each has a frame of its own, one after another.",
+    "placeholders": {
+      "at": { "content": "$1", "example": "1" },
+      "count": { "content": "$2", "example": "2" }
+    }
+  },
+  "reader_cloud_offer_size": {
+    "message": "To download from the server: $SIZE$",
+    "placeholders": {
+      "size": { "content": "$1", "example": "3.4 MB" }
+    }
+  },
+  "reader_cloud_offer_old": {
+    "message": "This copy is more than a year old. re/read keeps a record of deletions for 12 months, so documents and phrases deleted before that may come back."
+  },
+  "reader_cloud_receive_nothing": {
+    "message": "Everything in the copy is already on this device."
+  },
+  "reader_cloud_receive_none": {
+    "message": "There is no copy from another device on the server yet. Press \"Send\" on that device.",
+    "description": "The word Send is reader_cloud_send."
+  },
+  "reader_cloud_receive_stopped": {
+    "message": "Stopped. What has been downloaded stays here; the next \"Download\" goes on from there."
+  },
+  "reader_cloud_receive_cut_short": {
+    "message": "Not everything was downloaded."
+  },
+  "reader_cloud_receive_failed": {
+    "message": "Nothing was downloaded."
+  },
+  "reader_cloud_receive_missing": {
+    "message": "These documents are not on the server in full yet, so they were not added: $TITLES$. Press \"Send\" on the device that has them.",
+    "description": "Documents another device named, but whose files it has not sent yet.",
+    "placeholders": {
+      "titles": { "content": "$1", "example": "The Title of the Article, Another Article" }
+    }
+  },
+  "reader_cloud_receive_damaged": {
+    "message": "These documents could not be opened, because their files on the server are damaged: $TITLES$.",
+    "placeholders": {
+      "titles": { "content": "$1", "example": "The Title of the Article" }
+    }
+  },
+  "reader_cloud_receive_unopened": {
+    "message": "Copies from other devices that could not be opened: $COUNT$.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "1" }
+    }
+  },
+  "reader_cloud_receive_in_settings": {
+    "message": "Nothing was downloaded. The connection is in the settings, under Data and copies: \"Change the connection\".",
+    "description": "Data and copies is options_section_data, and Change the connection options_cloud_change."
+  },
+  "reader_cloud_part_phrases_one": {
+    "message": "$COUNT$ new phrase ($PAIRS$)",
+    "description": "A line of the frame that shows what a download would add here: the saved phrases this device does not have, with their language pairs named ($2, a list).",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" },
+      "pairs": { "content": "$2", "example": "English → Polish" }
+    }
+  },
+  "reader_cloud_part_phrases_other": {
+    "message": "$COUNT$ new phrases ($PAIRS$)",
+    "description": "A line of the frame that shows what a download would add here: the saved phrases this device does not have, with their language pairs named ($2, a list).",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" },
+      "pairs": { "content": "$2", "example": "English → Polish" }
+    }
+  },
+  "reader_cloud_part_highlights_one": {
+    "message": "$COUNT$ new highlight",
+    "description": "The same for highlights.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_part_highlights_other": {
+    "message": "$COUNT$ new highlights",
+    "description": "The same for highlights.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_part_doc_notes_one": {
+    "message": "$COUNT$ new document note",
+    "description": "The same for the notes written on whole documents.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_part_doc_notes_other": {
+    "message": "$COUNT$ new document notes",
+    "description": "The same for the notes written on whole documents.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
   },
   "reader_last_backup_never": {
     "message": "No backup file yet.",
@@ -1569,14 +1711,42 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_phrases_counted_one": {
-    "message": "$COUNT$ saved phrase took higher counts from the file.",
+    "message": "$COUNT$ saved phrase took higher counts from the copy.",
     "description": "The report's sentence when saved phrases took higher counts from the backup - never lower ones. Plural family over the count. Absent when none did.",
     "placeholders": {
       "count": { "content": "$1", "example": "12" }
     }
   },
   "reader_backup_phrases_counted_other": {
-    "message": "$COUNT$ saved phrases took higher counts from the file.",
+    "message": "$COUNT$ saved phrases took higher counts from the copy.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_backup_part_counted_one": {
+    "message": "Higher counts or a missing sentence for $COUNT$ phrase already here",
+    "description": "A line of the frame that shows what a download would change here. The counts are how often a phrase was opened in its bubble and met in finished texts; the sentence is the one it was saved from.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_backup_part_counted_other": {
+    "message": "Higher counts or a missing sentence for $COUNT$ phrases already here",
+    "description": "A line of the frame that shows what a download would change here. The counts are how often a phrase was opened in its bubble and met in finished texts; the sentence is the one it was saved from.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_backup_phrases_sentenced_one": {
+    "message": "The copy's sentence was added to $COUNT$ phrase already saved.",
+    "description": "The report of a backup or of a copy from the reader's server: saved phrases that had no sentence took one.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_backup_phrases_sentenced_other": {
+    "message": "The copy's sentence was added to $COUNT$ phrases already saved.",
+    "description": "The report of a backup or of a copy from the reader's server: saved phrases that had no sentence took one.",
     "placeholders": {
       "count": { "content": "$1", "example": "12" }
     }
@@ -2945,7 +3115,7 @@
     "description": "Settings, Backups: the label of the field where the reader may name this device or browser profile (D310)."
   },
   "options_device_name_hint": {
-    "message": "Optional. A short name for this device or browser profile, for example mac. It is added to the backup file's name, so that you can tell apart files written on different devices. The file's name keeps only the letters a-z, digits, the hyphen and the underscore. Letters such as ó or ł are written as o and l, and any other character as a hyphen. The name is not part of a backup's settings, so it stays on this device.",
+    "message": "Optional, required only for the copy in your cloud. A short name for this device or browser profile, for example mac. It is added to the backup file's name, so that you can tell apart files written on different devices. The file's name keeps only the letters a-z, digits, the hyphen and the underscore. Letters such as ó or ł are written as o and l, and any other character as a hyphen. The name is not part of the settings in a backup file. If you use the copy in your cloud, the name is written there in encrypted form, so that your other devices can show it.",
     "description": "Under the device name field. 'mac' is an example of a name and stays as it is."
   },
   "options_device_name_file": {
@@ -3279,6 +3449,10 @@
   "cloud_code_slip": {
     "message": "There is a mistake in the code. It has 14 groups of four letters and digits."
   },
+  "cloud_waiting_consent": {
+    "message": "Waiting for your consent in the browser's window...",
+    "description": "Shown while the browser's own window asks for consent to data collection. Nothing has been sent yet."
+  },
   "cloud_no_consent": {
     "message": "Nothing was sent, because the browser did not get your consent.",
     "description": "The reader answered No to the browser's own question about sharing data."
@@ -3299,12 +3473,21 @@
       "count": { "content": "$1", "example": "12" }
     }
   },
+  "cloud_no_consent_receive": {
+    "message": "Nothing was downloaded, because the browser did not get your consent."
+  },
+  "cloud_last_received": {
+    "message": "Last downloaded to this device: $WHEN$.",
+    "placeholders": {
+      "when": { "content": "$1", "example": "Dec 31, 2026, 6:09 PM" }
+    }
+  },
   "options_keywords_cloud": {
     "message": "cloud, server, WebDAV, Nextcloud, sync, encrypted",
     "description": "Words the settings search also finds this section by; never shown."
   },
   "options_cloud_intro": {
-    "message": "Optional. re/read can keep an encrypted copy of your reading list, highlights and saved phrases on a server of your own (WebDAV, for example Nextcloud). It connects only to that server, and only when you press a button.",
+    "message": "Optional. re/read can keep an encrypted copy of your reading list, highlights and saved phrases on a server of your own (WebDAV, for example Nextcloud). It connects only to that server, and only when you press a button. The copy is encrypted on this device before it is sent (end-to-end encryption). Without the key nobody can read it, not even someone with access to the server. The key is the code you enter on your devices; re/read does not send it anywhere.",
     "description": "The first sentences of the section cloud_title in the settings (D364)."
   },
   "options_cloud_private": {
@@ -3340,7 +3523,7 @@
     "description": "The words in quotation marks are options_cloud_show_code."
   },
   "options_cloud_browser_asks": {
-    "message": "Firefox will request your consent to data collection: authentication information, browsing activity and website content. re/read sends them only to the server whose address you give here. The copy is encrypted.",
+    "message": "Firefox will request your consent to data collection: authentication information, browsing activity and website content. re/read sends them only to the server whose address you give here. The copy is encrypted on this device before it is sent.",
     "description": "Shown in Firefox alone, which puts a question of its own before the first connection. The three kinds of data are the ones it names there: authentication information, browsing activity, website content."
   },
   "options_cloud_connect": {
@@ -3348,6 +3531,16 @@
   },
   "options_cloud_connecting": {
     "message": "Connecting to the server..."
+  },
+  "options_cloud_same_name": {
+    "message": "This copy already has a device named \"$NAME$\". If it is another device, change the name of this one in the \"Name of this device\" field, so that you can tell them apart.",
+    "description": "Added to 'Connected.' when another device in the copy has the name this one has. Not an error: after installing the extension again the name is the reader's own old one. The second quoted name is options_device_name.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "mac"
+      }
+    }
   },
   "options_cloud_connected_new": {
     "message": "Connected. This is a new copy: write down its code.",
@@ -3365,7 +3558,7 @@
     }
   },
   "options_cloud_where_to_send": {
-    "message": "To send the copy, press \"Send\" at the bottom of the reading list, under Import and export.",
+    "message": "To send the copy, or to download what your other devices sent, press \"Send\" or \"Download\" at the bottom of the reading list, under Import and export.",
     "description": "The word in quotation marks is reader_cloud_send; Import and export is transfer_heading."
   },
   "options_cloud_show_code": {
@@ -3375,7 +3568,29 @@
     "message": "Hide code"
   },
   "options_cloud_code_keep": {
-    "message": "Write this code down and keep it away from your devices. You need it to connect another device, and without it nobody can open the copy: not you, not the server, not the authors of re/read."
+    "message": "Keep this code in a safe place, for example in a password manager. You need it to connect another device. Without it nobody can open the copy, including you, and with it anyone who has access to the server can read it."
+  },
+  "options_cloud_device_hint": {
+    "message": "Required. The copy from this device has this name on your other devices, for example mac, phone or boox. The same name is added to the backup file's name.",
+    "description": "Under the field for the device's name (options_device_name) in the form that sets the copy up."
+  },
+  "options_cloud_device_wanted": {
+    "message": "Enter the name of this device."
+  },
+  "options_cloud_fill_all": {
+    "message": "Fill in all the fields.",
+    "description": "After a press on Connect with a field of the form still empty."
+  },
+  "options_cloud_code_copy": {
+    "message": "Copy the code",
+    "description": "The name of the button with a picture beside the copy's code."
+  },
+  "options_cloud_code_copied": {
+    "message": "Code copied."
+  },
+  "options_cloud_code_not_copied": {
+    "message": "The code could not be copied. It is selected now, so you can copy it yourself.",
+    "description": "When the browser does not let the page write to the clipboard; the code is selected at the same time."
   },
   "options_cloud_check": {
     "message": "Check the connection"

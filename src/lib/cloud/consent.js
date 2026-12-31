@@ -42,14 +42,28 @@ export function browserAsks() {
  * To be called first thing in the handler of a press, before anything is
  * awaited: Firefox shows the question only as the answer to one.
  *
+ * @param {() => void} waiting called when the browser's window stands open and the answer is the
+ *   reader's to give; not for a consent it already has
  * @returns {Promise<boolean>}
  */
-export async function agreedToSend() {
+export async function agreedToSend(waiting) {
   const permissions = webext().permissions;
   if (permissions === undefined || !browserAsks()) return true;
+  const kinds = { data_collection: declared() };
+  let answered = false;
   try {
-    return await permissions.request({ data_collection: declared() });
+    const answer = permissions.request(kinds);
+    // Asked second, and not waited for: whether there is a question at all.
+    const known = async () => permissions.contains(kinds);
+    void known()
+      .catch(() => false)
+      .then((given) => {
+        if (!given && !answered) waiting();
+      });
+    return await answer;
   } catch {
     return false;
+  } finally {
+    answered = true;
   }
 }

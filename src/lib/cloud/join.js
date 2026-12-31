@@ -24,6 +24,20 @@ import { openFolder } from "./storage.js";
  */
 
 /**
+ * What it says of a copy that none of its states opened: a single one
+ * sealed with another key says the code is wrong, whatever is the matter
+ * with the rest.
+ *
+ * @param {Iterable<string>} faults why each of them did not
+ * @returns {"other" | "newer" | "damaged"}
+ */
+export function whyNone(faults) {
+  const all = new Set(faults);
+  if (all.has("sealed")) return "other";
+  return all.has("newer") ? "newer" : "damaged";
+}
+
+/**
  * Whether a key belongs to the copy that stands in the folder: null when it
  * opens the state of any device, and otherwise why not.
  *
@@ -34,17 +48,16 @@ import { openFolder } from "./storage.js";
  */
 export async function whyNotOpening(storage, key, states) {
   const keys = await keysOf(key);
-  /** @type {Set<string>} */
-  const faults = new Set();
+  /** @type {string[]} */
+  const faults = [];
   // The one sent last first: any of them answers, and an old one is the
   // likelier to have been damaged or left by another key.
   for (const { device, size } of [...states].sort((a, b) => (b.modified ?? 0) - (a.modified ?? 0))) {
     const state = await getState(storage, keys, device, size);
     if (state.ok) return null;
-    faults.add(state.fault);
+    faults.push(state.fault);
   }
-  if (faults.has("sealed")) return "other";
-  return faults.has("newer") ? "newer" : "damaged";
+  return whyNone(faults);
 }
 
 /**

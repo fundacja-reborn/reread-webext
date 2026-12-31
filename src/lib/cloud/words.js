@@ -1,8 +1,8 @@
 /**
  * What the copy in the reader's cloud says for itself, on both pages that
  * speak of it - the settings and the reading list (D364): why a server or a
- * code did not do, and when this device last sent. One place, so that the
- * same trouble is the same sentence on both.
+ * code did not do, and when this device last sent and last downloaded. One
+ * place, so that the same trouble is the same sentence on both.
  */
 
 import { t, uiLocale } from "../i18n.js";
@@ -55,6 +55,16 @@ export function copySentence(why) {
 }
 
 /**
+ * A day and an hour, the way the reader's language writes them.
+ *
+ * @param {number} at
+ * @returns {string}
+ */
+export function momentSaid(at) {
+  return new Date(at).toLocaleString(uiLocale(), { dateStyle: "medium", timeStyle: "short" });
+}
+
+/**
  * When this device last sent its copy, and what was left for the next time.
  *
  * @param {import("./mark.js").CloudMark} mark
@@ -62,7 +72,17 @@ export function copySentence(why) {
  */
 export function sentSentence({ sentAt, left }) {
   if (sentAt === null) return t("cloud_never_sent");
-  const at = new Date(sentAt).toLocaleString(uiLocale(), { dateStyle: "medium", timeStyle: "short" });
-  const sent = t("cloud_last_sent", [at]);
+  const sent = t("cloud_last_sent", [momentSaid(sentAt)]);
   return left === 0 ? sent : `${sent} ${t("cloud_left", [left.toLocaleString()])}`;
+}
+
+/**
+ * When what the reader's other devices sent was last taken here; nothing
+ * before the first time - a reader with one device has nothing to miss.
+ *
+ * @param {import("./mark.js").CloudMark} mark
+ * @returns {string}
+ */
+export function receivedSentence({ receivedAt }) {
+  return receivedAt === null ? "" : t("cloud_last_received", [momentSaid(receivedAt)]);
 }

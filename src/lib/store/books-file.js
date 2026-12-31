@@ -72,6 +72,12 @@ const VERSION = 1;
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 
 /**
+ * @param {string} id
+ * @returns {boolean} whether it could be a book's id
+ */
+export const isBookId = (id) => ID.test(id);
+
+/**
  * The most a book's text entry may be before it is inflated. A novel's
  * segments run to a megabyte or two of markup; a hand-made archive must
  * not plant a text that is inflated whole into a tablet's memory.
@@ -181,7 +187,7 @@ function parsed(text) {
 function asFileBook(value) {
   if (typeof value !== "object" || value === null) return null;
   const meta = asBookMeta(value);
-  if (meta === null || !ID.test(meta.id)) return null;
+  if (meta === null || !isBookId(meta.id)) return null;
   // A file carries no answer about the language pair (D327), and one
   // written into it by hand is not believed.
   delete meta.pair;

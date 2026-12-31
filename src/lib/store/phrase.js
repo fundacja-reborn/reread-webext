@@ -598,6 +598,52 @@ export function counted(phrase, counts, now) {
 }
 
 /**
+ * Which of a copy's phrases would write anything here (D365): the ones this
+ * device does not have, and the ones that would change a row it has - by the
+ * very steps the background takes with each (`restored`). What another
+ * device of the reader's sent is mostly what is here already, and that is
+ * neither news nor worth a message of five thousand rows.
+ *
+ * `counted` are the rows here that would take a higher count or a sentence
+ * they lack, and nothing `newerPhrases` counts.
+ *
+ * @template {{ text: string, translations: string[], langFrom: string, langTo: string, createdAt?: number, context?: string, recallCount?: number, lastRecallAt?: number, readCount?: number, lastReadAt?: number, learnedAt?: number, changed?: import("./changed.js").Changed }} R
+ * @param {R[]} rows the copy's
+ * @param {Phrase[]} phrases every phrase here, every pair
+ * @param {boolean} takeNewer whether what the copy decided later is taken
+ * @param {number} now this device's clock
+ * @returns {{ added: R[], raised: R[], counted: number }}
+ */
+export function phrasesToTake(rows, phrases, takeNewer, now) {
+  /** @type {Map<string, Phrase>} */
+  const here = new Map();
+  for (const phrase of phrases) here.set(`${phrase.langFrom}\t${phrase.langTo}\t${phrase.normalized}`, phrase);
+  /** @type {R[]} */
+  const added = [];
+  /** @type {R[]} */
+  const raised = [];
+  let counted = 0;
+  for (const row of rows) {
+    const built = buildPhrase({ ...row, id: "", now: row.createdAt ?? now });
+    if (!built.ok) continue;
+    const incoming = withMoments(withLearnedAt(withRestoredCounts(built.value, row), row.learnedAt), row.changed);
+    const key = `${incoming.langFrom}\t${incoming.langTo}\t${incoming.normalized}`;
+    const existing = here.get(key);
+    if (existing === undefined) {
+      added.push(row);
+      here.set(key, incoming);
+      continue;
+    }
+    const next = restored(existing, incoming, takeNewer, now);
+    if (next === existing) continue;
+    raised.push(row);
+    here.set(key, next);
+    if (isLearned(next) === isLearned(existing) && sameMeanings(next, existing)) counted += 1;
+  }
+  return { added, raised, counted };
+}
+
+/**
  * What a backup's phrases would change in the ones already here (D311,
  * D357) - what the import's box would write, counted for the offer before
  * anything is written: how many the file holds as learned while this

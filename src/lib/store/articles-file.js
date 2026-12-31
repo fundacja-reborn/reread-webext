@@ -239,7 +239,9 @@ export function fromArticlesFile(text) {
  * One entry as an article, or null. The gate is `savedArticle` - the same one
  * a save press goes through, so nothing enters by import that could not have
  * entered by reading: address parseable, content there, hostname and title
- * derived fresh rather than believed.
+ * derived fresh rather than believed. An article out of the copy in the
+ * reader's cloud (D365) comes through it as well, its row and its text put
+ * back together.
  *
  * On top of it, two rules of the file's own. Content larger than the biggest
  * page the reader can ever be handed (`MAX_PAGE_HTML`) cannot be a real
@@ -251,7 +253,7 @@ export function fromArticlesFile(text) {
  * @param {unknown} value
  * @returns {FileArticle | null}
  */
-function asFileArticle(value) {
+export function asFileArticle(value) {
   if (typeof value !== "object" || value === null) return null;
   const { url, title, originalTitle, savedAt, readAt, content, dir, lang, marks, position, tags, changed } =
     /** @type {Record<string, unknown>} */ (value);

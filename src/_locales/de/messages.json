@@ -786,11 +786,11 @@
     "message": "Einstellungen wiederhergestellt."
   },
   "reader_backup_progress_take": {
-    "message": "Auch übernehmen, was in der Datei neuer ist",
+    "message": "Auch übernehmen, was in der Kopie neuer ist",
     "description": "The checkbox under a backup's offer, below reader_backup_settings_restore (D311): whether the place the reader stopped at and the read mark of documents already here follow the file where the file's are newer, and phrases learned in the file are marked learned here. Ticked by default."
   },
   "reader_transfer_progress": {
-    "message": "Ist „Auch übernehmen, was in der Datei neuer ist“ angekreuzt, übernimmt ein Dokument, das auf beiden Geräten vorhanden ist, aus der Datei die Stelle, an der Sie aufgehört haben, wenn sie später verlassen wurde als die hiesige, sowie die Markierung als gelesen, die Tags und den Titel, wenn Sie sie dort später geändert haben als hier; eine Phrase, die auf beiden Geräten vorhanden ist, übernimmt ihre Bedeutungen und ob sie gelernt ist, wenn Sie das dort später geändert haben als hier; für eine Markierung und für die Notiz zu einem ganzen Dokument gilt dieselbe Regel. Ein auf dem anderen Gerät gelöschtes Dokument wird auch hier gelöscht, außer Sie haben hier danach noch etwas darin getan, und ein hier gelöschtes Dokument kommt mit der Datei nicht zurück. Dasselbe gilt für eine einzelne Markierung und für eine gespeicherte Phrase. Das Feld erscheint bereits angekreuzt, wenn eine Sicherung von allem etwas Neueres für hier Vorhandenes enthält; entfernen Sie das Kreuz, damit hier alles bleibt, wie es ist.",
+    "message": "Ist „Auch übernehmen, was in der Kopie neuer ist“ angekreuzt, übernimmt ein Dokument, das auf beiden Geräten vorhanden ist, aus der Datei die Stelle, an der Sie aufgehört haben, wenn sie später verlassen wurde als die hiesige, sowie die Markierung als gelesen, die Tags und den Titel, wenn Sie sie dort später geändert haben als hier; eine Phrase, die auf beiden Geräten vorhanden ist, übernimmt ihre Bedeutungen und ob sie gelernt ist, wenn Sie das dort später geändert haben als hier; für eine Markierung und für die Notiz zu einem ganzen Dokument gilt dieselbe Regel. Ein auf dem anderen Gerät gelöschtes Dokument wird auch hier gelöscht, außer Sie haben hier danach noch etwas darin getan, und ein hier gelöschtes Dokument kommt mit der Datei nicht zurück. Dasselbe gilt für eine einzelne Markierung und für eine gespeicherte Phrase. Das Feld erscheint bereits angekreuzt, wenn eine Sicherung von allem etwas Neueres für hier Vorhandenes enthält; entfernen Sie das Kreuz, damit hier alles bleibt, wie es ist.",
     "description": "Third paragraph of the .zip entry in the File format notes: the progress box, named by its own label (reader_backup_progress_take)."
   },
   "reader_backup_part_progress_one": {
@@ -812,12 +812,12 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_learned_one": {
-    "message": "$COUNT$ Phrase in der Datei gelernt, hier noch nicht",
+    "message": "$COUNT$ Phrase auf dem anderen Gerät gelernt, hier noch nicht",
     "description": "One line of the backup offer's list of parts (D311): how many saved phrases the file holds as learned while this device is still learning them. Shown with the box reader_backup_progress_take.",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_part_learned_other": {
-    "message": "$COUNT$ Phrasen in der Datei gelernt, hier noch nicht",
+    "message": "$COUNT$ Phrasen auf dem anderen Gerät gelernt, hier noch nicht",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_learned_done_one": {
@@ -830,11 +830,11 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_relearned_one": {
-    "message": "$COUNT$ Phrase hier gelernt, in der Datei wieder zum Lernen",
+    "message": "$COUNT$ Phrase hier gelernt, auf dem anderen Gerät wieder zum Lernen",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_part_relearned_other": {
-    "message": "$COUNT$ Phrasen hier gelernt, in der Datei wieder zum Lernen",
+    "message": "$COUNT$ Phrasen hier gelernt, auf dem anderen Gerät wieder zum Lernen",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_meanings_one": {
@@ -894,11 +894,11 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_removed_one": {
-    "message": "$COUNT$ Dokument, das auf dem Gerät der Datei gelöscht wurde, wird hier gelöscht:",
+    "message": "$COUNT$ Dokument, das auf dem Gerät der Kopie gelöscht wurde, wird hier gelöscht:",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_part_removed_other": {
-    "message": "$COUNT$ Dokumente, die auf dem Gerät der Datei gelöscht wurden, werden hier gelöscht:",
+    "message": "$COUNT$ Dokumente, die auf dem Gerät der Kopie gelöscht wurden, werden hier gelöscht:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_left_out_one": {
@@ -926,11 +926,11 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_removed_marks_one": {
-    "message": "$COUNT$ Markierung, die auf dem Gerät der Datei gelöscht oder in der Länge geändert wurde, wird hier gelöscht:",
+    "message": "$COUNT$ Markierung, die auf dem Gerät der Kopie gelöscht oder in der Länge geändert wurde, wird hier gelöscht:",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_part_removed_marks_other": {
-    "message": "$COUNT$ Markierungen, die auf dem Gerät der Datei gelöscht oder in der Länge geändert wurden, werden hier gelöscht:",
+    "message": "$COUNT$ Markierungen, die auf dem Gerät der Kopie gelöscht oder in der Länge geändert wurden, werden hier gelöscht:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_left_out_marks_one": {
@@ -958,11 +958,11 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_removed_phrases_one": {
-    "message": "$COUNT$ gespeicherte Phrase, die auf dem Gerät der Datei gelöscht wurde, wird hier gelöscht:",
+    "message": "$COUNT$ gespeicherte Phrase, die auf dem Gerät der Kopie gelöscht wurde, wird hier gelöscht:",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_part_removed_phrases_other": {
-    "message": "$COUNT$ gespeicherte Phrasen, die auf dem Gerät der Datei gelöscht wurden, werden hier gelöscht:",
+    "message": "$COUNT$ gespeicherte Phrasen, die auf dem Gerät der Kopie gelöscht wurden, werden hier gelöscht:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_left_out_phrases_one": {
@@ -1024,12 +1024,12 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_progress_kept_one": {
-    "message": "$COUNT$ Dokument hat seine Stelle behalten: Sein Text ist hier nicht derselbe wie in der Datei.",
+    "message": "$COUNT$ Dokument hat seine Stelle behalten: Sein Text ist hier nicht derselbe wie in der Kopie.",
     "description": "After reader_backup_progress_done: documents whose place was not taken because the stored text differs from the file's (an article saved separately on each device, a book cut differently).",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_progress_kept_other": {
-    "message": "$COUNT$ Dokumente haben ihre Stelle behalten: Ihr Text ist hier nicht derselbe wie in der Datei.",
+    "message": "$COUNT$ Dokumente haben ihre Stelle behalten: Ihr Text ist hier nicht derselbe wie in der Kopie.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_newer": {
@@ -1057,7 +1057,7 @@
     "message": "Seitdem ist nichts dazugekommen."
   },
   "reader_cloud_hint": {
-    "message": "Sendet eine verschlüsselte Kopie der ganzen Leseliste mit den Markierungen, den Lesepositionen und dem gespeicherten Wortschatz an Ihren Server. Dokumente, die schon dort sind, werden nicht noch einmal gesendet."
+    "message": "„Senden“ speichert auf Ihrem Server eine verschlüsselte Kopie der ganzen Leseliste mit den Markierungen, den Lesepositionen und dem gespeicherten Wortschatz. „Herunterladen“ fügt hier hinzu, was Ihre anderen Geräte gesendet haben. Dokumente, die schon auf der anderen Seite sind, werden nicht noch einmal übertragen. Die Kopie wird auf diesem Gerät verschlüsselt (Ende-zu-Ende-Verschlüsselung), und der Schlüssel wird nirgendwohin gesendet."
   },
   "reader_cloud_send": {
     "message": "Senden"
@@ -1127,6 +1127,132 @@
   },
   "reader_cloud_in_settings": {
     "message": "Es wurde nichts gesendet. Die Verbindung steht in den Einstellungen unter Daten und Kopien: „Verbindung ändern“."
+  },
+  "reader_cloud_receiving": {
+    "message": "Wird heruntergeladen..."
+  },
+  "reader_cloud_receive_anyway": {
+    "message": "Trotzdem herunterladen"
+  },
+  "reader_cloud_receive_progress_label": {
+    "message": "Fortschritt des Herunterladens"
+  },
+  "reader_cloud_receive_keep_open": {
+    "message": "Lassen Sie diese Seite geöffnet, bis alles heruntergeladen ist. Wenn Sie abbrechen, bleibt das Heruntergeladene hier, und das nächste „Herunterladen“ macht dort weiter."
+  },
+  "reader_cloud_stage_reading": {
+    "message": "Kopien werden gelesen..."
+  },
+  "reader_cloud_stage_document": {
+    "message": "Dokument $AT$ von $COUNT$: $TITLE$",
+    "placeholders": {
+      "at": { "content": "$1", "example": "3" },
+      "count": { "content": "$2", "example": "12" },
+      "title": { "content": "$3", "example": "The Title of the Article" }
+    }
+  },
+  "reader_cloud_offer": {
+    "message": "Kopie vom Gerät $NAME$, gesendet am $WHEN$:",
+    "placeholders": {
+      "name": { "content": "$1", "example": "mac" },
+      "when": { "content": "$2", "example": "Dec 31, 2026, 6:09 PM" }
+    }
+  },
+  "reader_cloud_offer_unnamed": {
+    "message": "Kopie von Ihrem anderen Gerät, gesendet am $WHEN$:",
+    "placeholders": {
+      "when": { "content": "$1", "example": "Dec 31, 2026, 6:09 PM" }
+    }
+  },
+  "reader_cloud_offer_which": {
+    "message": "Gerät $AT$ von $COUNT$.",
+    "placeholders": {
+      "at": { "content": "$1", "example": "1" },
+      "count": { "content": "$2", "example": "2" }
+    }
+  },
+  "reader_cloud_offer_size": {
+    "message": "Vom Server herunterzuladen: $SIZE$",
+    "placeholders": {
+      "size": { "content": "$1", "example": "3.4 MB" }
+    }
+  },
+  "reader_cloud_offer_old": {
+    "message": "Diese Kopie ist über ein Jahr alt. re/read merkt sich Löschungen 12 Monate lang, deshalb können früher gelöschte Dokumente und Phrasen zurückkommen."
+  },
+  "reader_cloud_receive_nothing": {
+    "message": "Alles aus der Kopie ist schon auf diesem Gerät."
+  },
+  "reader_cloud_receive_none": {
+    "message": "Auf dem Server ist noch keine Kopie von einem anderen Gerät. Drücken Sie „Senden“ auf jenem Gerät."
+  },
+  "reader_cloud_receive_stopped": {
+    "message": "Abgebrochen. Das Heruntergeladene bleibt hier; das nächste „Herunterladen“ macht dort weiter."
+  },
+  "reader_cloud_receive_cut_short": {
+    "message": "Es wurde nicht alles heruntergeladen."
+  },
+  "reader_cloud_receive_failed": {
+    "message": "Es wurde nichts heruntergeladen."
+  },
+  "reader_cloud_receive_missing": {
+    "message": "Diese Dokumente sind noch nicht vollständig auf dem Server und wurden deshalb nicht hinzugefügt: $TITLES$. Drücken Sie „Senden“ auf dem Gerät, auf dem sie sind.",
+    "placeholders": {
+      "titles": { "content": "$1", "example": "The Title of the Article, Another Article" }
+    }
+  },
+  "reader_cloud_receive_damaged": {
+    "message": "Diese Dokumente ließen sich nicht öffnen, weil ihre Dateien auf dem Server beschädigt sind: $TITLES$.",
+    "placeholders": {
+      "titles": { "content": "$1", "example": "The Title of the Article" }
+    }
+  },
+  "reader_cloud_receive_unopened": {
+    "message": "Kopien von anderen Geräten, die sich nicht öffnen ließen: $COUNT$.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "1" }
+    }
+  },
+  "reader_cloud_receive_in_settings": {
+    "message": "Es wurde nichts heruntergeladen. Die Verbindung steht in den Einstellungen unter Daten und Kopien: „Verbindung ändern“."
+  },
+  "reader_cloud_part_phrases_one": {
+    "message": "$COUNT$ neue Phrase ($PAIRS$)",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" },
+      "pairs": { "content": "$2", "example": "English → Polish" }
+    }
+  },
+  "reader_cloud_part_phrases_other": {
+    "message": "$COUNT$ neue Phrasen ($PAIRS$)",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" },
+      "pairs": { "content": "$2", "example": "English → Polish" }
+    }
+  },
+  "reader_cloud_part_highlights_one": {
+    "message": "$COUNT$ neue Markierung",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_part_highlights_other": {
+    "message": "$COUNT$ neue Markierungen",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_part_doc_notes_one": {
+    "message": "$COUNT$ neue Notiz zu einem Dokument",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_part_doc_notes_other": {
+    "message": "$COUNT$ neue Notizen zu Dokumenten",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
   },
   "reader_last_backup_never": {
     "message": "Noch keine Sicherungsdatei."
@@ -1235,13 +1361,37 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_phrases_counted_one": {
-    "message": "$COUNT$ gespeicherter Eintrag hat höhere Zähler aus der Datei übernommen.",
+    "message": "$COUNT$ gespeicherter Eintrag hat höhere Zähler aus der Kopie übernommen.",
     "placeholders": {
       "count": { "content": "$1", "example": "12" }
     }
   },
   "reader_backup_phrases_counted_other": {
-    "message": "$COUNT$ gespeicherte Einträge haben höhere Zähler aus der Datei übernommen.",
+    "message": "$COUNT$ gespeicherte Einträge haben höhere Zähler aus der Kopie übernommen.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_backup_part_counted_one": {
+    "message": "Höhere Zähler oder ein fehlender Satz für $COUNT$ hier vorhandene Phrase",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_backup_part_counted_other": {
+    "message": "Höhere Zähler oder ein fehlender Satz für $COUNT$ hier vorhandene Phrasen",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_backup_phrases_sentenced_one": {
+    "message": "Der Satz aus der Kopie wurde bei $COUNT$ bereits gespeicherten Eintrag ergänzt.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_backup_phrases_sentenced_other": {
+    "message": "Der Satz aus der Kopie wurde bei $COUNT$ bereits gespeicherten Einträgen ergänzt.",
     "placeholders": {
       "count": { "content": "$1", "example": "12" }
     }
@@ -2317,7 +2467,7 @@
     "description": "Settings, Backups: the label of the field where the reader may name this device or browser profile (D310)."
   },
   "options_device_name_hint": {
-    "message": "Optional. Ein kurzer Name für dieses Gerät oder Browserprofil, zum Beispiel mac. Er wird an den Namen der Sicherungsdatei angehängt, damit sich Dateien von verschiedenen Geräten unterscheiden lassen. Im Dateinamen bleiben nur die Buchstaben a-z, Ziffern, Bindestrich und Unterstrich. Buchstaben wie ö oder ß werden als o und ss geschrieben, jedes andere Zeichen als Bindestrich. Der Name gehört nicht zu den Einstellungen in einer Sicherung und bleibt deshalb auf diesem Gerät.",
+    "message": "Optional, nur für die Kopie in Ihrer Cloud erforderlich. Ein kurzer Name für dieses Gerät oder Browserprofil, zum Beispiel mac. Er wird an den Namen der Sicherungsdatei angehängt, damit sich Dateien von verschiedenen Geräten unterscheiden lassen. Im Dateinamen bleiben nur die Buchstaben a-z, Ziffern, Bindestrich und Unterstrich. Buchstaben wie ö oder ß werden als o und ss geschrieben, jedes andere Zeichen als Bindestrich. Der Name gehört nicht zu den Einstellungen in einer Sicherungsdatei. Wenn Sie die Kopie in Ihrer Cloud verwenden, steht er dort verschlüsselt, damit Ihre anderen Geräte ihn anzeigen können.",
     "description": "Under the device name field. 'mac' is an example of a name and stays as it is."
   },
   "options_device_name_file": {
@@ -2608,6 +2758,9 @@
   "cloud_code_slip": {
     "message": "Der Code enthält einen Fehler. Er besteht aus 14 Gruppen von je vier Buchstaben und Ziffern."
   },
+  "cloud_waiting_consent": {
+    "message": "Warten auf Ihre Zustimmung im Fenster des Browsers..."
+  },
   "cloud_no_consent": {
     "message": "Es wurde nichts gesendet, weil der Browser Ihre Zustimmung nicht erhalten hat."
   },
@@ -2626,11 +2779,20 @@
       "count": { "content": "$1", "example": "12" }
     }
   },
+  "cloud_no_consent_receive": {
+    "message": "Es wurde nichts heruntergeladen, weil der Browser Ihre Zustimmung nicht erhalten hat."
+  },
+  "cloud_last_received": {
+    "message": "Zuletzt auf dieses Gerät heruntergeladen: $WHEN$.",
+    "placeholders": {
+      "when": { "content": "$1", "example": "Dec 31, 2026, 6:09 PM" }
+    }
+  },
   "options_keywords_cloud": {
     "message": "Cloud, Server, WebDAV, Nextcloud, Synchronisierung, Verschlüsselung"
   },
   "options_cloud_intro": {
-    "message": "Optional. re/read kann eine verschlüsselte Kopie Ihrer Leseliste, Ihrer Markierungen und Ihres gespeicherten Wortschatzes auf Ihrem eigenen Server ablegen (WebDAV, zum Beispiel Nextcloud). Es verbindet sich nur mit diesem Server und nur, wenn Sie eine Schaltfläche drücken."
+    "message": "Optional. re/read kann eine verschlüsselte Kopie Ihrer Leseliste, Ihrer Markierungen und Ihres gespeicherten Wortschatzes auf Ihrem eigenen Server ablegen (WebDAV, zum Beispiel Nextcloud). Es verbindet sich nur mit diesem Server und nur, wenn Sie eine Schaltfläche drücken. Die Kopie wird auf diesem Gerät verschlüsselt, bevor sie gesendet wird (Ende-zu-Ende-Verschlüsselung). Ohne den Schlüssel kann niemand sie lesen, auch niemand mit Zugriff auf den Server. Der Schlüssel ist der Code, den Sie auf Ihren Geräten eingeben; re/read sendet ihn nirgendwohin."
   },
   "options_cloud_private": {
     "message": "In einem privaten Fenster lässt sich die Kopie nicht einrichten: Der Browser löscht alles, was re/read darin speichert."
@@ -2660,13 +2822,22 @@
     "message": "14 Gruppen von je vier Buchstaben und Ziffern. Das Gerät, das die Kopie angelegt hat, zeigt ihn an dieser Stelle unter „Code anzeigen“."
   },
   "options_cloud_browser_asks": {
-    "message": "Firefox fragt nach Ihrer Zustimmung zur Datenerfassung: Authentifizierungs-Informationen, Surfaktivität und Website-Inhalt. re/read sendet sie nur an den Server, dessen Adresse Sie hier angeben. Die Kopie ist verschlüsselt."
+    "message": "Firefox fragt nach Ihrer Zustimmung zur Datenerfassung: Authentifizierungs-Informationen, Surfaktivität und Website-Inhalt. re/read sendet sie nur an den Server, dessen Adresse Sie hier angeben. Die Kopie wird auf diesem Gerät verschlüsselt, bevor sie gesendet wird."
   },
   "options_cloud_connect": {
     "message": "Verbinden"
   },
   "options_cloud_connecting": {
     "message": "Verbindung zum Server..."
+  },
+  "options_cloud_same_name": {
+    "message": "In dieser Kopie gibt es bereits ein Gerät mit dem Namen „$NAME$“. Wenn es ein anderes Gerät ist, ändern Sie den Namen von diesem im Feld „Name dieses Geräts“, um sie unterscheiden zu können.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "mac"
+      }
+    }
   },
   "options_cloud_connected_new": {
     "message": "Verbunden. Das ist eine neue Kopie: Notieren Sie ihren Code."
@@ -2682,7 +2853,7 @@
     }
   },
   "options_cloud_where_to_send": {
-    "message": "Um die Kopie zu senden, drücken Sie „Senden“ unten in der Leseliste, unter „Import und Export“."
+    "message": "Um die Kopie zu senden oder herunterzuladen, was andere Geräte gesendet haben, drücken Sie „Senden“ oder „Herunterladen“ unten in der Leseliste, unter „Import und Export“."
   },
   "options_cloud_show_code": {
     "message": "Code anzeigen"
@@ -2691,7 +2862,25 @@
     "message": "Code ausblenden"
   },
   "options_cloud_code_keep": {
-    "message": "Notieren Sie diesen Code und bewahren Sie ihn getrennt von Ihren Geräten auf. Sie brauchen ihn, um ein weiteres Gerät zu verbinden, und ohne ihn kann niemand die Kopie öffnen: weder Sie noch der Server noch die Autoren von re/read."
+    "message": "Bewahren Sie diesen Code an einem sicheren Ort auf, zum Beispiel in einem Passwortmanager. Sie brauchen ihn, um ein weiteres Gerät zu verbinden. Ohne ihn kann niemand die Kopie öffnen, auch Sie nicht, und mit ihm kann sie jeder lesen, der Zugriff auf den Server hat."
+  },
+  "options_cloud_device_hint": {
+    "message": "Erforderlich. Unter diesem Namen sehen Sie die Kopie von diesem Gerät auf Ihren anderen Geräten, zum Beispiel mac, handy oder boox. Derselbe Name steht im Namen der Sicherungsdatei."
+  },
+  "options_cloud_device_wanted": {
+    "message": "Geben Sie den Namen dieses Geräts ein."
+  },
+  "options_cloud_fill_all": {
+    "message": "Füllen Sie alle Felder aus."
+  },
+  "options_cloud_code_copy": {
+    "message": "Code kopieren"
+  },
+  "options_cloud_code_copied": {
+    "message": "Code kopiert."
+  },
+  "options_cloud_code_not_copied": {
+    "message": "Der Code konnte nicht kopiert werden. Er ist jetzt markiert, sodass Sie ihn selbst kopieren können."
   },
   "options_cloud_check": {
     "message": "Verbindung prüfen"

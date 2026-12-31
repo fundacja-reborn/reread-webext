@@ -817,11 +817,11 @@
     "message": "Ajustes restaurados."
   },
   "reader_backup_progress_take": {
-    "message": "Tomar también lo que es más reciente en el archivo",
+    "message": "Tomar también lo que es más reciente en la copia",
     "description": "The checkbox under a backup's offer, below reader_backup_settings_restore (D311): whether the place the reader stopped at and the read mark of documents already here follow the file where the file's are newer, and phrases learned in the file are marked learned here. Ticked by default."
   },
   "reader_transfer_progress": {
-    "message": "Con «Tomar también lo que es más reciente en el archivo» marcado, un documento que está en los dos dispositivos toma del archivo el lugar donde dejaste de leer, si se dejó más tarde que el de aquí, y también su marca de leído, sus etiquetas y su título, si los cambiaste allí más tarde que aquí, y una frase que está en los dos dispositivos toma sus significados y si está aprendida o no, si los cambiaste allí más tarde que aquí; un resaltado y la nota sobre un documento entero siguen la misma regla. Un documento eliminado en el otro dispositivo se elimina también aquí, salvo que después hayas hecho algo en él aquí, y un documento eliminado aquí no vuelve con el archivo. Lo mismo vale para un solo resaltado y para una frase guardada. La casilla se muestra, ya marcada, cuando una copia de todo tiene algo más reciente para lo que ya está aquí; desmárcala para que todo quede aquí como está.",
+    "message": "Con «Tomar también lo que es más reciente en la copia» marcado, un documento que está en los dos dispositivos toma del archivo el lugar donde dejaste de leer, si se dejó más tarde que el de aquí, y también su marca de leído, sus etiquetas y su título, si los cambiaste allí más tarde que aquí, y una frase que está en los dos dispositivos toma sus significados y si está aprendida o no, si los cambiaste allí más tarde que aquí; un resaltado y la nota sobre un documento entero siguen la misma regla. Un documento eliminado en el otro dispositivo se elimina también aquí, salvo que después hayas hecho algo en él aquí, y un documento eliminado aquí no vuelve con el archivo. Lo mismo vale para un solo resaltado y para una frase guardada. La casilla se muestra, ya marcada, cuando una copia de todo tiene algo más reciente para lo que ya está aquí; desmárcala para que todo quede aquí como está.",
     "description": "Third paragraph of the .zip entry in the File format notes: the progress box, named by its own label (reader_backup_progress_take)."
   },
   "reader_backup_part_progress_one": {
@@ -843,12 +843,12 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_learned_one": {
-    "message": "$COUNT$ frase aprendida en el archivo y aquí todavía no",
+    "message": "$COUNT$ frase aprendida en el otro dispositivo y aquí todavía no",
     "description": "One line of the backup offer's list of parts (D311): how many saved phrases the file holds as learned while this device is still learning them. Shown with the box reader_backup_progress_take.",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_part_learned_other": {
-    "message": "$COUNT$ frases aprendidas en el archivo y aquí todavía no",
+    "message": "$COUNT$ frases aprendidas en el otro dispositivo y aquí todavía no",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_learned_done_one": {
@@ -861,11 +861,11 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_relearned_one": {
-    "message": "$COUNT$ frase aprendida aquí y devuelta a aprender en el archivo",
+    "message": "$COUNT$ frase aprendida aquí y devuelta a aprender en el otro dispositivo",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_part_relearned_other": {
-    "message": "$COUNT$ frases aprendidas aquí y devueltas a aprender en el archivo",
+    "message": "$COUNT$ frases aprendidas aquí y devueltas a aprender en el otro dispositivo",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_meanings_one": {
@@ -925,11 +925,11 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_removed_one": {
-    "message": "$COUNT$ documento eliminado en el dispositivo del que viene el archivo se eliminará aquí:",
+    "message": "$COUNT$ documento eliminado en el dispositivo del que viene esta copia se eliminará aquí:",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_part_removed_other": {
-    "message": "$COUNT$ documentos eliminados en el dispositivo del que viene el archivo se eliminarán aquí:",
+    "message": "$COUNT$ documentos eliminados en el dispositivo del que viene esta copia se eliminarán aquí:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_left_out_one": {
@@ -957,11 +957,11 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_removed_marks_one": {
-    "message": "$COUNT$ resaltado eliminado o cambiado de longitud en el dispositivo del que viene el archivo se eliminará aquí:",
+    "message": "$COUNT$ resaltado eliminado o cambiado de longitud en el dispositivo del que viene esta copia se eliminará aquí:",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_part_removed_marks_other": {
-    "message": "$COUNT$ resaltados eliminados o cambiados de longitud en el dispositivo del que viene el archivo se eliminarán aquí:",
+    "message": "$COUNT$ resaltados eliminados o cambiados de longitud en el dispositivo del que viene esta copia se eliminarán aquí:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_left_out_marks_one": {
@@ -989,11 +989,11 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_removed_phrases_one": {
-    "message": "$COUNT$ frase guardada eliminada en el dispositivo del que viene el archivo se eliminará aquí:",
+    "message": "$COUNT$ frase guardada eliminada en el dispositivo del que viene esta copia se eliminará aquí:",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_part_removed_phrases_other": {
-    "message": "$COUNT$ frases guardadas eliminadas en el dispositivo del que viene el archivo se eliminarán aquí:",
+    "message": "$COUNT$ frases guardadas eliminadas en el dispositivo del que viene esta copia se eliminarán aquí:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_left_out_phrases_one": {
@@ -1055,12 +1055,12 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_progress_kept_one": {
-    "message": "$COUNT$ documento conservó su lugar: su texto aquí no es el mismo que en el archivo.",
+    "message": "$COUNT$ documento conservó su lugar: su texto aquí no es el mismo que en la copia.",
     "description": "After reader_backup_progress_done: documents whose place was not taken because the stored text differs from the file's (an article saved separately on each device, a book cut differently).",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_progress_kept_other": {
-    "message": "$COUNT$ documentos conservaron su lugar: su texto aquí no es el mismo que en el archivo.",
+    "message": "$COUNT$ documentos conservaron su lugar: su texto aquí no es el mismo que en la copia.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_newer": {
@@ -1088,7 +1088,7 @@
     "message": "Nada más desde entonces."
   },
   "reader_cloud_hint": {
-    "message": "Envía a tu servidor una copia cifrada de toda la lista de lectura, con los subrayados, las posiciones de lectura y las frases guardadas. Los documentos que ya están allí no se envían de nuevo."
+    "message": "«Enviar» guarda en tu servidor una copia cifrada de toda la lista de lectura, con los resaltados, las posiciones de lectura y las frases guardadas. «Descargar» añade aquí lo que han enviado tus otros dispositivos. Los documentos que ya están al otro lado no se transfieren de nuevo. La copia se cifra en este dispositivo (cifrado de extremo a extremo) y la clave no se envía a ninguna parte."
   },
   "reader_cloud_send": {
     "message": "Enviar"
@@ -1109,7 +1109,7 @@
     "message": "Conectando con el servidor..."
   },
   "reader_cloud_stage_state": {
-    "message": "Frases, subrayados y posiciones de lectura..."
+    "message": "Frases, resaltados y posiciones de lectura..."
   },
   "reader_cloud_stage_content": {
     "message": "Archivo $AT$ de $COUNT$: $TITLE$",
@@ -1130,7 +1130,7 @@
     }
   },
   "reader_cloud_done_light": {
-    "message": "Enviado: frases, subrayados y posiciones de lectura. No había documentos nuevos."
+    "message": "Enviado: frases, resaltados y posiciones de lectura. No había documentos nuevos."
   },
   "reader_cloud_stopped": {
     "message": "Detenido. Lo que ya se ha enviado se queda en el servidor; el próximo «Enviar» seguirá desde ahí."
@@ -1158,6 +1158,132 @@
   },
   "reader_cloud_in_settings": {
     "message": "No se ha enviado nada. La conexión está en los ajustes, en Datos y copias: «Cambiar la conexión»."
+  },
+  "reader_cloud_receiving": {
+    "message": "Descargando..."
+  },
+  "reader_cloud_receive_anyway": {
+    "message": "Descargar de todos modos"
+  },
+  "reader_cloud_receive_progress_label": {
+    "message": "Progreso de la descarga"
+  },
+  "reader_cloud_receive_keep_open": {
+    "message": "Mantén esta página abierta hasta que termine la descarga. Si la detienes, lo que ya se ha descargado se queda aquí y el próximo «Descargar» sigue desde ahí."
+  },
+  "reader_cloud_stage_reading": {
+    "message": "Leyendo las copias..."
+  },
+  "reader_cloud_stage_document": {
+    "message": "Documento $AT$ de $COUNT$: $TITLE$",
+    "placeholders": {
+      "at": { "content": "$1", "example": "3" },
+      "count": { "content": "$2", "example": "12" },
+      "title": { "content": "$3", "example": "The Title of the Article" }
+    }
+  },
+  "reader_cloud_offer": {
+    "message": "Copia del dispositivo $NAME$, enviada el $WHEN$:",
+    "placeholders": {
+      "name": { "content": "$1", "example": "mac" },
+      "when": { "content": "$2", "example": "Dec 31, 2026, 6:09 PM" }
+    }
+  },
+  "reader_cloud_offer_unnamed": {
+    "message": "Copia de tu otro dispositivo, enviada el $WHEN$:",
+    "placeholders": {
+      "when": { "content": "$1", "example": "Dec 31, 2026, 6:09 PM" }
+    }
+  },
+  "reader_cloud_offer_which": {
+    "message": "Dispositivo $AT$ de $COUNT$.",
+    "placeholders": {
+      "at": { "content": "$1", "example": "1" },
+      "count": { "content": "$2", "example": "2" }
+    }
+  },
+  "reader_cloud_offer_size": {
+    "message": "Por descargar del servidor: $SIZE$",
+    "placeholders": {
+      "size": { "content": "$1", "example": "3.4 MB" }
+    }
+  },
+  "reader_cloud_offer_old": {
+    "message": "Esta copia tiene más de un año. re/read recuerda las eliminaciones durante 12 meses, así que pueden volver documentos y frases eliminados antes."
+  },
+  "reader_cloud_receive_nothing": {
+    "message": "Todo lo que hay en la copia ya está en este dispositivo."
+  },
+  "reader_cloud_receive_none": {
+    "message": "En el servidor todavía no hay una copia de otro dispositivo. Pulsa «Enviar» en ese dispositivo."
+  },
+  "reader_cloud_receive_stopped": {
+    "message": "Detenido. Lo que ya se ha descargado se queda aquí; el próximo «Descargar» seguirá desde ahí."
+  },
+  "reader_cloud_receive_cut_short": {
+    "message": "No se ha descargado todo."
+  },
+  "reader_cloud_receive_failed": {
+    "message": "No se ha descargado nada."
+  },
+  "reader_cloud_receive_missing": {
+    "message": "Estos documentos todavía no están completos en el servidor, así que no se han añadido: $TITLES$. Pulsa «Enviar» en el dispositivo donde están.",
+    "placeholders": {
+      "titles": { "content": "$1", "example": "The Title of the Article, Another Article" }
+    }
+  },
+  "reader_cloud_receive_damaged": {
+    "message": "No se han podido abrir estos documentos, porque sus archivos en el servidor están dañados: $TITLES$.",
+    "placeholders": {
+      "titles": { "content": "$1", "example": "The Title of the Article" }
+    }
+  },
+  "reader_cloud_receive_unopened": {
+    "message": "Copias de otros dispositivos que no se han podido abrir: $COUNT$.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "1" }
+    }
+  },
+  "reader_cloud_receive_in_settings": {
+    "message": "No se ha descargado nada. La conexión está en los ajustes, en Datos y copias: «Cambiar la conexión»."
+  },
+  "reader_cloud_part_phrases_one": {
+    "message": "$COUNT$ frase nueva ($PAIRS$)",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" },
+      "pairs": { "content": "$2", "example": "English → Polish" }
+    }
+  },
+  "reader_cloud_part_phrases_other": {
+    "message": "$COUNT$ frases nuevas ($PAIRS$)",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" },
+      "pairs": { "content": "$2", "example": "English → Polish" }
+    }
+  },
+  "reader_cloud_part_highlights_one": {
+    "message": "$COUNT$ resaltado nuevo",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_part_highlights_other": {
+    "message": "$COUNT$ resaltados nuevos",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_part_doc_notes_one": {
+    "message": "$COUNT$ nota nueva de documento",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_part_doc_notes_other": {
+    "message": "$COUNT$ notas nuevas de documentos",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
   },
   "reader_last_backup_never": {
     "message": "Todavía no hay archivo de copia."
@@ -1266,13 +1392,37 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_phrases_counted_one": {
-    "message": "$COUNT$ frase guardada tomó contadores más altos del archivo.",
+    "message": "$COUNT$ frase guardada tomó contadores más altos de la copia.",
     "placeholders": {
       "count": { "content": "$1", "example": "12" }
     }
   },
   "reader_backup_phrases_counted_other": {
-    "message": "$COUNT$ frases guardadas tomaron contadores más altos del archivo.",
+    "message": "$COUNT$ frases guardadas tomaron contadores más altos de la copia.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_backup_part_counted_one": {
+    "message": "Contadores más altos o una oración que faltaba para $COUNT$ frase que ya está aquí",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_backup_part_counted_other": {
+    "message": "Contadores más altos o una oración que faltaba para $COUNT$ frases que ya están aquí",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_backup_phrases_sentenced_one": {
+    "message": "La oración de la copia se añadió a $COUNT$ frase ya guardada.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_backup_phrases_sentenced_other": {
+    "message": "La oración de la copia se añadió a $COUNT$ frases ya guardadas.",
     "placeholders": {
       "count": { "content": "$1", "example": "12" }
     }
@@ -2391,7 +2541,7 @@
     "description": "Settings, Backups: the label of the field where the reader may name this device or browser profile (D310)."
   },
   "options_device_name_hint": {
-    "message": "Opcional. Un nombre corto para este dispositivo o perfil del navegador, por ejemplo mac. Se añade al nombre del archivo de copia, para distinguir los archivos escritos en dispositivos distintos. El nombre del archivo solo conserva las letras a-z, las cifras, el guion y el guion bajo. Letras como ñ o é se escriben n y e, y cualquier otro carácter se convierte en un guion. El nombre no forma parte de los ajustes de una copia, así que se queda en este dispositivo.",
+    "message": "Opcional, obligatorio solo para la copia en tu nube. Un nombre corto para este dispositivo o perfil del navegador, por ejemplo mac. Se añade al nombre del archivo de copia, para distinguir los archivos escritos en dispositivos distintos. El nombre del archivo solo conserva las letras a-z, las cifras, el guion y el guion bajo. Letras como ñ o é se escriben n y e, y cualquier otro carácter se convierte en un guion. El nombre no forma parte de los ajustes de un archivo de copia. Si usas la copia en tu nube, está escrito en ella de forma cifrada, para que tus otros dispositivos puedan mostrarlo.",
     "description": "Under the device name field. 'mac' is an example of a name and stays as it is."
   },
   "options_device_name_file": {
@@ -2682,6 +2832,9 @@
   "cloud_code_slip": {
     "message": "Hay un error en el código. Tiene 14 grupos de cuatro letras y cifras."
   },
+  "cloud_waiting_consent": {
+    "message": "Esperando tu consentimiento en la ventana del navegador..."
+  },
   "cloud_no_consent": {
     "message": "No se ha enviado nada, porque el navegador no ha recibido tu consentimiento."
   },
@@ -2700,11 +2853,20 @@
       "count": { "content": "$1", "example": "12" }
     }
   },
+  "cloud_no_consent_receive": {
+    "message": "No se ha descargado nada, porque el navegador no ha recibido tu consentimiento."
+  },
+  "cloud_last_received": {
+    "message": "Última descarga en este dispositivo: $WHEN$.",
+    "placeholders": {
+      "when": { "content": "$1", "example": "Dec 31, 2026, 6:09 PM" }
+    }
+  },
   "options_keywords_cloud": {
     "message": "nube, servidor, WebDAV, Nextcloud, sincronización, cifrado"
   },
   "options_cloud_intro": {
-    "message": "Opcional. re/read puede guardar una copia cifrada de tu lista de lectura, tus subrayados y tus frases guardadas en tu propio servidor (WebDAV, por ejemplo Nextcloud). Se conecta solo a ese servidor, y solo cuando pulsas un botón."
+    "message": "Opcional. re/read puede guardar una copia cifrada de tu lista de lectura, tus resaltados y tus frases guardadas en tu propio servidor (WebDAV, por ejemplo Nextcloud). Se conecta solo a ese servidor, y solo cuando pulsas un botón. La copia se cifra en este dispositivo antes de enviarse (cifrado de extremo a extremo). Sin la clave nadie puede leerla, ni siquiera alguien con acceso al servidor. La clave es el código que introduces en tus dispositivos; re/read no lo envía a ninguna parte."
   },
   "options_cloud_private": {
     "message": "La copia no se puede configurar en una ventana privada: el navegador borra todo lo que re/read guarda en ella."
@@ -2734,13 +2896,22 @@
     "message": "14 grupos de cuatro letras y cifras. El dispositivo que creó la copia lo muestra aquí, en «Mostrar código»."
   },
   "options_cloud_browser_asks": {
-    "message": "Firefox te pedirá tu consentimiento para la recopilación de datos: información de autenticación, actividad de navegación y contenido de los sitios web. re/read los envía solo al servidor cuya dirección indiques aquí. La copia está cifrada."
+    "message": "Firefox te pedirá tu consentimiento para la recopilación de datos: información de autenticación, actividad de navegación y contenido de los sitios web. re/read los envía solo al servidor cuya dirección indiques aquí. La copia se cifra en este dispositivo antes de enviarse."
   },
   "options_cloud_connect": {
     "message": "Conectar"
   },
   "options_cloud_connecting": {
     "message": "Conectando con el servidor..."
+  },
+  "options_cloud_same_name": {
+    "message": "En esta copia ya hay un dispositivo llamado «$NAME$». Si es otro dispositivo, cambia el nombre de este en el campo «Nombre de este dispositivo», para distinguirlos.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "mac"
+      }
+    }
   },
   "options_cloud_connected_new": {
     "message": "Conectado. Es una copia nueva: anota su código."
@@ -2756,7 +2927,7 @@
     }
   },
   "options_cloud_where_to_send": {
-    "message": "Para enviar la copia, pulsa «Enviar» al final de la lista de lectura, en «Importar y exportar»."
+    "message": "Para enviar la copia o descargar lo que han enviado otros dispositivos, pulsa «Enviar» o «Descargar» al final de la lista de lectura, en «Importar y exportar»."
   },
   "options_cloud_show_code": {
     "message": "Mostrar código"
@@ -2765,7 +2936,25 @@
     "message": "Ocultar código"
   },
   "options_cloud_code_keep": {
-    "message": "Anota este código y guárdalo fuera de tus dispositivos. Lo necesitas para conectar otro dispositivo, y sin él nadie puede abrir la copia: ni tú, ni el servidor, ni los autores de re/read."
+    "message": "Guarda este código en un lugar seguro, por ejemplo en un gestor de contraseñas. Lo necesitas para conectar otro dispositivo. Sin él nadie puede abrir la copia, tampoco tú, y con él puede leerla cualquiera que tenga acceso al servidor."
+  },
+  "options_cloud_device_hint": {
+    "message": "Obligatorio. Con este nombre verás la copia de este dispositivo en los demás, por ejemplo mac, tablet o boox. El mismo nombre aparece en el nombre del archivo de copia."
+  },
+  "options_cloud_device_wanted": {
+    "message": "Escribe el nombre de este dispositivo."
+  },
+  "options_cloud_fill_all": {
+    "message": "Rellena todos los campos."
+  },
+  "options_cloud_code_copy": {
+    "message": "Copiar el código"
+  },
+  "options_cloud_code_copied": {
+    "message": "Código copiado."
+  },
+  "options_cloud_code_not_copied": {
+    "message": "No se ha podido copiar el código. Ahora está seleccionado, así que puedes copiarlo tú."
   },
   "options_cloud_check": {
     "message": "Comprobar la conexión"

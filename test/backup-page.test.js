@@ -89,7 +89,7 @@ describe("the backup of everything on the reading list page", () => {
     // The marks, the document notes and the notes' moments in one read
     // (D282, D358): the plan lays them against the library as it stands at
     // the press, and takes what the file changed later only with the box.
-    assert.match(running, /await restoreMarks\(\);\s*const \[articles, books, standing\] = await Promise\.all\(\[listArticles\(\), listBooks\(\), allMarksRows\(\)\]\);[\s\S]*?const how = \{ newer: takesProgress, now: Date\.now\(\) \};\s*const plan = marksImportPlan\(laid\.documents, \{ articles, books, \.\.\.standing \}, how\);/, "the highlights are not laid against the library at the press, or what is newer is taken without the box");
+    assert.match(running, /await restoreMarks\(\);\s*const \[articles, books, standing\] = await Promise\.all\(\[listArticles\(\), listBooks\(\), allMarksRows\(\)\]\);[\s\S]*?const how = \{ newer: takesProgress && !cut, now: Date\.now\(\) \};\s*const plan = marksImportPlan\(laid\.documents, \{ articles, books, \.\.\.standing \}, how\);/, "the highlights are not laid against the library at the press, or what is newer is taken without the box");
     assert.match(running, /if \(planWrites\(plan\)\) await putMarksRows\(rowsOfPlan\(plan\)\);/, "the plan's rows do not reach the store as the plan lays them");
     assert.match(running, /if \(plan\.updated > 0\) sentences\.push\(plural\(plan\.updated, "reader_backup_newer_marks_done"\)\);/, "the report does not say how many highlights changed");
     assert.match(running, /if \(plan\.renoted > 0\) sentences\.push\(plural\(plan\.renoted, "reader_backup_newer_doc_notes_done"\)\);/, "the report does not say how many document notes changed");
@@ -97,7 +97,7 @@ describe("the backup of everything on the reading list page", () => {
 
   it("offers a backup in the list's own frame: what the file is, one line per part, the settings' box", async () => {
     const markup = await source("reader/reader.html");
-    assert.match(markup, /<p id="library-import-summary"><\/p>[\s\S]*?<ul id="library-import-parts" class="import-sample" hidden><\/ul>\s*<ul id="library-import-sample" class="import-sample"><\/ul>\s*<p class="hint transfer-option" id="library-import-settings-row" hidden>\s*<label>\s*<input type="checkbox" id="library-import-settings" \/>/, "the frame lacks the parts' lines or the settings' box");
+    assert.match(markup, /<p id="library-import-summary"><\/p>[\s\S]*?<ul id="library-import-parts" class="import-sample" hidden><\/ul>\s*<ul id="library-import-sample" class="import-sample"><\/ul>\s*<p id="library-import-size" class="import-size" hidden><\/p>\s*<p class="hint transfer-option" id="library-import-settings-row" hidden>\s*<label>\s*<input type="checkbox" id="library-import-settings" \/>/, "the frame lacks the parts' lines or the settings' box");
     const script = await source("reader/reader.js");
     const rendering = bodyOf(script, "renderBackupOffer");
     assert.match(rendering, /t\("reader_backup_summary", \[[\s\S]*?new Date\(offer\.manifest\.createdAt\)\.toLocaleDateString\(uiLocale\(\)\),\s*offer\.manifest\.app,/, "the offer does not say when and by which version the file was written");

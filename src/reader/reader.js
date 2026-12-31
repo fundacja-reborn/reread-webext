@@ -43,6 +43,8 @@ import { ReadLedger } from "../lib/counting.js";
 import { dresser } from "../lib/user-css.js";
 import { inPrivateContext, webext } from "../lib/browser.js";
 import { onStorageChanged } from "../lib/storage-changes.js";
+import { receiveDocuments } from "../lib/cloud/receive.js";
+import { momentSaid } from "../lib/cloud/words.js";
 import { fileSize, localizePage, megabytes, plural, speedFactor, t, uiLocale } from "../lib/i18n.js";
 import { whenIdle } from "../lib/idle.js";
 import { privateNote } from "../lib/private-note.js";
@@ -232,6 +234,7 @@ import {
   putPicture,
   putPosition,
   setArticlePair,
+  setArticleMoments,
   setArticleTags,
   setArticleTitle,
   setPictures,
@@ -297,6 +300,7 @@ import {
   putBookPicture,
   putBookSegment,
   setBookPair,
+  setBookMoments,
   setBookReadAt,
   setBookTags,
   setBookTitle,
@@ -326,6 +330,7 @@ import {
 import { backupFilename } from "../lib/store/backup-name.js";
 import {
   fromProgressFile,
+  momentsAlone,
   plannedDocuments,
   plannedTagged,
   plannedTitled,
@@ -344,7 +349,7 @@ import {
 } from "../lib/store/marks-copy.js";
 import { MARKS_FILENAME, toMarksFile } from "../lib/store/marks-file.js";
 import { fromSettingsFile, restoresSettingsUnasked } from "../lib/store/settings-file.js";
-import { newerPhrases } from "../lib/store/phrase.js";
+import { newerPhrases, phrasesToTake } from "../lib/store/phrase.js";
 import { normalize } from "../lib/normalize.js";
 import { allPhrases, listRemovedPhrases, phraseTotal } from "../lib/store/vocab.js";
 import { fromVocabularyFile } from "../lib/store/vocabulary-file.js";
@@ -407,7 +412,9 @@ import {
   watchSpeech,
 } from "../lib/tts.js";
 import { readNoteParts, standsInNote } from "./book-notes.js";
+import { articleOf, bookOf } from "./cloud-contents.js";
 import { armCloudCopy } from "./cloud-copy.js";
+import { bringsAnything, comingDocuments, comingUnits, isOldCopy, receivingSaid } from "./cloud-receive.js";
 import {
   closeDocSearch,
   configureDocSearch,
@@ -715,6 +722,10 @@ const importInput = /** @type {HTMLInputElement | null} */ (
 const importConfirm = document.getElementById("library-import-confirm");
 const importSummary = document.getElementById("library-import-summary");
 const importSample = document.getElementById("library-import-sample");
+// Two lines of a copy from the reader's server (D365): that it is an old
+// one, and how much there is to download.
+const importOld = document.getElementById("library-import-old");
+const importSize = document.getElementById("library-import-size");
 const importRun = /** @type {HTMLButtonElement | null} */ (
   document.getElementById("library-import-run")
 );
@@ -758,9 +769,18 @@ const exportBar = /** @type {HTMLProgressElement | null} */ (
   document.getElementById("library-export-bar")
 );
 const exportStage = document.getElementById("library-export-stage");
-// Send, under the files, on a device connected to the reader's own server
-// (D364) - its elements and its presses are the module's own.
-const cloudCopy = armCloudCopy({ gather: cloudLibrary, nextPaint });
+// Send and Download, under the files, on a device connected to the reader's
+// own server (D364, D365) - their elements and their presses are the
+// module's own; what a download brings is offered in the import's frame.
+const cloudCopy = armCloudCopy({
+  gather: cloudLibrary,
+  nextPaint,
+  makeWay: () => {
+    closeImportOffer();
+    transferStatus("");
+  },
+  offer: offerCloudCopy,
+});
 // The highlights page (D108): the reading list's furniture repeated - a
 // filter, an empty state, the rows, a pager - plus the scoped page's title
 // line, its own export, and the template a row's copy button is cloned from.
@@ -1476,7 +1496,9 @@ let pendingImport = null;
  * the library already holds where the offer can say so. The old files come
  * here too - a highlights `.json` as a backup with one part; the list's own
  * `.json` and `.zip` keep their offer above. State rather than DOM, the
- * articles' offer's own reason.
+ * articles' offer's own reason. And so does the copy another device of the
+ * reader's sent to their server (D365): the same parts under the same
+ * rules, with `cloud` beside them - its documents' texts are on the server.
  *
  * @type {{
  *   name: string,
@@ -1513,6 +1535,12 @@ let pendingImport = null;
  *     account: { count: number, bytes: number },
  *     bytes: Uint8Array,
  *   } | null,
+ *   cloud?: {
+ *     copy: import("./cloud-contents.js").CloudState,
+ *     turn: import("./cloud-receive.js").Turn,
+ *     news: import("./cloud-receive.js").CloudNews,
+ *     settle: (ending: import("./cloud-receive.js").Ending) => void,
+ *   },
  * } | null}
  */
 let pendingBackup = null;
@@ -10343,9 +10371,8 @@ async function offerArchive(file, bytes, entries) {
  * @param {NonNullable<typeof pendingImport>["pictures"]} [pictures]
  */
 function offerParsed(name, parsed, pictures) {
+  closeImportOffer();
   if (parsed.articles.length === 0) {
-    pendingImport = null;
-    renderImportOffer();
     transferStatus(t("reader_import_nothing"), "error");
     return;
   }
@@ -10366,6 +10393,10 @@ function offerParsed(name, parsed, pictures) {
  */
 function renderImportOffer() {
   if (importConfirm === null) return;
+  seatImportOffer(pendingBackup?.cloud !== undefined);
+  if (importOld !== null) importOld.hidden = true;
+  if (importSize !== null) importSize.hidden = true;
+  if (importRun !== null) importRun.textContent = t("action_import");
   // The backup of everything's offer (D213) wears the same frame; the
   // list's own file shows none of its parts.
   if (pendingBackup !== null) {
@@ -10413,9 +10444,107 @@ function renderImportOffer() {
 }
 
 function closeImportOffer() {
+  // A copy from the reader's server that gives way to a file: its download
+  // is over, and nothing of it was written.
+  pendingBackup?.cloud?.settle({ end: "gone" });
   pendingImport = null;
   pendingBackup = null;
   renderImportOffer();
+}
+
+/**
+ * The frame, in the place of what asked for it: under the file buttons, or
+ * under Send and Download (D365) - one frame, because it is one question
+ * with one set of rules, and never two of them at once.
+ *
+ * @param {boolean} cloud
+ */
+function seatImportOffer(cloud) {
+  const before = cloud ? document.getElementById("cloud-progress") : transferLine;
+  if (importConfirm === null || before === null || importConfirm.nextElementSibling === before) return;
+  before.before(importConfirm);
+}
+
+/**
+ * What another device of the reader's sent, offered (D365): the backup's
+ * parts, laid against this library by the backup's own offer. Answers when
+ * the reader has decided and what they decided is done.
+ *
+ * @param {import("./cloud-contents.js").CloudState} copy
+ * @param {import("./cloud-receive.js").Turn} turn
+ * @returns {Promise<import("./cloud-receive.js").Ending>}
+ */
+function offerCloudCopy(copy, turn) {
+  return new Promise((settle, fail) => {
+    offerParts(copy.device, {
+      manifest: copy.manifest,
+      articles: copy.articles,
+      vocabulary: copy.vocabulary,
+      highlights: copy.highlights,
+      settings: null,
+      // No archive behind them: each book's text is a file on the server.
+      books: { index: copy.books, bytes: new Uint8Array(), entries: [] },
+      progress: copy.progress,
+      removed: copy.removed,
+      cloud: { copy, turn, settle },
+    }).catch(fail);
+  });
+}
+
+/**
+ * What of a copy is new here, counted the way the press writes it with its
+ * box ticked: what was deleted here is left out, and the highlights are
+ * laid against the documents that will be here by then.
+ *
+ * @param {import("./cloud-contents.js").CloudState} copy
+ * @param {import("./cloud-receive.js").Turn} turn
+ * @param {{
+ *   metas: import("../lib/store/articles.js").SavedMeta[],
+ *   shelf: BookMeta[],
+ *   removal: Awaited<ReturnType<typeof removalsOf>>,
+ *   phraseRemoval: Awaited<ReturnType<typeof phraseRemovalsOf>>,
+ * }} here
+ * @returns {Promise<import("./cloud-receive.js").CloudNews>}
+ */
+async function cloudNews(copy, turn, { metas, shelf, removal, phraseRemoval }) {
+  const now = Date.now();
+  const articles = importPlan(metas.map((meta) => meta.url), copy.articles.articles).toAdd;
+  const books = booksImportPlan(copy.books.books, { books: shelf }).toAdd;
+  const all = comingDocuments(copy.named, turn.standing, articles, books);
+  /** @param {{ id: string }} document */
+  const comes = ({ id }) => removal === null || !removal.leftOut.has(removal.filedKeys.get(id) ?? "");
+  const coming = all.whole.filter(comes);
+  const phrases = phrasesToTake(
+    (copy.vocabulary?.rows ?? []).filter((row) => phraseRemoval === null || !phraseRemoval.leftOut.has(phraseRemoval.rowKeys.get(row) ?? "")),
+    await allPhrases(),
+    true,
+    now,
+  );
+  const highlights = (copy.highlights?.documents ?? []).map((doc) => ({
+    ...doc,
+    marks: doc.marks.filter((mark) => removal === null || !removal.leftOut.has(removal.markKeys.get(mark) ?? "")),
+  }));
+  const newBooks = coming.flatMap(({ filed }) => (filed.kind === "book" ? [filed.book.meta] : []));
+  const newArticles = coming.flatMap(({ filed }) => (filed.kind === "article" ? [filed.article] : []));
+  const laid = await layBookMarks(highlights, [...shelf, ...newBooks], new Set(newBooks.map((book) => book.id)));
+  const plan = marksImportPlan(
+    laid.documents,
+    { articles: [...metas, ...newArticles], books: [...shelf, ...newBooks], ...(await allMarksRows()) },
+    { newer: true, now },
+  );
+  /** @param {import("./cloud-receive.js").Coming[]} documents */
+  const bytesOf = (documents) => documents.reduce((sum, { bytes }) => sum + bytes, 0);
+  return {
+    coming,
+    missing: all.missing.filter(comes),
+    phrases: phrases.added,
+    counted: phrases.counted,
+    highlights: plan.added,
+    docNotes: plan.notes,
+    updated: plan.updated,
+    renoted: plan.renoted,
+    bytes: { ticked: bytesOf(coming), all: bytesOf(all.whole) },
+  };
 }
 
 /**
@@ -10494,15 +10623,18 @@ async function offerBackup(file, bytes, entries) {
  *   } | null,
  *   progress?: { books: import("../lib/store/progress-file.js").BookProgress[], invalid: number } | null,
  *   removed?: { removed: import("../lib/store/removed.js").Removal[], invalid: number } | null,
+ *   cloud?: Omit<NonNullable<NonNullable<typeof pendingBackup>["cloud"]>, "news">,
  * }} parts
  */
 async function offerParts(name, parts) {
+  const { cloud } = parts;
   const articles = parts.articles?.articles ?? [];
   const phrases = parts.vocabulary?.rows ?? [];
   const highlights = parts.highlights?.documents ?? [];
   const settings = parts.settings;
   const filed = parts.books?.index.books ?? [];
-  if (articles.length === 0 && phrases.length === 0 && highlights.length === 0 && settings === null && filed.length === 0) {
+  // A device's own copy with nothing in it may still say what was deleted there.
+  if (cloud === undefined && articles.length === 0 && phrases.length === 0 && highlights.length === 0 && settings === null && filed.length === 0) {
     closeImportOffer();
     transferStatus(t("reader_backup_nothing"), "error");
     return;
@@ -10543,6 +10675,15 @@ async function offerParts(name, parts) {
     parts.manifest?.scope === "everything" ? await removalsOf({ removed, articles, books: filed, highlights }) : null;
   const phraseRemoval =
     parts.manifest?.scope === "everything" ? await phraseRemovalsOf({ removed, rows: phrases }) : null;
+  const news =
+    cloud === undefined
+      ? null
+      : await cloudNews(cloud.copy, cloud.turn, {
+          metas: articles.length === 0 ? await listArticles() : metas,
+          shelf: filed.length === 0 ? await listBooks() : shelf,
+          removal,
+          phraseRemoval,
+        });
   /** @type {{ books: typeof bookProgress, documents: number, tagged: number, titled: number, learned: number, relearned: number, meanings: number, marks: number, docNotes: number, removing: { docId: string, title: string }[], leftOut: number, removingMarks: { docId: string, key: string, title: string }[], leftOutMarks: number, removingPhrases: { key: string, title: string }[], leftOutPhrases: number } | null} */
   let progress = null;
   if (
@@ -10573,8 +10714,8 @@ async function offerParts(name, parts) {
     // marks of a book laid against its text first, as the press lays them.
     // Only for a file that holds a dated change at all: a backup from
     // before the moments can change nothing that stands, and costs nothing.
-    const newerMarks = { marks: 0, docNotes: 0 };
-    if (highlights.some((doc) => doc.noteAt !== undefined || doc.marks.some((mark) => mark.changed !== undefined))) {
+    const newerMarks = { marks: news?.updated ?? 0, docNotes: news?.renoted ?? 0 };
+    if (news === null && highlights.some((doc) => doc.noteAt !== undefined || doc.marks.some((mark) => mark.changed !== undefined))) {
       // The list read above is empty for a file without articles; the
       // highlights may still be of articles that are here.
       const [here, shelf, standing] = await Promise.all([
@@ -10613,6 +10754,17 @@ async function offerParts(name, parts) {
       leftOutPhrases: phraseRemoval?.leftOut.size ?? 0,
     };
   }
+  if (cloud !== undefined && news !== null) {
+    // Stop needs no frame, and a file picked while the copy was being laid
+    // against the library has it already.
+    if (cloud.turn.stopped()) return cloud.settle({ end: "cancelled" });
+    if (pendingImport !== null || pendingBackup !== null || importBusy) return cloud.settle({ end: "gone" });
+    if (!bringsAnything(news, progress)) {
+      return cloud.settle({ end: "nothing", missing: news.missing.map(({ title }) => title) });
+    }
+  }
+  // A file that was still being read when a copy from the server came up.
+  pendingBackup?.cloud?.settle({ end: "gone" });
   pendingImport = null;
   pendingBackup = {
     name,
@@ -10632,7 +10784,9 @@ async function offerParts(name, parts) {
     removed,
     books,
     progress,
+    ...(cloud === undefined || news === null ? {} : { cloud: { ...cloud, news } }),
   };
+  cloud?.turn.waiting();
   transferStatus("");
   renderImportOffer();
 }
@@ -10646,7 +10800,8 @@ async function offerParts(name, parts) {
  */
 function renderBackupOffer() {
   if (importConfirm === null || pendingBackup === null) return;
-  const offer = pendingBackup;
+  /** @type {NonNullable<typeof pendingBackup> & { sample?: string[] }} */
+  const offer = pendingBackup.cloud === undefined ? pendingBackup : newsAlone(pendingBackup, pendingBackup.cloud.news);
   importConfirm.hidden = false;
 
   if (importSummary !== null) {
@@ -10658,6 +10813,7 @@ function renderBackupOffer() {
             new Date(offer.manifest.createdAt).toLocaleDateString(uiLocale()),
             offer.manifest.app,
           ]);
+    if (offer.cloud !== undefined) importSummary.textContent = cloudOfferLine(offer.cloud);
   }
 
   if (importParts !== null) {
@@ -10696,6 +10852,7 @@ function renderBackupOffer() {
     // a document that has a note keeps it.
     const noted = offer.highlights.filter((doc) => doc.note !== undefined).length;
     if (noted > 0) lines.push(plural(noted, "reader_backup_part_doc_notes"));
+    if (offer.cloud !== undefined) lines.push(...newsLines(offer.cloud.news));
     // What the box under the list is about (D311): the documents already
     // here in which the file's place or read mark is the newer one.
     if (offer.progress !== null && offer.progress.documents > 0) {
@@ -10754,7 +10911,7 @@ function renderBackupOffer() {
         // it read as more of the last line, and that line may now be about
         // documents to be deleted (D359).
         if (index === 0 && offer.articles.length > 0) {
-          item.append(titlesList(offer.articles.map((article) => article.title), SAMPLE_TITLES));
+          item.append(titlesList(offer.sample ?? offer.articles.map((article) => article.title), SAMPLE_TITLES));
         }
         if (index === removingAt) item.append(titlesList(removing.map((doc) => doc.title), REMOVAL_TITLES));
         if (index === removingMarksAt) {
@@ -10804,6 +10961,79 @@ function renderBackupOffer() {
         offer.progress.leftOutPhrases === 0);
   }
   if (importReadingProgress !== null) importReadingProgress.checked = true;
+  if (offer.cloud === undefined) return;
+
+  const old = isOldCopy(offer.cloud.copy.sentAt, Date.now());
+  if (importOld !== null) importOld.hidden = !old;
+  if (importRun !== null) importRun.textContent = old ? t("reader_cloud_receive_anyway") : t("action_download");
+  sayCloudSize();
+  importConfirm.scrollIntoView({ block: "nearest" });
+}
+
+/**
+ * An offer's parts with the ones that bring nothing here left out (D365):
+ * what the reader's other device holds is mostly what is here already, and
+ * the frame of a download lists only what the press would change.
+ *
+ * @param {NonNullable<typeof pendingBackup>} offer
+ * @param {import("./cloud-receive.js").CloudNews} news
+ * @returns {NonNullable<typeof pendingBackup> & { sample?: string[] }}
+ */
+function newsAlone(offer, news) {
+  const articles = news.coming.filter(({ filed }) => filed.kind === "article");
+  const books = news.coming.flatMap(({ filed }) => (filed.kind === "book" ? [filed.book] : []));
+  return {
+    ...offer,
+    articles: articles.length === 0 ? [] : offer.articles,
+    newArticles: articles.length,
+    sample: articles.map(({ title }) => title),
+    books: offer.books === null || books.length === 0 ? null : { ...offer.books, plan: { ...offer.books.plan, toAdd: books } },
+    phrases: [],
+    highlights: [],
+  };
+}
+
+/**
+ * The lines about the phrases and the highlights a download adds, each only
+ * when there are any.
+ *
+ * @param {import("./cloud-receive.js").CloudNews} news
+ * @returns {string[]}
+ */
+function newsLines({ phrases, counted, highlights, docNotes }) {
+  const pairs = [...new Set(phrases.map((row) => pairLabel(row.langFrom, row.langTo)))];
+  return [
+    ...(phrases.length > 0 ? [plural(phrases.length, "reader_cloud_part_phrases", [pairs.join(", ")])] : []),
+    ...(counted > 0 ? [plural(counted, "reader_backup_part_counted")] : []),
+    ...(highlights > 0 ? [plural(highlights, "reader_cloud_part_highlights")] : []),
+    ...(docNotes > 0 ? [plural(docNotes, "reader_cloud_part_doc_notes")] : []),
+  ];
+}
+
+/**
+ * Whose copy the frame is about and when it was sent; which of them it is,
+ * when several devices have sent one.
+ *
+ * @param {NonNullable<NonNullable<typeof pendingBackup>["cloud"]>} cloud
+ * @returns {string}
+ */
+function cloudOfferLine({ copy, turn }) {
+  const sent = momentSaid(copy.sentAt);
+  const line = copy.device.length > 0 ? t("reader_cloud_offer", [copy.device, sent]) : t("reader_cloud_offer_unnamed", [sent]);
+  if (turn.count === 1) return line;
+  return `${t("reader_cloud_offer_which", [turn.at.toLocaleString(), turn.count.toLocaleString()])} ${line}`;
+}
+
+/**
+ * How much the press would download: the documents deleted here come too
+ * when the box is not ticked, so the line follows the box.
+ */
+function sayCloudSize() {
+  const bytes = pendingBackup?.cloud?.news.bytes;
+  if (importSize === null || bytes === undefined) return;
+  const coming = importReadingProgress?.checked === true ? bytes.ticked : bytes.all;
+  importSize.hidden = coming === 0;
+  importSize.textContent = t("reader_cloud_offer_size", [fileSize(coming)]);
 }
 
 /**
@@ -10816,23 +11046,40 @@ function renderBackupOffer() {
  * in with an article meet themselves and are left out, and a book's find
  * their book and are laid against its text (D223); the settings last,
  * when the box says so. One report, the parts' sentences in a row.
+ *
+ * A copy from the reader's server (D365) goes the same way with three
+ * differences: its documents are fetched one at a time, each written before
+ * the next is asked for; its bar, its Stop and its report are the cloud
+ * section's; and the report says what was done and nothing about what was
+ * here already, which is most of such a copy.
  */
 async function runBackup() {
   if (pendingBackup === null || importRun === null || importBusy) return;
   const offered = pendingBackup;
+  const { cloud } = offered;
+  // Whether the progress made on the other device is taken (D311): the box
+  // as it stands at the press, and only while it is on the page - or, in a
+  // download, unless it stands there unticked: with nothing to ask about,
+  // there are still the dates of what is the same on both devices.
+  const takesProgress =
+    offered.progress !== null &&
+    importReadingProgress !== null &&
+    (importReadingProgressRow?.hidden === false || cloud !== undefined) &&
+    importReadingProgress.checked;
+  /** @type {import("./cloud-receive.js").Ending | null} */
+  let ending = null;
+  if (cloud !== undefined) {
+    pendingBackup = null;
+    renderImportOffer();
+    cloud.turn.show(0, t("reader_import_progress_preparing"));
+    cloud.turn.working();
+  }
   setImportBusy(true);
   transferStatus("");
   try {
     // The press is answered before the first write: the frame above is
     // painted, then the work is counted for the bar.
     await nextPaint();
-    // Whether the progress made on the other device is taken (D311): the box
-    // as it stands at the press, and only while it is on the page.
-    const takesProgress =
-      offered.progress !== null &&
-      importReadingProgress !== null &&
-      importReadingProgressRow?.hidden === false &&
-      importReadingProgress.checked;
     // The deletions go with the same box (D359): the plan made again
     // against the library as it stands at the press. Ticked, a document
     // deleted here stays out of what the file adds; unticked, the import
@@ -10869,19 +11116,31 @@ async function runBackup() {
       .filter((doc) => doc.kind !== "article" || !staysOut(doc.url))
       .map((doc) => ({ ...doc, marks: comingMarks(doc.marks) }));
     const units = importUnits({
-      articles: adding.length,
+      articles: cloud === undefined ? adding.length : 0,
       pictures:
         offered.pictures === undefined
           ? 0
           : pictureCount(offered.pictures.refs, adding.map((article) => article.url)),
-      books: shelved.map((book) => ({ parts: book.meta.segmentCount, pictures: (book.pictures ?? []).length })),
-      phrases: offered.phrases.length,
+      books:
+        cloud === undefined
+          ? shelved.map((book) => ({ parts: book.meta.segmentCount, pictures: (book.pictures ?? []).length }))
+          : [],
+      phrases: cloud === undefined ? offered.phrases.length : cloud.news.phrases.length + cloud.news.counted,
       highlights: filedMarks.length,
     });
-    const meter = progressMeter(units.total, paintImportProgress);
+    const fetched = cloud === undefined ? null : comingDocuments(cloud.copy.named, cloud.turn.standing, adding, shelved);
+    const meter = progressMeter(
+      units.total + (fetched?.whole ?? []).reduce((sum, document) => sum + comingUnits(document), 0),
+      cloud === undefined ? paintImportProgress : cloud.turn.show,
+    );
     /** @type {string[]} */
     const sentences = [];
-    if (offered.articles.length > 0) {
+    const received = cloud === undefined || fetched === null ? null : await receiveHere(cloud, fetched.whole, meter, sentences);
+    // A download the reader stopped, or one this device could not write,
+    // ends with the documents it has brought and their highlights: the rest
+    // of the copy is still news to the next press.
+    const cut = received !== null && (received.stopped || received.failed);
+    if (cloud === undefined && offered.articles.length > 0) {
       // No stage for a file whose articles are all here already: "0 of 0"
       // says nothing, and the first line stands until the next part.
       const onArticle = adding.length > 0 ? articlesStage(meter, adding.length, units.articles) : undefined;
@@ -10894,7 +11153,7 @@ async function runBackup() {
         sentences.push(plural(pictured.count, "reader_import_pictures_added", [megabytes(pictured.bytes)]));
       }
     }
-    if (offered.books !== null && offered.books.rows.length > 0) {
+    if (cloud === undefined && offered.books !== null && offered.books.rows.length > 0) {
       const report =
         shelved.length > 0 ? await importBooks(shelved, offered.books.bytes, meter) : { added: 0, unreadable: 0 };
       sentences.push(plural(report.added, "reader_import_books_added"));
@@ -10906,13 +11165,13 @@ async function runBackup() {
     // The phrases deleted for good on either side (D361), by the same box:
     // the ones deleted here stay out of what is sent, and the ones the
     // frame named go with it.
-    const phraseRemoval = takesProgress
-      ? await phraseRemovalsOf({ removed: offered.removed, rows: offered.phrases })
-      : null;
-    const comingPhrases =
+    const phraseRemoval =
+      takesProgress && !cut ? await phraseRemovalsOf({ removed: offered.removed, rows: offered.phrases }) : null;
+    const filedPhrases =
       phraseRemoval === null
         ? offered.phrases
         : offered.phrases.filter((row) => !phraseRemoval.leftOut.has(phraseRemoval.rowKeys.get(row) ?? ""));
+    const comingPhrases = cloud === undefined ? filedPhrases : cut ? [] : await phrasesNewHere(filedPhrases, takesProgress);
     const namedPhrases = new Set((offered.progress?.removingPhrases ?? []).map((phrase) => phrase.key));
     const leavingPhrases = (phraseRemoval?.leaving ?? []).filter((one) => namedPhrases.has(one.key));
     const unnamedPhrases = new Set(
@@ -10946,9 +11205,9 @@ async function runBackup() {
       );
       if (answer.ok) {
         const report = /** @type {import("../lib/protocol.js").RestoreReport} */ (answer.value);
-        sentences.push(plural(report.added, "vocab_import_added"));
-        if (report.skipped > 0) sentences.push(plural(report.skipped, "vocab_import_skipped"));
-        if (report.sentenced > 0) sentences.push(plural(report.sentenced, "vocab_import_sentenced"));
+        if (cloud === undefined || report.added > 0) sentences.push(plural(report.added, "vocab_import_added"));
+        if (cloud === undefined && report.skipped > 0) sentences.push(plural(report.skipped, "vocab_import_skipped"));
+        if (report.sentenced > 0) sentences.push(plural(report.sentenced, "reader_backup_phrases_sentenced"));
         if (report.counted > 0) sentences.push(plural(report.counted, "reader_backup_phrases_counted"));
         if (report.learned > 0) sentences.push(plural(report.learned, "reader_backup_learned_done"));
         if (report.relearned > 0) sentences.push(plural(report.relearned, "reader_backup_relearned_done"));
@@ -10965,9 +11224,12 @@ async function runBackup() {
     // of the old one and a new one over the same words, and the new one
     // would be left out as overlapping while the old still stood.
     const namedMarks = new Set((offered.progress?.removingMarks ?? []).map((mark) => `${mark.docId}\n${mark.key}`));
-    const leavingMarks = (removal?.marks ?? []).filter((mark) => namedMarks.has(`${mark.docId}\n${mark.key}`));
+    const leavingMarks = cut
+      ? []
+      : (removal?.marks ?? []).filter((mark) => namedMarks.has(`${mark.docId}\n${mark.key}`));
     if (leavingMarks.length > 0) await deleteMarksHere(leavingMarks);
-    if (filedMarks.length > 0) {
+    const comingDocs = received !== null && cut ? marksOfWritten(filedMarks, received.written) : filedMarks;
+    if (comingDocs.length > 0) {
       meter.stage(() => t("reader_import_progress_highlights"), units.highlights);
       await nextPaint();
       await restoreMarks();
@@ -10977,25 +11239,30 @@ async function runBackup() {
       // the file's anchors count on. A book this same import just wrote
       // came with the file's own parts, so its anchors fit as they are.
       const written = new Set(shelved.map((book) => book.meta.id));
-      const laid = await layBookMarks(filedMarks, books, written);
+      const laid = await layBookMarks(comingDocs, books, written);
       // With the box, a mark and a document's note that stand on both
       // devices follow the file where it changed them later (D358).
-      const how = { newer: takesProgress, now: Date.now() };
+      const how = { newer: takesProgress && !cut, now: Date.now() };
       const plan = marksImportPlan(laid.documents, { articles, books, ...standing }, how);
       // The rows as the plan lays them, document notes included (D282): a
       // target's note is written only where the plan changes it.
       if (planWrites(plan)) await putMarksRows(rowsOfPlan(plan));
-      sentences.push(plural(plan.added, "reader_marks_import_done"));
+      if (cloud === undefined || plan.added > 0) sentences.push(plural(plan.added, "reader_marks_import_done"));
       if (plan.notes > 0) sentences.push(plural(plan.notes, "reader_marks_import_notes_done"));
       if (plan.updated > 0) sentences.push(plural(plan.updated, "reader_backup_newer_marks_done"));
       if (plan.renoted > 0) sentences.push(plural(plan.renoted, "reader_backup_newer_doc_notes_done"));
-      sentences.push(...marksImportNotes(plan, 0), ...unplacedNotes(laid.unplaced));
+      // A copy from the server says no more of them: a document it could
+      // not bring is named with its own reason, and what stood here already
+      // was here at every download before this one.
+      if (cloud === undefined) sentences.push(...marksImportNotes(plan, 0));
+      if (cloud === undefined || plan.added > 0) sentences.push(...unplacedNotes(laid.unplaced));
     }
     // The reading progress (D311), when its box is ticked: after every part
     // that adds, so a document this import brought is already here with the
     // file's own place and is left as it came.
-    if (takesProgress && offered.progress !== null) {
+    if (takesProgress && !cut && offered.progress !== null) {
       const report = await takeProgress(offered.articles, offered.progress.books);
+      if (cloud !== undefined) await takeMoments(offered.articles, offered.progress.books);
       // Said only when something moved: the box may stand for the phrases
       // alone, and "0 documents" would read as a failure.
       if (report.documents > 0) sentences.push(plural(report.documents, "reader_backup_progress_done"));
@@ -11010,7 +11277,7 @@ async function runBackup() {
     // remembers each is the file's, written below with the file's moment.
     // Only what the frame named: a document that came under the plan after
     // the offer was made stays, and its deletion is not kept either.
-    if (removal !== null) {
+    if (removal !== null && !cut) {
       const named = new Set((offered.progress?.removing ?? []).map((doc) => doc.docId));
       const leaving = removal.documents.filter((doc) => named.has(doc.docId));
       const unnamed = new Set([
@@ -11035,16 +11302,140 @@ async function runBackup() {
       await writeConfig(offered.settings);
       sentences.push(t("reader_backup_settings_done"));
     }
-    reportImport(sentences.join(" "));
+    if (received === null) reportImport(sentences.join(" "));
+    else ending = receivingSaid({ ...received, missing: [...(fetched?.missing ?? []), ...received.missing] }, sentences);
     await refreshLibrary();
     void refreshBackupLine();
   } catch {
     // The offer stays open: an error must not eat the file the reader
-    // already picked and read.
-    transferStatus(t("reader_list_write_failed"), "error");
+    // already picked and read. A download has nothing to keep: it is read
+    // again at the next press, and goes on from what is here.
+    if (cloud === undefined) transferStatus(t("reader_list_write_failed"), "error");
+    else ending = { ...cutShort(), whole: false, last: true };
   } finally {
     setImportBusy(false);
   }
+  if (ending !== null) cloud?.settle(ending);
+}
+
+/**
+ * A download that ended on this device's own database, with parts of it
+ * written and no count of them.
+ *
+ * @returns {{ end: "written", text: string, tone: "error" }}
+ */
+function cutShort() {
+  return { end: "written", text: `${t("reader_cloud_receive_cut_short")} ${t("reader_list_write_failed")}`, tone: "error" };
+}
+
+/**
+ * The documents of a copy on the reader's server, brought here (D365): the
+ * text and the pictures of one, then the next (`lib/cloud/receive.js`),
+ * each written the way a backup's is. What they come to is added to the
+ * report's sentences.
+ *
+ * @param {NonNullable<NonNullable<typeof pendingBackup>["cloud"]>} cloud
+ * @param {import("./cloud-receive.js").Coming[]} documents
+ * @param {import("../lib/reader/import-progress.js").ProgressMeter} meter
+ * @param {string[]} sentences
+ */
+async function receiveHere({ turn }, documents, meter, sentences) {
+  let pictures = { count: 0, bytes: 0 };
+  const report = await receiveDocuments({
+    storage: turn.storage,
+    key: turn.key,
+    documents,
+    stopped: turn.stopped,
+    open: async ({ filed }, text, drawn) =>
+      filed.kind === "article" ? await articleOf(filed.article, text, drawn) : await bookOf(filed.book, text, drawn),
+    write: async (opened, { filed }) => {
+      const written =
+        "article" in opened
+          ? await writeArticle(opened.article, opened.pictures)
+          : filed.kind === "book" && (await writeBook(filed.book, opened.segments, () => opened.pictures));
+      const summary = picturesSummary(opened.pictures);
+      if (written) pictures = { count: pictures.count + summary.count, bytes: pictures.bytes + summary.bytes };
+      return written;
+    },
+    onStep: async (at, document) => {
+      const line = [at.toLocaleString(), documents.length.toLocaleString(), document.title];
+      meter.stage(() => t("reader_cloud_stage_document", line), comingUnits(document));
+      await nextPaint();
+    },
+  });
+  const books = report.written.filter(({ filed }) => filed.kind === "book").length;
+  const articles = report.written.length - books;
+  if (articles > 0) sentences.push(plural(articles, "reader_import_added"));
+  if (books > 0) sentences.push(plural(books, "reader_import_books_added"));
+  if (pictures.count > 0) {
+    sentences.push(plural(pictures.count, "reader_import_pictures_added", [megabytes(pictures.bytes)]));
+  }
+  return report;
+}
+
+/**
+ * One downloaded article into the list with its pictures, or not at all:
+ * without them it would stand here as whole, and no later download would
+ * bring them.
+ *
+ * @param {import("../lib/store/articles-file.js").FileArticle} article
+ * @param {import("../lib/reader/pictures.js").PictureRow[]} pictures
+ * @returns {Promise<boolean>}
+ */
+async function writeArticle(article, pictures) {
+  let added = false;
+  try {
+    const report = await importArticles([article]);
+    added = report.added > 0;
+    // Saved here while it was on its way: this device's own copy stays.
+    if (!added || pictures.length === 0) return true;
+    for (const row of pictures) await putPicture(row);
+    await setPictures(article.url, picturesSummary(pictures));
+    return true;
+  } catch (error) {
+    console.warn("re/read: a downloaded article could not be written", error);
+    if (added) await deleteArticle(article.url).catch(() => undefined);
+    return false;
+  }
+}
+
+/**
+ * The rows of a copy's phrases that would write anything here
+ * (`phrasesToTake`).
+ *
+ * @param {import("../lib/protocol.js").RestoreRow[]} rows
+ * @param {boolean} takesNewer
+ */
+async function phrasesNewHere(rows, takesNewer) {
+  const { added, raised } = phrasesToTake(rows, await allPhrases(), takesNewer, Date.now());
+  return [...added, ...raised];
+}
+
+/**
+ * The highlights of the documents a download has just written, out of the
+ * whole copy's.
+ *
+ * @param {import("../lib/store/marks-copy.js").CopyDoc[]} docs
+ * @param {import("./cloud-receive.js").Coming[]} written
+ */
+function marksOfWritten(docs, written) {
+  const addresses = new Set(written.map(({ id }) => id));
+  const books = written.flatMap(({ filed }) => (filed.kind === "book" ? [filed.book.meta] : []));
+  return docs.filter((doc) => (doc.kind === "article" ? addresses.has(doc.url) : booksOf(doc, books).length > 0));
+}
+
+/**
+ * The dates of what is the same here and in a copy from the server
+ * (`momentsAlone`), after its progress has been taken.
+ *
+ * @param {import("../lib/store/articles-file.js").FileArticle[]} articles
+ * @param {import("../lib/store/progress-file.js").BookProgress[]} books
+ */
+async function takeMoments(articles, books) {
+  const [metas, shelf] = await Promise.all([listArticles(), listBooks()]);
+  const moved = momentsAlone({ articles, books }, { articles: metas, books: shelf }, Date.now());
+  for (const { url, changed } of moved.articles) await setArticleMoments(url, changed);
+  for (const { id, changed } of moved.books) await setBookMoments(id, changed);
 }
 
 /**
@@ -11335,8 +11726,10 @@ async function placesInSameText(places) {
   const same = [];
   let differing = 0;
   for (const place of places) {
-    const here = await getArticle(place.url);
-    if (here !== null && here.content === place.content) same.push(place);
+    // No text in the copy to compare: the plan has matched the saving (D365).
+    const here = place.content === "" ? null : await getArticle(place.url);
+    if (place.content === "") same.push(place);
+    else if (here !== null && here.content === place.content) same.push(place);
     else differing += 1;
   }
   return { same, differing };
@@ -11498,30 +11891,47 @@ async function importBooks(books, bytes, meter) {
       meter.step(planned);
       continue;
     }
-    try {
-      for (const [index, segment] of segments.entries()) {
-        await putBookSegment({ bookId: id, index, ...segment });
-        step();
-      }
-      const rows = bookPictureRows(id, book.pictures ?? [], (name) => read(name, MAX_DOWNLOAD_BYTES));
-      for (const row of rows) {
-        await putBookPicture(row);
-        step();
-      }
-      const summary = picturesSummary(rows);
-      const { pictures: claimed, ...meta } = book.meta;
-      void claimed;
-      await putBook(summary.count === 0 ? meta : { ...meta, pictures: summary });
-      if (book.position !== undefined) await putPosition(book.position);
-      added += 1;
-    } catch (error) {
-      console.warn("re/read: a book of the backup could not be written", error);
-      await deleteBook(id).catch(() => undefined);
-      unreadable += 1;
-    }
+    const rowsOf = () => bookPictureRows(id, book.pictures ?? [], (name) => read(name, MAX_DOWNLOAD_BYTES));
+    if (await writeBook(book, segments, rowsOf, step)) added += 1;
+    else unreadable += 1;
     meter.step(Math.max(0, planned - spent));
   }
   return { added, unreadable };
+}
+
+/**
+ * One book out of a copy into the library: the parts, the pictures, the row
+ * that makes it exist, and the place - or nothing of it.
+ *
+ * @param {import("../lib/store/books-file.js").FileBook} book
+ * @param {import("../lib/store/book.js").StoredSegment[]} segments
+ * @param {() => import("../lib/reader/pictures.js").PictureRow[]} rowsOf its pictures, asked for once the parts are written
+ * @param {() => void} [step] a part or a picture has been written
+ * @returns {Promise<boolean>}
+ */
+async function writeBook(book, segments, rowsOf, step = () => undefined) {
+  const id = book.meta.id;
+  try {
+    for (const [index, segment] of segments.entries()) {
+      await putBookSegment({ bookId: id, index, ...segment });
+      step();
+    }
+    const rows = rowsOf();
+    for (const row of rows) {
+      await putBookPicture(row);
+      step();
+    }
+    const summary = picturesSummary(rows);
+    const { pictures: claimed, ...meta } = book.meta;
+    void claimed;
+    await putBook(summary.count === 0 ? meta : { ...meta, pictures: summary });
+    if (book.position !== undefined) await putPosition(book.position);
+    return true;
+  } catch (error) {
+    console.warn("re/read: a book of the copy could not be written", error);
+    await deleteBook(id).catch(() => undefined);
+    return false;
+  }
 }
 
 /**
@@ -14273,9 +14683,13 @@ importInput?.addEventListener("change", () => {
 importRun?.addEventListener("click", () => void (pendingBackup !== null ? runBackup() : runImport()));
 
 importCancel?.addEventListener("click", () => {
+  // Cancel puts one device's copy aside; the next one's frame follows (D365).
+  pendingBackup?.cloud?.settle({ end: "cancelled" });
   closeImportOffer();
   transferStatus("");
 });
+
+importReadingProgress?.addEventListener("change", sayCloudSize);
 
 /**
  * The book import's own status line, in the transfer section with the

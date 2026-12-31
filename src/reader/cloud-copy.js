@@ -1,49 +1,56 @@
 /**
- * The reading list's part of the copy in the reader's cloud (D364): Send,
- * under Import and export, on a device that has a connection
+ * The reading list's part of the copy in the reader's cloud (D364): Send
+ * and Download, under Import and export, on a device that has a connection
  * (`options/cloud-copy.js`) and nowhere else - a reader who never set one
  * up sees no trace of it.
  *
- * The one press on this page that talks to the reader's server. The page
+ * The two presses on this page that talk to the reader's server. The page
  * opening, the list redrawn, the clock - none of them does; what a sending
- * is made of stands in `lib/cloud/send.js`.
+ * is made of stands in `lib/cloud/send.js`, a download in
+ * `lib/cloud/receive.js`.
+ *
+ * Download (D365) reads what the reader's other devices sent and changes
+ * nothing here: each copy is handed to the page, which shows it in the
+ * import's own frame, one after another, and writes it when the reader says
+ * so there.
  */
 
 import { connectionHere } from "../lib/cloud/connection.js";
 import { agreedToSend } from "../lib/cloud/consent.js";
 import { keysOf } from "../lib/cloud/key.js";
 import { CLOUD_MARK_KEY, changeCloudMark, readCloudMark } from "../lib/cloud/mark.js";
+import { whyNone } from "../lib/cloud/join.js";
 import { cloudNetwork } from "../lib/cloud/network.js";
+import { otherCopies } from "../lib/cloud/receive.js";
 import { sendCopy } from "../lib/cloud/send.js";
 import { contentsOf } from "../lib/cloud/state.js";
-import { StorageFault } from "../lib/cloud/storage.js";
+import { StorageError, StorageFault } from "../lib/cloud/storage.js";
 import { webdavStorage } from "../lib/cloud/webdav.js";
-import { copySentence, faultSentence, sentSentence } from "../lib/cloud/words.js";
+import { copySentence, faultSentence, receivedSentence, sentSentence } from "../lib/cloud/words.js";
 import { inPrivateContext } from "../lib/browser.js";
 import { fileSize, t } from "../lib/i18n.js";
 import { onStorageChanged } from "../lib/storage-changes.js";
-import { namedInState, packState, readContent } from "./cloud-contents.js";
+import { namedInState, openState, packState, readContent } from "./cloud-contents.js";
+import { titlesSaid } from "./cloud-receive.js";
 
 /**
  * @typedef {import("../lib/cloud/send.js").SendReport} SendReport
  * @typedef {import("../lib/cloud/send.js").SendStep} SendStep
  * @typedef {import("../lib/cloud/state.js").Content} Content
  * @typedef {import("../lib/cloud/state.js").Library} Library
+ * @typedef {import("./cloud-contents.js").CloudState} CloudState
+ * @typedef {import("./cloud-receive.js").Ending} Ending
+ * @typedef {import("./cloud-receive.js").Turn} Turn
+ * @typedef {NonNullable<Awaited<ReturnType<typeof connectionHere>>>} Connected
  */
 
-/** How many documents a report names before it stops: a sentence, not a list. */
-const NAMED = 5;
-
 /**
- * The documents behind some contents, by the reader's own titles, each once.
+ * The documents behind some contents, by the reader's own titles.
  *
  * @param {Content[]} contents
  * @returns {string}
  */
-function titlesOf(contents) {
-  const titles = [...new Set(contents.map((content) => content.row.title))];
-  return titles.length > NAMED ? `${titles.slice(0, NAMED).join(", ")}...` : titles.join(", ");
-}
+const titlesOf = (contents) => titlesSaid(contents.map((content) => content.row.title));
 
 /**
  * What a sending came to, in sentences: how it ended, then what it could
@@ -93,39 +100,113 @@ function stageSaid(step) {
 }
 
 /**
+ * What a download with nothing to offer comes to: no other device has sent
+ * anything, or what they sent does not open with this device's code.
+ *
+ * @param {string[]} faults of each copy that did not open
+ * @returns {{ text: string, tone?: "error" }}
+ */
+export function noCopySaid(faults) {
+  if (faults.length === 0) return { text: t("reader_cloud_receive_none") };
+  const why = whyNone(faults);
+  return {
+    text:
+      why === "other"
+        ? `${copySentence("code")} ${t("reader_cloud_receive_in_settings")}`
+        : `${t("reader_cloud_receive_failed")} ${copySentence(why)}`,
+    tone: "error",
+  };
+}
+
+/**
+ * What a download said, all its devices together: a paragraph for each one
+ * that was written or lacks something on the server, then the copies that
+ * did not open.
+ *
+ * @param {Ending[]} endings
+ * @param {string[]} faults
+ * @returns {{ text: string, tone?: "error" }}
+ */
+export function endingsSaid(endings, faults) {
+  /** @type {string[]} */
+  const said = [];
+  let error = faults.length > 0;
+  for (const ending of endings) {
+    if (ending.end === "written") {
+      said.push(ending.text);
+      if (ending.tone === "error") error = true;
+    } else if (ending.end === "nothing" && ending.missing.length > 0) {
+      said.push(t("reader_cloud_receive_missing", [titlesSaid(ending.missing)]));
+    }
+  }
+  if (faults.length > 0) {
+    const newer = faults.includes("newer") ? [copySentence("newer")] : [];
+    said.push([t("reader_cloud_receive_unopened", [faults.length.toLocaleString()]), ...newer].join(" "));
+  }
+  // "Everything is here" is true of all of it or not said: not over a copy
+  // the reader has just put aside.
+  if (said.length === 0 && endings.length > 0 && endings.every((ending) => ending.end === "nothing")) {
+    said.push(t("reader_cloud_receive_nothing"));
+  }
+  return { text: said.join("\n"), ...(error ? { tone: /** @type {const} */ ("error") } : {}) };
+}
+
+/**
  * The section, wired.
  *
  * @param {{
  *   gather: () => Promise<Library>,
  *   nextPaint: () => Promise<void>,
- * }} page `gather` reads everything a state is made of, off the databases, at the press
+ *   makeWay: () => void,
+ *   offer: (copy: CloudState, turn: Turn) => Promise<Ending>,
+ * }} page `gather` reads everything a state is made of, off the databases, at the press;
+ *   `makeWay` closes a file's frame, which a download's would stand beside; `offer` shows what a
+ *   copy brings, writes it when the reader says so, and answers when that is over
  * @returns {{ refresh: () => Promise<void>, follow: (page: { picking: boolean, busy: boolean }) => void }}
- *   `refresh` asks this device whether it has a connection and when it last sent; `follow` hides
- *   the section inside a selection, and holds Send while the page writes a file or reads one
+ *   `refresh` asks this device whether it has a connection and when it last sent and downloaded;
+ *   `follow` hides the section inside a selection, and holds its buttons while the page writes a
+ *   file or reads one
  */
-export function armCloudCopy({ gather, nextPaint }) {
+export function armCloudCopy({ gather, nextPaint, makeWay, offer }) {
   const section = document.getElementById("cloud-copy");
   const send = document.getElementById("cloud-send");
+  const receive = document.getElementById("cloud-receive");
   const stop = document.getElementById("cloud-stop");
   const progress = document.getElementById("cloud-progress");
   const bar = document.getElementById("cloud-progress-bar");
   const stage = document.getElementById("cloud-stage");
+  const keepOpen = document.getElementById("cloud-keep-open");
   const last = document.getElementById("cloud-last-sent");
+  const lastReceived = document.getElementById("cloud-last-received");
   const line = document.getElementById("cloud-status");
 
   let connected = false;
   let picking = false;
   let busy = false;
-  /** @type {AbortController | null} */
-  let sending = null;
+  /**
+   * The press being answered. A download stands still while its frame waits
+   * for the reader: no bar, and nothing to stop.
+   *
+   * @type {{ act: "send" | "receive", stop: AbortController, moving: boolean } | null}
+   */
+  let round = null;
 
   const paint = () => {
     if (section !== null) section.hidden = !connected || picking;
+    const held = busy || round !== null;
+    const moving = round?.moving === true;
+    const receiving = round?.act === "receive";
     if (send instanceof HTMLButtonElement) {
-      send.disabled = busy || sending !== null;
-      send.textContent = sending === null ? t("reader_cloud_send") : t("reader_cloud_sending");
+      send.disabled = held;
+      send.textContent = moving && !receiving ? t("reader_cloud_sending") : t("reader_cloud_send");
     }
-    if (progress !== null) progress.hidden = sending === null;
+    if (receive instanceof HTMLButtonElement) {
+      receive.disabled = held;
+      receive.textContent = moving && receiving ? t("reader_cloud_receiving") : t("action_download");
+    }
+    if (progress !== null) progress.hidden = !moving;
+    if (keepOpen !== null) keepOpen.textContent = receiving ? t("reader_cloud_receive_keep_open") : t("reader_cloud_keep_open");
+    bar?.setAttribute("aria-label", receiving ? t("reader_cloud_receive_progress_label") : t("reader_cloud_progress_label"));
   };
 
   /** @param {string} text @param {"error"} [tone] */
@@ -146,30 +227,32 @@ export function armCloudCopy({ gather, nextPaint }) {
     const mark = inPrivateContext() ? null : await readCloudMark().catch(() => null);
     connected = mark?.connected === true;
     if (last !== null) last.textContent = mark === null ? "" : sentSentence(mark);
+    if (lastReceived !== null) {
+      lastReceived.textContent = mark === null ? "" : receivedSentence(mark);
+      lastReceived.hidden = lastReceived.textContent.length === 0;
+    }
     paint();
   };
 
-  /** @param {AbortController} at */
-  const run = async (at) => {
-    const connection = await connectionHere();
-    if (connection === null) {
-      say(t("reader_cloud_no_connection"), "error");
-      return;
-    }
+  /**
+   * @param {Connected} connection
+   * @param {NonNullable<typeof round>} mine
+   */
+  const runSend = async (connection, mine) => {
     const now = Date.now();
     const library = await gather();
     const contents = await contentsOf(await keysOf(connection.key), library);
     /** @type {Promise<unknown> | null} */
     let counted = null;
     const report = await sendCopy({
-      storage: webdavStorage(connection.account, cloudNetwork(at.signal)),
+      storage: webdavStorage(connection.account, cloudNetwork(mine.stop.signal)),
       key: connection.key,
       device: connection.mark.device,
       state: await packState(library, contents),
       contents,
       read: readContent,
       named: namedInState,
-      stopped: () => at.signal.aborted,
+      stopped: () => mine.stop.signal.aborted,
       onStep: (step) => {
         show(step.fraction, stageSaid(step));
         // Written down as soon as the state is there: a page closed in the
@@ -179,39 +262,112 @@ export function armCloudCopy({ gather, nextPaint }) {
     });
     await counted;
     if (report.state) await changeCloudMark({ sentAt: now, left: report.left.length });
-    const { text, tone } = sendingSaid(report);
-    say(text, tone);
+    return sendingSaid(report);
   };
 
-  send?.addEventListener("click", () => {
-    if (sending !== null || busy) return;
+  /**
+   * @param {Connected} connection
+   * @param {NonNullable<typeof round>} mine
+   * @returns {Promise<{ text: string, tone?: "error" }>}
+   */
+  const runReceive = async (connection, mine) => {
+    const stopped = () => mine.stop.signal.aborted;
+    const storage = webdavStorage(connection.account, cloudNetwork(mine.stop.signal));
+    /** @type {Awaited<ReturnType<typeof otherCopies<CloudState>>>} */
+    let found;
+    try {
+      found = await otherCopies({ storage, key: connection.key, device: connection.mark.device, open: openState });
+    } catch (error) {
+      if (!(error instanceof StorageError)) throw error;
+      if (stopped()) return { text: t("reader_cloud_receive_failed") };
+      return { text: `${t("reader_cloud_receive_failed")} ${faultSentence(error.fault)}`, tone: "error" };
+    }
+    if (stopped()) return { text: t("reader_cloud_receive_failed") };
+    const { copies, faults, standing } = found;
+    if (copies.length === 0) return noCopySaid(faults);
+
+    /** @param {boolean} moving */
+    const move = (moving) => {
+      mine.moving = moving;
+      paint();
+    };
+    /** @type {Ending[]} */
+    const endings = [];
+    for (const [index, copy] of copies.entries()) {
+      if (stopped()) break;
+      show(0, t("reader_cloud_stage_reading"));
+      move(true);
+      const ending = await offer(copy, {
+        at: index + 1,
+        count: copies.length,
+        storage,
+        key: connection.key,
+        standing,
+        stopped,
+        waiting: () => move(false),
+        working: () => move(true),
+        show,
+      });
+      endings.push(ending);
+      const whole = ending.end === "written" ? ending.whole : ending.end === "nothing" && ending.missing.length === 0;
+      if (whole) await changeCloudMark({ receivedAt: Date.now() });
+      if (ending.end === "gone" || (ending.end === "written" && ending.last)) break;
+      // What came of this device is said while the next one's frame stands.
+      const { text, tone } = endingsSaid(endings.filter(({ end }) => end === "written"), []);
+      say(text, tone);
+    }
+    // Stopped while a copy was being laid against the library: no frame, and nothing written.
+    if (stopped() && !endings.some(({ end }) => end === "written")) return { text: t("reader_cloud_receive_failed") };
+    return endingsSaid(endings, faults);
+  };
+
+  /**
+   * One press, from the browser's own question to the report.
+   *
+   * @param {"send" | "receive"} act
+   */
+  const press = (act) => {
+    if (round !== null || busy) return;
     // First, and before anything is awaited: the browser's question comes up
     // only as the answer to a press.
-    const agreed = agreedToSend();
-    const at = new AbortController();
-    sending = at;
+    const agreed = agreedToSend(() => say(t("cloud_waiting_consent")));
+    // Nothing moves until the browser has its answer: no bar, and no word of the server.
+    const mine = { act, stop: new AbortController(), moving: false };
+    round = mine;
     say("");
-    show(0, t("reader_cloud_stage_folder"));
+    if (act === "receive") makeWay();
     paint();
     void (async () => {
       try {
         if (await agreed) {
+          say("");
+          show(0, act === "send" ? t("reader_cloud_stage_folder") : t("reader_cloud_stage_reading"));
+          mine.moving = true;
+          paint();
           await nextPaint();
-          await run(at);
+          const connection = await connectionHere();
+          const { text, tone } =
+            connection === null
+              ? { text: t("reader_cloud_no_connection"), tone: /** @type {const} */ ("error") }
+              : await (act === "send" ? runSend : runReceive)(connection, mine);
+          say(text, tone);
         } else {
-          say(t("cloud_no_consent"), "error");
+          say(act === "send" ? t("cloud_no_consent") : t("cloud_no_consent_receive"), "error");
         }
       } catch {
         say(t("error_internal"), "error");
       } finally {
-        sending = null;
+        round = null;
         paint();
       }
     })();
-  });
-  stop?.addEventListener("click", () => sending?.abort());
+  };
+
+  send?.addEventListener("click", () => press("send"));
+  receive?.addEventListener("click", () => press("receive"));
+  stop?.addEventListener("click", () => round?.stop.abort());
   // Connected or disconnected in the settings of another tab, and the day of
-  // this very sending: the line is redrawn from what is written down.
+  // this very sending: the lines are redrawn from what is written down.
   onStorageChanged((changes, area) => {
     if (area === "local" && CLOUD_MARK_KEY in changes) void refresh();
   });
