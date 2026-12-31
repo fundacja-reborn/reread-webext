@@ -1878,10 +1878,13 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
    the reader takes the first and never the second - so a mark of the second
    kind stood on the line at full size, glued to the word before it
    ("teeth.24"). The same holds for a footnote of an imported Markdown file,
-   and for the bare marks of a book imported before the notes were kept
-   (`data-note-mark`, named in `reader.js`): those have nothing to open, so
-   they keep the text's colour and get the lift alone. No line-height of
-   its own, or a raised mark would push its line apart from the others. */
+   and for the marks the reader names itself (`data-note-mark`, in
+   `reader.js`): the bare marks of a book imported before the notes were
+   kept, and the numbered references of an article from the web (D353), which
+   a page as often raises by a class as by a <sup>. Those have no note to
+   open, so they keep the colour they had - the text's, or a link's - and
+   get the lift alone. No line-height of its own, or a raised mark would
+   push its line apart from the others. */
 #content a[data-note],
 #content a[data-note-mark] {
   font-size: 0.75em;

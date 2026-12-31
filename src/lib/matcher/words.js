@@ -75,6 +75,9 @@ export function besideSpan(span, index) {
 const WORD_CHARACTER = /[\p{L}\p{N}\p{M}]/u;
 const WHITESPACE = /\s/u;
 
+/** The walk over glued punctuation with nothing barred: every text but the reader's. */
+const NOWHERE = () => false;
+
 /**
  * @param {string} text
  * @param {number} at
@@ -92,26 +95,36 @@ function glued(text, at) {
  * `"It` starts at the quote mark; `word. Next` starting at `Next` takes
  * nothing, because a space stands between.
  *
+ * `barred` names the characters the walk may not take though they are
+ * punctuation (D353): a footnote's mark written in brackets - `[12]` - is
+ * not the text's punctuation, and a quote that began at its closing bracket
+ * would carry half of a mark nobody highlighted.
+ *
  * @param {string} text
  * @param {number} offset a word's start in `text`
+ * @param {(at: number) => boolean} [barred] whether the character at an
+ *   offset is one the walk stops before
  * @returns {number}
  */
-export function gluedStart(text, offset) {
-  while (offset > 0 && glued(text, offset - 1)) offset -= 1;
+export function gluedStart(text, offset, barred = NOWHERE) {
+  while (offset > 0 && glued(text, offset - 1) && !barred(offset - 1)) offset -= 1;
   return offset;
 }
 
 /**
  * A mark's end, walked right over the punctuation glued to its last word:
  * `Maryland.` ends after the full stop, `science,"` after the comma and the
- * closing quote.
+ * closing quote. `barred` as in `gluedStart`: `Abbey.[8]` ends after the
+ * full stop, not after the bracket the mark opens with.
  *
  * @param {string} text
  * @param {number} offset a word's end in `text`, exclusive
+ * @param {(at: number) => boolean} [barred] whether the character at an
+ *   offset is one the walk stops before
  * @returns {number}
  */
-export function gluedEnd(text, offset) {
-  while (glued(text, offset)) offset += 1;
+export function gluedEnd(text, offset, barred = NOWHERE) {
+  while (glued(text, offset) && !barred(offset)) offset += 1;
   return offset;
 }
 

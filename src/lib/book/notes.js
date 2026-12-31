@@ -49,9 +49,10 @@ export function isNoteref(epubType, markerText) {
 
 /**
  * A footnote's mark in the reader's article, as a selector: the anchor an
- * import left with its note, or the bare one of an older import that the
- * reader names after each render (`isBareNoteMark` below, D349). The
- * highlighter spells the same two out for itself (`content/select.js`
+ * import left with its note, or one the reader names after each render -
+ * the bare number of an older import (`isBareNoteMark` below, D349) and the
+ * numbered reference of an article from the web (`isReferenceLink`, D353).
+ * The highlighter spells the same two out for itself (`content/select.js`
  * stays out of this module, so the content script does not carry the
  * import's rules to every page); a test holds the two spellings together.
  */
@@ -90,6 +91,74 @@ const GLUED_TO = new RegExp("[\\p{L}\\p{N}.,;:!?\"'\\u2019\\u201d\\u00bb\\u2026\
  */
 export function isBareNoteMark(markerText, before) {
   return isNoteref(null, markerText) && GLUED_TO.test(before);
+}
+
+/**
+ * A label in square brackets, as an encyclopedia writes the marks of its
+ * explanatory notes: `[a]`, `[note 1]`, `[II]`, `[uwaga 2]`. Sixteen
+ * characters between the brackets is past the longest one met and short of
+ * anything that is a clause.
+ */
+const BRACKETED_LABEL = /^\[[^[\]]{1,16}\]$/u;
+
+/** A number in square brackets and nothing else: `[12]`, `[1234]`. */
+const BRACKETED_NUMBER = /^\[[0-9]{1,4}\]$/u;
+
+/** What opens a bracket: a mark right after one has its brackets outside the link. */
+const AFTER_OPENING_BRACKET = /[[(]$/u;
+
+/**
+ * Whether a link of an article from the web is a numbered reference - the
+ * `[12]` an encyclopedia sends its reader to the list of sources with, the
+ * raised `3` of a journal or a blog (D353). Such a link is a pointer and not
+ * the author's words: the reader treats it as a footnote's mark of a book
+ * (`NOTE_MARK`) - not read aloud, not part of the sentence shown with a
+ * phrase, not what a highlight ends on.
+ *
+ * The class that says "reference" on the page is gone by the time the reader
+ * has the text (the rebuild keeps no class), so the link is known by three
+ * things it can still be asked: it points into a document (its address
+ * carries a fragment), its whole text is a mark, and it stands the way a
+ * mark stands -
+ *
+ *   - raised (inside a `<sup>` or around one): a number or a note symbol,
+ *     bracketed or not, or a short label in square brackets;
+ *   - on the line: a number in square brackets;
+ *   - on the line and bare: a number or a note symbol glued to the word or
+ *     the full stop before it (`isBareNoteMark`).
+ *
+ * Measured on fifteen pages of eight sites (2026-12-31; seven Wikipedia
+ * articles in six languages, two Substack posts, Nature, gwern.net, Wolne
+ * Lektury, arXiv, Paul Graham, the Stanford Encyclopedia): on the twelve
+ * pages of the first five sites the rule names 3856 links, every one a
+ * reference's number or a note's label, and no other link. What it leaves
+ * as text on purpose, each met there: the number of a figure or a section
+ * after a space (`Fig. 2`, `section 3.2`), the bare numbers and the arrows
+ * a list of sources links back to the text with, a citation by name
+ * (`Browne 1995`), and a number whose brackets stand outside the link
+ * (`[<a>13</a>]`, the last three sites) - silencing the digits alone would
+ * leave an empty pair of brackets hard against the full stop, which no
+ * longer ends a sentence.
+ *
+ * @param {{ text: string, href: string, raised: boolean, before: string }} link
+ *   `text`: the link's visible text; `href`: its address; `raised`: it
+ *   stands in a `<sup>` or holds one; `before`: the text right before it in
+ *   its block (`textBefore`)
+ * @returns {boolean}
+ */
+export function isReferenceLink(link) {
+  const hash = link.href.indexOf("#");
+  if (hash === -1 || hash === link.href.length - 1) return false;
+  const text = link.text.trim();
+  // Its own brackets say it wherever it stands - on the line, raised, after
+  // a space, opening its note in the list.
+  if (BRACKETED_NUMBER.test(text)) return true;
+  const number = markNumber(text) !== null || isNoteref(null, text);
+  if (link.raised) {
+    if (BRACKETED_LABEL.test(text)) return true;
+    return number && !AFTER_OPENING_BRACKET.test(link.before);
+  }
+  return number && GLUED_TO.test(link.before);
 }
 
 /**

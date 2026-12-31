@@ -237,6 +237,21 @@ describe("a footnote's number and the voice", () => {
     assert.deepEqual(heard(), ["The first clause  goes on to its end."]);
   });
 
+  it("is not read: the numbered references of an article from the web, named the same way (D353)", () => {
+    // Wikipedia: two references in a row, each a link in its own <sup>,
+    // hard against the full stop.
+    page.article = new FakeElement("ARTICLE", [
+      new FakeElement("P", [
+        new FakeText("Darwin published his theory in 1859."),
+        new FakeElement("SUP", [new FakeElement("A", [new FakeText("[12]")], ["data-note-mark"])]),
+        new FakeElement("SUP", [new FakeElement("A", [new FakeText("[13]")], ["data-note-mark"])]),
+        new FakeText(" It was received with interest."),
+      ]),
+    ]);
+    voice.startReading();
+    assert.deepEqual(heard(), ["Darwin published his theory in 1859.", "It was received with interest."]);
+  });
+
   it("leaves every other number where it was: an anchor nobody named is text", () => {
     page.article = new FakeElement("ARTICLE", [
       new FakeElement("P", [

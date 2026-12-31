@@ -265,6 +265,7 @@ import {
   NOTE_MARK,
   countFromOne,
   isBareNoteMark,
+  isReferenceLink,
   markNumber,
   notesByOrder,
   textBefore,
@@ -14840,6 +14841,16 @@ async function readOldNotes(book) {
  * itself. With a note it is a mark like any other - a role, a tab stop and
  * a press; without one nothing is promised, because there is nothing to open.
  *
+ * The same name goes to the numbered references of an article from the web
+ * (D353, `isReferenceLink`): the `[12]` that points at the list of sources
+ * is a link still - it keeps its address and answers a press the way the
+ * links setting says - and a mark in everything else. One name, so what
+ * holds for a book's mark holds for it without being said again: the voice
+ * does not read it (`read-aloud.js`), a highlight does not end on it
+ * (`select.js`), the sentence shown with a phrase leaves it out
+ * (`content/reading.js`), and the stylesheet raises the one its page raised
+ * by a class.
+ *
  * @param {{ id: string, parts: number } | null} book the book this text is
  *   a part of; null for everything that is not a book
  */
@@ -14855,6 +14866,17 @@ function applyNoteMarks(book) {
     const number = markNumber(anchor.textContent ?? "");
     const note = number === null ? undefined : table.get(number);
     if (note !== undefined) anchor.setAttribute("data-note", note);
+  }
+  // Asked of the links that point into a document alone: an article holds a
+  // thousand links, and the look behind one is the dear part of the question.
+  for (const anchor of contentElement.querySelectorAll('a[href*="#"]:not([data-note])')) {
+    const link = {
+      text: anchor.textContent ?? "",
+      href: anchor.getAttribute("href") ?? "",
+      raised: anchor.closest("sup") !== null || anchor.querySelector("sup") !== null,
+      before: textBefore(anchor),
+    };
+    if (isReferenceLink(link)) anchor.setAttribute("data-note-mark", "");
   }
   for (const mark of contentElement.querySelectorAll("a[data-note]")) {
     // Once: a second pass (the notes of an old book arriving) must not close
