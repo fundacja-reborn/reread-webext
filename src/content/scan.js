@@ -188,13 +188,29 @@ export function blockPieces(node) {
  * element rather than in text, or one that starts in one block and ends in
  * another. The caller loses the sentence, not the translation.
  *
+ * `unsaid` names the pieces that stand on the page and are no part of what
+ * the sentence says - a footnote's number in the reader (D354). Such a piece
+ * is left out of the text altogether, not blanked: `teeth.24 To act` reads
+ * `teeth. To act`, two sentences as the page has them, and `surface24, and`
+ * reads `surface, and`, with no gap before the comma. The offsets are
+ * counted in the text as returned, so they still say where the selection
+ * stands in it; an edge of the selection inside a piece left out falls where
+ * that piece stood. Only this text is shortened - the pieces every other
+ * reader of the block counts by (`blockPieces`: the matcher, the highlights'
+ * anchors) are not touched.
+ *
  * @param {Range} range
+ * @param {((node: Text) => boolean) | null} [unsaid]
  * @returns {{ text: string, start: number, end: number } | null}
  */
-export function blockTextAround(range) {
+export function blockTextAround(range, unsaid = null) {
   const pieces = blockPieces(range.startContainer);
   if (pieces === null) return null;
-  const { parts, text, spans } = pieces;
+  const { parts } = pieces;
+  const { text, spans } =
+    unsaid === null
+      ? pieces
+      : joinPieces(parts.map((part) => (part.node !== null && unsaid(part.node) ? "" : part.text)));
 
   /**
    * @param {Node} container
@@ -205,7 +221,7 @@ export function blockTextAround(range) {
     const index = parts.findIndex((part) => part.node === container);
     const span = spans[index];
     if (index === -1 || span === undefined) return null;
-    return span.start + offset;
+    return span.start + Math.min(offset, span.end - span.start);
   };
 
   const start = offsetOf(range.startContainer, range.startOffset);

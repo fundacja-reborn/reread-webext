@@ -59,7 +59,7 @@ import {
 } from "../lib/tts.js";
 import { clear, mark, occurrences, paint, phraseAt, supported, unmark } from "./highlighter.js";
 import { blockTextAround, findable } from "./scan.js";
-import { claimsNativeSelection, clearSelection, releaseMouse, startSelect, stopSelect } from "./select.js";
+import { NOTE_MARK, claimsNativeSelection, clearSelection, releaseMouse, startSelect, stopSelect } from "./select.js";
 
 // The reader page's one hand back into the gesture (D239): a range being
 // stretched, read again where the pointer stands after the page turned
@@ -1232,16 +1232,36 @@ function firstLineOf(range) {
  * a range whose nodes are being replaced underneath it, say - still gets its
  * translation, just without a second layer.
  *
+ * In the reader a footnote's number is left out of it (D354). The number
+ * stands in the text hard against the full stop - `teeth.24 To act` - so
+ * the two sentences were one to `sentenceAround`, and the sentence shown
+ * and translated behind "More", and kept with a saved phrase, had a number
+ * in the middle of it. Asked only where the start was given a root: the
+ * marks carry names the reader gave them (`NOTE_MARK`), and on somebody
+ * else's page an attribute of the same name is theirs and means whatever
+ * they meant by it.
+ *
  * @param {Range} range
  * @returns {string | null}
  */
 function contextOf(range) {
   try {
-    const block = blockTextAround(range);
+    const block = blockTextAround(range, root === null ? null : inNoteMark);
     return block === null ? null : sentenceAround(block.text, block.start, block.end);
   } catch {
     return null;
   }
+}
+
+/**
+ * Whether a piece of the reader's text is a footnote mark's own - asked of
+ * its parent, because a mark is as often `<a><sup>1</sup></a>` as `<a>1</a>`.
+ *
+ * @param {Text} node
+ * @returns {boolean}
+ */
+function inNoteMark(node) {
+  return (node.parentElement?.closest(NOTE_MARK) ?? null) !== null;
 }
 
 /**

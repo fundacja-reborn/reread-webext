@@ -677,11 +677,13 @@ function precedes(a, b) {
 
 /**
  * A footnote's mark in the reader's article: the anchor an import left with
- * its note (`data-note`, `lib/book/notes.js`) or, in a book imported before
- * the notes were kept, the bare one the reader names after each render
- * (`data-note-mark`, D349).
+ * its note (`data-note`, `lib/book/notes.js`) or one the reader names after
+ * each render (`data-note-mark`) - the bare number of a book imported before
+ * the notes were kept (D349), the numbered reference of an article from the
+ * web (D353). Exported for the sentence shown with a phrase, which leaves
+ * the marks out by the same selector (`reading.js`, D354).
  */
-const NOTE_MARK = "a[data-note], a[data-note-mark]";
+export const NOTE_MARK = "a[data-note], a[data-note-mark]";
 
 /**
  * Whether a word is a footnote mark's own digits.
