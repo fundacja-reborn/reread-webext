@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { MAX_CHUNK, chunkText, wordSpan, wordsOf } from "../src/lib/reader/speech.js";
+import { MAX_CHUNK, chunkText, spokenPieces, wordSpan, wordsOf } from "../src/lib/reader/speech.js";
 
 describe("wordsOf", () => {
   it("walks the words of a stretch in order, as wordSpan cuts them", () => {
@@ -209,5 +209,42 @@ describe("wordSpan", () => {
     assert.equal(wordSpan(text, 1.5), null);
     assert.equal(wordSpan("word   ", 4), null);
     assert.equal(wordSpan("word ...", 5), null);
+  });
+});
+
+describe("spokenPieces", () => {
+  const pieces = ["like the rows of the upper and lower teeth.", "24", " To act against one another."];
+
+  it("puts spaces where a silent piece stood, one for every character of it", () => {
+    assert.deepEqual(
+      spokenPieces(pieces, (index) => index === 1),
+      ["like the rows of the upper and lower teeth.", "  ", " To act against one another."],
+    );
+  });
+
+  it("keeps every piece's length, so an offset into the joined text means the same character", () => {
+    const said = spokenPieces(["a[12]", "b", "\u2020\u2021"], (index) => index !== 1);
+    assert.deepEqual(
+      said.map((piece) => piece.length),
+      [5, 1, 2],
+    );
+    assert.deepEqual(said, ["     ", "b", "  "]);
+  });
+
+  it("changes nothing where no piece is silent", () => {
+    assert.deepEqual(
+      spokenPieces(pieces, () => false),
+      pieces,
+    );
+  });
+
+  it("makes two sentences of what the number had glued into one", () => {
+    const glued = pieces.join("");
+    assert.equal(chunkText(glued).length, 1, "the text this rule was written for no longer reads as one sentence");
+    const said = spokenPieces(pieces, (index) => index === 1).join("");
+    assert.deepEqual(
+      chunkText(said).map((chunk) => said.slice(chunk.start, chunk.end)),
+      ["like the rows of the upper and lower teeth.", "To act against one another."],
+    );
   });
 });

@@ -105,6 +105,31 @@ function wrapPoint(text, from, limit) {
 }
 
 /**
+ * The article's pieces as the voice is given them (D351): a piece that is on
+ * the page and not in the reading - a footnote's number - becomes as many
+ * spaces as it had characters.
+ *
+ * One for one, never dropped: every offset into the joined text is still an
+ * offset into the piece it came from (`joinPieces`, `locate`), so the sentence
+ * and the word being spoken are painted where they stand, and a place kept
+ * inside a sentence means the same character as before.
+ *
+ * Spaces rather than nothing for a second reason. `teeth.24 To act` is one
+ * sentence to `endsSentence` - a stop with text hard against it is inside
+ * something - and `teeth.   To act` is two, which is what the page says: with
+ * the number in, the voice read two sentences as one utterance and said
+ * "twenty-four" between them.
+ *
+ * @param {string[]} pieces the article's text, piece by piece, in order
+ * @param {(index: number) => boolean} silent whether the piece at an index is
+ *   left unsaid
+ * @returns {string[]} as many pieces, each of the length it had
+ */
+export function spokenPieces(pieces, silent) {
+  return pieces.map((piece, index) => (silent(index) ? " ".repeat(piece.length) : piece));
+}
+
+/**
  * The article, cut into the pieces a voice speaks one at a time.
  *
  * Sentence ends are the cut, by the same rule the bubble finds the sentence
