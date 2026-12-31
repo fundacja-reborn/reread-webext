@@ -84,6 +84,7 @@ import {
   gluedEnd,
   gluedStart,
   nearestWordIndex,
+  steppedOff,
   wordIndexAt,
 } from "../lib/matcher/words.js";
 import { madeSelection } from "../lib/selection.js";
@@ -675,6 +676,52 @@ function precedes(a, b) {
 }
 
 /**
+ * A footnote's mark in the reader's article: the anchor an import left with
+ * its note (`data-note`, `lib/book/notes.js`) or, in a book imported before
+ * the notes were kept, the bare one the reader names after each render
+ * (`data-note-mark`, D349).
+ */
+const NOTE_MARK = "a[data-note], a[data-note-mark]";
+
+/**
+ * Whether a word is a footnote mark's own digits.
+ *
+ * @param {Word} word
+ * @returns {boolean}
+ */
+function onNoteMark(word) {
+  const token = word.geo.tokens[word.index];
+  if (token === undefined) return false;
+  const place = locate(word.geo.spans, token.start);
+  const node = place === null ? null : (word.geo.parts[place.piece]?.node ?? null);
+  return (node?.parentElement?.closest(NOTE_MARK) ?? null) !== null;
+}
+
+/**
+ * The word a stroke's edge stands on when the pointer chose a footnote
+ * mark (D349): the nearest word of the block that is not one, looked for
+ * the given way first. A mark is not the reader's words - it is the
+ * publisher's pointer to a note - and a quote ending in "teeth.24" carries
+ * a number nobody highlighted. The pointer chooses it without meaning to:
+ * a stroke drawn to the end of a sentence ends on the full stop, and the
+ * word nearest a full stop with a mark glued to it is the mark. A block
+ * that holds nothing but marks keeps the word it was given.
+ *
+ * @param {Word} word
+ * @param {1 | -1} way
+ * @returns {Word}
+ */
+function offNoteMark(word, way) {
+  const index = steppedOff(
+    word.index,
+    word.geo.tokens.length,
+    (at) => onNoteMark({ geo: word.geo, index: at }),
+    way,
+  );
+  return index === word.index ? word : { geo: word.geo, index };
+}
+
+/**
  * The stroke from its anchor word to a focus word, in document order
  * whichever way the hand went - a mark drawn upward reads the same as one
  * drawn downward.
@@ -687,6 +734,12 @@ function precedes(a, b) {
  * The vocabulary gesture stays word-exact - its key drops punctuation
  * anyway, and this function is the marker's alone.
  *
+ * Neither edge stands on a footnote mark (`offNoteMark`, D349): the end
+ * steps back to the word the mark is glued to, the start steps on to the
+ * word after it, and a stroke of the mark alone becomes the word before it.
+ * A mark in the middle of a stroke stays inside it - the wash runs over it
+ * as it runs over a comma.
+ *
  * @param {Word} a
  * @param {Word} b
  * @returns {Range | null}
@@ -697,8 +750,13 @@ function inkRange(a, b) {
   if (first === null || second === null) return null;
 
   const forward = first.compareBoundaryPoints(Range.START_TO_START, second) <= 0;
-  const head = forward ? a : b;
-  const tail = forward ? b : a;
+  const earlier = forward ? a : b;
+  const later = forward ? b : a;
+  const tail = offNoteMark(later, -1);
+  const stepped = earlier.geo === later.geo && earlier.index === later.index ? tail : offNoteMark(earlier, 1);
+  // Two marks side by side, the stroke from the first to the second: the
+  // start stepped on past the end that stepped back.
+  const head = stepped.geo === tail.geo && stepped.index > tail.index ? tail : stepped;
   const headToken = head.geo.tokens[head.index];
   const tailToken = tail.geo.tokens[tail.index];
   if (headToken === undefined || tailToken === undefined) return null;

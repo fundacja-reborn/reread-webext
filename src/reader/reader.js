@@ -149,6 +149,7 @@ import { speechAction } from "../lib/reader/keys.js";
 import { readingTime, wordsIn } from "../lib/reader/length.js";
 import { wordless } from "../lib/matcher/words.js";
 import {
+  NOTE_BADGE_REACH,
   asNote,
   compareMarks,
   comparePoints,
@@ -158,6 +159,7 @@ import {
   markRecord,
   mergePlan,
   mergedNote,
+  noteBadgePlace,
   placeMark,
   reanchorMarks,
   reshapePlan,
@@ -259,6 +261,7 @@ import { entryReader, listEntries, packArchive } from "./zip.js";
 /** @typedef {import("../lib/store/book.js").BookMeta} BookMeta */
 /** @typedef {import("../lib/store/articles-archive.js").PictureRef} PictureRef */
 import { packableBlocks } from "../lib/book/blocks.js";
+import { isBareNoteMark, textBefore } from "../lib/book/notes.js";
 import {
   cappedToc,
   headingEntries,
@@ -5408,18 +5411,23 @@ function showNoteBadges() {
     badge.title = t("marker_note_edit");
     badge.setAttribute("aria-label", t("marker_note_edit"));
     if (marksNoteIcon !== null) badge.append(marksNoteIcon.content.cloneNode(true));
-    // The footnote's raise past the line's top, just off the mark's last
-    // box - and held inside the page, so a mark ending against the right
-    // edge cannot push a scrollbar under the article. The offsets centre
-    // the glyph at the box's old spot while the 40px target grows outward
-    // (mostly rightward and into the line gap above, where no word pays
-    // for it).
+    // The footnote's spot: after the mark's last box and above the
+    // letters, in the gap between the lines, the drawing as large as that
+    // gap allows (`noteBadgePlace`, D350) - so a mark ending in the middle
+    // of a line no longer has the sheet over the next word. Held inside
+    // the page, so a mark ending against the right edge cannot push a
+    // scrollbar under the article. The press square grows outward around
+    // the drawing, as it always did.
+    const line = range.endContainer.parentElement;
+    const leading = line === null ? Number.NaN : Number.parseFloat(getComputedStyle(line).lineHeight);
+    const place = noteBadgePlace(last, leading);
     const left = Math.min(
-      Math.round(last.right + window.scrollX - 6),
-      document.documentElement.clientWidth - 42,
+      Math.round(place.left + window.scrollX),
+      document.documentElement.clientWidth - NOTE_BADGE_REACH - 2,
     );
+    badge.style.fontSize = `${place.size}px`;
     badge.style.left = `${left}px`;
-    badge.style.top = `${Math.round(last.top + window.scrollY - 18)}px`;
+    badge.style.top = `${Math.round(place.top + window.scrollY)}px`;
     badge.addEventListener("click", () => onNoteBadgePress(mark));
     badges.push(badge);
   }
@@ -14724,6 +14732,15 @@ function toggleNotePopover(mark) {
  * The marks dressed for the hand and the keyboard, after every render: an
  * anchor without an href is not focusable on its own, and a screen reader
  * should hear what the little number does.
+ *
+ * And the marks that came without their notes, named (D349): a book
+ * imported before the notes were resolved holds bare anchors with a digit
+ * each, and nothing in the markup says which of them is a footnote's mark
+ * and which a page number of the index. `isBareNoteMark` reads it off what
+ * the anchor is glued to; the name it gets here (`data-note-mark`) is what
+ * the stylesheet raises and what the highlighter steps off (`select.js`).
+ * Nothing else is promised by it - there is no note to open, so no role,
+ * no tab stop and no press.
  */
 function applyNoteMarks() {
   if (contentElement === null) return;
@@ -14732,6 +14749,9 @@ function applyNoteMarks() {
     mark.setAttribute("role", "button");
     mark.setAttribute("aria-expanded", "false");
     mark.setAttribute("aria-label", t("reader_footnote_aria", (mark.textContent ?? "").trim()));
+  }
+  for (const anchor of contentElement.querySelectorAll("a:not([href]):not([data-note])")) {
+    if (isBareNoteMark(anchor.textContent ?? "", textBefore(anchor))) anchor.setAttribute("data-note-mark", "");
   }
 }
 

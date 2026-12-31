@@ -359,6 +359,51 @@ export function marksInSegment(marks, segmentIndex) {
  */
 
 /**
+ * The side of the square a note badge takes a press in, in CSS px - the
+ * stylesheet's `.mark-note-badge`, said here because the place below is
+ * counted from it.
+ */
+export const NOTE_BADGE_REACH = 40;
+
+/**
+ * Where the badge of a noted mark stands, and how large its drawing is
+ * (D350): a footnote's spot, right after the mark's last character and
+ * above the letters - in the gap between this line and the one over it.
+ *
+ * It stood lower and larger before (an 18px sheet centred on the top of the
+ * last character's box), and a mark that ended in the middle of a line had
+ * the sheet drawn over the first letters of the next word. A badge cannot
+ * push the text aside the way a real footnote mark does - it is not in the
+ * text - so the only ground that is always free is the leading: from the
+ * descenders of the line above to the top of this line's capitals. That is
+ * the line's height less the capital and the descender, about four fifths
+ * of the character's box in the faces the reader sets; the capitals begin
+ * about a fifth of the box below its top. The drawing takes what the gap
+ * gives, between a size that still reads as a sheet and one that is still
+ * a footnote. At the tight leading the gap is narrower than the smallest
+ * drawing by a pixel or so, which is the named cost.
+ *
+ * @param {RectLike} tail the box of the mark's last character
+ * @param {number} lineHeight the height of that line in px; NaN when the
+ *   block does not say (`normal`), read then as a tight one
+ * @returns {{ size: number, left: number, top: number }} the drawing's side,
+ *   and the corner of the press square around it, in `tail`'s coordinates
+ */
+export function noteBadgePlace(tail, lineHeight) {
+  const box = tail.height;
+  const gap = Number.isFinite(lineHeight) ? lineHeight - box * 0.8 : box * 0.45;
+  // Whole pixels, rounded down: rounded up, the drawing would be taller than
+  // the gap it was measured for.
+  const size = Math.floor(Math.min(16, Math.max(10, Math.min(box * 0.7, gap))));
+  const capitals = tail.top + box * 0.2;
+  return {
+    size,
+    left: tail.right + 2 + size / 2 - NOTE_BADGE_REACH / 2,
+    top: capitals - size / 2 - NOTE_BADGE_REACH / 2,
+  };
+}
+
+/**
  * Which of a painted range's boxes a mark visually begins in, and which it
  * ends in. Blink does not hand a range's client rects in document order -
  * boxes arrive grouped by node when the range crosses inline elements, with

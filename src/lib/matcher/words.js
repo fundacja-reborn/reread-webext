@@ -158,6 +158,31 @@ export function nearestWordIndex(tokens, offset) {
 }
 
 /**
+ * The word to stand on instead of one that is passed over: the nearest
+ * index `skipped` does not name, looked for the given way first and the
+ * other way after. The marker asks this when the pointer chose a footnote
+ * mark for a stroke's edge (D349) - the end of a stroke steps back to the
+ * word the mark is glued to, the start steps on to the word after it. The
+ * index itself comes back when it is not passed over, and also when every
+ * word is: a caller with nowhere to step keeps what it has.
+ *
+ * @param {number} index
+ * @param {number} count how many words there are
+ * @param {(index: number) => boolean} skipped
+ * @param {1 | -1} way
+ * @returns {number}
+ */
+export function steppedOff(index, count, skipped, way) {
+  if (!skipped(index)) return index;
+  for (const step of [way, -way]) {
+    for (let at = index + step; at >= 0 && at < count; at += step) {
+      if (!skipped(at)) return at;
+    }
+  }
+  return index;
+}
+
+/**
  * The word a mark's edge stands on, read the way the edge means it (D181):
  * for a start, the first word at or after the offset; for an end, the last
  * word at or before it - an end's offset being its last character, the way

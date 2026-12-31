@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { NOTE_TEXT_LIMIT, cleanNoteText, internalTarget, isNoteref } from "../src/lib/book/notes.js";
+import {
+  NOTE_TEXT_LIMIT,
+  cleanNoteText,
+  internalTarget,
+  isBareNoteMark,
+  isNoteref,
+  textBefore,
+} from "../src/lib/book/notes.js";
 
 describe("isNoteref", () => {
   it("believes EPUB 3 when it says noteref out loud", () => {
@@ -73,5 +80,119 @@ describe("cleanNoteText", () => {
 
   it("has nothing to say about an empty block", () => {
     assert.equal(cleanNoteText("   \n  "), "");
+  });
+});
+
+describe("isBareNoteMark", () => {
+  it("takes a digit glued to a word or to the punctuation that closes a clause", () => {
+    // "Meditations" as it was imported before the notes were kept: the mark
+    // is a bare anchor, and it stands right after the word it annotates.
+    const closingQuote = String.fromCodePoint(0x201d);
+    for (const before of ["lower teeth.", "thyself,", "possible", "it is said" + closingQuote, "(see below)", "note 1"]) {
+      assert.ok(isBareNoteMark("24", before), `"24" after "${before}" should read as a footnote mark`);
+    }
+    assert.ok(isBareNoteMark("*", "word"));
+    assert.ok(isBareNoteMark("[3]", "word."));
+  });
+
+  it("leaves a page number of the index alone", () => {
+    // An index is bare anchors too - the import strips every href - and each
+    // follows a space: "hip flexors, 4, 6".
+    assert.ok(!isBareNoteMark("6", "hip flexors, "));
+    assert.ok(!isBareNoteMark("37", "and Plasticity (Lieber), "));
+  });
+
+  it("leaves a number that opens its block alone", () => {
+    // The table of contents of a book whose chapters are numbers.
+    assert.ok(!isBareNoteMark("1", ""));
+  });
+
+  it("does not read a mark after an opening bracket or a dash", () => {
+    const emDash = String.fromCodePoint(0x2014);
+    assert.ok(!isBareNoteMark("12", "see ("));
+    assert.ok(!isBareNoteMark("12", "pages 4" + emDash));
+  });
+
+  it("takes only what is a mark: words stay words wherever they stand", () => {
+    assert.ok(!isBareNoteMark("Chapter One", "word."));
+    assert.ok(!isBareNoteMark("12345", "word."));
+  });
+});
+
+describe("textBefore", () => {
+  /**
+   * A node as `textBefore` reads one: a name, its text, and its place among
+   * its siblings and under its parent.
+   *
+   * @typedef {{ nodeName: string, textContent: string | null, previousSibling: Piece | null, parentNode: Piece | null }} Piece
+   * @param {string} nodeName
+   * @param {Array<Piece | string>} children
+   * @returns {Piece}
+   */
+  function element(nodeName, children) {
+    /** @type {Piece} */
+    const self = { nodeName, textContent: "", previousSibling: null, parentNode: null };
+    /** @type {Piece | null} */
+    let earlier = null;
+    let text = "";
+    for (const child of children) {
+      /** @type {Piece} */
+      const piece =
+        typeof child === "string"
+          ? { nodeName: "#text", textContent: child, previousSibling: null, parentNode: null }
+          : child;
+      piece.previousSibling = earlier;
+      piece.parentNode = self;
+      text += piece.textContent ?? "";
+      earlier = piece;
+    }
+    self.textContent = text;
+    return self;
+  }
+
+  it("reads the text standing right before the anchor", () => {
+    const anchor = element("A", ["24"]);
+    element("P", ["like the rows of the upper and lower teeth.", anchor, " To act against one another"]);
+    assert.equal(textBefore(anchor), "like the rows of the upper and lower teeth.");
+  });
+
+  it("reads it off an element as well as off bare text", () => {
+    const anchor = element("A", ["3"]);
+    element("P", ["as ", element("I", ["Hamlet"]), anchor]);
+    assert.equal(textBefore(anchor), "Hamlet");
+  });
+
+  it("climbs out of the wrapper a publisher dressed the mark in", () => {
+    const anchor = element("A", ["1"]);
+    element("P", ["the end.", element("SUP", [anchor]), " Next."]);
+    assert.equal(textBefore(anchor), "the end.");
+  });
+
+  it("passes over an empty node on its way", () => {
+    const anchor = element("A", ["1"]);
+    element("P", ["the end.", element("SPAN", []), anchor]);
+    assert.equal(textBefore(anchor), "the end.");
+  });
+
+  it("stops at the block: a mark that opens a paragraph is glued to nothing", () => {
+    const anchor = element("A", ["2"]);
+    const second = element("LI", [anchor]);
+    element("UL", [element("LI", [element("A", ["1"])]), second]);
+    assert.equal(textBefore(anchor), "");
+  });
+
+  it("stops at a line break", () => {
+    const anchor = element("A", ["7"]);
+    element("P", ["Stoicism", element("BR", []), anchor]);
+    assert.equal(textBefore(anchor), "");
+  });
+
+  it("names the nodes whatever their case - an XHTML chapter writes them small", () => {
+    const anchor = element("a", ["1"]);
+    element("p", ["the end.", element("sup", [anchor])]);
+    assert.equal(textBefore(anchor), "the end.");
+    const broken = element("a", ["7"]);
+    element("p", ["Stoicism", element("br", []), broken]);
+    assert.equal(textBefore(broken), "");
   });
 });
