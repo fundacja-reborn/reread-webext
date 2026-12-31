@@ -172,7 +172,13 @@ describe("one sending (D364)", () => {
     at.how.before = (act, name) => {
       if (act === "put" && name === first?.name) throw new StorageError(StorageFault.LARGE);
     };
-    const report = await send(at, newDevice(), held, { read: async (content) => (content.name === second?.name ? null : bytes("x")) });
+    /** @type {number[]} */
+    const left = [];
+    const report = await send(at, newDevice(), held, {
+      read: async (content) => (content.name === second?.name ? null : bytes("x")),
+      onStep: (step) => void (step.stage === "content" && left.push(step.left)),
+    });
+    assert.deepEqual(left, [3, 3, 2], "a file passed over is counted as gone");
     assert.deepEqual([report.sent.length, report.left.map((one) => one.name), report.lost.map((one) => one.name), report.fault], [1, [first?.name], [second?.name], "large"]);
     assert.equal(at.files.has(second?.name ?? ""), false, "half a document stands under the name of a whole one");
   });
