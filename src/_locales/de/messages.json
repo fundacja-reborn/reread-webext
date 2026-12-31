@@ -1990,13 +1990,27 @@
       "name": { "content": "$2", "example": "reread-articles.json" }
     }
   },
-  "reader_import_more_one": {
-    "message": "und $COUNT$ weiterer Artikel",
-    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  "reader_import_show_all": {
+    "message": "Alle anzeigen ($COUNT$)",
+    "placeholders": { "count": { "content": "$1", "example": "300" } }
   },
-  "reader_import_more_other": {
-    "message": "und $COUNT$ weitere Artikel",
-    "placeholders": { "count": { "content": "$1", "example": "297" } }
+  "reader_import_list_new": {
+    "message": "Neue Artikel"
+  },
+  "reader_import_list_in_file": {
+    "message": "Artikel in der Datei"
+  },
+  "reader_import_list_removed": {
+    "message": "Dokumente, die hier gelöscht werden"
+  },
+  "reader_import_list_kept": {
+    "message": "Dokumente, die hier bleiben"
+  },
+  "reader_import_list_removed_marks": {
+    "message": "Markierungen, die hier gelöscht werden"
+  },
+  "reader_import_list_removed_phrases": {
+    "message": "Gespeicherte Phrasen, die hier gelöscht werden"
   },
   "reader_import_added_one": {
     "message": "$COUNT$ neuer Artikel hinzugefügt.",

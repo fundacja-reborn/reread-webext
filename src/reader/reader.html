@@ -1329,33 +1329,39 @@
                 <span data-i18n="reader_backup_progress_take">Take what is newer in the copy too</span>
               </label>
             </p>
-            <p class="transfer">
-              <button type="button" id="library-import-run" data-i18n="action_import">Import</button>
-              <button type="button" id="library-import-cancel" data-i18n="action_cancel">Cancel</button>
-            </p>
-            <!-- What the press is doing, said where the press was: a bar
-                 over the whole import and a line naming the part being
-                 written with its count. A large backup takes minutes on a
-                 slow device, and the page used to say nothing in that time -
-                 the press was repeated and cancelled (Michał, from a Boox
-                 Page, 2026-11-12). Shown by script from the press to the
-                 report; Cancel leaves the row for that time, because the
-                 writing cannot be taken back half way and a button that
-                 only hid the frame would lie. The bar is never without a
-                 value, so it never animates - on e-ink every animation is
-                 a flash. The line is not a live region: it changes up to a
-                 hundred times, and the report after it is the one. -->
-            <div id="library-import-progress" class="import-progress" hidden>
-              <progress
-                id="library-import-bar"
-                class="import-progress-bar"
-                max="1"
-                value="0"
-                aria-label="Import progress"
-                data-i18n-aria-label="reader_import_progress_label"
-              ></progress>
-              <p id="library-import-stage" class="import-stage"></p>
-              <p class="hint" data-i18n="reader_import_keep_open">Keep this page open until the import ends.</p>
+            <!-- The buttons and what the press is doing, in one box that
+                 stays at the window's foot while the frame is longer than
+                 the window (D371): the question can be answered from any of
+                 its lines. -->
+            <div class="import-foot">
+              <p class="transfer">
+                <button type="button" id="library-import-run" data-i18n="action_import">Import</button>
+                <button type="button" id="library-import-cancel" data-i18n="action_cancel">Cancel</button>
+              </p>
+              <!-- What the press is doing, said where the press was: a bar
+                   over the whole import and a line naming the part being
+                   written with its count. A large backup takes minutes on a
+                   slow device, and the page used to say nothing in that time -
+                   the press was repeated and cancelled (Michał, from a Boox
+                   Page, 2026-11-12). Shown by script from the press to the
+                   report; Cancel leaves the row for that time, because the
+                   writing cannot be taken back half way and a button that
+                   only hid the frame would lie. The bar is never without a
+                   value, so it never animates - on e-ink every animation is
+                   a flash. The line is not a live region: it changes up to a
+                   hundred times, and the report after it is the one. -->
+              <div id="library-import-progress" class="import-progress" hidden>
+                <progress
+                  id="library-import-bar"
+                  class="import-progress-bar"
+                  max="1"
+                  value="0"
+                  aria-label="Import progress"
+                  data-i18n-aria-label="reader_import_progress_label"
+                ></progress>
+                <p id="library-import-stage" class="import-stage"></p>
+                <p class="hint" data-i18n="reader_import_keep_open">Keep this page open until the import ends.</p>
+              </div>
             </div>
           </div>
           <p id="library-transfer-status" class="status report" role="status"></p>
@@ -2123,6 +2129,38 @@
           </button>
         </header>
         <nav id="toc-rows" class="toc-rows" aria-labelledby="toc-title"></nav>
+      </dialog>
+
+      <!--
+        One of the lists in the import's frame, whole (D371): in the frame a
+        list longer than five rows ends in a button that opens it here. Rows
+        to read, not to press, so the list itself takes the focus and the
+        keys move it. Filled by script, its rows as text only.
+      -->
+      <dialog id="import-list-dialog" class="toc-dialog" aria-labelledby="import-list-title">
+        <header class="toc-head">
+          <h2 id="import-list-title"></h2>
+          <button
+            type="button"
+            id="import-list-close"
+            class="toc-close"
+            title="Close"
+            data-i18n-title="close"
+            aria-label="Close"
+            data-i18n-aria-label="close"
+          >
+            <svg class="reader-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path
+                d="M4.25 4.25l7.5 7.5M11.75 4.25l-7.5 7.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.3"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </header>
+        <ul id="import-list-rows" class="toc-rows import-rows" tabindex="0" aria-labelledby="import-list-title"></ul>
       </dialog>
 
       <!--

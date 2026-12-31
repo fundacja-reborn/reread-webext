@@ -2204,6 +2204,42 @@ body.reader[data-view="cloud"] {
   color: var(--page-fg);
 }
 
+/* The way to the rest of a list (D371), where its sixth row would be: no
+   bullet, because it is not one of them. */
+.import-sample .import-more {
+  list-style: none;
+}
+
+.import-all.quiet-link {
+  margin-inline-start: 0;
+}
+
+/* The frame's two buttons, at the window's foot while the frame goes on
+   below it (D371), and in their own place at its end: inside the frame's
+   box, so nothing under them is covered once the end is in sight. The paper
+   behind them and the line over them tell them from the rows passing under;
+   both reach the frame's sides over its padding. The bar of an import at
+   work is in the same box, because it is the answer to the press. */
+.import-foot {
+  position: sticky;
+  bottom: env(safe-area-inset-bottom, 0px);
+  margin: 1rem -1rem -0.75rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--ui-separator);
+  border-radius: 0 0 7px 7px;
+  background: var(--page-bg);
+}
+
+.import-foot > .transfer {
+  margin: 0;
+}
+
+/* A control reached with the keyboard stops above the buttons, not under
+   them. */
+.import-confirm :is(.import-all, .transfer-option input) {
+  scroll-margin-bottom: 6rem;
+}
+
 /* The import at work: the bar across the frame and under it the line that
    names the part being written. The bar is the settings page's download bar
    (`.model-progress`) - the browser's own, in the page's accent - at the
@@ -3184,6 +3220,53 @@ a.marks-act {
 @keyframes contents-sheet-in {
   from {
     transform: translateX(var(--contents-sheet-from, -100%));
+  }
+}
+
+/* --- one of the import's lists, whole (D371) --- */
+
+/* Rows to read: the lines between them are the contents' own, but nothing
+   here is pressed. The list keeps the scrolling to itself, so that the page
+   under the dialog does not go on when the list ends. */
+.import-rows {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  list-style: none;
+  overscroll-behavior: contain;
+}
+
+.import-rows:focus-visible {
+  outline-offset: -2px;
+}
+
+.import-rows li {
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--ui-separator);
+  overflow-wrap: anywhere;
+}
+
+/* In a small window the box in its middle would show a few rows between two
+   strips of the page: it takes the whole window, under a phone's cutout and
+   over its gesture bar, as the contents do. */
+@media (max-width: 30rem), (max-height: 30rem) {
+  #import-list-dialog {
+    inset: 0;
+    margin: 0;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    border: none;
+    border-radius: 0;
+  }
+
+  #import-list-dialog .toc-head {
+    padding-top: calc(0.6rem + var(--safe-top, 0px));
+  }
+
+  .import-rows {
+    padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
   }
 }
 

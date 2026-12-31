@@ -134,9 +134,10 @@ describe("the bar stuck to the top of every page", () => {
     assert.match(markup, /<div class="reader-chrome page-chrome">/, "the reader's box does not wear the shared class");
     assert.match(markup, /<header class="reader-bar page-bar">/, "the reader's bar does not wear the shared class");
     const styles = await source("reader/reader.css");
-    // One `sticky` on this page, and it is not a box of chrome: the strip
-    // at the foot of a panel that scrolls within itself (D246).
-    assert.doesNotMatch(styles.replace(/\.panel-more \{[^}]*\}/, ""), /position: sticky/, "the reader sticks a box of its own beside the shared one");
+    // Two on this page, and neither is a box of chrome: the strip at the
+    // foot of a panel that scrolls within itself (D246), and the buttons of
+    // the import's frame, stuck inside that frame alone (D371).
+    assert.doesNotMatch(styles.replace(/\.panel-more \{[^}]*\}/, "").replace(/\.import-foot \{[^}]*\}/, ""), /position: sticky/, "the reader sticks a box of its own beside the shared one");
     assert.doesNotMatch(styles, /\n\.reader-chrome \{/, "the reader dresses its box twice");
     assert.doesNotMatch(styles, /\n\.reader-bar \{/, "the reader dresses its bar twice");
     // The ribbon folds the bar only over an article: a list keeps its whole
@@ -278,7 +279,9 @@ describe("the bar stuck to the top of every page", () => {
     // The ninth is the black strip a room draws under a phone's cutout in
     // full screen (D269) - the bar's own strip stands at 2 and a room at
     // 4, so a room has to draw its own or the lens sits over white again.
-    assert.equal((styles.match(/position: (?:sticky|fixed)/g) ?? []).length, 9, "a strip of chrome beyond the speech bar, the two curtains, the page count, the edge line, the room and its cutout strip, the panel's foot and the turn's flash is stuck or fixed on the reader page");
+    // The tenth is the foot of the import's frame (D371), at the bottom of
+    // the window and only while the frame reaches it: it never meets the bar.
+    assert.equal((styles.match(/position: (?:sticky|fixed)/g) ?? []).length, 10, "a strip of chrome beyond the speech bar, the two curtains, the page count, the edge line, the room and its cutout strip, the panel's foot, the turn's flash and the import frame's foot is stuck or fixed on the reader page");
     assert.match(ruleOf(styles, ".panel-more"), /position: sticky;\s*bottom: 0;/, "the panel's foot does not stand at the panel's foot");
     assert.match(ruleOf(styles, ".room"), /position: fixed;[\s\S]*?height: 100dvh;/, "the room does not fill the window as it stands - a fixed box runs under Android's toolbar");
     assert.match(ruleOf(styles, ".page-curtain"), /position: fixed;/, "the curtain is not fixed to the window");

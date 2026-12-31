@@ -302,8 +302,8 @@ export function lastBorn(doc) {
 /**
  * A document of this library, by the same key, with what the frame needs
  * to name it: its title, and its site or its author (D369). For a
- * highlight `docId` is its document's, `title` its words, and `mark` the
- * highlight itself; for a phrase `docId` is its row's id and `title` the
+ * highlight `docId` is its document's, `title` its words, `within` the
+ * title of its document (D371), and `mark` the highlight itself; for a phrase `docId` is its row's id and `title` the
  * phrase.
  *
  * @typedef {{
@@ -312,6 +312,7 @@ export function lastBorn(doc) {
  *   kind: "article" | "book" | "mark" | "phrase",
  *   title: string,
  *   hostname?: string,
+ *   within?: string,
  *   touched: number,
  *   mark?: Mark,
  * }} HeldDoc

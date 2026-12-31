@@ -486,8 +486,8 @@ describe("the documents the frame names (D368, D369)", () => {
    * @returns {Promise<string[][]>} each row's parts, by class and text
    */
   const listed = async (documents) => {
-    const facts = await import("../src/reader/row-facts.js");
-    const { plural } = await import("../src/lib/i18n.js");
+    const { originFacts } = await import("../src/reader/row-facts.js");
+    const { offerRow } = await import("../src/reader/offer-lists.js");
     const cut = (/** @type {string} */ name) => {
       const from = reader.indexOf(`function ${name}(`);
       return reader.slice(from, reader.indexOf("\n}\n", from) + 2);
@@ -496,16 +496,11 @@ describe("the documents the frame names (D368, D369)", () => {
     const document = { createElement: (/** @type {string} */ tag) => new FakeElement(tag) };
     /** @type {any} */ (globalThis).document = document;
     try {
-      const list = new Function("document", "plural", "rowFacts", "originFacts", `${cut("titlesList")}\n${cut("documentsList")}\nreturn documentsList;`)(
-        document,
-        plural,
-        facts.rowFacts,
-        facts.originFacts,
-      )(documents, 10);
-      return list.children.map((/** @type {FakeElement} */ row) =>
-        row.children.length === 0
-          ? [`${row.className}: ${row.textContent}`]
-          : row.children.map((part) => `${part.className}: ${part.children.length === 0 ? part.textContent : (part.children[0]?.children ?? []).map((fact) => fact.textContent).join(" | ")}`),
+      const rows = new Function("originFacts", `${cut("documentRows")}\nreturn documentRows;`)(originFacts)(documents);
+      return rows.map((/** @type {any} */ row) =>
+        /** @type {FakeElement} */ (/** @type {unknown} */ (offerRow(row))).children.map(
+          (part) => `${part.className}: ${part.children.length === 0 ? part.textContent : (part.children[0]?.children ?? []).map((fact) => fact.textContent).join(" | ")}`,
+        ),
       );
     } finally {
       /** @type {any} */ (globalThis).document = standing;
@@ -529,18 +524,11 @@ describe("the documents the frame names (D368, D369)", () => {
     );
   });
 
-  it("are ten at most, and a count of the rest", async () => {
-    const rows = await listed(Array.from({ length: 12 }, (_, one) => ({ kind: "article", title: `T${one}`, hostname: "a.example" })));
-    assert.equal(rows.length, 11);
-    assert.deepEqual(rows[9], ["import-doc-title: T9", "import-doc-detail: a.example"]);
-    assert.match(String(rows[10]?.[0]), /^import-more: .*2/);
-  });
-
   it("stand under a line of their own, for the ones deleted and for the ones that stay", () => {
     const from = reader.indexOf("function renderBackupOffer(");
     const rendering = reader.slice(from, reader.indexOf("\n}\n", from));
     assert.match(rendering, /const stayingAt = staying\.length > 0 \? lines\.length : -1;\s*if \(staying\.length > 0\) lines\.push\(plural\(staying\.length, "reader_backup_part_kept"\)\);/);
-    assert.match(rendering, /if \(index === stayingAt\) item\.append\(documentsList\(staying, REMOVAL_TITLES\)\);/);
+    assert.match(rendering, /if \(index === stayingAt\) item\.append\(\.\.\.offerList\(documentRows\(staying\), t\("reader_import_list_kept"\)\)\);/);
     assert.match(reader, /removing: removal\?\.documents \?\? \[\],\s*staying: removal\?\.staying \?\? \[\],/);
     // Nothing to tick for them, so the box is not shown for them alone.
     assert.doesNotMatch(rendering, /offer\.progress\.staying\.length === 0/);

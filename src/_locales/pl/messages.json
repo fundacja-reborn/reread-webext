@@ -2898,21 +2898,27 @@
       "name": { "content": "$2", "example": "reread-articles.json" }
     }
   },
-  "reader_import_more_one": {
-    "message": "i jeszcze $COUNT$ artykuł",
-    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  "reader_import_show_all": {
+    "message": "Pokaż wszystkie ($COUNT$)",
+    "placeholders": { "count": { "content": "$1", "example": "300" } }
   },
-  "reader_import_more_few": {
-    "message": "i jeszcze $COUNT$ artykuły",
-    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  "reader_import_list_new": {
+    "message": "Nowe artykuły"
   },
-  "reader_import_more_many": {
-    "message": "i jeszcze $COUNT$ artykułów",
-    "placeholders": { "count": { "content": "$1", "example": "297" } }
+  "reader_import_list_in_file": {
+    "message": "Artykuły w pliku"
   },
-  "reader_import_more_other": {
-    "message": "i jeszcze $COUNT$ artykułów",
-    "placeholders": { "count": { "content": "$1", "example": "297" } }
+  "reader_import_list_removed": {
+    "message": "Dokumenty, które zostaną usunięte tutaj"
+  },
+  "reader_import_list_kept": {
+    "message": "Dokumenty, które zostają tutaj"
+  },
+  "reader_import_list_removed_marks": {
+    "message": "Zakreślenia, które zostaną usunięte tutaj"
+  },
+  "reader_import_list_removed_phrases": {
+    "message": "Zapisane frazy, które zostaną usunięte tutaj"
   },
   "reader_import_added_one": {
     "message": "Dodano $COUNT$ nowy artykuł.",

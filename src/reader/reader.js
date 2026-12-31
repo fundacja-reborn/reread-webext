@@ -418,6 +418,7 @@ import {
 import { readNoteParts, standsInNote } from "./book-notes.js";
 import { articleOf, bookOf } from "./cloud-contents.js";
 import { armCloudCopy } from "./cloud-copy.js";
+import { armOfferLists } from "./offer-lists.js";
 import { bringsAnything, comingDocuments, comingUnits, isOldCopy, receivingSaid } from "./cloud-receive.js";
 import {
   closeDocSearch,
@@ -727,6 +728,13 @@ const importInput = /** @type {HTMLInputElement | null} */ (
 const importConfirm = document.getElementById("library-import-confirm");
 const importSummary = document.getElementById("library-import-summary");
 const importSample = document.getElementById("library-import-sample");
+/** The frame's lists and the dialog that shows a long one whole (D371). */
+const offerLists = armOfferLists({
+  dialog: /** @type {HTMLDialogElement | null} */ (document.getElementById("import-list-dialog")),
+  heading: document.getElementById("import-list-title"),
+  rows: document.getElementById("import-list-rows"),
+  cross: document.getElementById("import-list-close"),
+});
 // Two lines of a copy from the reader's server (D365): that it is an old
 // one, and how much there is to download.
 const importOld = document.getElementById("library-import-old");
@@ -1512,7 +1520,7 @@ let pendingImport = null;
  *   name: string,
  *   manifest: import("../lib/store/backup-file.js").BackupManifest | null,
  *   articles: import("../lib/store/articles-file.js").FileArticle[],
- *   newArticles: number,
+ *   newArticles: { title: string, hostname: string }[],
  *   invalid: number,
  *   pictures?: { bytes: Uint8Array, refs: Map<string, PictureRef[]>, account: { count: number, bytes: number } },
  *   phrases: import("../lib/protocol.js").RestoreRow[],
@@ -1533,9 +1541,9 @@ let pendingImport = null;
  *     removing: import("../lib/store/removed.js").HeldDoc[],
  *     staying: import("../lib/store/removed.js").HeldDoc[],
  *     leftOut: number,
- *     removingMarks: { docId: string, key: string, title: string }[],
+ *     removingMarks: { docId: string, key: string, title: string, within: string }[],
  *     leftOutMarks: number,
- *     removingPhrases: { key: string, title: string }[],
+ *     removingPhrases: { key: string, title: string, meanings: string[] }[],
  *     leftOutPhrases: number,
  *   } | null,
  *   books: {
@@ -1554,21 +1562,8 @@ let pendingImport = null;
  */
 let pendingBackup = null;
 
-/**
- * How many titles the confirmation quotes before asking - a sample to
- * recognise the file by, never the whole list: a backup of a few hundred
- * articles would push the two buttons off the screen. The rest is counted
- * in one line under the sample, so the sample never reads as the total.
- */
+/** How many titles a report quotes inside a sentence (`titleSample`). */
 const SAMPLE_TITLES = 3;
-
-/**
- * How many titles the confirmation names of the documents an import would
- * delete (D359) - more than the sample above, because these are not a file
- * to recognise but documents about to go: up to this many are each named,
- * and the rest counted.
- */
-const REMOVAL_TITLES = 10;
 
 /**
  * The mark the notice's act would take out - the one the landing could not
@@ -7893,6 +7888,7 @@ function enterView(room) {
   followCloudCopy();
   // The word about the list (D335) is said over the list and leaves with it.
   if (noticeOffer === "list" && room !== "list") hideNotice();
+  offerLists.close();
   closePanels();
 }
 
@@ -10523,6 +10519,8 @@ function offerParsed(name, parsed, pictures) {
  */
 function renderImportOffer() {
   if (importConfirm === null) return;
+  // A list opened from the frame as it stood goes with it.
+  offerLists.close();
   seatImportOffer(pendingBackup?.cloud !== undefined);
   if (importOld !== null) importOld.hidden = true;
   if (importSize !== null) importSize.hidden = true;
@@ -10554,23 +10552,11 @@ function renderImportOffer() {
     importSummary.textContent = sentences.join(" ");
   }
 
-  if (importSample !== null) {
-    importSample.replaceChildren();
-    for (const article of pendingImport.articles.slice(0, SAMPLE_TITLES)) {
-      const item = document.createElement("li");
-      item.textContent = article.title;
-      importSample.append(item);
-    }
-    // The titles above are a sample; the line under them says how much of
-    // the file they leave out, so three names never read as three articles.
-    const rest = pendingImport.articles.length - SAMPLE_TITLES;
-    if (rest > 0) {
-      const more = document.createElement("li");
-      more.className = "import-more";
-      more.textContent = plural(rest, "reader_import_more");
-      importSample.append(more);
-    }
-  }
+  // The sentence above counts every article of the file, so the list under
+  // it is all of them too.
+  importSample?.replaceChildren(
+    ...offerLists.items(articleRows(pendingImport.articles), t("reader_import_list_in_file")),
+  );
 }
 
 function closeImportOffer() {
@@ -10881,10 +10867,14 @@ async function offerParts(name, parts) {
       staying: removal?.staying ?? [],
       leftOut: removal?.leftOutDocuments ?? 0,
       // The highlights the same way (D360), named by their words.
-      removingMarks: (removal?.marks ?? []).map(({ docId, key, title }) => ({ docId, key, title })),
+      removingMarks: (removal?.marks ?? []).map(({ docId, key, title, within = "" }) => ({ docId, key, title, within })),
       leftOutMarks: removal?.leftOutMarks ?? 0,
       // And the saved phrases (D361).
-      removingPhrases: (phraseRemoval?.leaving ?? []).map(({ key, phrase }) => ({ key, title: phrase.phrase })),
+      removingPhrases: (phraseRemoval?.leaving ?? []).map(({ key, phrase }) => ({
+        key,
+        title: phrase.phrase,
+        meanings: phrase.translations,
+      })),
       leftOutPhrases: phraseRemoval?.leftOut.size ?? 0,
     };
   }
@@ -10904,7 +10894,7 @@ async function offerParts(name, parts) {
     name,
     manifest: parts.manifest,
     articles,
-    newArticles: importPlan(metas.map((meta) => meta.url), articles).toAdd.length,
+    newArticles: importPlan(metas.map((meta) => meta.url), articles).toAdd,
     invalid:
       (parts.articles?.invalid ?? 0) +
       (parts.vocabulary?.invalid ?? 0) +
@@ -10928,13 +10918,12 @@ async function offerParts(name, parts) {
 /**
  * The moment of consent for the backup of everything (D213): what the file
  * is - when and by which version it was written - and what it holds, one
- * line per part, with the sample of titles the articles' offer shows and
- * the box that decides about the settings. Titles came from somebody's
+ * line per part, with the lists of what is new and of what would be deleted
+ * here and the box that decides about the settings. Titles came from somebody's
  * page once, so they enter as text - the rows' own rule.
  */
 function renderBackupOffer() {
   if (importConfirm === null || pendingBackup === null) return;
-  /** @type {NonNullable<typeof pendingBackup> & { sample?: string[] }} */
   const offer = pendingBackup.cloud === undefined ? pendingBackup : newsAlone(pendingBackup, pendingBackup.cloud.news);
   importConfirm.hidden = false;
 
@@ -10954,7 +10943,7 @@ function renderBackupOffer() {
     /** @type {string[]} */
     const lines = [];
     if (offer.articles.length > 0) {
-      lines.push(plural(offer.articles.length, "reader_backup_part_articles", [offer.newArticles.toLocaleString()]));
+      lines.push(plural(offer.articles.length, "reader_backup_part_articles", [offer.newArticles.length.toLocaleString()]));
     }
     // The books (D218) beside the articles, with how many are new; the
     // pictures' line counts the articles' and the books' together - one
@@ -11046,20 +11035,25 @@ function renderBackupOffer() {
       ...lines.map((line, index) => {
         const item = document.createElement("li");
         item.textContent = line;
-        // The sample of the file's titles stands under the line that counts
-        // the articles - the first, when there is one: below the whole list
-        // it read as more of the last line, and that line may now be about
-        // documents to be deleted (D359).
+        // The articles stand under the line that counts them - the first,
+        // when there is one: below the whole list they read as more of the
+        // last line, and that line may be about documents to be deleted
+        // (D359). The new ones alone (D371): the line counts them, and the
+        // others are in the reading list already.
         if (index === 0 && offer.articles.length > 0) {
-          item.append(titlesList(offer.sample ?? offer.articles.map((article) => article.title), SAMPLE_TITLES));
+          item.append(...offerList(articleRows(offer.newArticles), t("reader_import_list_new")));
         }
-        if (index === removingAt) item.append(documentsList(removing, REMOVAL_TITLES));
-        if (index === stayingAt) item.append(documentsList(staying, REMOVAL_TITLES));
+        if (index === removingAt) item.append(...offerList(documentRows(removing), t("reader_import_list_removed")));
+        if (index === stayingAt) item.append(...offerList(documentRows(staying), t("reader_import_list_kept")));
+        // A highlight by its first words and the document they are in.
         if (index === removingMarksAt) {
-          item.append(titlesList(removingMarks.map((mark) => firstWords(mark.title)), REMOVAL_TITLES));
+          const rows = removingMarks.map(({ title, within }) => ({ title: firstWords(title), facts: [within] }));
+          item.append(...offerList(rows, t("reader_import_list_removed_marks")));
         }
+        // A phrase with its meanings, as on the saved phrases' page.
         if (index === removingPhrasesAt) {
-          item.append(titlesList(removingPhrases.map((phrase) => firstWords(phrase.title)), REMOVAL_TITLES));
+          const rows = removingPhrases.map(({ title, meanings }) => ({ title: firstWords(title), facts: [meanings.join("; ")] }));
+          item.append(...offerList(rows, t("reader_import_list_removed_phrases")));
         }
         return item;
       }),
@@ -11067,7 +11061,7 @@ function renderBackupOffer() {
     importParts.hidden = lines.length === 0;
   }
 
-  // The list's own offer's sample; a backup's stands in its first line.
+  // The list's own offer's; a backup's articles stand in its first line.
   importSample?.replaceChildren();
 
   if (importSettingsRow !== null) importSettingsRow.hidden = offer.settings === null;
@@ -11118,16 +11112,15 @@ function renderBackupOffer() {
  *
  * @param {NonNullable<typeof pendingBackup>} offer
  * @param {import("./cloud-receive.js").CloudNews} news
- * @returns {NonNullable<typeof pendingBackup> & { sample?: string[] }}
+ * @returns {NonNullable<typeof pendingBackup>}
  */
 function newsAlone(offer, news) {
-  const articles = news.coming.filter(({ filed }) => filed.kind === "article");
+  const articles = news.coming.flatMap(({ filed }) => (filed.kind === "article" ? [filed.article] : []));
   const books = news.coming.flatMap(({ filed }) => (filed.kind === "book" ? [filed.book] : []));
   return {
     ...offer,
     articles: articles.length === 0 ? [] : offer.articles,
-    newArticles: articles.length,
-    sample: articles.map(({ title }) => title),
+    newArticles: articles,
     books: offer.books === null || books.length === 0 ? null : { ...offer.books, plan: { ...offer.books.plan, toAdd: books } },
     phrases: [],
     highlights: [],
@@ -11705,28 +11698,29 @@ async function removalsOf({ removed, ...parts }) {
     /**
      * @param {string} docId
      * @param {string} identity
+     * @param {string} within the document's title
      */
-    const holdMarks = async (docId, identity) => {
+    const holdMarks = async (docId, identity, within) => {
       if (!file.removed.some((row) => row.kind === RemovedKind.MARK)) return;
       for (const mark of standing.marks.get(docId) ?? []) {
         const key = await removalKey(RemovedKind.MARK, markIdentity(identity, mark));
         if (!named.has(key)) continue;
         const touched = lastTouched({ created: mark.createdAt, changed: mark.changed });
-        held.push({ key, docId, kind: "mark", title: mark.text, touched, mark });
+        held.push({ key, docId, kind: "mark", title: mark.text, within, touched, mark });
       }
     };
     for (const meta of metas) {
-      await holdMarks(meta.url, articleIdentity(meta.url));
+      const { title, hostname } = articleEntry(meta, null);
+      await holdMarks(meta.url, articleIdentity(meta.url), title);
       const key = await removalKey(RemovedKind.ARTICLE, articleIdentity(meta.url));
       if (!named.has(key)) continue;
-      const { title, hostname } = articleEntry(meta, null);
       held.push({ key, docId: meta.url, kind: "article", title, hostname, touched: touchedOf(meta.url, meta, meta.savedAt) });
     }
     for (const book of shelf) {
-      await holdMarks(book.id, bookIdentity(book));
+      const { title, hostname } = bookEntry(book, null);
+      await holdMarks(book.id, bookIdentity(book), title);
       const key = await removalKey(RemovedKind.BOOK, bookIdentity(book));
       if (!named.has(key)) continue;
-      const { title, hostname } = bookEntry(book, null);
       held.push({ key, docId: book.id, kind: "book", title, hostname, touched: touchedOf(book.id, book, book.addedAt) });
     }
   }
@@ -11859,54 +11853,40 @@ function firstWords(text) {
 }
 
 /**
- * Some titles as a list inside an offer's line: up to `most` of them each
- * on a line of its own, the rest counted. Titles came from somebody's
- * page once, so they enter as text.
+ * A list inside one of the offer's lines (D371), or nothing when there is
+ * nothing in it: a file whose articles are all here names none.
  *
- * @param {string[]} titles
- * @param {number} most
- * @returns {HTMLUListElement}
+ * @param {import("./offer-lists.js").OfferRow[]} rows
+ * @param {string} name what the dialog with the whole of it is called
+ * @returns {HTMLUListElement[]}
  */
-function titlesList(titles, most) {
+function offerList(rows, name) {
+  if (rows.length === 0) return [];
   const list = document.createElement("ul");
   list.className = "import-sample";
-  for (const title of titles.slice(0, most)) {
-    const item = document.createElement("li");
-    item.textContent = title;
-    list.append(item);
-  }
-  const rest = titles.length - most;
-  if (rest > 0) {
-    const more = document.createElement("li");
-    more.className = "import-more";
-    more.textContent = plural(rest, "reader_import_more");
-    list.append(more);
-  }
-  return list;
+  list.append(...offerLists.items(rows, name));
+  return [list];
 }
 
 /**
- * Documents the frame asks about, each by its title and, under it, what it
- * is (D369): an article's site, a book's author and the word, as on its row
- * in the reading list. A page about a book is titled like the book, and the
- * title alone does not say which of the two goes.
+ * Documents the frame asks about, each with what it is (D369): an article's
+ * site, a book's author and the word, as on its row in the reading list. A
+ * page about a book is titled like the book, and the title alone does not
+ * say which of the two goes.
  *
  * @param {import("../lib/store/removed.js").HeldDoc[]} documents
- * @param {number} most
- * @returns {HTMLUListElement}
+ * @returns {import("./offer-lists.js").OfferRow[]}
  */
-function documentsList(documents, most) {
-  const list = titlesList(documents.map(({ title }) => title), most);
-  for (const [at, { kind, title, hostname = "" }] of documents.slice(0, most).entries()) {
-    const name = document.createElement("span");
-    name.className = "import-doc-title";
-    name.textContent = title;
-    const detail = document.createElement("span");
-    detail.className = "import-doc-detail";
-    detail.append(rowFacts(originFacts({ kind, hostname })));
-    list.children[at]?.replaceChildren(name, ...(detail.textContent === "" ? [] : [detail]));
-  }
-  return list;
+function documentRows(documents) {
+  return documents.map(({ kind, title, hostname = "" }) => ({ title, facts: originFacts({ kind, hostname }) }));
+}
+
+/**
+ * @param {{ title: string, hostname: string }[]} articles
+ * @returns {import("./offer-lists.js").OfferRow[]}
+ */
+function articleRows(articles) {
+  return articles.map(({ title, hostname }) => ({ title, facts: originFacts({ kind: "article", hostname }) }));
 }
 
 /**
