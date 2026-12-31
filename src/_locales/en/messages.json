@@ -3475,6 +3475,10 @@
     "message": "The server refused a file because of its size. The largest file re/read sends takes 32 MB; the limit is one of the server's settings.",
     "description": "The server refused a file for its size."
   },
+  "cloud_fault_busy": {
+    "message": "The server is not taking requests at the moment. Try again in a few minutes.",
+    "description": "The server puts requests off: it has had too many of them, or it is being worked on."
+  },
   "cloud_fault_unexpected": {
     "message": "The server gave an answer re/read does not understand. Check that this is the address of a WebDAV folder."
   },

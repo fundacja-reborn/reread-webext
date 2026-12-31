@@ -1,7 +1,7 @@
 /**
- * The connection to the reader's own server, kept on this device (D364):
- * the folder's address, the user, the password, and the key the copy is
- * sealed with.
+ * The connection to the reader's own folder, kept on this device (D364): the
+ * account it is reached with (`account.js`) - for a server of theirs its
+ * address, the user and the password - and the key the copy is sealed with.
  *
  * In a database of its own, `reread-cloud`, that no backup, no export and
  * no safety copy reads. Not in `storage.local`, where the settings are:
@@ -16,20 +16,19 @@
  */
 
 import { inPrivateContext } from "../browser.js";
+import { asAccount, sameFolder } from "./account.js";
 import { changeCloudMark, readCloudMark } from "./mark.js";
-import { webdavAddress } from "./webdav.js";
 
 const DB_NAME = "reread-cloud";
 const DB_VERSION = 1;
 const STORE = "connection";
-/** The one row's id. A second kind of server would still be the one copy. */
+/** The one row's id. Whatever kind of place it leads to, there is the one copy. */
 const ROW = "copy";
 const KEY_BYTES = 32;
 
 /**
  * @typedef {import("./key.js").Bytes} Bytes
- * @typedef {import("./webdav.js").WebdavAccount} WebdavAccount
- * @typedef {{ account: WebdavAccount, key: Bytes }} Connection
+ * @typedef {{ account: import("./account.js").Account, key: Bytes }} Connection
  */
 
 /**
@@ -72,11 +71,11 @@ async function withStore(mode, work) {
  */
 export function asConnection(value) {
   if (typeof value !== "object" || value === null) return null;
-  const { address, user, password, key } = /** @type {Record<string, unknown>} */ (value);
-  if (typeof address !== "string" || typeof user !== "string" || typeof password !== "string") return null;
-  const folder = webdavAddress(address);
-  if (folder === null || !(key instanceof Uint8Array) || key.length !== KEY_BYTES) return null;
-  return { account: { address: folder, user, password }, key: new Uint8Array(key) };
+  const row = /** @type {Record<string, unknown>} */ (value);
+  const { key } = row;
+  const account = asAccount(row);
+  if (account === null || !(key instanceof Uint8Array) || key.length !== KEY_BYTES) return null;
+  return { account, key: new Uint8Array(key) };
 }
 
 /**
@@ -96,24 +95,22 @@ export async function connectionHere() {
 
 /**
  * Keeps the connection. The days of the last sending and the last download
- * are this folder's: under another address, or with another key, there has
- * been neither yet.
+ * are this folder's: in another one, or with another key, there has been
+ * neither yet.
  *
  * @param {Connection} connection
  * @returns {Promise<void>}
  */
 export async function keepConnection({ account, key }) {
   const before = await connectionHere();
-  const same =
-    before !== null && before.account.address === account.address && before.key.every((byte, at) => byte === key[at]);
+  const same = before !== null && sameFolder(before.account, account) && before.key.every((byte, at) => byte === key[at]);
   await withStore("readwrite", (store) => store.put({ id: ROW, ...account, key }));
   await changeCloudMark({ connected: true, ...(same ? {} : { sentAt: null, left: 0, receivedAt: null }) });
 }
 
 /**
- * Forgets the address, the user, the password and the key. The files on the
- * server are not touched: they are the reader's copy, and another device of
- * theirs may live off it.
+ * Forgets the account and the key. The files on the server are not touched:
+ * they are the reader's copy, and another device of theirs may live off it.
  *
  * @returns {Promise<void>}
  */

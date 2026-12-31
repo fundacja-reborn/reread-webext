@@ -3854,6 +3854,9 @@
   "cloud_fault_large": {
     "message": "Serwer odrzucił plik z powodu jego rozmiaru. Największy plik, jaki wysyła re/read, ma 32 MB; limit jest jednym z ustawień serwera."
   },
+  "cloud_fault_busy": {
+    "message": "Serwer chwilowo nie przyjmuje połączeń. Spróbuj ponownie za kilka minut."
+  },
   "cloud_fault_unexpected": {
     "message": "Serwer odpowiedział w sposób, którego re/read nie rozumie. Sprawdź, czy to adres folderu WebDAV."
   },

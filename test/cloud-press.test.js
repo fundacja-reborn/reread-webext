@@ -93,6 +93,8 @@ const settle = async () => {
 const heard = {
   /** @type {string[]} */
   requests: [],
+  /** What each of them can be ended with. @type {(AbortSignal | null | undefined)[]} */
+  signals: [],
   asked: 0,
   /** Whether the browser has the reader's consent already. */
   given: false,
@@ -154,6 +156,7 @@ globals.indexedDB = fakeIndexedDB;
 globals.getSelection = () => ({ selectAllChildren: () => (heard.clipboard.selected += 1) });
 globals.fetch = async (/** @type {string} */ url, /** @type {RequestInit} */ init) => {
   heard.requests.push(init.method ?? "GET");
+  heard.signals.push(init.signal);
   if (heard.held !== null && heard.requests.filter((method) => method === "GET").length > 1) await heard.held;
   return heard.server(init.method ?? "GET", url);
 };
@@ -264,6 +267,7 @@ beforeEach(async () => {
     armed = true;
   }
   heard.requests = [];
+  heard.signals = [];
   heard.asked = 0;
   heard.given = false;
   heard.server = () => new Response(null, { status: 401 });
@@ -350,6 +354,23 @@ describe("the form that connects a folder (D365)", () => {
     assert.deepEqual([line(), heard.requests, at("cloud-connect").disabled], ["", [], false]);
   });
 
+  it("ends the request on its way at Cancel", async () => {
+    click("cloud-setup");
+    heard.given = true;
+    /** @type {() => void} */
+    let answer = () => {};
+    heard.server = /** @type {any} */ (() => new Promise((resolve) => (answer = () => resolve(new Response(null, { status: 401 })))));
+    type(FULL);
+    submit("press");
+    await settle();
+    assert.deepEqual(heard.signals.map((signal) => signal?.aborted), [false]);
+    click("cloud-cancel");
+    assert.deepEqual(heard.signals.map((signal) => signal?.aborted), [true]);
+    answer();
+    await settle();
+    assert.deepEqual([line(), at("cloud-form").hidden], ["", true]);
+  });
+
   it("keeps the device's name with the connection, and not before it", async () => {
     click("cloud-setup");
     await settle();
@@ -367,6 +388,8 @@ describe("the form that connects a folder (D365)", () => {
     click("cloud-change");
     await settle();
     assert.equal(at("cloud-device").value, "my mac", "the form forgets the name this device has");
+    assert.equal(at("cloud-where").textContent, "Connected to https://dav.example.com/home/ as anna.");
+    assert.deepEqual([at("cloud-address").value, at("cloud-user").value, at("cloud-password").value], ["https://dav.example.com/home/", "anna", ""]);
     click("cloud-cancel");
   });
 
@@ -703,7 +726,9 @@ describe("the page of the copy and its two doors (D370)", () => {
     // wait for it with the number the sending began with.
     const { changed } = heard;
     heard.changed = () => {};
+    assert.equal(heard.signals.at(-1)?.aborted, false);
     click("cloud-stop");
+    assert.equal(heard.signals.at(-1)?.aborted, true, "Stop waits for the file on its way");
     held.shift()?.();
     for (let n = 0; n < 40 && !at("cloud-progress").hidden; n += 1) await settle();
     heard.changed = changed;
@@ -718,6 +743,8 @@ describe("the page of the copy and its two doors (D370)", () => {
     await step();
     assert.equal(at("cloud-progress").hidden, false);
     assert.match(last(), /Files still to send: 1\.$/);
+    click("cloud-stop");
+    assert.equal(heard.signals.at(-1)?.aborted, true, "Stop waits for the list on its way");
     heard.server = answer;
     held.shift()?.();
     for (let n = 0; n < 40 && at("cloud-receive").disabled; n += 1) await settle();

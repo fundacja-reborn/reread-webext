@@ -2774,6 +2774,9 @@
   "cloud_fault_large": {
     "message": "Der Server hat eine Datei wegen ihrer Größe abgelehnt. Die größte Datei, die re/read sendet, hat 32 MB; die Grenze ist eine Einstellung des Servers."
   },
+  "cloud_fault_busy": {
+    "message": "Der Server nimmt gerade keine Anfragen an. Versuchen Sie es in ein paar Minuten erneut."
+  },
   "cloud_fault_unexpected": {
     "message": "Der Server hat eine Antwort gegeben, die re/read nicht versteht. Prüfen Sie, ob das die Adresse eines WebDAV-Ordners ist."
   },

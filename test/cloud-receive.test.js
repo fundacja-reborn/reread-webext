@@ -17,7 +17,7 @@ import { REMOVED_KEPT_MS } from "../src/lib/store/removed.js";
 import { articleEntries, articlePictureEntries, articleOf, bookEntries, bookOf, namedInState, openState, packed } from "../src/reader/cloud-contents.js";
 import { endingsSaid, noCopySaid } from "../src/reader/cloud-copy.js";
 import { bringsAnything, comingDocuments, isOldCopy, receivingSaid } from "../src/reader/cloud-receive.js";
-import { NOW, folder } from "./cloud-folder.js";
+import { NOW, describeFolders } from "./cloud-folder.js";
 import { bodyOf } from "./openings.js";
 
 /**
@@ -107,7 +107,7 @@ describe("another device's list of documents (D365)", () => {
   });
 });
 
-describe("the copies in the folder (D365)", () => {
+describeFolders("the copies in the folder (D365)", (folder) => {
   /** @param {ReturnType<typeof folder>} at @param {string} device */
   const others = (at, device) =>
     otherCopies({ storage: at.storage, key: KEY, device, open: async (state) => openState(state, fflate) });
@@ -143,7 +143,7 @@ describe("the copies in the folder (D365)", () => {
   });
 });
 
-describe("a document out of its files (D365)", () => {
+describeFolders("a document out of its files (D365)", (folder) => {
   const url = "https://a.example/one";
   const name = `content-${"a".repeat(64)}`;
 
@@ -199,7 +199,7 @@ describe("a document out of its files (D365)", () => {
   });
 });
 
-describe("the documents of a download, one after another (D365)", () => {
+describeFolders("the documents of a download, one after another (D365)", (folder) => {
   const names = ["a", "b", "c"].map((letter) => `content-${letter.repeat(64)}`);
   const documents = names.map((text, at) => ({ title: `Document ${at + 1}`, text, pictures: /** @type {string | null} */ (null), pictured: false }));
   /** @typedef {(typeof documents)[number]} Doc */
@@ -394,7 +394,7 @@ describe("the documents of a download, one after another (D365)", () => {
   });
 });
 
-describe("a file damaged on the server, all the way round (D367)", () => {
+describeFolders("a file damaged on the server, all the way round (D367)", (folder) => {
   const url = "https://a.example/one";
   const pictures = { count: 1, bytes: PNG.length };
   const held = library({ articles: [article(url, { pictures }), article("https://a.example/two")] });

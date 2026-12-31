@@ -14,7 +14,7 @@
  * would travel to wherever it points.
  */
 
-import { StorageError, StorageFault } from "./storage.js";
+import { FOLDER, StorageError, StorageFault, UNSAID_BYTES, request, wholeOf } from "./storage.js";
 
 /**
  * @typedef {import("./storage.js").Storage} Storage
@@ -22,29 +22,6 @@ import { StorageError, StorageFault } from "./storage.js";
  * @typedef {import("./storage.js").Bytes} Bytes
  * @typedef {{ address: string, user: string, password: string }} WebdavAccount
  */
-
-/** The folder everything is kept in, made inside the one the reader named. */
-export const FOLDER = "reread-copy";
-
-/** How long a server may take over a request that carries nothing. */
-const PATIENCE_MS = 60_000;
-/** The slowest line a file is still waited for on: 32 KB a second. */
-const SLOWEST_PER_MS = 32;
-/** What a file is taken for when the list did not say how large it is: one full part. */
-const UNSAID_BYTES = 32 * 1024 * 1024;
-
-/**
- * How long one request may take. The clock runs over the whole of it, the
- * file included, and a full part on a home line's way up takes minutes: a
- * minute for everything would end the same sending at the same place every
- * time.
- *
- * @param {number} bytes what travels with it, either way
- * @returns {number} milliseconds
- */
-export function patienceFor(bytes) {
-  return PATIENCE_MS + Math.ceil(bytes / SLOWEST_PER_MS);
-}
 
 /**
  * The address as the requests use it, or null for one a copy cannot be sent
@@ -87,6 +64,7 @@ function faultOf(status) {
   if (status === 403) return StorageFault.FORBIDDEN;
   if (status === 404 || status === 409 || status === 410) return StorageFault.MISSING;
   if (status === 413) return StorageFault.LARGE;
+  if (status === 429 || status === 503) return StorageFault.BUSY;
   if (status === 507) return StorageFault.FULL;
   return StorageFault.UNEXPECTED;
 }
@@ -180,24 +158,9 @@ export function webdavStorage(account, fetcher) {
    *   `bytes` is how much travels with the request, for `patienceFor`
    * @returns {Promise<Response>} an answer of any status but a redirect
    */
-  async function ask(method, url, more = {}) {
-    /** @type {Response} */
-    let answer;
-    try {
-      answer = await fetcher(url, {
-        method,
-        headers: { ...more.headers, Authorization: authorization },
-        ...(more.body === undefined ? {} : { body: more.body }),
-        // Seen rather than followed: the header must not travel.
-        redirect: "manual",
-        credentials: "omit",
-        cache: "no-store",
-        referrerPolicy: "no-referrer",
-        signal: AbortSignal.timeout(patienceFor(more.bytes ?? 0)),
-      });
-    } catch (error) {
-      throw new StorageError(StorageFault.UNREACHABLE, error instanceof Error ? error.name : "");
-    }
+  async function ask(method, url, { headers = {}, body, bytes = 0 } = {}) {
+    const init = { method, headers: { ...headers, Authorization: authorization }, ...(body === undefined ? {} : { body }) };
+    const answer = await request(fetcher, url, init, bytes);
     if (answer.type === "opaqueredirect" || (answer.status >= 300 && answer.status < 400)) {
       throw new StorageError(StorageFault.MOVED, method);
     }
@@ -237,11 +200,7 @@ export function webdavStorage(account, fetcher) {
     async get(name, size = null) {
       const answer = await ask("GET", at(name), { bytes: size ?? UNSAID_BYTES });
       if (answer.status !== 200) throw failure(answer, "GET");
-      try {
-        return new Uint8Array(await answer.arrayBuffer());
-      } catch {
-        throw new StorageError(StorageFault.UNREACHABLE, "GET cut off");
-      }
+      return new Uint8Array(await wholeOf(answer.arrayBuffer(), "GET"));
     },
 
     async put(name, content) {

@@ -21,17 +21,16 @@
  * so there.
  */
 
+import { storageOf } from "../lib/cloud/account.js";
 import { connectionHere } from "../lib/cloud/connection.js";
 import { agreedToSend } from "../lib/cloud/consent.js";
 import { keysOf } from "../lib/cloud/key.js";
 import { CLOUD_MARK_KEY, changeCloudMark, readCloudMark } from "../lib/cloud/mark.js";
 import { whyNone } from "../lib/cloud/join.js";
-import { cloudNetwork } from "../lib/cloud/network.js";
 import { otherCopies } from "../lib/cloud/receive.js";
 import { sendCopy } from "../lib/cloud/send.js";
 import { contentsOf } from "../lib/cloud/state.js";
 import { StorageError, StorageFault } from "../lib/cloud/storage.js";
-import { webdavStorage } from "../lib/cloud/webdav.js";
 import { copySentence, faultSentence, receivedSentence, sentSentence } from "../lib/cloud/words.js";
 import { inPrivateContext } from "../lib/browser.js";
 import { fileSize, t } from "../lib/i18n.js";
@@ -271,7 +270,7 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer }) {
     /** The number written last, so that each is written after the one before it. @type {Promise<unknown>} */
     let counted = Promise.resolve();
     const report = await sendCopy({
-      storage: webdavStorage(connection.account, cloudNetwork(mine.stop.signal)),
+      storage: storageOf(connection.account, mine.stop.signal),
       key: connection.key,
       device: connection.mark.device,
       state: await packState(library, contents),
@@ -299,7 +298,7 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer }) {
    */
   const runReceive = async (connection, mine) => {
     const stopped = () => mine.stop.signal.aborted;
-    const storage = webdavStorage(connection.account, cloudNetwork(mine.stop.signal));
+    const storage = storageOf(connection.account, mine.stop.signal);
     /** @type {Awaited<ReturnType<typeof otherCopies<CloudState>>>} */
     let found;
     try {
