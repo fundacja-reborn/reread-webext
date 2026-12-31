@@ -786,11 +786,11 @@
     "message": "Einstellungen wiederhergestellt."
   },
   "reader_backup_progress_take": {
-    "message": "Auch den neueren Lesefortschritt, Tags und gelernte Phrasen übernehmen",
+    "message": "Auch übernehmen, was in der Datei neuer ist",
     "description": "The checkbox under a backup's offer, below reader_backup_settings_restore (D311): whether the place the reader stopped at and the read mark of documents already here follow the file where the file's are newer, and phrases learned in the file are marked learned here. Ticked by default."
   },
   "reader_transfer_progress": {
-    "message": "Ist „Auch den neueren Lesefortschritt, Tags und gelernte Phrasen übernehmen“ angekreuzt, übernimmt ein Dokument, das auf beiden Geräten vorhanden ist, aus der Datei die Stelle, an der Sie aufgehört haben, wenn sie später verlassen wurde als die hiesige, und die Markierung als gelesen; die Tags, die es in der Datei hat, kommen zu denen hinzu, die es hier hat; eine Phrase, die in der Datei als gelernt markiert ist, wird auch hier als gelernt markiert. Das Feld erscheint bereits angekreuzt, wenn eine Sicherung von allem einen solchen Fortschritt oder solche Tags für hier Vorhandenes enthält; entfernen Sie das Kreuz, damit hier alles bleibt, wie es ist.",
+    "message": "Ist „Auch übernehmen, was in der Datei neuer ist“ angekreuzt, übernimmt ein Dokument, das auf beiden Geräten vorhanden ist, aus der Datei die Stelle, an der Sie aufgehört haben, wenn sie später verlassen wurde als die hiesige, sowie die Markierung als gelesen, die Tags und den Titel, wenn Sie sie dort später geändert haben als hier; eine Phrase, die in der Datei als gelernt markiert ist, wird auch hier als gelernt markiert. Das Feld erscheint bereits angekreuzt, wenn eine Sicherung von allem etwas Neueres für hier Vorhandenes enthält; entfernen Sie das Kreuz, damit hier alles bleibt, wie es ist.",
     "description": "Third paragraph of the .zip entry in the File format notes: the progress box, named by its own label (reader_backup_progress_take)."
   },
   "reader_backup_part_progress_one": {
@@ -803,12 +803,12 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_tags_one": {
-    "message": "Neue Tags für $COUNT$ hier vorhandenes Dokument",
+    "message": "Neuere Tags für $COUNT$ hier vorhandenes Dokument",
     "description": "One line of the backup offer's list of parts (D333): how many documents already here the file has a tag more for. Shown with the box reader_backup_progress_take.",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_part_tags_other": {
-    "message": "Neue Tags für $COUNT$ hier vorhandene Dokumente",
+    "message": "Neuere Tags für $COUNT$ hier vorhandene Dokumente",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_learned_one": {
@@ -839,12 +839,28 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_tags_done_one": {
-    "message": "Tags zu $COUNT$ Dokument hinzugefügt.",
+    "message": "Tags in $COUNT$ Dokument geändert.",
     "description": "The import report's sentence after the file's tags were added to documents already here (D333).",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_tags_done_other": {
-    "message": "Tags zu $COUNT$ Dokumenten hinzugefügt.",
+    "message": "Tags in $COUNT$ Dokumenten geändert.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_titles_one": {
+    "message": "Ein neuerer Titel für $COUNT$ hier vorhandenes Dokument",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_titles_other": {
+    "message": "Ein neuerer Titel für $COUNT$ hier vorhandene Dokumente",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_titles_done_one": {
+    "message": "Titel von $COUNT$ Dokument geändert.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_titles_done_other": {
+    "message": "Titel von $COUNT$ Dokumenten geändert.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_progress_kept_one": {

@@ -8,6 +8,7 @@ import {
   fromProgressFile,
   plannedDocuments,
   plannedTagged,
+  plannedTitled,
   progressOfIndex,
   progressPlan,
   toProgressFile,
@@ -52,15 +53,42 @@ function place(docId, updatedAt, rest = {}) {
 
 /**
  * @param {string} path
- * @param {{ readAt?: number | null, position?: import("../src/lib/reader/position.js").ReadingPosition, content?: string, tags?: string[] }} [rest]
+ * @param {{
+ *   readAt?: number | null,
+ *   position?: import("../src/lib/reader/position.js").ReadingPosition,
+ *   content?: string,
+ *   tags?: string[],
+ *   title?: string,
+ *   originalTitle?: string,
+ *   changed?: import("../src/lib/store/changed.js").Changed,
+ * }} [rest]
  */
 function fileArticle(path, rest = {}) {
-  return { url: `https://example.com/${path}`, readAt: null, content: `<p>Body of ${path}</p>`, ...rest };
+  return { url: `https://example.com/${path}`, title: `Title of ${path}`, readAt: null, content: `<p>Body of ${path}</p>`, ...rest };
 }
 
-/** @param {string} path @param {number | null} [readAt] @param {string[]} [tags] */
-function hereArticle(path, readAt = null, tags) {
-  return { url: `https://example.com/${path}`, readAt, ...(tags === undefined ? {} : { tags }) };
+/**
+ * @param {string} path
+ * @param {number | null} [readAt]
+ * @param {string[]} [tags]
+ * @param {{ title?: string, originalTitle?: string, changed?: import("../src/lib/store/changed.js").Changed }} [rest]
+ */
+function hereArticle(path, readAt = null, tags, rest = {}) {
+  return { url: `https://example.com/${path}`, title: `Title of ${path}`, readAt, ...(tags === undefined ? {} : { tags }), ...rest };
+}
+
+/** This device's clock in every plan below: later than every moment the rows use. */
+const NOW = 1_000_000;
+
+/**
+ * The plan as the page makes it, at the clock above.
+ *
+ * @param {import("../src/lib/store/progress-file.js").FileProgress} file
+ * @param {import("../src/lib/store/progress-file.js").ProgressLibrary} library
+ * @param {number} [now]
+ */
+function planned(file, library, now = NOW) {
+  return progressPlan(file, library, now);
 }
 
 describe("the books' progress in the backup of everything (D311)", () => {
@@ -102,6 +130,10 @@ describe("the books' progress in the backup of everything (D311)", () => {
     assert.equal(books[1]?.readAt, 900);
     assert.equal(books[1]?.position, undefined);
     assert.equal(books[2]?.title, "The Title It Came With");
+    // The reader's own name travels beside it (D356), to reach the same
+    // book on the other device.
+    assert.equal(books[2]?.renamed, "My own name for it");
+    assert.equal(books[1]?.renamed, undefined);
     assert.equal(books[3]?.cut, 1);
   });
 
@@ -165,7 +197,7 @@ describe("which of the file's progress a device takes (D311)", () => {
     const earlier = fileArticle("earlier", { position: place("https://example.com/earlier", 100) });
     const same = fileArticle("same", { position: place("https://example.com/same", 500) });
     const fresh = fileArticle("fresh", { position: place("https://example.com/fresh", 5) });
-    const plan = progressPlan(
+    const plan = planned(
       { articles: [later, earlier, same, fresh], books: [] },
       {
         ...empty(),
@@ -187,15 +219,17 @@ describe("which of the file's progress a device takes (D311)", () => {
     assert.deepEqual(plan.articlePlaces[0]?.position, place("https://example.com/later", 900));
   });
 
-  it("takes a read mark where the document is unread here, and never takes one away", () => {
-    const plan = progressPlan(
+  it("takes a read mark where the document is unread here, and from a file that keeps no moments never takes one away", () => {
+    const plan = planned(
       {
         articles: [fileArticle("read-there", { readAt: 700 }), fileArticle("read-both", { readAt: 700 }), fileArticle("read-here")],
         books: [],
       },
       { ...empty(), articles: [hereArticle("read-there"), hereArticle("read-both", 300), hereArticle("read-here", 300)] },
     );
-    assert.deepEqual(plan.articlesRead, [{ url: "https://example.com/read-there", readAt: 700 }]);
+    // The mark is a moment itself, and that is the moment the row will say
+    // it was changed at.
+    assert.deepEqual(plan.articlesRead, [{ url: "https://example.com/read-there", readAt: 700, at: 700 }]);
     assert.deepEqual(plan.articlePlaces, []);
   });
 
@@ -204,11 +238,11 @@ describe("which of the file's progress a device takes (D311)", () => {
       fileArticle("twice", { readAt: 10 }),
       fileArticle("twice", { readAt: 99, position: place("https://example.com/twice", 900) }),
     ];
-    const plan = progressPlan(
+    const plan = planned(
       { articles: [fileArticle("not-here", { readAt: 5, position: place("https://example.com/not-here", 9) }), ...twice], books: [] },
       { ...empty(), articles: [hereArticle("twice")] },
     );
-    assert.deepEqual(plan.articlesRead, [{ url: "https://example.com/twice", readAt: 10 }]);
+    assert.deepEqual(plan.articlesRead, [{ url: "https://example.com/twice", readAt: 10, at: 10 }]);
     assert.deepEqual(plan.articlePlaces, []);
   });
 
@@ -216,24 +250,24 @@ describe("which of the file's progress a device takes (D311)", () => {
     const there = bookProgress(book("their-id", { title: "Dune", author: "Frank Herbert", readAt: 800 }), place("their-id", 900));
     // By name, under this device's own id - also when the reader renamed it here.
     const renamed = book("my-id", { title: "Dune (reread)", originalTitle: "Dune", author: "Frank Herbert" });
-    const byName = progressPlan({ articles: [], books: [there] }, { ...empty(), books: [renamed] });
+    const byName = planned({ articles: [], books: [there] }, { ...empty(), books: [renamed] });
     assert.deepEqual(byName.bookPlaces, [place("my-id", 900)]);
-    assert.deepEqual(byName.booksRead, [{ id: "my-id", readAt: 800 }]);
+    assert.deepEqual(byName.booksRead, [{ id: "my-id", readAt: 800, at: 800 }]);
     // By id first, whatever the names say.
-    const byId = progressPlan(
+    const byId = planned(
       { articles: [], books: [there] },
       { ...empty(), books: [book("their-id", { title: "Another name", author: null }), renamed] },
     );
     assert.deepEqual(byId.bookPlaces, [place("their-id", 900)]);
     // Two copies of one book: nobody can say which the reader meant.
-    const twins = progressPlan(
+    const twins = planned(
       { articles: [], books: [there] },
       { ...empty(), books: [renamed, book("second", { title: "Dune", author: "Frank Herbert" })] },
     );
     assert.deepEqual(twins.bookPlaces, []);
     assert.deepEqual(twins.booksRead, []);
     // Another author is another book.
-    const other = progressPlan({ articles: [], books: [there] }, { ...empty(), books: [book("x", { title: "Dune", author: "Somebody Else" })] });
+    const other = planned({ articles: [], books: [there] }, { ...empty(), books: [book("x", { title: "Dune", author: "Somebody Else" })] });
     assert.equal(plannedDocuments(other), 0);
   });
 
@@ -244,17 +278,17 @@ describe("which of the file's progress a device takes (D311)", () => {
       ["another number of parts", book("a", { segmentCount: 13 })],
       ["another length", book("a", { totalChars: 480001 })],
     ])) {
-      const plan = progressPlan({ articles: [], books: [there] }, { ...empty(), books: [mine] });
+      const plan = planned({ articles: [], books: [there] }, { ...empty(), books: [mine] });
       assert.deepEqual(plan.bookPlaces, [], name);
       assert.equal(plan.recut, 1, name);
     }
     // The read mark is about the book, not about a paragraph: it is taken
     // whatever the cut.
     const marked = bookProgress(book("a", { readAt: 400 }), place("a", 900));
-    const plan = progressPlan({ articles: [], books: [marked] }, { ...empty(), books: [book("a", { cut: 2 })] });
-    assert.deepEqual(plan.booksRead, [{ id: "a", readAt: 400 }]);
+    const plan = planned({ articles: [], books: [marked] }, { ...empty(), books: [book("a", { cut: 2 })] });
+    assert.deepEqual(plan.booksRead, [{ id: "a", readAt: 400, at: 400 }]);
     // And an earlier place in a book cut otherwise is nobody's loss.
-    const stale = progressPlan(
+    const stale = planned(
       { articles: [], books: [there] },
       { ...empty(), books: [book("a", { cut: 2 })], positions: new Map([["a", place("a", 950)]]) },
     );
@@ -262,7 +296,7 @@ describe("which of the file's progress a device takes (D311)", () => {
   });
 
   it("counts a document once however much of it moves", () => {
-    const plan = progressPlan(
+    const plan = planned(
       {
         articles: [fileArticle("one", { readAt: 5, position: place("https://example.com/one", 9) }), fileArticle("two", { readAt: 6 })],
         books: [bookProgress(book("a", { readAt: 7 }), place("a", 9))],
@@ -270,7 +304,7 @@ describe("which of the file's progress a device takes (D311)", () => {
       { ...empty(), articles: [hereArticle("one"), hereArticle("two")], books: [book("a")] },
     );
     assert.equal(plannedDocuments(plan), 3);
-    assert.equal(plannedDocuments(progressPlan({ articles: [], books: [] }, empty())), 0);
+    assert.equal(plannedDocuments(planned({ articles: [], books: [] }, empty())), 0);
   });
 });
 
@@ -333,7 +367,7 @@ describe("which of the file's tags a device takes (D333)", () => {
   const empty = () => ({ articles: [], books: [], positions: new Map() });
 
   it("adds the file's tags to an article already here, and writes its whole set", () => {
-    const plan = progressPlan(
+    const plan = planned(
       {
         articles: [
           fileArticle("more", { tags: ["there", "both"] }),
@@ -362,7 +396,7 @@ describe("which of the file's tags a device takes (D333)", () => {
   });
 
   it("puts a tag on in the spelling the reading list here has, books' tags included", () => {
-    const plan = progressPlan(
+    const plan = planned(
       { articles: [fileArticle("a", { tags: ["ai", "TRAVEL"] })], books: [] },
       { ...empty(), articles: [hereArticle("a"), hereArticle("b", null, ["AI"])], books: [book("x", { tags: ["Travel"] })] },
     );
@@ -370,7 +404,7 @@ describe("which of the file's tags a device takes (D333)", () => {
   });
 
   it("speaks for an article with the file's first row, as the places do", () => {
-    const plan = progressPlan(
+    const plan = planned(
       { articles: [fileArticle("twice", { tags: ["first"] }), fileArticle("twice", { tags: ["second"] })], books: [] },
       { ...empty(), articles: [hereArticle("twice")] },
     );
@@ -379,7 +413,7 @@ describe("which of the file's tags a device takes (D333)", () => {
 
   it("adds a book's tags by its id or by its only namesake, under the id it has here", () => {
     const here = [book("mine", { tags: ["here"] }), book("named", { title: "One of a kind" })];
-    const plan = progressPlan(
+    const plan = planned(
       {
         articles: [],
         books: [
@@ -398,7 +432,7 @@ describe("which of the file's tags a device takes (D333)", () => {
   });
 
   it("takes a book's tags whatever its cut - a tag is about the book, not about a place in it", () => {
-    const plan = progressPlan(
+    const plan = planned(
       { articles: [], books: [bookProgress(book("recut", { cut: 2, segmentCount: 99, tags: ["there"] }), place("recut", 900))] },
       { ...empty(), books: [book("recut")] },
     );
@@ -407,13 +441,256 @@ describe("which of the file's tags a device takes (D333)", () => {
   });
 
   it("plans nothing where the file adds nothing", () => {
-    const plan = progressPlan(
+    const plan = planned(
       { articles: [fileArticle("a", { tags: ["x"] })], books: [bookProgress(book("b", { readAt: 5, tags: ["y"] }), undefined)] },
       { ...empty(), articles: [hereArticle("a", null, ["X"])], books: [book("b", { readAt: 5, tags: ["y", "z"] })] },
     );
     assert.deepEqual(plan.articleTags, []);
     assert.deepEqual(plan.bookTags, []);
     assert.equal(plannedTagged(plan), 0);
+  });
+});
+
+describe("the later change wins, part by part (D356)", () => {
+  /** @returns {import("../src/lib/store/progress-file.js").ProgressLibrary} */
+  const empty = () => ({ articles: [], books: [], positions: new Map() });
+
+  it("takes a read mark off where the file took it off later than it was put on here", () => {
+    const plan = planned(
+      {
+        articles: [
+          // Marked unread again there at 900; read here since 300.
+          fileArticle("unread-later", { changed: { read: 900 } }),
+          // Marked unread there at 200, before it was read here at 300.
+          fileArticle("unread-earlier", { changed: { read: 200 } }),
+          // Read there at 700; marked unread again here at 800.
+          fileArticle("unmarked-here-since", { readAt: 700 }),
+          // Read there at 700; marked unread here at 600, before that.
+          fileArticle("unmarked-here-before", { readAt: 700 }),
+          // Read on both: the moments differ and the reader sees no difference.
+          fileArticle("read-both", { readAt: 900, changed: { read: 900 } }),
+        ],
+        books: [],
+      },
+      {
+        ...empty(),
+        articles: [
+          hereArticle("unread-later", 300),
+          hereArticle("unread-earlier", 300),
+          hereArticle("unmarked-here-since", null, undefined, { changed: { read: 800 } }),
+          hereArticle("unmarked-here-before", null, undefined, { changed: { read: 600 } }),
+          hereArticle("read-both", 300),
+        ],
+      },
+    );
+    assert.deepEqual(plan.articlesRead, [
+      { url: "https://example.com/unread-later", readAt: null, at: 900 },
+      { url: "https://example.com/unmarked-here-before", readAt: 700, at: 700 },
+    ]);
+    assert.equal(plannedDocuments(plan), 2);
+  });
+
+  it("does the same for a book, under the id it has here", () => {
+    const there = bookProgress(book("theirs", { title: "One of a kind", changed: { read: 900 } }), undefined);
+    const plan = planned({ articles: [], books: [there] }, { ...empty(), books: [book("mine", { title: "One of a kind", readAt: 300 })] });
+    assert.deepEqual(plan.booksRead, [{ id: "mine", readAt: null, at: 900 }]);
+  });
+
+  it("takes the file's set of tags where it was changed later, tags taken off included", () => {
+    const plan = planned(
+      {
+        articles: [
+          // Changed there later: "old" came off, "new" was put on.
+          fileArticle("later", { tags: ["kept", "new"], changed: { tags: 900 } }),
+          // The last tag taken off there, later than the tags were set here.
+          fileArticle("emptied", { changed: { tags: 900 } }),
+          // Changed there before the change here.
+          fileArticle("earlier", { tags: ["theirs"], changed: { tags: 400 } }),
+          // The same moment on both: what is here stays.
+          fileArticle("tie", { tags: ["theirs"], changed: { tags: 500 } }),
+          // Changed there, never here: any moment is later than none.
+          fileArticle("undated-here", { tags: ["theirs"], changed: { tags: 100 } }),
+          // Changed here, and the file keeps no moment: the file's tags are
+          // not even added - nobody knows they were not taken off here.
+          fileArticle("undated-there", { tags: ["theirs"] }),
+          // The same set, changed later there: nothing to write.
+          fileArticle("same", { tags: ["one", "two"], changed: { tags: 900 } }),
+        ],
+        books: [],
+      },
+      {
+        ...empty(),
+        articles: [
+          hereArticle("later", null, ["kept", "old"], { changed: { tags: 500 } }),
+          hereArticle("emptied", null, ["mine"], { changed: { tags: 500 } }),
+          hereArticle("earlier", null, ["mine"], { changed: { tags: 500 } }),
+          hereArticle("tie", null, ["mine"], { changed: { tags: 500 } }),
+          hereArticle("undated-here", null, ["mine"]),
+          hereArticle("undated-there", null, ["mine"], { changed: { tags: 500 } }),
+          hereArticle("same", null, ["two", "one"], { changed: { tags: 500 } }),
+        ],
+      },
+    );
+    assert.deepEqual(plan.articleTags, [
+      { url: "https://example.com/later", tags: ["kept", "new"], at: 900 },
+      { url: "https://example.com/emptied", tags: [], at: 900 },
+      { url: "https://example.com/undated-here", tags: ["theirs"], at: 100 },
+    ]);
+    assert.equal(plannedTagged(plan), 3);
+  });
+
+  it("puts the file's later set on in the spelling the reading list here has", () => {
+    const plan = planned(
+      { articles: [fileArticle("a", { tags: ["ai", "TRAVEL"], changed: { tags: 900 } })], books: [] },
+      { ...empty(), articles: [hereArticle("a", null, ["old"]), hereArticle("b", null, ["AI"])], books: [book("x", { tags: ["Travel"] })] },
+    );
+    assert.deepEqual(plan.articleTags, [{ url: "https://example.com/a", tags: ["AI", "Travel"], at: 900 }]);
+  });
+
+  it("takes a book's later set of tags, and a book's tags that both sides keep no moment for are still added", () => {
+    const plan = planned(
+      {
+        articles: [],
+        books: [
+          bookProgress(book("dated", { tags: ["there"], changed: { tags: 900 } }), undefined),
+          bookProgress(book("undated", { tags: ["there"] }), undefined),
+        ],
+      },
+      { ...empty(), books: [book("dated", { tags: ["here"], changed: { tags: 500 } }), book("undated", { tags: ["here"] })] },
+    );
+    assert.deepEqual(plan.bookTags, [
+      { id: "dated", tags: ["there"], at: 900 },
+      { id: "undated", tags: ["here", "there"] },
+    ]);
+  });
+
+  it("takes a title where it was changed later in the file: the reader's own, or the name the document came with", () => {
+    const plan = planned(
+      {
+        articles: [
+          // Renamed there at 900; untouched here.
+          fileArticle("renamed", { title: "Their name", originalTitle: "Title of renamed", changed: { title: 900 } }),
+          // The page's name brought back there at 900; renamed here at 500.
+          fileArticle("reverted", { changed: { title: 900 } }),
+          // Renamed there at 400; renamed here at 500.
+          fileArticle("earlier", { title: "Their name", originalTitle: "Title of earlier", changed: { title: 400 } }),
+          // Renamed to the same thing on both: nothing to write.
+          fileArticle("same", { title: "One name", originalTitle: "Title of same", changed: { title: 900 } }),
+          // Renamed there before the moments were kept; untouched here.
+          fileArticle("undated-rename", { title: "Their name", originalTitle: "Title of undated-rename" }),
+          // Renamed on both before the moments were kept: nobody knows which
+          // came later, and what is here stays.
+          fileArticle("both-undated", { title: "Their name", originalTitle: "Title of both-undated" }),
+          // Renamed there before the moments; renamed here since.
+          fileArticle("undated-there", { title: "Their name", originalTitle: "Title of undated-there" }),
+        ],
+        books: [],
+      },
+      {
+        ...empty(),
+        articles: [
+          hereArticle("renamed"),
+          hereArticle("reverted", null, undefined, { title: "My name", originalTitle: "Title of reverted", changed: { title: 500 } }),
+          hereArticle("earlier", null, undefined, { title: "My name", originalTitle: "Title of earlier", changed: { title: 500 } }),
+          hereArticle("same", null, undefined, { title: "One name", originalTitle: "Title of same", changed: { title: 500 } }),
+          hereArticle("undated-rename"),
+          hereArticle("both-undated", null, undefined, { title: "My name", originalTitle: "Title of both-undated" }),
+          hereArticle("undated-there", null, undefined, { title: "My name", originalTitle: "Title of undated-there", changed: { title: 500 } }),
+        ],
+      },
+    );
+    assert.deepEqual(plan.articleTitles, [
+      { url: "https://example.com/renamed", title: "Their name", at: 900 },
+      // "" is what the store's writer reads as "the name it came with".
+      { url: "https://example.com/reverted", title: "", at: 900 },
+      // A change without a date is the earliest change there is.
+      { url: "https://example.com/undated-rename", title: "Their name", at: 1 },
+    ]);
+    assert.equal(plannedTitled(plan), 3);
+    // A title is not reading progress, and not a tag.
+    assert.equal(plannedDocuments(plan), 0);
+    assert.equal(plannedTagged(plan), 0);
+  });
+
+  it("takes a book's later title by the name the book came with, whatever it is called on either device", () => {
+    const there = bookProgress(
+      book("theirs", { title: "Dune (my copy)", originalTitle: "Dune", author: "Frank Herbert", changed: { title: 900 } }),
+      undefined,
+    );
+    assert.equal(there.title, "Dune");
+    assert.equal(there.renamed, "Dune (my copy)");
+    const mine = book("mine", { title: "Dune - reread", originalTitle: "Dune", author: "Frank Herbert", changed: { title: 500 } });
+    const plan = planned({ articles: [], books: [there] }, { ...empty(), books: [mine] });
+    assert.deepEqual(plan.bookTitles, [{ id: "mine", title: "Dune (my copy)", at: 900 }]);
+    // The book's own name brought back there, later: the same here.
+    const reverted = bookProgress(book("theirs", { title: "Dune", author: "Frank Herbert", changed: { title: 900 } }), undefined);
+    assert.equal(reverted.renamed, undefined);
+    assert.deepEqual(planned({ articles: [], books: [reverted] }, { ...empty(), books: [mine] }).bookTitles, [{ id: "mine", title: "", at: 900 }]);
+  });
+
+  it("holds a moment from a clock that runs ahead to this device's present", () => {
+    const ahead = NOW + 86_400_000;
+    const plan = planned(
+      {
+        articles: [
+          fileArticle("a", {
+            title: "Their name",
+            originalTitle: "Title of a",
+            tags: ["theirs"],
+            changed: { title: ahead, tags: ahead, read: ahead },
+          }),
+        ],
+        books: [],
+      },
+      { ...empty(), articles: [hereArticle("a", 300, ["mine"], { changed: { tags: NOW - 5 } })] },
+    );
+    assert.deepEqual(plan.articlesRead, [{ url: "https://example.com/a", readAt: null, at: NOW }]);
+    assert.deepEqual(plan.articleTags, [{ url: "https://example.com/a", tags: ["theirs"], at: NOW }]);
+    assert.deepEqual(plan.articleTitles, [{ url: "https://example.com/a", title: "Their name", at: NOW }]);
+    // And a change made here at this very moment is not behind it.
+    const tie = planned(
+      { articles: [fileArticle("a", { tags: ["theirs"], changed: { tags: ahead } })], books: [] },
+      { ...empty(), articles: [hereArticle("a", null, ["mine"], { changed: { tags: NOW } })] },
+    );
+    assert.deepEqual(tie.articleTags, []);
+  });
+});
+
+describe("the moments in the books' progress (D356)", () => {
+  it("writes when a book's title, tags and read mark were changed, and the reader's own title", () => {
+    const shelf = [
+      book("renamed", { title: "My name", originalTitle: "Its name", changed: { title: 900 } }),
+      // The last tag taken off, the read mark taken off: nothing is left on
+      // the row but the moments, and they are what the other device needs.
+      book("emptied", { changed: { tags: 800, read: 700 } }),
+      book("silent"),
+    ];
+    const { books, invalid } = fromProgressFile(toProgressFile(shelf, new Map()));
+    assert.equal(invalid, 0);
+    assert.deepEqual(
+      books.map(({ id, title, renamed, changed }) => ({ id, title, renamed, changed })),
+      [
+        { id: "renamed", title: "Its name", renamed: "My name", changed: { title: 900 } },
+        { id: "emptied", title: "Title of emptied", renamed: undefined, changed: { tags: 800, read: 700 } },
+      ],
+    );
+  });
+
+  it("reads the moments by the row's own rule, and a title that says what the book's name says as no title", () => {
+    const entry = { id: "b", title: "T", author: null, cut: 3, segmentCount: 2, totalChars: 9, readAt: 5 };
+    const read = (/** @type {Record<string, unknown>} */ rest) =>
+      fromProgressFile(JSON.stringify({ format: "reread-progress", version: 1, books: [{ ...entry, ...rest }] })).books[0];
+    assert.deepEqual(read({ changed: { title: 9, tags: "soon", read: -1, other: 5 } })?.changed, { title: 9 });
+    assert.equal(read({ changed: "yesterday" })?.changed, undefined);
+    assert.equal(read({ changed: {} })?.changed, undefined);
+    assert.equal(read({ renamed: "  My\n name " })?.renamed, "My name");
+    assert.equal(read({ renamed: "T" })?.renamed, undefined);
+    assert.equal(read({ renamed: 5 })?.renamed, undefined);
+  });
+
+  it("leaves both fields out of a book whose reader changed nothing", () => {
+    const file = toProgressFile([book("a", { readAt: 5 })], new Map());
+    assert.doesNotMatch(file, /"changed"|"renamed"/);
   });
 });
 
@@ -460,13 +737,16 @@ describe("the progress box on the reading list page (D311)", () => {
     // The offer counts only what the press could write: an article whose
     // text here is another one would otherwise bring the box back at every
     // import, for a place that cannot be taken.
-    assert.match(offering, /const \{ same \} = await placesInSameText\(plan\.articlePlaces\);\s*[\s\S]*?progress = \{\s*books: bookProgress,\s*documents: plannedDocuments\(\{ \.\.\.plan, articlePlaces: same \}\),[\s\S]*?tagged: plannedTagged\(plan\),\s*learned,\s*\};/, "the offer counts places it cannot take, or does not count the tags");
+    assert.match(offering, /const \{ same \} = await placesInSameText\(plan\.articlePlaces\);\s*[\s\S]*?progress = \{\s*books: bookProgress,\s*documents: plannedDocuments\(\{ \.\.\.plan, articlePlaces: same \}\),[\s\S]*?tagged: plannedTagged\(plan\),[\s\S]*?titled: plannedTitled\(plan\),\s*learned,\s*\};/, "the offer counts places it cannot take, or does not count the tags and the titles");
+    // The plan is made at this device's clock (D356): a moment the file
+    // dates later than now is held to it.
+    assert.match(offering, /positions: await allPositions\(\),\s*\},\s*Date\.now\(\),\s*\);/, "the offer's plan is made without the device's clock");
     // The phrases learned on the other device (Michał: "it is the state of
     // my learning"), read from the store only for a file that holds one.
     assert.match(offering, /const learned = phrases\.some\(\(row\) => row\.learnedAt !== undefined\)\s*\? learnedElsewhere\(phrases, await allPhrases\(\)\.catch\(\(\) => \[\]\)\)\s*: 0;/, "the offer does not count the phrases learned in the file");
     assert.match(offering, /const bookProgress = parts\.progress\?\.books \?\? progressOfIndex\(filed\);/, "an older backup's books say nothing of their progress");
     const rendering = bodyOf(script, "renderBackupOffer");
-    assert.match(rendering, /importReadingProgressRow\.hidden =\s*offer\.progress === null \|\|\s*\(offer\.progress\.documents === 0 && offer\.progress\.tagged === 0 && offer\.progress\.learned === 0\);/, "the box stands with nothing to take, or is missing over a file that has only tags to give");
+    assert.match(rendering, /importReadingProgressRow\.hidden =\s*offer\.progress === null \|\|\s*\(offer\.progress\.documents === 0 &&\s*offer\.progress\.tagged === 0 &&\s*offer\.progress\.titled === 0 &&\s*offer\.progress\.learned === 0\);/, "the box stands with nothing to take, or is missing over a file that has only tags or only a title to give");
     // Ticked for the reader (Michał's call): every rule moves one way, so
     // an old file can take nothing back.
     assert.match(rendering, /importReadingProgress\.checked = true;/, "the box is not ticked for the reader");
@@ -476,6 +756,8 @@ describe("the progress box on the reading list page (D311)", () => {
     // progress, and "newer progress for 3 documents" over three documents
     // that only get a tag would say what is not so.
     assert.match(rendering, /if \(offer\.progress !== null && offer\.progress\.tagged > 0\) \{\s*lines\.push\(plural\(offer\.progress\.tagged, "reader_backup_part_tags"\)\);/, "the offer does not say how many documents get tags");
+    // And the titles theirs (D356), for the same reason.
+    assert.match(rendering, /if \(offer\.progress !== null && offer\.progress\.titled > 0\) \{\s*lines\.push\(plural\(offer\.progress\.titled, "reader_backup_part_titles"\)\);/, "the offer does not say how many documents get a title");
   });
 
   it("takes the progress at the press only with the box ticked, after every part that adds and before the settings", async () => {
@@ -493,33 +775,49 @@ describe("the progress box on the reading list page (D311)", () => {
     assert.match(running, /if \(takesProgress && offered\.progress !== null\) \{\s*const report = await takeProgress\(/, "the progress is taken without the box");
     assert.match(running, /if \(report\.learned > 0\) sentences\.push\(plural\(report\.learned, "reader_backup_learned_done"\)\);/, "the report does not say how many phrases were marked learned");
     const taking = bodyOf(script, "takeProgress");
-    assert.match(taking, /const plan = progressPlan\(\{ articles, books \}, \{ articles: metas, books: shelf, positions \}\);/, "the plan is not made against the library as it stands at the press");
+    assert.match(taking, /const plan = progressPlan\(\{ articles, books \}, \{ articles: metas, books: shelf, positions \}, Date\.now\(\)\);/, "the plan is not made against the library as it stands at the press, at the device's clock");
     // An article's place counts paragraphs: it is written only where the
     // text stored here is the file's.
     assert.match(taking, /const \{ same, differing \} = await placesInSameText\(plan\.articlePlaces\);\s*const kept = plan\.recut \+ differing;\s*for \(const \{ url, position \} of same\) \{\s*await putPosition\(position\);/, "a place is written into another text");
     assert.match(bodyOf(script, "placesInSameText"), /if \(here !== null && here\.content === place\.content\) same\.push\(place\);\s*else differing \+= 1;/, "the texts are not compared");
-    assert.match(taking, /await setReadAt\(url, readAt\)/, "an article's read mark does not go through the list's own writer");
-    assert.match(taking, /await setBookReadAt\(id, readAt\)/, "a book's read mark does not go through the list's own writer");
+    // Each with the moment the plan gives it (D356): the row goes on
+    // saying when the reader made the change, not when the file was read.
+    assert.match(taking, /for \(const \{ url, readAt, at \} of plan\.articlesRead\) \{\s*if \(\(await setReadAt\(url, readAt, at\)\) !== null\) moved\.add\(url\);/, "an article's read mark does not go through the list's own writer with its moment");
+    assert.match(taking, /for \(const \{ id, readAt, at \} of plan\.booksRead\) \{\s*if \(\(await setBookReadAt\(id, readAt, at\)\) !== null\) moved\.add\(id\);/, "a book's read mark does not go through the list's own writer with its moment");
     // The file's tags (D333) go through the writers the Tags window has,
     // which also patch the list's copy, and are counted on their own.
-    assert.match(taking, /for \(const \{ url, tags \} of plan\.articleTags\) \{\s*if \(\(await setArticleTags\(url, tags\)\) !== null\) tagged \+= 1;/, "an article's tags do not go through the store's own writer");
-    assert.match(taking, /for \(const \{ id, tags \} of plan\.bookTags\) \{\s*if \(\(await setBookTags\(id, tags\)\) !== null\) tagged \+= 1;/, "a book's tags do not go through the store's own writer");
-    assert.match(taking, /return \{ documents: moved\.size, kept, tagged \};/);
+    assert.match(taking, /for \(const \{ url, tags, at \} of plan\.articleTags\) \{\s*if \(\(await setArticleTags\(url, tags, at\)\) !== null\) tagged \+= 1;/, "an article's tags do not go through the store's own writer");
+    assert.match(taking, /for \(const \{ id, tags, at \} of plan\.bookTags\) \{\s*if \(\(await setBookTags\(id, tags, at\)\) !== null\) tagged \+= 1;/, "a book's tags do not go through the store's own writer");
+    // The titles (D356) through the writers the title's dialog has, which
+    // also rebuild the highlights' copy.
+    assert.match(taking, /for \(const \{ url, title, at \} of plan\.articleTitles\) \{\s*if \(\(await setArticleTitle\(url, title, at\)\) !== null\) titled \+= 1;/, "an article's title does not go through the store's own writer");
+    assert.match(taking, /for \(const \{ id, title, at \} of plan\.bookTitles\) \{\s*if \(\(await setBookTitle\(id, title, at\)\) !== null\) titled \+= 1;/, "a book's title does not go through the store's own writer");
+    assert.match(taking, /return \{ documents: moved\.size, kept, tagged, titled \};/);
+    assert.match(running, /if \(report\.titled > 0\) sentences\.push\(plural\(report\.titled, "reader_backup_titles_done"\)\);/, "the report does not say how many documents took a title");
     assert.match(running, /if \(report\.tagged > 0\) sentences\.push\(plural\(report\.tagged, "reader_backup_tags_done"\)\);/, "the report does not say how many documents took tags");
   });
 
   it("is promised in the user guide and in the privacy note", async () => {
     const guide = await readFile(new URL("../docs/GUIDE.md", import.meta.url), "utf8");
-    assert.match(guide, /\*\*Take the newer reading progress, tags and learned phrases too\*\*/);
+    assert.match(guide, /\*\*Take what is newer in the file too\*\*/);
     assert.match(guide, /A phrase marked as learned in the file is marked as learned here as well/);
     assert.match(guide, /a phrase learned here is never brought back to the pages by a file/);
-    assert.match(guide, /takes from the file the place you stopped at, when it was left later than the one here, and its read mark/);
+    assert.match(guide, /takes from the file the place you stopped at, when it was left later than the one here\./);
+    // The later change wins, part by part (D356), and the guide says what
+    // that costs: the earlier change, and for tags the whole set.
+    assert.match(guide, /Its read mark, its tags and its title follow the file when you changed them there later than here: a document you marked as unread again there becomes unread here, a tag you took off there comes off here, and a title you changed there is changed here\./);
+    assert.match(guide, /If you changed the same thing on both devices, the later change stays and the earlier one is lost; for tags this is the document's whole set of tags\./);
+    assert.match(guide, /The dates are taken from the clocks of your devices\./);
+    // What a file from before the moments still does - the rules it had.
+    assert.match(guide, /A change made in an older version of re\/read has no date, and for it the earlier rule holds: a read mark in the file is put on a document that is unread here and is never taken off, the tags the document has in the file are added to the ones it has here, and a title you changed there is taken where you did not change it here\./);
     assert.match(guide, /A document deleted on one device is not deleted on the other/);
     const privacy = await readFile(new URL("../PRIVACY.md", import.meta.url), "utf8");
-    assert.match(privacy, /the place you stopped at, the read mark and the tags of a document already here, and the learned mark of a phrase, follow the file only while the box for that is ticked/);
-    // The tags (D333): added, never taken off, and the books' travel in
-    // the backup of everything whether or not the books do.
-    assert.match(guide, /The tags the document has in the file are added to the ones it has here; a file never takes a tag off\./);
-    assert.match(guide, /the backup of everything always says where you stopped in each book and which tags the book has\./);
+    assert.match(privacy, /the place you stopped at, the read mark, the tags and the title of a document already here, and the learned mark of a phrase, follow the file only while the box for that is ticked/);
+    // The moments are data about the reader's own doing, kept on the device
+    // and written into the file: the privacy note says so.
+    assert.match(privacy, /re\/read keeps the date on which you last changed a document's title, its tags and its read mark, on your device and in the backup file\./);
+    // The books' tags and names travel in the backup of everything whether
+    // or not the books do (D333, D356).
+    assert.match(guide, /the backup of everything always says where you stopped in each book, which tags the book has and what you named it\./);
   });
 });

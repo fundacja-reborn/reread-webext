@@ -7,29 +7,37 @@
  * everything it has - which is right for a file kept against a loss and
  * wrong for a file carried between a desktop and an e-reader: an article
  * finished on one stayed unread and half-way on the other. So a backup may
- * move two things in a document that is on both, and only when the reader
- * ticks the box for it:
+ * move these things in a document that is on both, and only when the reader
+ * ticks the box for it - each where the file's version is the later one:
  *
  * - the place: the file's, when it was left later than the one here - and
  *   only where the place means the same paragraph, which is an article with
  *   the same text (the page checks it; `progressPlan` hands it the text to
  *   compare) and a book cut the same way (its cut's version, its parts and
  *   its length);
- * - the read mark: the file's, where the document is unread here. Never the
- *   other way: a mark is a moment, and "unread" has none to compare;
- * - the tags (D333): the file's, added to the document's own. Never taken
- *   off: a tag has no moment either, so a tag missing from the file may be
- *   one that was put on here since.
+ * - the read mark (D356): the file's, when it was put on or taken off later
+ *   than the one here was last touched. A mark is a moment itself; taking
+ *   one off is dated by the row's `changed` (`changed.js`). A row unread
+ *   and never touched has no moment, so a file from before the moments
+ *   were kept can only bring a mark, as it always did;
+ * - the tags (D333, D356): the file's set, when it was changed later than
+ *   the set here - a tag taken off there comes off here. Where neither
+ *   side says when its tags were changed - a file or a row from before the
+ *   moments were kept - the file's are added to the document's own and
+ *   none is taken off, the rule tags had before;
+ * - the title (D307, D356): the reader's own title there, or the name the
+ *   document came with, when it was changed later than the title here.
  *
  * Nothing else about a document already here follows the file - not its
- * text, its title, its highlights' rule, nor whether a phrase is learned
- * (D224) - and a document deleted here is not known to be deleted there.
+ * text, its highlights' rule, nor whether a phrase is learned (D224) - and
+ * a document deleted here is not known to be deleted there.
  *
  * The articles' progress is in the file already (`articles-file.js`: every
  * row carries its read mark and its position). The books' is not, unless
  * the books themselves were ticked into the file - so the backup of
  * everything carries one light entry more, `progress.json`: every book on
- * the shelf that has a place, a read mark or tags, named the way the
+ * the shelf that has a place, a read mark, tags, a title of the reader's
+ * own or a moment one of these was changed at, named the way the
  * highlights' file names a book (title and author, D168) and with the
  * three numbers that say how it is cut. An older re/read skips an entry it
  * does not know, and in an entry a field it does not know (a book that has
@@ -40,12 +48,14 @@
  */
 
 import { asPosition } from "../reader/position.js";
-import { addedTags, allTags, asTags } from "./tags.js";
-import { identityTitle } from "./title.js";
+import { DOC_PARTS, DocPart, asChanged, changedAt, heldToNow, readChangedAt, renameMoment, titleChangedAt } from "./changed.js";
+import { addedTags, allTags, asTags, sameTags, spelledAs } from "./tags.js";
+import { cleanTitle, identityTitle, retitled } from "./title.js";
 
 /**
  * @typedef {import("../reader/position.js").ReadingPosition} ReadingPosition
  * @typedef {import("./book.js").BookMeta} BookMeta
+ * @typedef {import("./changed.js").Changed} Changed
  */
 
 /** The entry's name inside the backup of everything. */
@@ -64,6 +74,9 @@ const VERSION = 1;
  * One book's progress as the file carries it: the name the book is found
  * by on another device - the title it came with, whatever the reader calls
  * it (D307), and its author - how it is cut, and what the reader did.
+ * `renamed` is the reader's own title, where they put one in place of the
+ * name the book came with; `changed` is the book row's own field (D356):
+ * when the title, the tags and the read mark were last changed.
  *
  * @typedef {{
  *   id: string,
@@ -75,6 +88,8 @@ const VERSION = 1;
  *   readAt: number | null,
  *   position?: ReadingPosition,
  *   tags?: string[],
+ *   renamed?: string,
+ *   changed?: Changed,
  * }} BookProgress
  */
 
@@ -115,17 +130,28 @@ export function bookProgress(meta, position) {
     readAt: meta.readAt,
     ...(position === undefined ? {} : { position }),
     ...(tags.length === 0 ? {} : { tags }),
+    ...(meta.originalTitle === undefined ? {} : { renamed: meta.title }),
+    ...(meta.changed === undefined ? {} : { changed: meta.changed }),
   };
 }
 
 /**
- * Whether a book's progress says anything: a place, a read mark, or tags.
+ * Whether a book's progress says anything: a place, a read mark, tags, a
+ * title of the reader's own - or a moment one of these was changed at,
+ * which is how a book whose last tag was taken off, or whose read mark
+ * was, says so (D356).
  *
  * @param {BookProgress} book
  * @returns {boolean}
  */
 function saysSomething(book) {
-  return book.position !== undefined || book.readAt !== null || book.tags !== undefined;
+  return (
+    book.position !== undefined ||
+    book.readAt !== null ||
+    book.tags !== undefined ||
+    book.renamed !== undefined ||
+    book.changed !== undefined
+  );
 }
 
 /**
@@ -162,14 +188,15 @@ export function toProgressFile(shelf, positions) {
 /**
  * One entry of the file as a book's progress, or null: a name to find the
  * book by, the three numbers of its cut, and at least one thing the reader
- * did - an entry with no place, no mark and no tags says nothing.
+ * did - an entry with no place, no mark, no tags, no title of the reader's
+ * own and no moment says nothing.
  *
  * @param {unknown} value
  * @returns {BookProgress | null}
  */
 function asBookProgress(value) {
   if (typeof value !== "object" || value === null) return null;
-  const { id, title, author, cut, segmentCount, totalChars, readAt, position, tags } =
+  const { id, title, author, cut, segmentCount, totalChars, readAt, position, tags, renamed, changed } =
     /** @type {Record<string, unknown>} */ (value);
   if (typeof id !== "string" || id.length === 0) return null;
   if (typeof title !== "string" || title.length === 0) return null;
@@ -180,7 +207,14 @@ function asBookProgress(value) {
       : null;
   const read = momentOf(readAt);
   const named = asTags(tags);
-  if (where === null && read === null && named.length === 0) return null;
+  // The reader's own title by the store's rule; one that says what the
+  // book's own name says is no title of the reader's.
+  const own = typeof renamed === "string" ? cleanTitle(renamed) : "";
+  const retitledAs = own.length > 0 && own !== title ? own : undefined;
+  const moments = asChanged(changed, DOC_PARTS);
+  if (where === null && read === null && named.length === 0 && retitledAs === undefined && moments === undefined) {
+    return null;
+  }
   return {
     id,
     title,
@@ -191,6 +225,8 @@ function asBookProgress(value) {
     readAt: read,
     ...(where === null ? {} : { position: where }),
     ...(named.length === 0 ? {} : { tags: named }),
+    ...(retitledAs === undefined ? {} : { renamed: retitledAs }),
+    ...(moments === undefined ? {} : { changed: moments }),
   };
 }
 
@@ -250,8 +286,16 @@ export function progressOfIndex(books) {
  * What the file knows of the reader's progress.
  *
  * @typedef {object} FileProgress
- * @property {{ url: string, readAt: number | null, content: string, position?: ReadingPosition, tags?: readonly string[] }[]} articles
- *   the file's articles, as `articles-file.js` reads them
+ * @property {{
+ *   url: string,
+ *   title: string,
+ *   originalTitle?: string,
+ *   readAt: number | null,
+ *   content: string,
+ *   position?: ReadingPosition,
+ *   tags?: readonly string[],
+ *   changed?: Changed,
+ * }[]} articles the file's articles, as `articles-file.js` reads them
  * @property {BookProgress[]} books
  */
 
@@ -259,7 +303,14 @@ export function progressOfIndex(books) {
  * What the device holds, in the light rows alone.
  *
  * @typedef {object} ProgressLibrary
- * @property {{ url: string, readAt: number | null, tags?: readonly string[] }[]} articles
+ * @property {{
+ *   url: string,
+ *   title: string,
+ *   originalTitle?: string,
+ *   readAt: number | null,
+ *   tags?: readonly string[],
+ *   changed?: Changed,
+ * }[]} articles
  * @property {BookMeta[]} books
  * @property {Map<string, ReadingPosition>} positions keyed by `docId`
  */
@@ -274,14 +325,24 @@ export function progressOfIndex(books) {
  *   makes as it reads the article
  * @property {ReadingPosition[]} bookPlaces later places for books cut the same way, under this
  *   device's own id for the book
- * @property {{ url: string, readAt: number }[]} articlesRead
- * @property {{ id: string, readAt: number }[]} booksRead under this device's own id
+ * @property {{ url: string, readAt: number | null, at: number }[]} articlesRead read marks put
+ *   on or taken off later in the file than here (D356), each with the moment the row is to say
+ *   it was changed at
+ * @property {{ id: string, readAt: number | null, at: number }[]} booksRead the same for books,
+ *   under this device's own id
  * @property {number} recut books whose later place stays in the file, because the book is cut
  *   otherwise here
- * @property {{ url: string, tags: readonly string[] }[]} articleTags articles already here that
- *   the file has a tag more for - each with its whole set as it will stand (D333)
- * @property {{ id: string, tags: readonly string[] }[]} bookTags the same for books, under this
- *   device's own id
+ * @property {{ url: string, tags: readonly string[], at?: number }[]} articleTags articles already
+ *   here whose tags the file changes - each with its whole set as it will stand: the file's set
+ *   and its moment where the file's is the later one (D356), the two sets together and no
+ *   moment where neither side has one (D333)
+ * @property {{ id: string, tags: readonly string[], at?: number }[]} bookTags the same for books,
+ *   under this device's own id
+ * @property {{ url: string, title: string, at: number }[]} articleTitles articles already here
+ *   whose title was changed later in the file (D356) - each with the reader's own title there,
+ *   or "" for the name the document came with
+ * @property {{ id: string, title: string, at: number }[]} bookTitles the same for books, under
+ *   this device's own id
  */
 
 /**
@@ -307,10 +368,70 @@ function isLater(theirs, mine) {
 }
 
 /**
- * Which of the file's places, read marks and tags the device takes (the
- * rules are the module's opening). Pure, so the offer can say how many documents
- * the box is about before the press, and the press writes that plan made
- * again against the library as it then stands.
+ * The read mark a document here takes from the file (D356), or nothing:
+ * the file's state where it differs and was reached later than the state
+ * here. A document read on both keeps its own mark - the moments differ and
+ * the reader sees no difference.
+ *
+ * @param {{ readAt: number | null, changed?: Changed }} theirs
+ * @param {{ readAt: number | null, changed?: Changed }} mine
+ * @param {number} now
+ * @returns {{ readAt: number | null, at: number } | null}
+ */
+function laterRead(theirs, mine, now) {
+  if ((theirs.readAt === null) === (mine.readAt === null)) return null;
+  const at = heldToNow(readChangedAt(theirs), now);
+  return at > readChangedAt(mine) ? { readAt: theirs.readAt, at } : null;
+}
+
+/**
+ * The tags a document here takes from the file, or nothing (the rules are
+ * the module's opening). The file's names in the spelling the reading list
+ * here has for them, like tags typed in the window (D331).
+ *
+ * @param {{ tags?: readonly string[], changed?: Changed }} theirs
+ * @param {{ tags?: readonly string[], changed?: Changed }} mine
+ * @param {readonly string[]} known every tag of the reading list here
+ * @param {number} now
+ * @returns {{ tags: readonly string[], at?: number } | null}
+ */
+function laterTags(theirs, mine, known, now) {
+  const own = asTags(mine.tags);
+  const at = heldToNow(changedAt(theirs, DocPart.TAGS), now);
+  const mineAt = changedAt(mine, DocPart.TAGS);
+  if (at === 0 && mineAt === 0) {
+    const tags = addedTags(own, theirs.tags, known);
+    return tags === own ? null : { tags };
+  }
+  if (at <= mineAt) return null;
+  const tags = asTags(asTags(theirs.tags).map((name) => spelledAs(name, known)));
+  return sameTags(own, tags) ? null : { tags, at };
+}
+
+/**
+ * The title a document here takes from the file (D356), or nothing: the
+ * reader's own title there - or "" for the name the document came with,
+ * which is what `retitled` reads an empty title as - where it was changed
+ * later than the title here and would change it.
+ *
+ * @param {string | undefined} renamed the reader's own title in the file, when there is one
+ * @param {Changed | undefined} changed the file's moments for the document
+ * @param {{ title: string, originalTitle?: string, changed?: Changed }} mine
+ * @param {number} now
+ * @returns {{ title: string, at: number } | null}
+ */
+function laterTitle(renamed, changed, mine, now) {
+  const at = heldToNow(renameMoment(changed, renamed !== undefined), now);
+  if (at <= titleChangedAt(mine)) return null;
+  const title = renamed ?? "";
+  return retitled(mine, title) === null ? null : { title, at };
+}
+
+/**
+ * Which of the file's places, read marks, tags and titles the device takes
+ * (the rules are the module's opening). Pure, so the offer can say how many
+ * documents the box is about before the press, and the press writes that
+ * plan made again against the library as it then stands.
  *
  * An article is found by its address; a file naming one twice speaks with
  * its first row, as the import does. A book is found by its id - the file
@@ -318,11 +439,16 @@ function isLater(theirs, mine) {
  * its name, when exactly one book here answers to it: of two copies of one
  * book nobody can say which the reader meant.
  *
+ * `now` is this device's clock: a moment the file dates later than that is
+ * held to it (`heldToNow`), so a device whose clock runs ahead does not win
+ * every comparison there will ever be.
+ *
  * @param {FileProgress} file
  * @param {ProgressLibrary} library
+ * @param {number} now
  * @returns {ProgressPlan}
  */
-export function progressPlan(file, library) {
+export function progressPlan(file, library, now) {
   /** @type {ProgressPlan} */
   const plan = {
     articlePlaces: [],
@@ -332,9 +458,9 @@ export function progressPlan(file, library) {
     recut: 0,
     articleTags: [],
     bookTags: [],
+    articleTitles: [],
+    bookTitles: [],
   };
-  // A tag the file spells in other letters than the list here is put on in
-  // the list's spelling, like a tag typed in the window (D331).
   const known = allTags([...library.articles.map((article) => article.tags), ...library.books.map((book) => book.tags)]);
 
   const here = new Map(library.articles.map((article) => [article.url, article]));
@@ -346,12 +472,13 @@ export function progressPlan(file, library) {
     if (article.position !== undefined && isLater(article.position, library.positions.get(article.url))) {
       plan.articlePlaces.push({ url: article.url, position: article.position, content: article.content });
     }
-    if (article.readAt !== null && mine.readAt === null) {
-      plan.articlesRead.push({ url: article.url, readAt: article.readAt });
-    }
-    const own = asTags(mine.tags);
-    const tags = addedTags(own, article.tags, known);
-    if (tags !== own) plan.articleTags.push({ url: article.url, tags });
+    const read = laterRead(article, mine, now);
+    if (read !== null) plan.articlesRead.push({ url: article.url, ...read });
+    const tags = laterTags(article, mine, known, now);
+    if (tags !== null) plan.articleTags.push({ url: article.url, ...tags });
+    const renamed = article.originalTitle === undefined ? undefined : article.title;
+    const title = laterTitle(renamed, article.changed, mine, now);
+    if (title !== null) plan.articleTitles.push({ url: article.url, ...title });
   }
 
   const byId = new Map(library.books.map((book) => [book.id, book]));
@@ -373,12 +500,12 @@ export function progressPlan(file, library) {
       if (sameCut) plan.bookPlaces.push({ ...book.position, docId: mine.id });
       else plan.recut += 1;
     }
-    if (book.readAt !== null && mine.readAt === null) {
-      plan.booksRead.push({ id: mine.id, readAt: book.readAt });
-    }
-    const own = asTags(mine.tags);
-    const tags = addedTags(own, book.tags, known);
-    if (tags !== own) plan.bookTags.push({ id: mine.id, tags });
+    const read = laterRead(book, mine, now);
+    if (read !== null) plan.booksRead.push({ id: mine.id, ...read });
+    const tags = laterTags(book, mine, known, now);
+    if (tags !== null) plan.bookTags.push({ id: mine.id, ...tags });
+    const title = laterTitle(book.renamed, book.changed, mine, now);
+    if (title !== null) plan.bookTitles.push({ id: mine.id, ...title });
   }
   return plan;
 }
@@ -403,11 +530,21 @@ export function plannedDocuments(plan) {
 }
 
 /**
- * How many documents already here a plan adds tags to (D333).
+ * How many documents already here a plan changes the tags of (D333, D356).
  *
  * @param {Pick<ProgressPlan, "articleTags" | "bookTags">} plan
  * @returns {number}
  */
 export function plannedTagged(plan) {
   return plan.articleTags.length + plan.bookTags.length;
+}
+
+/**
+ * How many documents already here a plan changes the title of (D356).
+ *
+ * @param {Pick<ProgressPlan, "articleTitles" | "bookTitles">} plan
+ * @returns {number}
+ */
+export function plannedTitled(plan) {
+  return plan.articleTitles.length + plan.bookTitles.length;
 }

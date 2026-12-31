@@ -1072,11 +1072,11 @@
     "description": "The report's sentence after the settings were restored from the backup."
   },
   "reader_backup_progress_take": {
-    "message": "Take the newer reading progress, tags and learned phrases too",
-    "description": "The checkbox under a backup's offer, below reader_backup_settings_restore (D311): whether the place the reader stopped at and the read mark of documents already here follow the file where the file's are newer, the tags the file has for them are added to their own (D333), and phrases learned in the file are marked learned here. Ticked by default."
+    "message": "Take what is newer in the file too",
+    "description": "The checkbox under a backup's offer, below reader_backup_settings_restore (D311, D356): whether what is already here follows the file where the file's version is the later one - the place the reader stopped at, the read mark, the tags and the title of a document, and the learned mark of a phrase. The lines of the offer above it say what and for how many. Ticked by default."
   },
   "reader_transfer_progress": {
-    "message": "With \"Take the newer reading progress, tags and learned phrases too\" ticked, a document that is on both devices takes from the file the place you stopped at, when it was left later than the one here, and its read mark; the tags it has in the file are added to the ones it has here; and a phrase marked as learned in the file is marked as learned here. The box is shown, already ticked, when a backup of everything has such progress or tags for what is already here; untick it to leave everything here as it is.",
+    "message": "With \"Take what is newer in the file too\" ticked, a document that is on both devices takes from the file the place you stopped at, when it was left later than the one here, and its read mark, its tags and its title, when you changed them there later than here; and a phrase marked as learned in the file is marked as learned here. The box is shown, already ticked, when a backup of everything has something newer for what is already here; untick it to leave everything here as it is.",
     "description": "Third paragraph of the .zip entry in the File format notes: the progress box, named by its own label (reader_backup_progress_take)."
   },
   "reader_backup_part_progress_one": {
@@ -1089,12 +1089,12 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_tags_one": {
-    "message": "New tags for $COUNT$ document already here",
-    "description": "One line of the backup offer's list of parts (D333): how many documents already here the file has a tag more for. Shown with the box reader_backup_progress_take.",
+    "message": "Newer tags for $COUNT$ document already here",
+    "description": "One line of the backup offer's list of parts (D333, D356): how many documents already here would get the file's tags - a later set of tags, or tags added where neither side says when its tags were changed. Shown with the box reader_backup_progress_take.",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_part_tags_other": {
-    "message": "New tags for $COUNT$ documents already here",
+    "message": "Newer tags for $COUNT$ documents already here",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_learned_one": {
@@ -1125,12 +1125,30 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_tags_done_one": {
-    "message": "Tags added to $COUNT$ document.",
-    "description": "The import report's sentence after the file's tags were added to documents already here (D333).",
+    "message": "Tags changed in $COUNT$ document.",
+    "description": "The import report's sentence after the file's tags were written to documents already here (D333, D356): added, or the later set in place of the older one.",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_tags_done_other": {
-    "message": "Tags added to $COUNT$ documents.",
+    "message": "Tags changed in $COUNT$ documents.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_titles_one": {
+    "message": "A newer title for $COUNT$ document already here",
+    "description": "One line of the backup offer's list of parts (D356): how many documents already here have a title that was changed later in the file. Shown with the box reader_backup_progress_take.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_titles_other": {
+    "message": "A newer title for $COUNT$ documents already here",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_titles_done_one": {
+    "message": "Title changed in $COUNT$ document.",
+    "description": "The import report's sentence after titles changed later in the file were written to documents already here (D356).",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_titles_done_other": {
+    "message": "Title changed in $COUNT$ documents.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_progress_kept_one": {

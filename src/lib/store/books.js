@@ -26,6 +26,7 @@
 import { carriedRow } from "../book/replace.js";
 import { asPictureRow } from "../reader/pictures.js";
 import { asBookMeta, asSegment } from "./book.js";
+import { DocPart, withChange } from "./changed.js";
 import { segmentsOf } from "./library-backup.js";
 import {
   copyBook,
@@ -395,16 +396,18 @@ export async function deleteBook(id) {
 /**
  * Marks one book read, or unread again - by hand, from the book's view, the
  * same meaning the articles' toggle has. A no-op when the book is gone.
+ * `at` is when the reader pressed (D356), as for an article (`setReadAt`).
  *
  * @param {string} id
  * @param {number | null} readAt
+ * @param {number} at
  * @returns {Promise<BookMeta | null>} the row as it stands now
  */
-export async function setBookReadAt(id, readAt) {
+export async function setBookReadAt(id, readAt, at) {
   const updated = await withLibrary("readwrite", async (stores) => {
     const row = asBookMeta(await promisify(stores.books.get(id)));
     if (row === null) return null;
-    const updated = { ...row, readAt };
+    const updated = withChange({ ...row, readAt }, DocPart.READ, at);
     await promisify(stores.books.put(updated));
     return updated;
   });
@@ -440,20 +443,22 @@ export async function setBookPair(id, answer) {
  * The reader's tags on a book (D331, `tags.js`) - an article's rule
  * (`setArticleTags`): an empty list takes the field off, the names are
  * taken by the module's own rule, and nothing is written when the tags
- * would not change or the book is gone.
+ * would not change or the book is gone. `at` is when the reader made the
+ * change (D356), or nothing for tags a file brings without a moment.
  *
  * @param {string} id
  * @param {readonly string[]} tags
+ * @param {number} [at]
  * @returns {Promise<BookMeta | null>} the row as it stands now
  */
-export async function setBookTags(id, tags) {
+export async function setBookTags(id, tags, at) {
   const named = asTags(tags);
   const { row, changed } = await withLibrary("readwrite", async (stores) => {
     const row = asBookMeta(await promisify(stores.books.get(id)));
     if (row === null) return { row: null, changed: false };
     if (sameTags(row.tags ?? [], named)) return { row, changed: false };
     /** @type {import("./book.js").BookMeta} */
-    const updated = { ...row };
+    const updated = withChange({ ...row }, DocPart.TAGS, at);
     if (named.length === 0) delete updated.tags;
     else updated.tags = named;
     await promisify(stores.books.put(updated));
@@ -467,18 +472,21 @@ export async function setBookTags(id, tags) {
  * The reader's own title on a book (D307), or the book's own back - an
  * article's rule (`setArticleTitle`), with the name it came with kept
  * beside it: that name, not the reader's, is what finds the book again in
- * a backup and in a highlights file (`identityTitle`).
+ * a backup and in a highlights file (`identityTitle`). `at` is when the
+ * reader changed the title (D356), as for an article.
  *
  * @param {string} id
  * @param {string} text what the reader typed
+ * @param {number} at
  * @returns {Promise<BookMeta | null>} the row as it stands now
  */
-export async function setBookTitle(id, text) {
+export async function setBookTitle(id, text, at) {
   const { row, changed } = await withLibrary("readwrite", async (stores) => {
     const row = asBookMeta(await promisify(stores.books.get(id)));
     if (row === null) return { row: null, changed: false };
-    const updated = retitled(row, text);
-    if (updated === null) return { row, changed: false };
+    const retitledRow = retitled(row, text);
+    if (retitledRow === null) return { row, changed: false };
+    const updated = withChange(retitledRow, DocPart.TITLE, at);
     await promisify(stores.books.put(updated));
     return { row: updated, changed: true };
   });

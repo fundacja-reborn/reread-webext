@@ -432,7 +432,9 @@ describe("the filter by tags (D332) - the reader page", () => {
   it("writes only the documents whose tags changed, keeps the selection, and says a write that failed", () => {
     const apply = bodyOf(script, "applyPickedTags");
     assert.match(apply, /const next = withShared\(doc\.tags, worn, mixed\);\s*if \(sameTags\(doc\.tags, next\)\) continue;/);
-    assert.match(apply, /if \(doc\.kind === "book"\) await setBookTags\(doc\.id, next\);\s*else await setArticleTags\(doc\.id, next\);/);
+    // One press, one moment for every document it reaches (D356).
+    assert.match(apply, /const at = Date\.now\(\);\s*for \(const doc of docs\) \{/);
+    assert.match(apply, /if \(doc\.kind === "book"\) await setBookTags\(doc\.id, next, at\);\s*else await setArticleTags\(doc\.id, next, at\);/);
     assert.match(apply, /if \(failed\) showNotice\(t\("reader_list_write_failed"\)\);\s*await refreshLibrary\(\);/);
     assert.doesNotMatch(apply, /picked = |picking = /);
   });

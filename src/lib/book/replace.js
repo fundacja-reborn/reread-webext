@@ -32,6 +32,7 @@
  */
 
 import { positionRecord } from "../reader/position.js";
+import { laterChanges } from "../store/changed.js";
 import { addedTags } from "../store/tags.js";
 import { identityTitle, retitled } from "../store/title.js";
 
@@ -182,7 +183,11 @@ export function sameText(older, newer) {
  *     with kept beside it - the name the book is found by again;
  *   - the tags are the older copy's, with any the new file brought added
  *     after them (a Markdown text's front matter, D333);
- *   - the answer about the language pair (D327) is the older copy's.
+ *   - the answer about the language pair (D327) is the older copy's;
+ *   - when the title, the tags and the read mark were last changed (D356)
+ *     is the later moment of the two copies, part by part: the new copy is
+ *     the same book to another device, and what the reader did to it does
+ *     not become older by the book being imported again.
  *
  * What the reader did to the new copy in the moment before the press wins
  * where it says anything: a read mark set there, an answer given there, a
@@ -203,6 +208,8 @@ export function carriedRow(newer, older) {
   if (older.originalTitle !== undefined && newer.originalTitle === undefined) {
     row = retitled(row, older.title) ?? row;
   }
+  const changed = laterChanges(newer.changed, older.changed);
+  if (changed !== undefined) row.changed = changed;
   return row;
 }
 
