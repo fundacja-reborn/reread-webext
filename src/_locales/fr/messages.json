@@ -1101,6 +1101,9 @@
   "reader_cloud_elsewhere": {
     "message": "Vous pouvez aussi envoyer la liste de lecture sur votre propre serveur et la télécharger sur un autre appareil :"
   },
+  "reader_import_waits": {
+    "message": "Pour importer un fichier, attendez la fin du téléchargement sur la page « Copie dans votre cloud »."
+  },
   "reader_cloud_waits": {
     "message": "Attendez la fin de l'exportation ou de l'importation d'un fichier dans la liste de lecture."
   },

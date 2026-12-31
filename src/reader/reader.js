@@ -720,6 +720,7 @@ const exportMarkdownButton = /** @type {HTMLButtonElement | null} */ (
   document.getElementById("library-export-markdown")
 );
 const importButton = document.getElementById("library-import");
+const importWaits = document.getElementById("library-import-waits");
 const importInput = /** @type {HTMLInputElement | null} */ (
   document.getElementById("library-import-file")
 );
@@ -1920,9 +1921,12 @@ let importBusy = false;
  * top of the first).
  *
  * @param {boolean} busy
+ * @param {boolean} [cloud] whether what is being written is a download (D365): the frame and the
+ *   bar are not on this page then, so the grey Import says what it waits for (D371)
  */
-function setImportBusy(busy) {
+function setImportBusy(busy, cloud = false) {
   importBusy = busy;
+  if (importWaits !== null) importWaits.hidden = !busy || !cloud;
   if (importConfirm !== null) {
     if (busy) importConfirm.setAttribute("aria-busy", "true");
     else importConfirm.removeAttribute("aria-busy");
@@ -11212,7 +11216,7 @@ async function runBackup() {
     cloud.turn.show(0, t("reader_import_progress_preparing"));
     cloud.turn.working();
   }
-  setImportBusy(true);
+  setImportBusy(true, cloud !== undefined);
   transferStatus("");
   try {
     // The press is answered before the first write: the frame above is

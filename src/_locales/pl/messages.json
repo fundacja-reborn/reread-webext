@@ -1616,6 +1616,9 @@
   "reader_cloud_elsewhere": {
     "message": "Czytelnię możesz też wysłać na swój serwer i pobrać na innym urządzeniu:"
   },
+  "reader_import_waits": {
+    "message": "Poczekaj z importem, aż skończy się pobieranie na stronie „Kopia w twojej chmurze”."
+  },
   "reader_cloud_waits": {
     "message": "Poczekaj, aż w czytelni skończy się eksport albo import pliku."
   },

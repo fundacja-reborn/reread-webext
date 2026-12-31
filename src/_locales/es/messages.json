@@ -1101,6 +1101,9 @@
   "reader_cloud_elsewhere": {
     "message": "También puedes enviar la lista de lectura a tu propio servidor y descargarla en otro dispositivo:"
   },
+  "reader_import_waits": {
+    "message": "Para importar un archivo, espera a que termine la descarga en la página «Copia en tu nube»."
+  },
   "reader_cloud_waits": {
     "message": "Espera a que termine la exportación o importación de un archivo en la lista de lectura."
   },

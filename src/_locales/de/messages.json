@@ -1070,6 +1070,9 @@
   "reader_cloud_elsewhere": {
     "message": "Sie können die Leseliste auch an Ihren eigenen Server senden und auf einem anderen Gerät herunterladen:"
   },
+  "reader_import_waits": {
+    "message": "Warten Sie mit dem Import, bis das Herunterladen auf der Seite „Kopie in Ihrer Cloud“ beendet ist."
+  },
   "reader_cloud_waits": {
     "message": "Warten Sie, bis der Export oder Import einer Datei in der Leseliste beendet ist."
   },
