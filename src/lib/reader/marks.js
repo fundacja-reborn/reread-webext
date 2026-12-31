@@ -379,28 +379,34 @@ export const NOTE_BADGE_REACH = 40;
  * the line's height less the capital and the descender, about four fifths
  * of the character's box in the faces the reader sets; the capitals begin
  * about a fifth of the box below its top. The drawing takes what the gap
- * gives, between a size that still reads as a sheet and one that is still
- * a footnote. At the tight leading the gap is narrower than the smallest
- * drawing by a pixel or so, which is the named cost.
+ * gives less a pixel of air on either side, and it sits at the foot of
+ * the gap, a pixel above the capitals - the way a raised number does. It
+ * is never smaller than half the character's box (a sheet that still reads
+ * beside its text; 8px at the least) and never larger than 16px, which is
+ * still a footnote. At the tight leading the gap is narrower than that
+ * smallest drawing, which then reaches two or three pixels up, into the
+ * room the line above keeps for its descenders: the named cost, paid
+ * there and not over this line's letters, because a descender is there
+ * now and then and a capital's height is there in every word.
  *
- * @param {RectLike} tail the box of the mark's last character
- * @param {number} lineHeight the height of that line in px; NaN when the
- *   block does not say (`normal`), read then as a tight one
- * @returns {{ size: number, left: number, top: number }} the drawing's side,
- *   and the corner of the press square around it, in `tail`'s coordinates
+ * @param {RectLike} tail the box the badge stands by: the mark's last
+ *   character, its right edge moved past a footnote's number where one
+ *   follows (`reader.js`)
+ * @param {number} lineHeight the height of that line in px; anything that
+ *   is not a positive number (`normal`, or the zero a raised number
+ *   carries) is read as a tight line
+ * @returns {{ size: number, left: number, top: number }} the drawing's side
+ *   and its corner, in `tail`'s coordinates; the press square is centred
+ *   on it by the caller
  */
 export function noteBadgePlace(tail, lineHeight) {
   const box = tail.height;
-  const gap = Number.isFinite(lineHeight) ? lineHeight - box * 0.8 : box * 0.45;
+  const gap = lineHeight > 0 ? lineHeight - box * 0.8 : box * 0.45;
   // Whole pixels, rounded down: rounded up, the drawing would be taller than
-  // the gap it was measured for.
-  const size = Math.floor(Math.min(16, Math.max(10, Math.min(box * 0.7, gap))));
+  // the room it was measured for.
+  const size = Math.floor(Math.min(16, Math.max(8, box * 0.5, gap - 2)));
   const capitals = tail.top + box * 0.2;
-  return {
-    size,
-    left: tail.right + 2 + size / 2 - NOTE_BADGE_REACH / 2,
-    top: capitals - size / 2 - NOTE_BADGE_REACH / 2,
-  };
+  return { size, left: tail.right + 2, top: capitals - 1 - size };
 }
 
 /**

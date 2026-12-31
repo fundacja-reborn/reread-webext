@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { describe, it } from "node:test";
 
+import { NOTE_MARK } from "../src/lib/book/notes.js";
 import { bodyOf } from "./openings.js";
 
 /** @param {string} path */
@@ -70,11 +71,16 @@ describe("footnote marks in the reader (D349)", () => {
   });
 
   it("is named the same in the highlighter, which never ends a stroke on one", async () => {
+    // The content script spells the selector out for itself, so it does
+    // not carry the import's rules to every page: the two spellings are
+    // held together here.
     const select = await read("../src/content/select.js");
+    assert.equal(NOTE_MARK, "a[data-note], a[data-note-mark]");
     assert.ok(
-      select.includes('const NOTE_MARK = "a[data-note], a[data-note-mark]";'),
+      select.includes(`const NOTE_MARK = "${NOTE_MARK}";`),
       "select.js no longer knows both kinds of footnote mark",
     );
+    assert.ok(!select.includes('from "../lib/book/notes.js"'), "select.js now imports the book's note rules");
     assert.ok(bodyOf(select, "onNoteMark").includes("closest(NOTE_MARK)"));
 
     const stroke = bodyOf(select, "inkRange");

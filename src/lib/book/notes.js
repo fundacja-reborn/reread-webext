@@ -48,6 +48,16 @@ export function isNoteref(epubType, markerText) {
 }
 
 /**
+ * A footnote's mark in the reader's article, as a selector: the anchor an
+ * import left with its note, or the bare one of an older import that the
+ * reader names after each render (`isBareNoteMark` below, D349). The
+ * highlighter spells the same two out for itself (`content/select.js`
+ * stays out of this module, so the content script does not carry the
+ * import's rules to every page); a test holds the two spellings together.
+ */
+export const NOTE_MARK = "a[data-note], a[data-note-mark]";
+
+/**
  * What a footnote mark stands glued to: a letter, a digit, or the
  * punctuation a clause closes with - the full stop, the closing quote, the
  * closing bracket. Spelled as codes where the character is a typographic
