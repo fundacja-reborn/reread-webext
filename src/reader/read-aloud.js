@@ -51,8 +51,9 @@
 
 import { supported, unregister } from "../content/highlighter.js";
 import { prosePieces } from "../content/scan.js";
+import { NOTE_MARK } from "../lib/book/notes.js";
 import { joinPieces, locate } from "../lib/matcher/spans.js";
-import { chunkText, wordSpan, wordsOf } from "../lib/reader/speech.js";
+import { chunkText, spokenPieces, wordSpan, wordsOf } from "../lib/reader/speech.js";
 import {
   canSpeak,
   offlineAvailable,
@@ -484,9 +485,30 @@ function buildPlan() {
   if (article === null) return false;
 
   const parts = prosePieces(article);
-  const { text, spans } = joinPieces(parts.map((part) => part.text));
+  // A footnote's number stands on the page and is not read (D351): its piece
+  // goes to the voice as spaces of the same length, so every offset below
+  // still points at the text node it came from.
+  const said = spokenPieces(
+    parts.map((part) => part.text),
+    (index) => inNoteMark(parts[index]?.node ?? null),
+  );
+  const { text, spans } = joinPieces(said);
   plan = { parts, spans, text, chunks: chunkText(text) };
   return plan.chunks.length > 0;
+}
+
+/**
+ * Whether a piece of the article's text is a footnote's mark: the number of a
+ * note the import kept, or the bare number of an older import the reader
+ * named after the render (`NOTE_MARK`, D349). Asked of the piece's parent,
+ * because a mark is as often `<a><sup>1</sup></a>` as `<a>1</a>`.
+ *
+ * @param {Text | null} node
+ * @returns {boolean}
+ */
+function inNoteMark(node) {
+  const parent = node?.parentElement ?? null;
+  return parent !== null && parent.closest(NOTE_MARK) !== null;
 }
 
 /**

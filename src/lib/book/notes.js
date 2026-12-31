@@ -73,8 +73,10 @@ const GLUED_TO = new RegExp("[\\p{L}\\p{N}.,;:!?\"'\\u2019\\u201d\\u00bb\\u2026\
  * Whether a bare anchor - no href, no note - is a footnote mark all the
  * same (D349). A book imported before the notes were resolved (2026-09-01)
  * kept its marks as anchors with a digit for their words and nothing else:
- * the note's text is gone with the file, but the digit still stands in the
- * sentence, and unraised it reads as a misprint ("teeth.24").
+ * what tied a mark to its note is gone with the file (the note itself may
+ * still stand in the book's own list of notes - `notesByOrder` below), but
+ * the digit still stands in the sentence, and unraised it reads as a
+ * misprint ("teeth.24").
  *
  * The mark alone is not enough here, because the import strips every href:
  * an index is a thousand bare anchors with a page number each. What tells
@@ -165,4 +167,139 @@ export function cleanNoteText(raw) {
     .trimEnd();
   if (trimmed.length <= NOTE_TEXT_LIMIT) return trimmed;
   return trimmed.slice(0, NOTE_TEXT_LIMIT - 1).trimEnd() + "…";
+}
+
+/**
+ * Whether an anchor's words are the arrow a note sends its reader back with,
+ * and nothing else: the same arrows `cleanNoteText` takes off a note's end,
+ * with the variation selector that rides with them. In a book imported
+ * before the notes were kept this arrow is the one thing that still says
+ * "this list item is a note" (D352) - the href it had is gone, the arrow is
+ * not.
+ *
+ * @param {string} text the anchor's visible text
+ * @returns {boolean}
+ */
+export function isBacklink(text) {
+  return new RegExp("^[\\u2190\\u21a9\\u21b5\\u21e6]+[\\ufe0e\\ufe0f]?$").test(text.trim());
+}
+
+/**
+ * The number a mark stands for - `24`, `[24]`, `(24)` - or null for a mark
+ * that is not a plain number (an asterisk, a dagger): only a number can be
+ * counted against the order of a list.
+ *
+ * @param {string} markerText
+ * @returns {number | null}
+ */
+export function markNumber(markerText) {
+  const digits = /^[[(]?([0-9]{1,4})[\])]?$/.exec(markerText.trim());
+  return digits === null ? null : Number(digits[1]);
+}
+
+/**
+ * Whether the marks met so far count from one without a gap: 1, 2, 3 - the
+ * numbering of a book whose notes are one list at its end. Asked after every
+ * part of a book that is being read through for its notes, so a book that
+ * numbers its notes anew in every chapter is put down at its second chapter
+ * and not at its last.
+ *
+ * @param {string[]} marks in reading order
+ * @returns {boolean}
+ */
+export function countFromOne(marks) {
+  return marks.every((mark, index) => markNumber(mark) === index + 1);
+}
+
+/**
+ * The notes of a book that was imported before the notes were kept, read
+ * back out of the book's own text (D352) - or null when that cannot be done
+ * with certainty.
+ *
+ * Such a book (imported before 2026-09-01) has its marks as bare numbers
+ * and nothing that says which note a mark belongs to: the import stripped
+ * every href and every id. What it still has, where the publisher set the
+ * notes as one list at the end of the book (Standard Ebooks, Pandoc and the
+ * tools built on them do), is the list itself - every item closed by the
+ * arrow back to the text. A list keeps its order, so the mark numbered 24
+ * is the 24th item. That is the whole inference, and it is only made when
+ * the book confirms it from both sides: the marks of the text, in reading
+ * order, are exactly 1, 2, 3 ... K, and the notes are exactly K. One mark
+ * out of line, one note more or less, a note with no words - and the answer
+ * is null: the numbers stay raised and silent, as they were, and importing
+ * the file again is what brings the notes.
+ *
+ * A wrong note is worse than no note; a book whose notes start again in
+ * every chapter, or stand as paragraphs with no arrow, is deliberately not
+ * guessed at.
+ *
+ * @param {string[]} marks the text of every bare mark outside the notes, in
+ *   reading order (`isBareNoteMark`)
+ * @param {string[]} notes the text of every note - a list item holding a
+ *   backlink - in reading order
+ * @returns {Map<number, string> | null} a note's text, as `cleanNoteText`
+ *   shapes it, by the number of its mark
+ */
+export function notesByOrder(marks, notes) {
+  if (notes.length === 0 || marks.length !== notes.length || !countFromOne(marks)) return null;
+  /** @type {Map<number, string>} */
+  const table = new Map();
+  for (const [index, note] of notes.entries()) {
+    const text = cleanNoteText(note);
+    if (text.length === 0) return null;
+    table.set(index + 1, text);
+  }
+  return table;
+}
+
+/**
+ * What `gatherNoteParts` has to know about one anchor of a stored block.
+ * `item` is the list item the anchor stands in, if any: its identity tells
+ * two anchors of one item from two items, and its text is the note's. A DOM
+ * element answers for it; `node --test` hands in a plain object.
+ *
+ * @typedef {{
+ *   text: string,
+ *   href: boolean,
+ *   kept: boolean,
+ *   before: string,
+ *   item: { textContent: string | null } | null,
+ * }} AnchorFacts
+ *   `href`: the anchor still links somewhere (a link to the web a Markdown
+ *   text kept); `kept`: it carries a note of its own (`data-note`);
+ *   `before`: the text right before it in its block (`textBefore`)
+ */
+
+/**
+ * The marks and the notes of one stored block, added to what the earlier
+ * blocks gave (D352) - the walk `notesByOrder` is fed by.
+ *
+ * A note is a list item that holds the arrow back, counted once however
+ * many arrows it holds. A mark is a bare number glued to its word
+ * (`isBareNoteMark`) outside every such item: a number inside a note is a
+ * reference from that note to another place of the book, and counting it
+ * would put every mark after it one note out.
+ *
+ * @param {AnchorFacts[]} anchors every anchor of the block, in document order
+ * @param {{ marks: string[], notes: string[] }} into
+ * @returns {boolean} false when the block holds a note the import kept: the
+ *   book is not one of the old ones, and there is nothing to read back
+ */
+export function gatherNoteParts(anchors, into) {
+  if (anchors.some((anchor) => anchor.kept)) return false;
+
+  // The notes first: a reference inside a note comes before the arrow that
+  // says the item is one.
+  /** @type {Set<object>} */
+  const items = new Set();
+  for (const anchor of anchors) {
+    if (anchor.href || anchor.item === null || items.has(anchor.item) || !isBacklink(anchor.text)) continue;
+    items.add(anchor.item);
+    into.notes.push(anchor.item.textContent ?? "");
+  }
+  for (const anchor of anchors) {
+    if (anchor.href || (anchor.item !== null && items.has(anchor.item))) continue;
+    if (isBareNoteMark(anchor.text, anchor.before)) into.marks.push(anchor.text);
+  }
+  return true;
 }

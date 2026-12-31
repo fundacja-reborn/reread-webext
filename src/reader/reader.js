@@ -261,7 +261,14 @@ import { entryReader, listEntries, packArchive } from "./zip.js";
 /** @typedef {import("../lib/store/book.js").BookMeta} BookMeta */
 /** @typedef {import("../lib/store/articles-archive.js").PictureRef} PictureRef */
 import { packableBlocks } from "../lib/book/blocks.js";
-import { NOTE_MARK, isBareNoteMark, textBefore } from "../lib/book/notes.js";
+import {
+  NOTE_MARK,
+  countFromOne,
+  isBareNoteMark,
+  markNumber,
+  notesByOrder,
+  textBefore,
+} from "../lib/book/notes.js";
 import {
   cappedToc,
   headingEntries,
@@ -369,6 +376,7 @@ import {
   voicesFor,
   watchSpeech,
 } from "../lib/tts.js";
+import { readNoteParts, standsInNote } from "./book-notes.js";
 import {
   closeDocSearch,
   configureDocSearch,
@@ -2122,7 +2130,7 @@ function renderArticle(piece) {
   // The footnote marks of the text that just stood up - and whatever note
   // was open belonged to the text that just left.
   hideNotePopover();
-  applyNoteMarks();
+  applyNoteMarks(piece.origin === "book" ? { id: piece.url, parts: piece.segment?.count ?? 1 } : null);
   if (library !== null) library.hidden = true;
   if (marksSection !== null) marksSection.hidden = true;
   marksShown = null;
@@ -14766,6 +14774,56 @@ function toggleNotePopover(mark) {
 }
 
 /**
+ * The notes of the book on screen where it is one imported before the notes
+ * were kept (D352), read back out of the book's own list of notes: `table`
+ * is the note's text by the number of its mark, or null when the book gives
+ * no certain answer (`notesByOrder`) - and while the reading is under way.
+ * Kept for as long as the page stands, one book at a time: the answer is
+ * the same every time the same book is asked, and asking costs a read of
+ * every part of it.
+ *
+ * Nothing is written anywhere. The book's stored text stays as the import
+ * left it; the note is put on the mark after each render, the way the mark
+ * is named.
+ *
+ * @type {{ id: string, table: Map<number, string> | null } | null}
+ */
+let oldNotes = null;
+
+/**
+ * Reads the whole book for its marks and its notes, part by part, and puts
+ * the notes on the marks on screen once the answer is in. Started by the
+ * first render that names a bare mark, so a book with no such mark - every
+ * book imported since, every book without footnotes - is never read for it.
+ *
+ * @param {{ id: string, parts: number }} book
+ */
+async function readOldNotes(book) {
+  /** @type {NonNullable<typeof oldNotes>} */
+  const mine = { id: book.id, table: null };
+  oldNotes = mine;
+  /** @type {{ marks: string[], notes: string[] }} */
+  const found = { marks: [], notes: [] };
+  let fits = true;
+  try {
+    for (let index = 0; fits && index < book.parts; index += 1) {
+      const segment = await getBookSegment(book.id, index);
+      // A part that cannot be read leaves the count unknown, and with it the
+      // answer. So does a mark out of line - no later part can mend it.
+      fits = segment !== null && readNoteParts(segment.blocks, found) && countFromOne(found.marks);
+    }
+  } catch (error) {
+    console.warn("re/read: the book could not be read for its notes - its marks stay without them", error);
+    fits = false;
+  }
+  if (!fits || oldNotes !== mine) return;
+  mine.table = notesByOrder(found.marks, found.notes);
+  if (mine.table !== null && shown !== null && shown.origin === "book" && shown.url === book.id) {
+    applyNoteMarks(book);
+  }
+}
+
+/**
  * The marks dressed for the hand and the keyboard, after every render: an
  * anchor without an href is not focusable on its own, and a screen reader
  * should hear what the little number does.
@@ -14776,20 +14834,39 @@ function toggleNotePopover(mark) {
  * and which a page number of the index. `isBareNoteMark` reads it off what
  * the anchor is glued to; the name it gets here (`data-note-mark`) is what
  * the stylesheet raises and what the highlighter steps off (`select.js`).
- * Nothing else is promised by it - there is no note to open, so no role,
- * no tab stop and no press.
+ *
+ * Such a mark gets its note too where the book still holds it (D352,
+ * `oldNotes`): the note of its number, unless the mark stands inside a note
+ * itself. With a note it is a mark like any other - a role, a tab stop and
+ * a press; without one nothing is promised, because there is nothing to open.
+ *
+ * @param {{ id: string, parts: number } | null} book the book this text is
+ *   a part of; null for everything that is not a book
  */
-function applyNoteMarks() {
+function applyNoteMarks(book) {
   if (contentElement === null) return;
+  const table = book !== null && oldNotes !== null && oldNotes.id === book.id ? oldNotes.table : null;
+  let bare = 0;
+  for (const anchor of contentElement.querySelectorAll("a:not([href]):not([data-note])")) {
+    if (!isBareNoteMark(anchor.textContent ?? "", textBefore(anchor))) continue;
+    anchor.setAttribute("data-note-mark", "");
+    bare += 1;
+    if (table === null || standsInNote(anchor)) continue;
+    const number = markNumber(anchor.textContent ?? "");
+    const note = number === null ? undefined : table.get(number);
+    if (note !== undefined) anchor.setAttribute("data-note", note);
+  }
   for (const mark of contentElement.querySelectorAll("a[data-note]")) {
+    // Once: a second pass (the notes of an old book arriving) must not close
+    // the state of a mark whose note is open.
+    if (mark.hasAttribute("aria-expanded")) continue;
     mark.setAttribute("tabindex", "0");
     mark.setAttribute("role", "button");
     mark.setAttribute("aria-expanded", "false");
     mark.setAttribute("aria-label", t("reader_footnote_aria", (mark.textContent ?? "").trim()));
   }
-  for (const anchor of contentElement.querySelectorAll("a:not([href]):not([data-note])")) {
-    if (isBareNoteMark(anchor.textContent ?? "", textBefore(anchor))) anchor.setAttribute("data-note-mark", "");
-  }
+  // The first bare mark of a book not asked yet is what starts the reading.
+  if (bare > 0 && book !== null && (oldNotes === null || oldNotes.id !== book.id)) void readOldNotes(book);
 }
 
 // A press anywhere else puts the note away - except on the mark itself,
