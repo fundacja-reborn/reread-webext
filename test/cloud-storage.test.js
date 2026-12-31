@@ -12,10 +12,12 @@ import {
   newDevice,
   putContent,
   putState,
+  removeContent,
   standingOf,
   stateName,
   unclaimed,
 } from "../src/lib/cloud/layout.js";
+import { seal } from "../src/lib/cloud/sealed.js";
 import { StorageError, StorageFault } from "../src/lib/cloud/storage.js";
 import { FOLDER, filesOf, webdavAddress, webdavStorage } from "../src/lib/cloud/webdav.js";
 
@@ -188,7 +190,7 @@ describe("the files of a copy (D363)", () => {
     const standing = standingOf(listed);
     assert.deepEqual(standing.states.map((state) => state.device).sort(), [one, two].sort());
     assert.equal(standing.contents.get(name)?.whole, true);
-    assert.deepEqual(await getContent(storage, KEYS, name), bytes("the text of the article"));
+    assert.deepEqual(await getContent(storage, KEYS, name), { ok: true, content: bytes("the text of the article") });
     assert.deepEqual(await getState(storage, KEYS, one), { ok: true, content: bytes("what device one knows") });
     for (const [file, { content }] of files) {
       assert.doesNotMatch(file, /example|secret/);
@@ -197,7 +199,7 @@ describe("the files of a copy (D363)", () => {
     // Another code opens nothing, and a state is not taken for another device's.
     const others = await keysOf(new Uint8Array(32).fill(8));
     assert.deepEqual(await getState(storage, others, one), { ok: false, fault: "sealed" });
-    assert.equal(await getContent(storage, others, name), null);
+    assert.deepEqual(await getContent(storage, others, name), { ok: false, fault: "unsure" });
     files.set(stateName(two), /** @type {any} */ (files.get(stateName(one))));
     assert.deepEqual(await getState(storage, KEYS, two), { ok: false, fault: "name" });
   });
@@ -220,16 +222,66 @@ describe("the files of a copy (D363)", () => {
     assert.deepEqual([...files.keys()], [`${name}-1`, name]);
     assert.deepEqual(asked.map((one) => one.method), ["PUT", "PUT"]);
     const back = await getContent(storage, KEYS, name);
-    assert.ok(back !== null && Buffer.compare(back, large) === 0);
+    assert.ok(back.ok && Buffer.compare(back.content, large) === 0);
     // The second part damaged on the server: nothing is handed over, not even the first.
     const second = files.get(`${name}-1`);
     assert.ok(second !== undefined);
     files.set(`${name}-1`, { ...second, content: second.content.map((byte, at) => (at === second.content.length - 1 ? byte ^ 1 : byte)) });
-    assert.equal(await getContent(storage, KEYS, name), null);
+    assert.deepEqual(await getContent(storage, KEYS, name, (await storage.list()).files), { ok: false, fault: "damaged" });
     files.delete(name);
     assert.equal(standingOf((await storage.list()).files).contents.get(name)?.whole, false);
     await putContent(storage, KEYS, name, new Uint8Array(0));
-    assert.deepEqual(await getContent(storage, KEYS, name), new Uint8Array(0));
+    assert.deepEqual(await getContent(storage, KEYS, name), { ok: true, content: new Uint8Array(0) });
+  });
+
+  it("are called damaged only when they can be nothing else, and never by a guess (D367)", async () => {
+    const { storage, files } = server();
+    const name = await contentName(KEYS, "article", "https://example.com/a", [5]);
+    await putContent(storage, KEYS, name, bytes("the text of the article"));
+    const whole = files.get(name)?.content ?? new Uint8Array();
+    /**
+     * What is said of a file that stands on the server as these bytes.
+     *
+     * @param {Uint8Array} content
+     * @param {number | null} [size] as the server's list says it, when that is not how long it is
+     */
+    const said = async (content, size = content.length) => {
+      files.set(name, /** @type {any} */ ({ content, modified: NOW }));
+      const read = await getContent(storage, KEYS, name, [{ name: `${name}-1`, size: content.length, modified: NOW }, { name, size, modified: NOW }]);
+      return read.ok ? "opens" : read.fault;
+    };
+    const flipped = (/** @type {number} */ at) => whole.map((byte, n) => (n === at ? byte ^ 1 : byte));
+    assert.equal(await said(whole), "opens");
+    assert.equal(await said(new Uint8Array(0)), "damaged", "the empty file a full disk leaves");
+    assert.equal(await said(whole.slice(0, -1)), "damaged");
+    assert.equal(await said(flipped(whole.length - 1)), "damaged");
+    assert.equal(await said(flipped(0)), "damaged", "not a sealed file at all");
+    assert.equal(await said(new Uint8Array(await seal(KEYS, "content-of-another", bytes("x")))), "damaged", "another file under this one's name");
+    // The version's byte: written by a later re/read, or changed on the server.
+    assert.equal(await said(flipped(8)), "unsure");
+    // Not what the server's list says it keeps: a page of a proxy's, a file cut off on its way.
+    assert.equal(await said(bytes("<html>Sign in</html>"), whole.length), "unsure");
+    assert.equal(await said(whole.slice(0, -1), whole.length), "unsure");
+    assert.equal(await said(new Uint8Array(0), null), "unsure", "a server that does not say how long its files are");
+    // Sealed whole, and not laid out as this version lays one out.
+    assert.equal(await said(new Uint8Array(await seal(KEYS, name, bytes("x")))), "unsure");
+  });
+
+  it("are taken off the first part first, and gone once that one is", async () => {
+    const { storage, asked } = server();
+    const name = `content-${"a".repeat(64)}`;
+    const listed = [`${name}-10`, `${name}-1`, name].map((file) => ({ name: file, size: 1, modified: NOW }));
+    assert.equal(await removeContent(storage, listed), true);
+    assert.deepEqual(asked.map((one) => [one.method, decodeURIComponent(one.url.split("/").pop() ?? "")]), [["DELETE", name], ["DELETE", `${name}-1`], ["DELETE", `${name}-10`]]);
+    /** @param {number} refusedAt */
+    const refusing = (refusedAt) => {
+      let at = 0;
+      return { ...storage, remove: async () => { if ((at += 1) === refusedAt) throw new StorageError(StorageFault.FORBIDDEN); } };
+    };
+    assert.equal(await removeContent(refusing(1), listed), false);
+    assert.equal(await removeContent(refusing(2), listed), true, "without its first part it is not whole: a sending writes all of it");
+    assert.equal(await removeContent(storage, []), false);
+    await assert.rejects(removeContent({ ...storage, remove: async () => Promise.reject(new TypeError("ours")) }, listed), TypeError);
   });
 
   it("know their own by name, and leave anything else in the folder alone", () => {

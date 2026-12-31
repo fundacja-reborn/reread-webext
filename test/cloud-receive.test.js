@@ -4,15 +4,17 @@ import { describe, it } from "node:test";
 
 import { whyNone } from "../src/lib/cloud/join.js";
 import { keysOf, newKey } from "../src/lib/cloud/key.js";
-import { getContent, newDevice, putContent, putState, stateName } from "../src/lib/cloud/layout.js";
+import { getContent, newDevice, putContent, putState, standingOf, stateName } from "../src/lib/cloud/layout.js";
 import { isWhole, otherCopies, receiveDocuments, sizeOf } from "../src/lib/cloud/receive.js";
+import { seal } from "../src/lib/cloud/sealed.js";
+import { sendCopy } from "../src/lib/cloud/send.js";
 import { contentsOf, fromDocuments, stateEntries } from "../src/lib/cloud/state.js";
 import { StorageError, StorageFault } from "../src/lib/cloud/storage.js";
 import { momentSaid, receivedSentence } from "../src/lib/cloud/words.js";
 import { buildPhrase, phrasesToTake } from "../src/lib/store/phrase.js";
 import { momentsAlone, progressPlan } from "../src/lib/store/progress-file.js";
 import { REMOVED_KEPT_MS } from "../src/lib/store/removed.js";
-import { articleEntries, articlePictureEntries, articleOf, bookEntries, bookOf, openState, packed } from "../src/reader/cloud-contents.js";
+import { articleEntries, articlePictureEntries, articleOf, bookEntries, bookOf, namedInState, openState, packed } from "../src/reader/cloud-contents.js";
 import { endingsSaid, noCopySaid } from "../src/reader/cloud-copy.js";
 import { bringsAnything, comingDocuments, isOldCopy, receivingSaid } from "../src/reader/cloud-receive.js";
 import { NOW, folder } from "./cloud-folder.js";
@@ -154,8 +156,8 @@ describe("a document out of its files (D365)", () => {
     const at = folder();
     await putContent(at.storage, KEYS, name, await packed(entries, fflate));
     const back = await getContent(at.storage, KEYS, name);
-    assert.ok(back !== null);
-    return back;
+    assert.ok(back.ok);
+    return back.content;
   };
 
   it("is the article another device saved, whatever its text file says of itself", async () => {
@@ -203,19 +205,21 @@ describe("the documents of a download, one after another (D365)", () => {
   /** @typedef {(typeof documents)[number]} Doc */
 
   /**
-   * @param {Partial<Parameters<typeof receiveDocuments<Doc, Doc>>[0]>} [more]
+   * @param {Partial<Omit<Parameters<typeof receiveDocuments<Doc, Doc>>[0], "standing">>} [more]
    * @param {(at: ReturnType<typeof folder>) => void | Promise<void>} [prepare]
    */
   const receive = async (more = {}, prepare = () => {}) => {
     const at = folder();
     for (const name of names) await putContent(at.storage, KEYS, name, bytes(name));
     await prepare(at);
+    const standing = standingOf((await at.storage.list()).files);
     at.asked.length = 0;
     /** @type {string[]} */
     const log = [];
     const report = await receiveDocuments({
       storage: at.storage,
       key: KEY,
+      standing,
       documents,
       open: async (document, text) => (new TextDecoder().decode(text) === document.text ? document : null),
       write: async (_, document) => log.push(`write ${document.title}`) > 0,
@@ -223,25 +227,25 @@ describe("the documents of a download, one after another (D365)", () => {
       ...more,
     });
     const said = (/** @type {Doc[]} */ docs) => docs.map((document) => Number(document.title.slice(-1)));
-    return { ...report, written: said(report.written), missing: said(report.missing), damaged: said(report.damaged), log, asked: at.asked };
+    return { ...report, written: said(report.written), missing: said(report.missing), damaged: said(report.damaged), removed: said(report.removed), log, asked: at.asked, standing };
   };
-  const clean = { missing: [], damaged: [], stopped: false, fault: null, failed: false };
+  const clean = { missing: [], damaged: [], removed: [], stopped: false, fault: null, failed: false };
 
   it("are each written before the next is asked for", async () => {
-    const { log, asked, ...report } = await receive();
+    const { log, asked, standing, ...report } = await receive();
     assert.deepEqual(report, { ...clean, written: [1, 2, 3] });
     assert.deepEqual(log, ["step 1 Document 1", "write Document 1", "step 2 Document 2", "write Document 2", "step 3 Document 3", "write Document 3"]);
     assert.equal(asked.length, 3);
   });
 
   it("are passed over when they are gone or do not open, and nothing of them is written", async () => {
-    const { log, asked, ...report } = await receive({}, async (at) => {
+    const { log, asked, standing, ...report } = await receive({}, async (at) => {
       at.files.delete(names[0] ?? "");
       at.files.set(names[1] ?? "", { content: bytes("rubbish"), modified: NOW });
     });
-    assert.deepEqual(report, { ...clean, written: [3], missing: [1], damaged: [2] });
+    assert.deepEqual(report, { ...clean, written: [3], missing: [1], damaged: [2], removed: [2] });
     assert.deepEqual(log.filter((line) => line.startsWith("write")), ["write Document 3"]);
-    assert.equal(asked.length, 3);
+    assert.equal(asked.filter((line) => line.startsWith("get")).length, 3);
     // Its pictures do not open: not a document without any.
     const drawn = await receive({ documents: [{ ...documents[0], title: "Document 1", text: names[0] ?? "", pictures: names[1] ?? "", pictured: true }] }, (at) => {
       at.files.set(names[1] ?? "", { content: bytes("rubbish"), modified: NOW });
@@ -250,6 +254,79 @@ describe("the documents of a download, one after another (D365)", () => {
     // A document whose pictures nobody has a name for has not been sent whole.
     const bare = await receive({ documents: documents.map((document) => ({ ...document, pictured: true })) });
     assert.deepEqual([bare.missing, bare.written, bare.asked], [[1, 2, 3], [], []]);
+  });
+
+  it("lose their files on the server when those are damaged, and the download goes on (D367)", async () => {
+    const [one = "", two = "", three = ""] = names;
+    const ruin = (/** @type {ReturnType<typeof folder>} */ at, /** @type {string[]} */ ...which) => {
+      for (const name of which) at.files.set(name, { content: bytes("rubbish"), modified: NOW });
+    };
+    const { log, asked, standing, ...report } = await receive({}, (at) => ruin(at, two));
+    assert.deepEqual(report, { ...clean, written: [1, 3], damaged: [2], removed: [2] });
+    assert.deepEqual(asked, [`get ${one}`, `get ${two}`, `remove ${two}`, `get ${three}`]);
+    assert.deepEqual([...standing.contents.keys()], [one, three], "the next device's copy is offered with a file that is gone");
+    // All its parts, though one is damaged; the text and the pictures in one go, and only the damaged of the two.
+    const drawn = { title: "Document 1", text: one, pictures: /** @type {string | null} */ (two), pictured: true };
+    const parts = await receive({ documents: [drawn] }, (at) => {
+      ruin(at, two);
+      at.files.set(`${two}-1`, { content: bytes("a part"), modified: NOW });
+    });
+    assert.deepEqual([parts.removed, parts.asked], [[1], [`get ${one}`, `get ${two}`, `remove ${two}`, `remove ${two}-1`]]);
+    const both = await receive({ documents: [drawn] }, (at) => ruin(at, one, two));
+    assert.deepEqual([both.damaged, both.removed, both.asked], [[1], [1], [`get ${one}`, `get ${two}`, `remove ${one}`, `remove ${two}`]]);
+    const { log: _, asked: refusedAsked, standing: left, ...refused } = await receive({}, (at) => {
+      ruin(at, two);
+      at.how.before = (act) => {
+        if (act === "remove") throw new StorageError(StorageFault.FORBIDDEN);
+      };
+    });
+    assert.deepEqual(refused, { ...clean, written: [1, 3], damaged: [2] }, "a server that lets nothing be deleted ends the download");
+    assert.deepEqual([refusedAsked.at(-1), left.contents.size], [`get ${three}`, 3]);
+  });
+
+  it("keep their files on the server in any doubt (D367)", async () => {
+    const [one = "", two = ""] = names;
+    const kept = async (/** @type {(at: ReturnType<typeof folder>) => void | Promise<void>} */ prepare, more = {}) => {
+      const report = await receive({ documents: documents.slice(0, 1), ...more }, prepare);
+      assert.deepEqual([report.removed, report.asked.filter((line) => line.startsWith("remove"))], [[], []]);
+      return [report.damaged, report.missing, report.fault];
+    };
+    const later = (/** @type {ReturnType<typeof folder>} */ at, name = one) => {
+      const content = at.files.get(name)?.content ?? new Uint8Array();
+      at.files.set(name, { content: content.map((byte, n) => (n === 8 ? 2 : byte)), modified: NOW });
+    };
+    assert.deepEqual(await kept((at) => later(at)), [[1], [], null], "a later re/read wrote it");
+    // Its seal is whole, and what is inside is not what this version writes.
+    assert.deepEqual(await kept((at) => putContent(at.storage, KEYS, one, bytes("article.json, version 2"))), [[1], [], null]);
+    assert.deepEqual(await kept((at) => void at.files.delete(one)), [[], [1], null]);
+    // A part that is not there: missing, and what is there is let be.
+    assert.deepEqual(await kept(async (at) => at.storage.put(one, await seal(KEYS, one, new Uint8Array([0, 2, 1])))), [[], [1], null]);
+    for (const fault of [StorageFault.UNREACHABLE, StorageFault.DENIED, StorageFault.UNEXPECTED]) {
+      const failing = (/** @type {ReturnType<typeof folder>} */ at) => {
+        at.how.before = (act) => {
+          if (act === "get") throw new StorageError(fault);
+        };
+      };
+      assert.deepEqual(await kept(failing), [[], [], fault]);
+    }
+    // Pressed Stop while it was on its way.
+    let fetched = false;
+    const stopped = await receive({ documents: documents.slice(0, 1), stopped: () => fetched }, (at) => {
+      at.files.set(one, { content: bytes("rubbish"), modified: NOW });
+      at.how.before = (act) => void (fetched = act === "get");
+    });
+    assert.deepEqual([stopped.stopped, stopped.damaged, stopped.asked], [true, [], [`get ${one}`]]);
+    // The text is damaged for certain, the pictures may be a later version's: one goes, nothing is promised.
+    const mixed = await receive({ documents: [{ title: "Document 1", text: one, pictures: two, pictured: true }] }, (at) => {
+      at.files.set(one, { content: bytes("rubbish"), modified: NOW });
+      later(at, two);
+    });
+    assert.deepEqual([mixed.damaged, mixed.removed, mixed.asked.at(-1)], [[1], [], `remove ${one}`]);
+    // Half of a document that opens is not a document: neither the text without its pictures nor the other way round.
+    for (const half of [one, two]) {
+      const said = await receive({ documents: [{ title: "Document 1", text: one, pictures: two, pictured: true }] }, (at) => later(at, half));
+      assert.deepEqual([said.damaged, said.removed, said.log.filter((line) => !line.startsWith("step"))], [[1], [], []], half === one ? "the text" : "the pictures");
+    }
   });
 
   it("stop between two of them, and a request cut by the Stop is no failure of the server", async () => {
@@ -314,6 +391,75 @@ describe("the documents of a download, one after another (D365)", () => {
       [{ meta: book("one"), text: "" }],
     );
     assert.deepEqual([laid.whole.map((one) => [one.id, one.bytes]), laid.missing.map((one) => one.title)], [[["https://a.example/", 1024]], ["On https://b.example/", "A Book"]]);
+  });
+});
+
+describe("a file damaged on the server, all the way round (D367)", () => {
+  const url = "https://a.example/one";
+  const pictures = { count: 1, bytes: PNG.length };
+  const held = library({ articles: [article(url, { pictures }), article("https://a.example/two")] });
+  const drawn = articlePictureEntries([{ url, index: 0, src: "https://a.example/a.png", mime: "image/png", width: 5, height: 5, data: PNG.buffer }]);
+  const [a, b] = [newDevice(), newDevice()];
+
+  /** What the device that has the documents sends. @param {ReturnType<typeof folder>} at */
+  const send = async (at) =>
+    sendCopy({
+      storage: at.storage,
+      key: KEY,
+      device: a,
+      state: await stateOf(held),
+      contents: await contentsOf(KEYS, held),
+      read: (content) => packed(content.kind === "article" ? articleEntries({ content: `<p>${content.row.title}</p>`, dir: null, lang: "en" }) : drawn, fflate),
+      named: (state) => namedInState(state, fflate),
+    });
+
+  /**
+   * What the other one downloads, with the documents it has already.
+   *
+   * @param {ReturnType<typeof folder>} at
+   * @param {string[]} here
+   */
+  const download = async (at, here) => {
+    const { copies, standing } = await otherCopies({ storage: at.storage, key: KEY, device: b, open: (state) => openState(state, fflate) });
+    const [copy] = copies;
+    assert.ok(copy !== undefined);
+    const laid = comingDocuments(copy.named, standing, copy.articles.articles.filter((one) => !here.includes(one.url)), []);
+    /** @type {string[]} */
+    const texts = [];
+    const report = await receiveDocuments({
+      storage: at.storage,
+      key: KEY,
+      standing,
+      documents: laid.whole,
+      open: async ({ filed }, text, drawings) => (filed.kind === "article" ? articleOf(filed.article, text, drawings, fflate) : null),
+      write: async ({ article: written, pictures: rows }) => texts.push(`${written.content} ${rows.length}`) > 0,
+    });
+    const titles = (/** @type {{ title: string }[]} */ documents) => documents.map(({ title }) => title);
+    return { texts, missing: titles(laid.missing), damaged: titles(report.damaged), removed: titles(report.removed) };
+  };
+
+  it("is found by a download, sent again by the device that has the document, and brought by the next download", async () => {
+    const at = folder();
+    assert.equal((await send(at)).sent.length, 3);
+    const contents = await contentsOf(KEYS, held);
+    const ruined = contents.filter((content) => content.row === held.articles[0]).map((content) => content.name);
+    assert.equal(ruined.length, 2);
+    // What a server with a full disk makes of a file, and what a bad block does.
+    const [text = "", drawings = ""] = ruined;
+    at.files.set(text, { content: new Uint8Array(0), modified: NOW });
+    const picture = at.files.get(drawings)?.content ?? new Uint8Array();
+    at.files.set(drawings, { content: picture.map((byte, n) => (n === picture.length - 20 ? byte ^ 4 : byte)), modified: NOW });
+    assert.deepEqual((await send(at)).sent, [], "a sending tells what is there by its name alone");
+
+    const title = `On ${url}`;
+    assert.deepEqual(await download(at, []), { texts: ["<p>On https://a.example/two</p> 0"], missing: [], damaged: [title], removed: [title] });
+    // The states stay, and the other document.
+    assert.deepEqual([...at.files.keys()].sort(), [stateName(a), ...contents.map((content) => content.name).filter((name) => !ruined.includes(name))].sort());
+    // Before the sending it is one that is not on the server in full: nothing to ask the reader about.
+    assert.deepEqual(await download(at, ["https://a.example/two"]), { texts: [], missing: [title], damaged: [], removed: [] });
+
+    assert.deepEqual((await send(at)).sent.map((content) => content.name), ruined);
+    assert.deepEqual(await download(at, ["https://a.example/two"]), { texts: [`<p>${title}</p> 1`], missing: [], damaged: [], removed: [] });
   });
 });
 
@@ -395,7 +541,7 @@ describe("what of a copy is news (D365)", () => {
 });
 
 describe("what a download says (D365)", () => {
-  const done = { written: [], missing: [], damaged: [], stopped: false, fault: null, failed: false };
+  const done = { written: [], missing: [], damaged: [], removed: [], stopped: false, fault: null, failed: false };
 
   it("begins with how it ended, then what it brought and what it could not", () => {
     const one = coming({ title: "One" });
@@ -416,6 +562,17 @@ describe("what a download says (D365)", () => {
     assert.equal(receivingSaid({ ...done, written: [one], missing: [one] }, ["x"]).tone, undefined);
     const many = Array.from({ length: 7 }, (_, at) => coming({ title: `T${at}` }));
     assert.match(receivingSaid({ ...done, missing: many }, []).text, /T0, T1, T2, T3, T4\.\.\./);
+  });
+
+  it("asks for a sending only where the damaged files are gone from the server (D367)", () => {
+    const [one, two] = [coming({ title: "One" }), coming({ title: "Two" })];
+    const damaged = "These documents could not be opened, because their files on the server are damaged";
+    const send = 'Press "Send" on the device that has them.';
+    const said = (/** @type {object} */ more) => receivingSaid({ ...done, written: [coming({})], ...more }, ["Added 1 new article."]);
+    assert.equal(said({ damaged: [one], removed: [one] }).text, `Added 1 new article. ${damaged}: One. ${send}`);
+    assert.equal(said({ damaged: [one] }).text, `Added 1 new article. ${damaged}: One.`, "a sending is promised to help, and will pass the file by");
+    assert.equal(said({ damaged: [one, two], removed: [two] }).text, `Added 1 new article. ${damaged}: One. ${damaged}: Two. ${send}`);
+    assert.deepEqual([said({ damaged: [one], removed: [one] }).tone, said({ damaged: [one], removed: [one] }).whole], ["error", true]);
   });
 
   it("is a paragraph for each device, and 'everything is here' only when all of it is", () => {
@@ -487,5 +644,9 @@ describe("the public texts about a download (D365)", () => {
     assert.ok(readme.includes("The server sees the number, the sizes and the times of the files and how many devices write there, not what is in them"));
     assert.ok(privacy.includes("Nothing is written until you confirm it in the frame that shows what is new."));
     assert.ok(format.includes("A device that downloads reads the states of the others and never its own."));
+    // What a download deletes on the reader's server is theirs to know (D367).
+    assert.ok(privacy.includes("a download deletes the files of a document on the server when they are damaged and cannot be opened"));
+    assert.ok(guide.includes("When a document's files on the server are damaged, **Download** deletes them there"));
+    assert.ok(format.includes("it deletes the parts of a content that is damaged"));
   });
 });

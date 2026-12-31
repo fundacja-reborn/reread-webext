@@ -11344,6 +11344,7 @@ async function receiveHere({ turn }, documents, meter, sentences) {
   const report = await receiveDocuments({
     storage: turn.storage,
     key: turn.key,
+    standing: turn.standing,
     documents,
     stopped: turn.stopped,
     open: async ({ filed }, text, drawn) =>

@@ -1539,6 +1539,10 @@
       "titles": { "content": "$1", "example": "The Title of the Article" }
     }
   },
+  "reader_cloud_receive_send_again": {
+    "message": "Press \"Send\" on the device that has them.",
+    "description": "Said after reader_cloud_receive_damaged, once the damaged files were deleted from the server, so that a sending writes them again."
+  },
   "reader_cloud_receive_unopened": {
     "message": "Copies from other devices that could not be opened: $COUNT$.",
     "placeholders": {
