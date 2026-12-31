@@ -1067,6 +1067,12 @@
   "reader_cloud_hint": {
     "message": "„Senden“ speichert auf Ihrem Server eine verschlüsselte Kopie der ganzen Leseliste mit den Markierungen, den Lesepositionen und dem gespeicherten Wortschatz. „Herunterladen“ fügt hier hinzu, was Ihre anderen Geräte gesendet haben. Dokumente, die schon auf der anderen Seite sind, werden nicht noch einmal übertragen. Die Kopie wird auf diesem Gerät verschlüsselt (Ende-zu-Ende-Verschlüsselung), und der Schlüssel wird nirgendwohin gesendet."
   },
+  "reader_cloud_elsewhere": {
+    "message": "Sie können die Leseliste auch an Ihren eigenen Server senden und auf einem anderen Gerät herunterladen:"
+  },
+  "reader_cloud_waits": {
+    "message": "Warten Sie, bis der Export oder Import einer Datei in der Leseliste beendet ist."
+  },
   "reader_cloud_send": {
     "message": "Senden"
   },
@@ -1080,7 +1086,7 @@
     "message": "Fortschritt des Sendens"
   },
   "reader_cloud_keep_open": {
-    "message": "Lassen Sie diese Seite geöffnet, bis alles gesendet ist. Wenn Sie abbrechen, bleibt das Gesendete auf dem Server, und das nächste „Senden“ macht dort weiter."
+    "message": "Lassen Sie diesen Tab geöffnet, bis alles gesendet ist. Sie können währenddessen darin lesen. Wenn Sie das Senden abbrechen, bleibt das Gesendete auf dem Server, und das nächste „Senden“ macht dort weiter."
   },
   "reader_cloud_stage_folder": {
     "message": "Verbindung zum Server..."
@@ -1146,7 +1152,7 @@
     "message": "Fortschritt des Herunterladens"
   },
   "reader_cloud_receive_keep_open": {
-    "message": "Lassen Sie diese Seite geöffnet, bis alles heruntergeladen ist. Wenn Sie abbrechen, bleibt das Heruntergeladene hier, und das nächste „Herunterladen“ macht dort weiter."
+    "message": "Lassen Sie diesen Tab geöffnet, bis alles heruntergeladen ist. Sie können währenddessen darin lesen. Wenn Sie das Herunterladen abbrechen, bleibt das Heruntergeladene hier, und das nächste „Herunterladen“ macht dort weiter."
   },
   "reader_cloud_stage_reading": {
     "message": "Kopien werden gelesen..."
@@ -2864,7 +2870,7 @@
     }
   },
   "options_cloud_where_to_send": {
-    "message": "Um die Kopie zu senden oder herunterzuladen, was andere Geräte gesendet haben, drücken Sie „Senden“ oder „Herunterladen“ unten in der Leseliste, unter „Import und Export“."
+    "message": "Um die Kopie zu senden oder herunterzuladen, was andere Geräte gesendet haben, öffnen Sie die Leseliste und wählen Sie im Menü „Kopie in Ihrer Cloud“."
   },
   "options_cloud_show_code": {
     "message": "Code anzeigen"

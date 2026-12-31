@@ -98,6 +98,39 @@ export function asMarksState(state) {
 }
 
 /**
+ * A history entry standing for one visit to the page of the copy in the
+ * reader's cloud (D370). It keeps what the page was opened over, so that
+ * the way back in the bar says where it leads after a reload too.
+ *
+ * @typedef {object} CloudState
+ * @property {"list" | "marks" | "doc"} over
+ */
+
+/**
+ * The state that page's entry carries.
+ *
+ * @param {CloudState["over"]} over
+ * @returns {CloudState & { [MARK]: "cloud" }}
+ */
+export function cloudState(over) {
+  return { [MARK]: "cloud", over };
+}
+
+/**
+ * The visit to that page an entry stands for, or null for every other entry -
+ * validated like the two above, and for the same reason.
+ *
+ * @param {unknown} state
+ * @returns {CloudState | null}
+ */
+export function asCloudState(state) {
+  if (typeof state !== "object" || state === null) return null;
+  const { [MARK]: mark, over } = /** @type {Record<string, unknown>} */ (state);
+  if (mark !== "cloud") return null;
+  return over === "list" || over === "marks" || over === "doc" ? { over } : null;
+}
+
+/**
  * A history entry standing for a room shown over the reading (D243): the
  * settings or the saved phrases, in a frame inside this very document rather
  * than a page this tab walked to. An entry per opening, for the reason a

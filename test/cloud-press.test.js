@@ -12,7 +12,7 @@ import { getMessage } from "./i18n-en.js";
 
 /**
  * The presses of the copy in the reader's cloud (D365), in the settings and
- * at the foot of the reading list: what is said before the browser has its
+ * on its page in the reader (D370): what is said before the browser has its
  * answer, and what goes out - nothing - while a field is empty. Both modules
  * are the page's half, but all they ask of a page fits in a few elements by
  * id, one database and a network that writes down what it was asked.
@@ -58,7 +58,7 @@ class FakeProgress extends FakeElement {}
 const elements = new Map();
 const INPUTS = ["cloud-address", "cloud-user", "cloud-password", "cloud-device", "cloud-code"];
 const BUTTONS = ["cloud-setup", "cloud-connect", "cloud-cancel", "cloud-check", "cloud-change", "cloud-code-toggle", "cloud-code-copy", "cloud-disconnect", "cloud-send", "cloud-receive", "cloud-stop"];
-const OTHERS = ["cloud-private", "cloud-offer", "cloud-form", "cloud-connected", "cloud-browser-asks", "cloud-where", "cloud-sent", "cloud-received", "cloud-code-row", "cloud-code-text", "cloud-code-shown", "cloud-status", "cloud-copy", "cloud-progress", "cloud-stage", "cloud-keep-open", "cloud-last-sent", "cloud-last-received"];
+const OTHERS = ["cloud-private", "cloud-offer", "cloud-form", "cloud-connected", "cloud-browser-asks", "cloud-where", "cloud-sent", "cloud-received", "cloud-code-row", "cloud-code-text", "cloud-code-shown", "cloud-status", "cloud-copy", "cloud-progress", "cloud-stage", "cloud-keep-open", "cloud-last-sent", "cloud-last-received", "cloud-none", "cloud-waits", "nav-cloud", "library-cloud"];
 
 const page = Object.assign(new EventTarget(), {
   /** @type {FakeElement | null} */
@@ -102,6 +102,8 @@ const heard = {
   held: null,
   /** @type {(method: string, url: string) => Response} */
   server: () => new Response(null, { status: 401 }),
+  /** The page's one listener of the storage. @type {(changes: object, area: string) => void} */
+  changed: () => {},
   clipboard: { copied: /** @type {string[]} */ ([]), refuses: false, selected: 0 },
 };
 
@@ -179,10 +181,13 @@ globals.browser = {
   storage: {
     local: {
       get: async () => structuredClone(stored),
-      set: async (/** @type {object} */ items) => void Object.assign(stored, structuredClone(items)),
+      set: async (/** @type {object} */ items) => {
+        Object.assign(stored, structuredClone(items));
+        heard.changed(Object.fromEntries(Object.keys(items).map((key) => [key, {}])), "local");
+      },
       remove: async (/** @type {string} */ key) => void delete stored[key],
     },
-    onChanged: { addListener() {}, removeListener() {} },
+    onChanged: { addListener: (/** @type {typeof heard.changed} */ listener) => void (heard.changed = listener), removeListener() {} },
   },
 };
 
@@ -192,6 +197,27 @@ registerHooks({ resolve: (name, context, next) => next(name === "../vendor/fflat
 
 const settings = await import("../src/options/cloud-copy.js");
 const list = await import("../src/reader/cloud-copy.js");
+
+const EMPTY = { app: "0", now: NOW, device: "Mac", articles: [], books: [], positions: new Map(), phrases: [], highlights: [], removed: [] };
+/** What the page of the copy asks of the reader, as each test wants it answered. */
+const asks = {
+  /** @type {string[]} */
+  made: [],
+  /** @type {Parameters<typeof list.armCloudCopy>[0]["gather"]} */
+  gather: async () => EMPTY,
+  /** @type {Parameters<typeof list.armCloudCopy>[0]["offer"]} */
+  offer: async () => ({ end: "cancelled" }),
+};
+/** @type {ReturnType<typeof list.armCloudCopy> | null} */
+let armedPage = null;
+/** The page of the copy, wired once: its elements outlive a test. */
+const reading = () =>
+  (armedPage ??= list.armCloudCopy({
+    gather: () => asks.gather(),
+    nextPaint: async () => {},
+    makeWay: () => void asks.made.push("way"),
+    offer: (copy, turn) => asks.offer(copy, turn),
+  }));
 
 const WAITING = "Waiting for your consent in the browser's window...";
 const CONNECTING = "Connecting to the server...";
@@ -359,45 +385,46 @@ describe("the form that connects a folder (D365)", () => {
   });
 });
 
-describe("a name that another device in the copy has already (D365)", () => {
-  const KEY = new Uint8Array(32).fill(9);
-  const own = () => /** @type {any} */ (stored["cloudCopy"]).device;
+const KEY = new Uint8Array(32).fill(9);
+const own = () => /** @type {any} */ (stored["cloudCopy"]).device;
 
-  /**
-   * Connects this device as "Mac" to a folder with some states in it.
-   *
-   * @param {{ device?: string, name: string | null }[]} states a null name for a state that does not open
-   * @param {(method: string, asked: number) => boolean} [down] whether a request fails
-   */
-  const join = async (states, down = () => false) => {
-    const at_ = folder();
-    const keys = await keysOf(KEY);
-    // The one connected by, sent last: it opens, and its reader named no device.
-    for (const { device = newDevice(), name } of [...states, { name: "" }]) {
-      at_.how.now += 1000;
-      const library = { app: "0", now: NOW, device: name ?? "", articles: [], books: [], positions: new Map(), phrases: [], highlights: [], removed: [] };
-      const state = name === null ? new Uint8Array([1, 2, 3]) : await packed(stateEntries(library, []));
-      await putState(at_.storage, keys, device, state);
-    }
-    let asked = 0;
-    heard.requests = [];
-    heard.given = true;
-    heard.server = (method, url) => {
-      asked += 1;
-      if (down(method, asked)) return new Response(null, { status: 500 });
-      if (method === "GET") return new Response(at_.files.get(decodeURIComponent(url.split("/").pop() ?? ""))?.content ?? null, { status: 200 });
-      const rows = [...at_.files].map(([name, { content, modified }]) => `<d:response><d:href>/home/${name}</d:href><d:propstat><d:prop><d:getcontentlength>${content.length}</d:getcontentlength><d:getlastmodified>${new Date(modified).toUTCString()}</d:getlastmodified></d:prop></d:propstat></d:response>`);
-      return new Response(`<?xml version="1.0"?><d:multistatus xmlns:d="DAV:">${rows.join("")}</d:multistatus>`, { status: 207 });
-    };
-    click("cloud-change");
-    await settle();
-    type({ ...FULL, "cloud-device": "Mac", "cloud-code": await codeOfKey(KEY) });
-    submit("press");
-    await settle();
-    await settle();
-    assert.deepEqual([rows.size, at("cloud-form").hidden, at("cloud-status").dataset["tone"]], [1, true, "idle"], "the connection is not kept");
-    return line();
+/**
+ * Connects this device as "Mac" to a folder with some states in it.
+ *
+ * @param {{ device?: string, name: string | null }[]} states a null name for a state that does not open
+ * @param {(method: string, asked: number) => boolean} [down] whether a request fails
+ */
+const join = async (states, down = () => false) => {
+  const at_ = folder();
+  const keys = await keysOf(KEY);
+  // The one connected by, sent last: it opens, and its reader named no device.
+  for (const { device = newDevice(), name } of [...states, { name: "" }]) {
+    at_.how.now += 1000;
+    const library = { app: "0", now: NOW, device: name ?? "", articles: [], books: [], positions: new Map(), phrases: [], highlights: [], removed: [] };
+    const state = name === null ? new Uint8Array([1, 2, 3]) : await packed(stateEntries(library, []));
+    await putState(at_.storage, keys, device, state);
+  }
+  let asked = 0;
+  heard.requests = [];
+  heard.given = true;
+  heard.server = (method, url) => {
+    asked += 1;
+    if (down(method, asked)) return new Response(null, { status: 500 });
+    if (method === "GET") return new Response(at_.files.get(decodeURIComponent(url.split("/").pop() ?? ""))?.content ?? null, { status: 200 });
+    const rows = [...at_.files].map(([name, { content, modified }]) => `<d:response><d:href>/home/${name}</d:href><d:propstat><d:prop><d:getcontentlength>${content.length}</d:getcontentlength><d:getlastmodified>${new Date(modified).toUTCString()}</d:getlastmodified></d:prop></d:propstat></d:response>`);
+    return new Response(`<?xml version="1.0"?><d:multistatus xmlns:d="DAV:">${rows.join("")}</d:multistatus>`, { status: 207 });
   };
+  click("cloud-change");
+  await settle();
+  type({ ...FULL, "cloud-device": "Mac", "cloud-code": await codeOfKey(KEY) });
+  submit("press");
+  await settle();
+  await settle();
+  assert.deepEqual([rows.size, at("cloud-form").hidden, at("cloud-status").dataset["tone"]], [1, true, "idle"], "the connection is not kept");
+  return line();
+};
+
+describe("a name that another device in the copy has already (D365)", () => {
   const TAKEN = 'Connected. This copy already has a device named "mac". If it is another device, change the name of this one in the "Name of this device" field, so that you can tell them apart.';
 
   it("is said after connecting, whatever the case of its letters", async () => {
@@ -465,22 +492,19 @@ describe("the code of the copy (D365)", () => {
   });
 });
 
-describe("Send and Download at the foot of the list (D365)", () => {
+describe("Send and Download on the page of the copy (D365)", () => {
   it("say that the browser is waited for, with no bar and no word of the server until it has answered", async () => {
-    /** @type {string[]} */
-    const made = [];
     /** @type {unknown[]} */
     let during = [];
     const seen = () => (during = [line(), at("cloud-progress").hidden, at("cloud-stage").textContent]);
-    const shown = list.armCloudCopy({
-      gather: async () => {
-        seen();
-        throw new Error("nothing is sent in this test");
-      },
-      nextPaint: async () => {},
-      makeWay: () => void made.push("way"),
-      offer: async () => assert.fail("there is no copy to offer"),
-    });
+    const shown = reading();
+    asks.made = [];
+    asks.gather = async () => {
+      seen();
+      throw new Error("nothing is sent in this test");
+    };
+    asks.offer = async () => assert.fail("there is no copy to offer");
+    shown.follow({ here: true, busy: false });
     await shown.refresh();
     assert.equal(at("cloud-copy").hidden, false);
     heard.server = () => {
@@ -507,6 +531,141 @@ describe("Send and Download at the foot of the list (D365)", () => {
       assert.match(line(), end);
       assert.equal(at("cloud-progress").hidden, true);
     }
-    assert.deepEqual(made, ["way", "way"]);
+    assert.deepEqual(asks.made, ["way", "way"]);
+  });
+});
+
+describe("the page of the copy and its two doors (D370)", () => {
+  /** What stands: the page, the menu's row, the list's line, and on the page the two sentences about grey buttons. */
+  const standing = () =>
+    ["cloud-copy", "nav-cloud", "library-cloud", ...(at("cloud-copy").hidden ? [] : ["cloud-none", "cloud-waits"])].filter((id) => !at(id).hidden);
+  const held = () => [at("cloud-send").disabled, at("cloud-receive").disabled];
+  const mark = () => /** @type {any} */ (stored["cloudCopy"]);
+  const connect = async (/** @type {boolean} */ connected) => {
+    await globals.browser.storage.local.set({ cloudCopy: { ...mark(), connected } });
+    await settle();
+  };
+
+  it("has its doors on a connected device alone, and they come and go without a reload", async () => {
+    const shown = reading();
+    shown.follow({ here: false, busy: false });
+    await connect(false);
+    assert.deepEqual(standing(), []);
+    await connect(true);
+    assert.deepEqual(standing(), ["nav-cloud", "library-cloud"], "a connection made in the settings waits for a reload");
+    shown.follow({ here: true, busy: false });
+    assert.deepEqual([standing(), held()], [["cloud-copy", "library-cloud"], [false, false]], "the menu lists the page it stands in");
+    // Another key of the storage asks for nothing.
+    stored["cloudCopy"] = { ...mark(), connected: false };
+    heard.changed({ config: {} }, "local");
+    heard.changed({ cloudCopy: {} }, "session");
+    await settle();
+    assert.deepEqual(standing(), ["cloud-copy", "library-cloud"]);
+    await connect(true);
+  });
+
+  it("says why its buttons are grey: a connection that is gone, or a file being written or read in the list", async () => {
+    const shown = reading();
+    await connect(false);
+    assert.deepEqual([standing(), held()], [["cloud-copy", "cloud-none"], [true, true]]);
+    await connect(true);
+    shown.follow({ here: true, busy: true });
+    assert.deepEqual([standing(), held()], [["cloud-copy", "library-cloud", "cloud-waits"], [true, true]]);
+    heard.asked = 0;
+    click("cloud-send");
+    assert.equal(heard.asked, 0);
+    shown.follow({ here: true, busy: false });
+    assert.deepEqual([standing(), held()], [["cloud-copy", "library-cloud"], [false, false]]);
+  });
+
+  it("has no doors in a private window", async () => {
+    const shown = reading();
+    globals.browser.extension = { inIncognitoContext: true };
+    await shown.refresh();
+    const here = standing();
+    delete globals.browser.extension;
+    await shown.refresh();
+    assert.deepEqual([here.includes("nav-cloud"), here.includes("library-cloud")], [false, false]);
+    assert.ok(standing().includes("library-cloud"));
+  });
+
+  it("goes on with a sending the reader has walked away from, and shows it with Stop when they are back", async () => {
+    await join([]);
+    const shown = reading();
+    shown.follow({ here: true, busy: false });
+    /** @type {() => void} */
+    let go = () => {};
+    asks.gather = async () => {
+      await new Promise((resolve) => (go = () => resolve(undefined)));
+      return EMPTY;
+    };
+    click("cloud-send");
+    await settle();
+    const running = () => [at("cloud-copy").hidden, at("cloud-progress").hidden, at("cloud-send").textContent];
+    assert.deepEqual(running(), [false, false, "Sending..."]);
+    shown.follow({ here: false, busy: false });
+    // A file written in the list meanwhile is held against the next press, not this one.
+    shown.follow({ here: false, busy: true });
+    shown.follow({ here: true, busy: true });
+    assert.deepEqual([running(), at("cloud-waits").hidden], [[false, false, "Sending..."], true]);
+    shown.follow({ here: false, busy: false });
+    go();
+    await settle();
+    await settle();
+    assert.ok(heard.requests.includes("PUT"), "nothing was sent");
+    const said = line();
+    assert.match(said, /Sent/);
+    shown.follow({ here: true, busy: false });
+    assert.deepEqual([running(), line()], [[false, true, "Send"], said], "the report does not wait for the reader");
+  });
+
+  it("keeps a waiting frame's download through a walk to the list, and says when a file took its place", async () => {
+    await join([{ name: "boox" }]);
+    const shown = reading();
+    /** @type {(ending: import("../src/reader/cloud-receive.js").Ending) => void} */
+    let decide = () => {};
+    asks.offer = (_copy, turn) => {
+      turn.waiting();
+      return new Promise((resolve) => (decide = resolve));
+    };
+    const press = async () => {
+      click("cloud-receive");
+      await settle();
+      await settle();
+      assert.deepEqual([at("cloud-progress").hidden, ...held()], [true, true, true], "no frame waits");
+    };
+    await press();
+    shown.follow({ here: false, busy: false });
+    shown.follow({ here: true, busy: false });
+    assert.deepEqual([held(), line()], [[true, true], ""], "the walk ended the download");
+    decide({ end: "gone" });
+    await settle();
+    assert.deepEqual([line(), at("cloud-status").dataset["tone"], held()], ["Nothing was downloaded.", undefined, [false, false]]);
+    // Put aside by the reader, on this page: they know.
+    await press();
+    decide({ end: "cancelled" });
+    await settle();
+    await settle();
+    decide({ end: "cancelled" });
+    await settle();
+    assert.equal(line(), "");
+    // Something of it is here already: its own report stands.
+    await press();
+    decide({ end: "written", text: "Added 2 articles.", whole: true, last: false });
+    await settle();
+    await settle();
+    decide({ end: "gone" });
+    await settle();
+    assert.equal(line(), "Added 2 articles.");
+  });
+
+  it("says nothing of the connection before this device has been asked", async () => {
+    stored["cloudCopy"] = { ...mark(), connected: true };
+    // Last here on purpose: a second page over the same elements.
+    const fresh = list.armCloudCopy({ gather: async () => EMPTY, nextPaint: async () => {}, makeWay: () => {}, offer: async () => ({ end: "cancelled" }) });
+    fresh.follow({ here: true, busy: false });
+    assert.deepEqual([standing(), held()], [["cloud-copy"], [true, true]]);
+    await settle();
+    assert.deepEqual([standing(), held()], [["cloud-copy", "library-cloud"], [false, false]], "the page does not ask by itself");
   });
 });

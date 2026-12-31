@@ -89,7 +89,8 @@ describe("the backup of everything on the reading list page", () => {
     // The marks, the document notes and the notes' moments in one read
     // (D282, D358): the plan lays them against the library as it stands at
     // the press, and takes what the file changed later only with the box.
-    assert.match(running, /await restoreMarks\(\);\s*const \[articles, books, standing\] = await Promise\.all\(\[listArticles\(\), listBooks\(\), allMarksRows\(\)\]\);[\s\S]*?const how = \{ newer: takesProgress && !cut, now: Date\.now\(\) \};\s*const plan = marksImportPlan\(laid\.documents, \{ articles, books, \.\.\.standing \}, how\);/, "the highlights are not laid against the library at the press, or what is newer is taken without the box");
+    // Read after the books' laying (D370): one drawn during it is in the plan.
+    assert.match(running, /await restoreMarks\(\);\s*const \[articles, books\] = await Promise\.all\(\[listArticles\(\), listBooks\(\)\]\);[\s\S]*?const laid = await layBookMarks\([^)]*\);[^;]*?const standing = await allMarksRows\(\);[\s\S]*?const how = \{ newer: takesProgress && !cut, now: Date\.now\(\) \};\s*const plan = marksImportPlan\(laid\.documents, \{ articles, books, \.\.\.standing \}, how\);/, "the highlights are not laid against the library at the press, or what is newer is taken without the box");
     assert.match(running, /if \(planWrites\(plan\)\) await putMarksRows\(rowsOfPlan\(plan\)\);/, "the plan's rows do not reach the store as the plan lays them");
     assert.match(running, /if \(plan\.updated > 0\) sentences\.push\(plural\(plan\.updated, "reader_backup_newer_marks_done"\)\);/, "the report does not say how many highlights changed");
     assert.match(running, /if \(plan\.renoted > 0\) sentences\.push\(plural\(plan\.renoted, "reader_backup_newer_doc_notes_done"\)\);/, "the report does not say how many document notes changed");

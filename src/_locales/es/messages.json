@@ -1098,6 +1098,12 @@
   "reader_cloud_hint": {
     "message": "«Enviar» guarda en tu servidor una copia cifrada de toda la lista de lectura, con los resaltados, las posiciones de lectura y las frases guardadas. «Descargar» añade aquí lo que han enviado tus otros dispositivos. Los documentos que ya están al otro lado no se transfieren de nuevo. La copia se cifra en este dispositivo (cifrado de extremo a extremo) y la clave no se envía a ninguna parte."
   },
+  "reader_cloud_elsewhere": {
+    "message": "También puedes enviar la lista de lectura a tu propio servidor y descargarla en otro dispositivo:"
+  },
+  "reader_cloud_waits": {
+    "message": "Espera a que termine la exportación o importación de un archivo en la lista de lectura."
+  },
   "reader_cloud_send": {
     "message": "Enviar"
   },
@@ -1111,7 +1117,7 @@
     "message": "Progreso del envío"
   },
   "reader_cloud_keep_open": {
-    "message": "Mantén esta página abierta hasta que termine el envío. Si lo detienes, lo que ya se ha enviado se queda en el servidor y el próximo «Enviar» sigue desde ahí."
+    "message": "Mantén esta pestaña abierta hasta que termine el envío. Mientras tanto puedes leer en ella. Si detienes el envío, lo que ya se ha enviado se queda en el servidor y el próximo «Enviar» sigue desde ahí."
   },
   "reader_cloud_stage_folder": {
     "message": "Conectando con el servidor..."
@@ -1177,7 +1183,7 @@
     "message": "Progreso de la descarga"
   },
   "reader_cloud_receive_keep_open": {
-    "message": "Mantén esta página abierta hasta que termine la descarga. Si la detienes, lo que ya se ha descargado se queda aquí y el próximo «Descargar» sigue desde ahí."
+    "message": "Mantén esta pestaña abierta hasta que termine la descarga. Mientras tanto puedes leer en ella. Si detienes la descarga, lo que ya se ha descargado se queda aquí y el próximo «Descargar» sigue desde ahí."
   },
   "reader_cloud_stage_reading": {
     "message": "Leyendo las copias..."
@@ -2938,7 +2944,7 @@
     }
   },
   "options_cloud_where_to_send": {
-    "message": "Para enviar la copia o descargar lo que han enviado otros dispositivos, pulsa «Enviar» o «Descargar» al final de la lista de lectura, en «Importar y exportar»."
+    "message": "Para enviar la copia o descargar lo que han enviado otros dispositivos, abre la lista de lectura y elige «Copia en tu nube» en su menú."
   },
   "options_cloud_show_code": {
     "message": "Mostrar código"
