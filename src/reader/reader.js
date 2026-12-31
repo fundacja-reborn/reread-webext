@@ -10666,6 +10666,13 @@ function renderBackupOffer() {
       ...lines.map((line, index) => {
         const item = document.createElement("li");
         item.textContent = line;
+        // The sample of the file's titles stands under the line that counts
+        // the articles - the first, when there is one: below the whole list
+        // it read as more of the last line, and that line may now be about
+        // documents to be deleted (D359).
+        if (index === 0 && offer.articles.length > 0) {
+          item.append(titlesList(offer.articles.map((article) => article.title), SAMPLE_TITLES));
+        }
         if (index === removingAt) item.append(titlesList(removing.map((doc) => doc.title), REMOVAL_TITLES));
         return item;
       }),
@@ -10673,21 +10680,8 @@ function renderBackupOffer() {
     importParts.hidden = lines.length === 0;
   }
 
-  if (importSample !== null) {
-    importSample.replaceChildren();
-    for (const article of offer.articles.slice(0, SAMPLE_TITLES)) {
-      const item = document.createElement("li");
-      item.textContent = article.title;
-      importSample.append(item);
-    }
-    const rest = offer.articles.length - SAMPLE_TITLES;
-    if (rest > 0) {
-      const more = document.createElement("li");
-      more.className = "import-more";
-      more.textContent = plural(rest, "reader_import_more");
-      importSample.append(more);
-    }
-  }
+  // The list's own offer's sample; a backup's stands in its first line.
+  importSample?.replaceChildren();
 
   if (importSettingsRow !== null) importSettingsRow.hidden = offer.settings === null;
   if (importSettings !== null) importSettings.checked = offer.settingsTicked;

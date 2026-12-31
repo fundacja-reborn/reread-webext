@@ -301,6 +301,11 @@ describe("the import that follows deletions (D359)", () => {
     assert.match(rendering, /if \(removing\.length > 0\) lines\.push\(plural\(removing\.length, "reader_backup_part_removed"\)\);/);
     assert.match(rendering, /if \(index === removingAt\) item\.append\(titlesList\(removing\.map\(\(doc\) => doc\.title\), REMOVAL_TITLES\)\);/);
     assert.match(rendering, /plural\(offer\.progress\.leftOut, "reader_backup_part_left_out"\)/);
+    // The sample of the file's articles stands under the line that counts
+    // them: after the whole list it read as more documents to be deleted.
+    assert.match(rendering, /if \(index === 0 && offer\.articles\.length > 0\) \{\s*item\.append\(titlesList\(offer\.articles\.map\(\(article\) => article\.title\), SAMPLE_TITLES\)\);/);
+    assert.match(rendering, /const lines = \[\];\s*if \(offer\.articles\.length > 0\) \{\s*lines\.push\(plural\(offer\.articles\.length, "reader_backup_part_articles"/, "the first line is not the articles'");
+    assert.doesNotMatch(rendering, /importSample\.append/);
     const listing = bodyOf(reader, "titlesList");
     assert.match(listing, /item\.textContent = title;/);
     assert.doesNotMatch(listing, /innerHTML/);
