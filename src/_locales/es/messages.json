@@ -1551,6 +1551,23 @@
   },
   "reader_book_drm": { "message": "Este libro está protegido con DRM y no se puede importar." },
   "reader_book_unreadable": { "message": "No se pudo leer este archivo como libro EPUB." },
+  "reader_book_replace_offer": {
+    "message": "La lista de lectura ya tiene una copia de «$TITLE$», añadida el $DATE$. ¿Sustituirla por la que acabas de importar? Sus resaltados, notas, etiquetas y posición de lectura pasan a la copia nueva.",
+    "placeholders": {
+      "title": { "content": "$1", "example": "Meditations" },
+      "date": { "content": "$2", "example": "14.08.2026" }
+    }
+  },
+  "reader_book_replace_run": { "message": "Sustituir la copia anterior" },
+  "reader_book_replace_keep": { "message": "Conservar las dos" },
+  "reader_book_replace_working": { "message": "Sustituyendo la copia anterior..." },
+  "reader_book_replace_done": {
+    "message": "Se sustituyó la copia anterior de «$TITLE$». Sus resaltados, notas, etiquetas y posición de lectura están en la copia nueva.",
+    "placeholders": {
+      "title": { "content": "$1", "example": "Meditations" }
+    }
+  },
+  "reader_book_replace_failed": { "message": "No se pudo sustituir la copia anterior. Las dos copias están en la lista." },
   "reader_text_importing": {
     "message": "Añadiendo el texto - parte $PART$",
     "placeholders": {

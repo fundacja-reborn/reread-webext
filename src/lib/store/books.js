@@ -23,6 +23,7 @@
  * not the book's.
  */
 
+import { carriedRow } from "../book/replace.js";
 import { asPictureRow } from "../reader/pictures.js";
 import { asBookMeta, asSegment } from "./book.js";
 import { segmentsOf } from "./library-backup.js";
@@ -483,6 +484,41 @@ export async function setBookTitle(id, text) {
   });
   if (row !== null && changed) {
     await patchBookCopy(row);
+    await rebuildMarksBackup();
+  }
+  return row;
+}
+
+/**
+ * One book's row taking the place of another's (D355, `lib/book/replace.js`):
+ * the new copy of a book imported again wears what the reader put on the
+ * older one - its tags, its own title, its read mark, the day it joined the
+ * list. Both rows are read inside the one transaction that writes, because
+ * the reader was asked first and the world may have moved while they
+ * thought: a copy deleted meanwhile leaves nothing to carry and nothing is
+ * written.
+ *
+ * The older row is left standing - taking it away is `deleteBook`, and the
+ * caller's last step, after everything else of the older copy has reached
+ * the new one.
+ *
+ * @param {string} newerId
+ * @param {string} olderId
+ * @returns {Promise<BookMeta | null>} the new copy's row as it stands now, or
+ *   null when either copy is gone
+ */
+export async function carryBookRow(newerId, olderId) {
+  const row = await withLibrary("readwrite", async (stores) => {
+    const newer = asBookMeta(await promisify(stores.books.get(newerId)));
+    const older = asBookMeta(await promisify(stores.books.get(olderId)));
+    if (newer === null || older === null) return null;
+    const carried = carriedRow(newer, older);
+    await promisify(stores.books.put(carried));
+    return carried;
+  });
+  if (row !== null) {
+    await patchBookCopy(row);
+    // The highlights' copy names a book by its titles.
     await rebuildMarksBackup();
   }
   return row;

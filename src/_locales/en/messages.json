@@ -2047,6 +2047,37 @@
   },
   "reader_book_drm": { "message": "This book is copy-protected (DRM) and cannot be imported." },
   "reader_book_unreadable": { "message": "This file could not be read as an EPUB book." },
+  "reader_book_replace_offer": {
+    "message": "The reading list already has a copy of “$TITLE$”, added on $DATE$. Replace it with the one just imported? Its highlights, notes, tags and reading position move to the new copy.",
+    "description": "Under the book import's report (D355), when the file just imported is a book the reading list already holds: one older copy of the same title and author whose text is the same. $DATE$ is the day the older copy was added, as the browser writes dates.",
+    "placeholders": {
+      "title": { "content": "$1", "example": "Meditations" },
+      "date": { "content": "$2", "example": "14.08.2026" }
+    }
+  },
+  "reader_book_replace_run": {
+    "message": "Replace the older copy",
+    "description": "The offer's first button (D355): the older copy's highlights, notes, tags, title and reading position move to the new copy, and the older copy is deleted."
+  },
+  "reader_book_replace_keep": {
+    "message": "Keep both",
+    "description": "The offer's second button (D355): nothing changes, both copies stay in the list - what an import did before the offer existed."
+  },
+  "reader_book_replace_working": {
+    "message": "Replacing the older copy...",
+    "description": "The book import's status line while the older copy is being replaced (D355)."
+  },
+  "reader_book_replace_done": {
+    "message": "The older copy of “$TITLE$” was replaced. Its highlights, notes, tags and reading position are in the new copy.",
+    "description": "The book import's status line after the older copy was replaced (D355). A sentence about highlights that found no place in the new text may follow it.",
+    "placeholders": {
+      "title": { "content": "$1", "example": "Meditations" }
+    }
+  },
+  "reader_book_replace_failed": {
+    "message": "The older copy could not be replaced. Both copies are in the list.",
+    "description": "The book import's status line when the replacement could not be finished (D355): nothing of the older copy was deleted."
+  },
   "reader_text_importing": {
     "message": "Adding the text - part $PART$",
     "description": "The import's status line for a Markdown text (D230): the book import's line with 'text' where 'book' stood - a note is not a book, even where the list files it as one.",

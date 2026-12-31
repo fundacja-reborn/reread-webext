@@ -1489,6 +1489,23 @@
   },
   "reader_book_drm": { "message": "Dieses Buch ist mit DRM kopiergeschützt und kann nicht importiert werden." },
   "reader_book_unreadable": { "message": "Diese Datei ließ sich nicht als EPUB-Buch lesen." },
+  "reader_book_replace_offer": {
+    "message": "Die Leseliste enthält bereits eine Kopie von „$TITLE$“, hinzugefügt am $DATE$. Soll sie durch die eben importierte ersetzt werden? Ihre Markierungen, Notizen, Tags und die Leseposition gehen auf die neue Kopie über.",
+    "placeholders": {
+      "title": { "content": "$1", "example": "Meditations" },
+      "date": { "content": "$2", "example": "14.08.2026" }
+    }
+  },
+  "reader_book_replace_run": { "message": "Ältere Kopie ersetzen" },
+  "reader_book_replace_keep": { "message": "Beide behalten" },
+  "reader_book_replace_working": { "message": "Ältere Kopie wird ersetzt..." },
+  "reader_book_replace_done": {
+    "message": "Die ältere Kopie von „$TITLE$“ wurde ersetzt. Ihre Markierungen, Notizen, Tags und die Leseposition sind in der neuen Kopie.",
+    "placeholders": {
+      "title": { "content": "$1", "example": "Meditations" }
+    }
+  },
+  "reader_book_replace_failed": { "message": "Die ältere Kopie konnte nicht ersetzt werden. Beide Kopien sind in der Leseliste." },
   "reader_text_importing": {
     "message": "Text wird hinzugefügt - Teil $PART$",
     "placeholders": {

@@ -1346,6 +1346,23 @@
                written part while the article import's reports stand still,
                and the two must not overwrite each other mid-sentence. -->
           <p id="book-import-status" class="status report" role="status"></p>
+          <!-- A book imported again (D355): when the file just imported is a
+               book the list already holds - one older copy of the same title
+               and author whose text is the same - the import asks here, under
+               its own report, whether the new copy takes the older one's
+               place. The older copy's highlights, notes, tags, title and
+               reading position move to the new copy and only then is the
+               older one deleted; "Keep both" leaves the import as it always
+               was. Shown by script, and never for a book that only shares a
+               name with another: two translations of one work stay two
+               books without a question. -->
+          <div id="book-replace" class="import-confirm" hidden>
+            <p id="book-replace-summary"></p>
+            <p class="transfer">
+              <button type="button" id="book-replace-run" data-i18n="reader_book_replace_run">Replace the older copy</button>
+              <button type="button" id="book-replace-keep" data-i18n="reader_book_replace_keep">Keep both</button>
+            </p>
+          </div>
           <!-- What Export writes, and the one thing it leaves out, said in the
                open under the buttons: until 2026-09-13 only the folded format
                details said that books are not in the backup, and a reader who
