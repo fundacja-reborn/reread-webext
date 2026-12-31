@@ -2137,6 +2137,23 @@
   },
   "reader_book_drm": { "message": "Ця книжка захищена DRM, її не можна імпортувати." },
   "reader_book_unreadable": { "message": "Не вдалося прочитати цей файл як книжку EPUB." },
+  "reader_book_replace_offer": {
+    "message": "У списку читання вже є копія «$TITLE$», додана $DATE$. Замінити її щойно імпортованою? Її позначення, нотатки, теги й позиція читання перейдуть до нової копії.",
+    "placeholders": {
+      "title": { "content": "$1", "example": "Meditations" },
+      "date": { "content": "$2", "example": "14.08.2026" }
+    }
+  },
+  "reader_book_replace_run": { "message": "Замінити старішу копію" },
+  "reader_book_replace_keep": { "message": "Залишити обидві" },
+  "reader_book_replace_working": { "message": "Заміна старішої копії..." },
+  "reader_book_replace_done": {
+    "message": "Старішу копію «$TITLE$» замінено. Її позначення, нотатки, теги й позиція читання тепер у новій копії.",
+    "placeholders": {
+      "title": { "content": "$1", "example": "Meditations" }
+    }
+  },
+  "reader_book_replace_failed": { "message": "Не вдалося замінити старішу копію. Обидві копії є у списку." },
   "reader_text_importing": {
     "message": "Додавання тексту - частина $PART$",
     "placeholders": {

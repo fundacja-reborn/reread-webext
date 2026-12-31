@@ -261,6 +261,7 @@ import { entryReader, listEntries, packArchive } from "./zip.js";
 /** @typedef {import("../lib/store/book.js").BookMeta} BookMeta */
 /** @typedef {import("../lib/store/articles-archive.js").PictureRef} PictureRef */
 import { packableBlocks } from "../lib/book/blocks.js";
+import { carriedPosition, sameNamed, sameText } from "../lib/book/replace.js";
 import {
   NOTE_MARK,
   countFromOne,
@@ -283,6 +284,7 @@ import {
   allBookSegments,
   bookPictureIndexes,
   bookPictureSegments,
+  carryBookRow,
   deleteBook,
   deleteBookPictures,
   getBook,
@@ -776,6 +778,10 @@ const marksDeleteIcon = /** @type {HTMLTemplateElement | null} */ (
   document.getElementById("marks-delete-icon")
 );
 const bookImportLine = document.getElementById("book-import-status");
+const bookReplaceBox = document.getElementById("book-replace");
+const bookReplaceSummary = document.getElementById("book-replace-summary");
+const bookReplaceRun = document.getElementById("book-replace-run");
+const bookReplaceKeep = document.getElementById("book-replace-keep");
 const bookNote = document.getElementById("book-note");
 const bookNoteText = document.getElementById("book-note-text");
 const bookNoteSwitch = document.getElementById("book-note-switch");
@@ -13584,6 +13590,9 @@ async function dispatchImport(file) {
   // offer, or the reason there is none, replaces the line.
   closeImportOffer();
   bookImportStatus("");
+  // The question about a book imported a moment ago goes with its report:
+  // left under another file's offer it would read as part of that one.
+  closeReplaceOffer();
   transferStatus(t("reader_import_reading", [file.name]));
   if (importButton instanceof HTMLButtonElement) importButton.disabled = true;
   try {
@@ -13660,6 +13669,9 @@ let importingBook = false;
 async function runBookImport(file, kind) {
   if (importingBook) return;
   importingBook = true;
+  // A question about the import before this one is about a book that is
+  // no longer "the one just imported".
+  closeReplaceOffer();
   if (importButton instanceof HTMLButtonElement) importButton.disabled = true;
   const importing = (/** @type {string} */ part) =>
     kind === "markdown" ? t("reader_text_importing", part) : t("reader_book_importing", part);
@@ -13693,6 +13705,9 @@ async function runBookImport(file, kind) {
       );
       await refreshLibrary();
       void refreshBackupLine();
+      // Inside the lock: a second import started while the two texts are
+      // being read would ask about a list that has moved on.
+      await offerReplace(outcome.book).catch(() => undefined);
     } else {
       bookImportStatus(
         outcome.reason === "drm"
@@ -13708,6 +13723,174 @@ async function runBookImport(file, kind) {
     if (importButton instanceof HTMLButtonElement) importButton.disabled = false;
   }
 }
+
+/**
+ * A whole book's prose as the marks count it, part by part
+ * (`bookPartProse`) - what the rules of a book imported again compare and
+ * carry by (`lib/book/replace.js`). A part that is not there reads as
+ * empty.
+ *
+ * @param {BookMeta} book
+ * @returns {Promise<string[][]>}
+ */
+async function wholeBookProse(book) {
+  /** @type {string[][]} */
+  const whole = [];
+  for (let index = 0; index < book.segmentCount; index += 1) {
+    whole.push((await bookPartProse(book.id, index)) ?? []);
+  }
+  return whole;
+}
+
+/**
+ * The question standing under the import's report (D355), or null: the
+ * copy just imported and the older copy it may take the place of. In this
+ * page's memory and nowhere else - a page closed with the question open
+ * has answered "keep both", which is what an import always did.
+ *
+ * @type {{ newer: BookMeta, older: BookMeta } | null}
+ */
+let replaceOffer = null;
+
+function closeReplaceOffer() {
+  replaceOffer = null;
+  if (bookReplaceBox !== null) bookReplaceBox.hidden = true;
+  if (bookReplaceSummary !== null) bookReplaceSummary.textContent = "";
+}
+
+/**
+ * Asks whether the book just imported takes the place of the copy the list
+ * already holds (D355) - only when there is exactly one other copy of the
+ * same title and author and its text is the same (`sameNamed`, `sameText`).
+ * Two older copies are nobody's to choose between, and a book that only
+ * shares a name - another translation - is another book: neither is asked
+ * about, and the import stays what it was.
+ *
+ * Both texts are read whole for the answer, which is why the name is asked
+ * first: an import that meets no copy of its name reads nothing.
+ *
+ * @param {BookMeta} book the copy the import just wrote
+ * @returns {Promise<void>}
+ */
+async function offerReplace(book) {
+  if (bookReplaceBox === null || bookReplaceSummary === null) return;
+  const named = sameNamed(book, await listBooks());
+  const older = named.length === 1 ? named[0] : undefined;
+  if (older === undefined) return;
+  if (!sameText(await wholeBookProse(older), await wholeBookProse(book))) return;
+  replaceOffer = { newer: book, older };
+  bookReplaceSummary.textContent = t("reader_book_replace_offer", [
+    older.title,
+    new Date(older.addedAt).toLocaleDateString(uiLocale()),
+  ]);
+  bookReplaceBox.hidden = false;
+}
+
+/**
+ * The press on "Replace the older copy" (D355). Everything the reader put
+ * on the older copy reaches the new one first, and only then is the older
+ * copy deleted - a write that fails half way leaves two copies, never
+ * none:
+ *
+ *   1. the highlights and the note on the book, each highlight laid where
+ *      its words stand in the new text (`reanchorMarks`, D223) and written
+ *      the way a highlights file is (`marksImportPlan`) - one whose words
+ *      are not found is kept for the Highlights page and counted;
+ *   2. the reading position, carried by the paragraph that was being read
+ *      (`carriedPosition`);
+ *   3. the row: tags, the reader's own title, the read mark, the day the
+ *      book joined the list (`carryBookRow`);
+ *   4. the older copy, with its parts and pictures (`deleteBook`).
+ *
+ * Both rows are read again here: the question may have stood for a while,
+ * and a copy deleted meanwhile leaves nothing to replace.
+ */
+async function runReplace() {
+  const offer = replaceOffer;
+  if (offer === null || importingBook) return;
+  closeReplaceOffer();
+  importingBook = true;
+  if (importButton instanceof HTMLButtonElement) importButton.disabled = true;
+  bookImportStatus(t("reader_book_replace_working"));
+  try {
+    const [newer, older] = await Promise.all([getBook(offer.newer.id), getBook(offer.older.id)]);
+    if (newer === null || older === null) {
+      bookImportStatus("");
+      return;
+    }
+    const stood = await wholeBookProse(older);
+    const came = await wholeBookProse(newer);
+
+    const [marks, note, ownMarks, ownNote] = await Promise.all([
+      getMarks(older.id),
+      getDocNote(older.id),
+      getMarks(newer.id),
+      getDocNote(newer.id),
+    ]);
+    let lost = 0;
+    if (marks.length > 0 || note !== undefined) {
+      const laid = reanchorMarks(came, marks);
+      lost = laid.lost;
+      const plan = marksImportPlan(
+        [
+          {
+            kind: "book",
+            docId: newer.id,
+            title: identityTitle(newer),
+            author: newer.author,
+            marks: laid.marks,
+            ...(note === undefined ? {} : { note }),
+          },
+        ],
+        {
+          articles: [],
+          books: [newer],
+          marks: new Map([[newer.id, ownMarks]]),
+          notes: new Map(ownNote === undefined ? [] : [[newer.id, ownNote]]),
+        },
+      );
+      if (plan.added > 0 || plan.notes > 0) {
+        await putMarksRows(
+          plan.targets.map(({ docId, marks: all, note: kept }) => ({
+            docId,
+            marks: all,
+            ...(kept === undefined ? {} : { note: kept }),
+          })),
+        );
+      }
+    }
+
+    const place = await getPosition(older.id);
+    const carried = place === null ? null : carriedPosition(stood, came, place, newer.id);
+    if (carried !== null) await putPosition(carried);
+
+    const row = await carryBookRow(newer.id, older.id);
+    if (row === null) throw new Error("a copy left the list during the replacement");
+    await deleteBook(older.id);
+
+    bookImportStatus(
+      [
+        t("reader_book_replace_done", row.title),
+        ...unplacedNotes(lost > 0 ? [{ title: row.title, count: lost }] : []),
+      ].join(" "),
+    );
+  } catch {
+    // Said by what the list holds now, not by where the throw came from:
+    // the delete's own transaction may have ended before a later write
+    // failed, and "both copies are in the list" would then be untrue.
+    const still = await getBook(offer.older.id).catch(() => offer.older);
+    if (still === null) bookImportStatus(t("reader_book_replace_done", offer.older.title));
+    else bookImportStatus(t("reader_book_replace_failed"), "error");
+  } finally {
+    importingBook = false;
+    if (importButton instanceof HTMLButtonElement) importButton.disabled = false;
+    await refreshLibrary();
+    void refreshBackupLine();
+  }
+}
+
+bookReplaceRun?.addEventListener("click", () => void runReplace());
+bookReplaceKeep?.addEventListener("click", () => closeReplaceOffer());
 
 segmentEarlierButton?.addEventListener("click", () => turnSegment(-1));
 // The step under the text counts the text it leaves as finished (D209),
