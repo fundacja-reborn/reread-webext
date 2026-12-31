@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import { keysOf } from "../src/lib/cloud/key.js";
@@ -19,7 +19,8 @@ import {
 } from "../src/lib/cloud/layout.js";
 import { seal } from "../src/lib/cloud/sealed.js";
 import { StorageError, StorageFault } from "../src/lib/cloud/storage.js";
-import { FOLDER, filesOf, webdavAddress, webdavStorage } from "../src/lib/cloud/webdav.js";
+import { filesOf, webdavAddress, webdavStorage } from "../src/lib/cloud/webdav.js";
+import { ACCOUNT, BASE, webdavServer } from "./webdav-server.js";
 
 /**
  * The reader's own server (D363): the five WebDAV requests, and the files
@@ -27,57 +28,12 @@ import { FOLDER, filesOf, webdavAddress, webdavStorage } from "../src/lib/cloud/
  * Michał's to try.
  */
 
-const ACCOUNT = { address: "https://dav.example.com/home", user: "a\u0142a", password: "p:\u0105ss" };
-const BASE = `https://dav.example.com/home/${FOLDER}/`;
 const NOW = Date.parse("Thu, 31 Dec 2026 12:00:00 GMT");
 
-/**
- * A WebDAV server in memory, and what was asked of it.
- *
- * @param {{ folder?: boolean, answer?: (method: string, url: string) => Response | null }} [how]
- */
-function server({ folder = true, answer = () => null } = {}) {
-  /** @type {Map<string, { content: Uint8Array, modified: number }>} */
-  const files = new Map();
-  /** @type {{ method: string, url: string, init: RequestInit }[]} */
-  const asked = [];
-  const state = { folder, now: NOW };
-  /** @type {typeof fetch} */
-  const fetcher = async (input, init = {}) => {
-    const url = String(input);
-    const method = init.method ?? "GET";
-    asked.push({ method, url, init });
-    const forced = answer(method, url);
-    if (forced !== null) return forced;
-    const headers = { Date: new Date(state.now).toUTCString() };
-    if (method === "MKCOL") {
-      if (state.folder) return new Response(null, { status: 405, headers });
-      state.folder = true;
-      return new Response(null, { status: 201, headers });
-    }
-    if (!state.folder) return new Response(null, { status: method === "PUT" ? 409 : 404, headers });
-    const name = decodeURIComponent(url.slice(BASE.length));
-    if (method === "PROPFIND") {
-      const rows = [...files].map(
-        ([one, file]) =>
-          `<D:response><D:href>/home/${FOLDER}/${encodeURIComponent(one)}</D:href><D:propstat><D:prop><D:resourcetype/><D:getcontentlength>${file.content.length}</D:getcontentlength><D:getlastmodified>${new Date(file.modified).toUTCString()}</D:getlastmodified></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response>`,
-      );
-      const own = `<D:response><D:href>/home/${FOLDER}/</D:href><D:propstat><D:prop><D:resourcetype><D:collection/></D:resourcetype></D:prop></D:propstat></D:response>`;
-      return new Response(`<?xml version="1.0"?><D:multistatus xmlns:D="DAV:">${own}${rows.join("")}</D:multistatus>`, { status: 207, headers });
-    }
-    if (method === "PUT") {
-      files.set(name, { content: new Uint8Array(/** @type {Uint8Array} */ (init.body)), modified: state.now });
-      return new Response(null, { status: 201, headers });
-    }
-    const file = files.get(name);
-    if (file === undefined) return new Response("no", { status: 404, headers });
-    if (method === "DELETE") {
-      files.delete(name);
-      return new Response(null, { status: 204, headers });
-    }
-    return new Response(new Uint8Array(file.content), { status: 200, headers });
-  };
-  return { files, asked, state, storage: webdavStorage(ACCOUNT, fetcher), fetcher };
+/** @param {{ made?: boolean, answer?: (method: string, url: string) => Response | null }} [how] */
+function server({ made = true, answer = () => null } = {}) {
+  const at = webdavServer({ how: { made, now: NOW }, answer });
+  return { ...at, storage: webdavStorage(ACCOUNT, at.fetcher) };
 }
 
 /**
@@ -105,11 +61,11 @@ describe("the address of the reader's server (D363)", () => {
 
 describe("the requests to a WebDAV server (D363)", () => {
   it("write, list, read and delete a file, and make the folder when there is none", async () => {
-    const { storage, files, state } = server({ folder: false });
+    const { storage, files, how } = server({ made: false });
     await failsAs(storage.list(), StorageFault.MISSING);
     await failsAs(storage.put("a", bytes("x")), StorageFault.MISSING);
     await storage.prepare();
-    assert.ok(state.folder);
+    assert.ok(how.made);
     await storage.prepare();
     await storage.put("one two+\u0105", bytes("text"));
     assert.deepEqual(await storage.list(), { files: [{ name: "one two+\u0105", size: 4, modified: NOW }], now: NOW });
@@ -142,7 +98,7 @@ describe("the requests to a WebDAV server (D363)", () => {
 
   it("say what is wrong in words a page can use", async () => {
     /** @type {[number, string][]} */
-    const statuses = [[401, "denied"], [403, "forbidden"], [404, "missing"], [409, "missing"], [413, "large"], [507, "full"], [500, "unexpected"], [418, "unexpected"], [301, "moved"], [307, "moved"]];
+    const statuses = [[401, "denied"], [403, "forbidden"], [404, "missing"], [409, "missing"], [413, "large"], [429, "busy"], [503, "busy"], [507, "full"], [500, "unexpected"], [418, "unexpected"], [301, "moved"], [307, "moved"]];
     for (const [status, fault] of statuses) {
       const { storage } = server({ answer: () => new Response(null, { status }) });
       for (const work of [() => storage.prepare(), () => storage.list(), () => storage.get("a"), () => storage.put("a", bytes("x"))]) {
@@ -315,8 +271,15 @@ describe("the files of a copy (D363)", () => {
 
 describe("the modules of the reader's server (D363)", () => {
   it("make no request by themselves", () => {
-    for (const file of ["storage", "webdav", "layout", "join", "send", "state", "connection", "network", "consent"]) {
-      const text = readFileSync(new URL(`../src/lib/cloud/${file}.js`, import.meta.url), "utf8");
+    for (const file of readdirSync(new URL("../src/lib/cloud/", import.meta.url))) {
+      let text = readFileSync(new URL(`../src/lib/cloud/${file}`, import.meta.url), "utf8");
+      if (file === "network.js") {
+        // The one clock: the wait a server asked for, inside a press and ended by its Stop.
+        for (const once of ["setTimeout(end, ms)", 'addEventListener("abort", end, { once: true })', 'removeEventListener("abort", end)']) {
+          assert.equal(text.split(once).length, 2, once);
+          text = text.replace(once, "");
+        }
+      }
       assert.doesNotMatch(text, /setInterval|setTimeout|alarms|onStartup|addEventListener/, file);
     }
   });

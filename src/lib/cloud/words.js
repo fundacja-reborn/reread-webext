@@ -30,6 +30,8 @@ export function faultSentence(fault) {
       return t("cloud_fault_full");
     case StorageFault.LARGE:
       return t("cloud_fault_large");
+    case StorageFault.BUSY:
+      return t("cloud_fault_busy");
     default:
       return t("cloud_fault_unexpected");
   }

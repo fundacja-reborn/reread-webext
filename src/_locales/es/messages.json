@@ -2848,6 +2848,9 @@
   "cloud_fault_large": {
     "message": "El servidor ha rechazado un archivo por su tamaño. El archivo más grande que envía re/read ocupa 32 MB; el límite es un ajuste del servidor."
   },
+  "cloud_fault_busy": {
+    "message": "El servidor no acepta solicitudes en este momento. Inténtalo de nuevo dentro de unos minutos."
+  },
   "cloud_fault_unexpected": {
     "message": "El servidor ha dado una respuesta que re/read no entiende. Comprueba que sea la dirección de una carpeta WebDAV."
   },

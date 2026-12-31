@@ -31,7 +31,8 @@ const NETWORK_SINKS = new Map([
   ["src/lib/dict/live.js", 1],
   // An article's pictures, from the addresses its text names, on the press.
   ["src/reader/pictures.js", 1],
-  // The copy in the reader's own cloud (D364): their server, on their press.
+  // The copy in the reader's own cloud, on their press: their server (D364),
+  // or their Dropbox in a package that has a key for it (D372).
   ["src/lib/cloud/network.js", 1],
   // The engine's glue, out of the package by `importScripts` - no network
   // at all. Its binary is read by the page that owns the worker (below).

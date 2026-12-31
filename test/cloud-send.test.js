@@ -8,10 +8,9 @@ import { UNCLAIMED_KEPT_MS, contentName, getContent, getState, newDevice, putSta
 import { asCloudMark, changeCloudMark } from "../src/lib/cloud/mark.js";
 import { sendCopy } from "../src/lib/cloud/send.js";
 import { DOCUMENTS_ENTRY, contentsNamed, contentsOf, stateEntries } from "../src/lib/cloud/state.js";
-import { StorageError, StorageFault } from "../src/lib/cloud/storage.js";
-import { patienceFor } from "../src/lib/cloud/webdav.js";
+import { StorageError, StorageFault, patienceFor } from "../src/lib/cloud/storage.js";
 import { articleEntries, bookEntries, namedInState, packed } from "../src/reader/cloud-contents.js";
-import { NOW, folder } from "./cloud-folder.js";
+import { NOW, describeFolders, folder } from "./cloud-folder.js";
 
 /**
  * One sending (D364), against a folder in memory: what goes first, what is
@@ -110,7 +109,7 @@ describe("the names of a copy's contents (D364)", () => {
   });
 });
 
-describe("one sending (D364)", () => {
+describeFolders("one sending (D364)", (folder) => {
   it("writes the state, then what is missing, and next time the state alone", async () => {
     const at = folder();
     at.how.made = false;
@@ -198,7 +197,7 @@ describe("one sending (D364)", () => {
 
 const stale = await contentName(KEYS, "article", "https://gone.example/", [1]);
 
-describe("the clearing after a sending (D364)", () => {
+describeFolders("the clearing after a sending (D364)", (folder) => {
   /** @param {(at: ReturnType<typeof folder>) => Promise<void> | void} [prepare] */
   const after = async (prepare = () => {}) => {
     const at = folder();
@@ -242,7 +241,7 @@ describe("the clearing after a sending (D364)", () => {
   });
 });
 
-describe("connecting a device (D364)", () => {
+describeFolders("connecting a device (D364)", (folder) => {
   it("makes a key for an empty folder, and asks for the code of a copy that is there", async () => {
     const at = folder();
     at.how.made = false;
@@ -258,7 +257,7 @@ describe("connecting a device (D364)", () => {
   it("opens by any state that opens, and says damaged only when none does", async () => {
     const at = folder();
     const [broken, whole] = [newDevice(), newDevice()];
-    at.files.set(stateName(broken), { content: bytes("rubbish"), modified: NOW + 1 });
+    at.files.set(stateName(broken), { content: bytes("rubbish"), modified: NOW + 1000 });
     assert.deepEqual(await joinFolder(at.storage, KEY), { ok: false, why: "damaged" });
     await putState(at.storage, KEYS, whole, bytes("x"));
     assert.equal((await joinFolder(at.storage, KEY)).ok, true);
@@ -288,7 +287,7 @@ describe("what a device keeps of its connection (D364)", () => {
 
   it("is a connection only when it is whole", () => {
     const row = { id: "copy", address: "https://dav.example.com/home/", user: "a", password: "", key: KEY };
-    assert.deepEqual(asConnection(row), { account: { address: row.address, user: "a", password: "" }, key: KEY });
+    assert.deepEqual(asConnection(row), { account: { kind: "webdav", address: row.address, user: "a", password: "" }, key: KEY });
     for (const broken of [null, {}, { ...row, address: "http://dav.example.com/" }, { ...row, key: new Uint8Array(31) }, { ...row, key: "x" }, { ...row, password: undefined }]) {
       assert.equal(asConnection(broken), null);
     }
@@ -341,7 +340,7 @@ describe("the browser's own question (D364)", () => {
 
 describe("what is written about the copy", async () => {
   const { readFile } = await import("node:fs/promises");
-  const { FOLDER } = await import("../src/lib/cloud/webdav.js");
+  const { FOLDER } = await import("../src/lib/cloud/storage.js");
   const { PART_BYTES } = await import("../src/lib/cloud/layout.js");
   const { ARTICLE_ENTRY, BOOK_ENTRY, PICTURES_ENTRY } = await import("../src/reader/cloud-contents.js");
   /** @param {string} path */

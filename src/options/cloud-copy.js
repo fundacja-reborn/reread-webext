@@ -14,15 +14,15 @@
  */
 
 import { inPrivateContext } from "../lib/browser.js";
+import { storageOf } from "../lib/cloud/account.js";
 import { connectionHere, forgetConnection, keepConnection } from "../lib/cloud/connection.js";
 import { agreedToSend, browserAsks } from "../lib/cloud/consent.js";
 import { joinFolder } from "../lib/cloud/join.js";
 import { codeOfKey, keyOfCode } from "../lib/cloud/key.js";
 import { CLOUD_MARK_KEY, readCloudMark } from "../lib/cloud/mark.js";
-import { cloudNetwork } from "../lib/cloud/network.js";
 import { otherCopies } from "../lib/cloud/receive.js";
 import { StorageError, StorageFault } from "../lib/cloud/storage.js";
-import { webdavAddress, webdavStorage } from "../lib/cloud/webdav.js";
+import { webdavAddress } from "../lib/cloud/webdav.js";
 import { copySentence, faultSentence, receivedSentence, sentSentence } from "../lib/cloud/words.js";
 import { cleanDeviceName, readConfig, sameDeviceName, writeConfig } from "../lib/config.js";
 import { t } from "../lib/i18n.js";
@@ -87,6 +87,9 @@ let asking = /** @type {AbortController | null} */ (null);
 /** Whether Disconnect has been pressed once and is asking. */
 let armed = false;
 
+/** The reader's own server, when that is what this device is connected to. */
+const serverHere = () => (here?.account.kind === "webdav" ? here.account : null);
+
 /** Draws the section from the four things above. */
 function paint() {
   const secret = inPrivateContext();
@@ -97,7 +100,8 @@ function paint() {
   show("cloud-browser-asks", browserAsks());
   if (here !== null) {
     const where = $("cloud-where");
-    if (where !== null) where.textContent = t("options_cloud_where", [here.account.address, here.account.user]);
+    const server = serverHere();
+    if (where !== null) where.textContent = server === null ? "" : t("options_cloud_where", [server.address, server.user]);
     const sent = $("cloud-sent");
     if (sent !== null) sent.textContent = sentSentence(here.mark);
     const received = $("cloud-received");
@@ -194,8 +198,8 @@ function openForm() {
   hideCode();
   say("");
   const [address, user, password, device, code] = FIELDS.map(field);
-  if (address) address.value = here?.account.address ?? "";
-  if (user) user.value = here?.account.user ?? "";
+  if (address) address.value = serverHere()?.address ?? "";
+  if (user) user.value = serverHere()?.user ?? "";
   if (password) password.value = "";
   if (device) device.value = "";
   if (code) code.value = "";
@@ -225,7 +229,7 @@ function closeForm() {
  * comes of it the page is given back.
  *
  * @param {string} busy what the line says meanwhile
- * @param {(network: typeof fetch) => Promise<void>} visit
+ * @param {(stop: AbortSignal) => Promise<void>} visit handed what Cancel ends its requests with
  */
 async function ask(busy, visit) {
   // First, and before anything is awaited: the browser's question comes up
@@ -243,7 +247,7 @@ async function ask(busy, visit) {
     if (stop.signal.aborted) return;
     if (!consent) return say(t("cloud_no_consent"), "error");
     say(busy, "busy");
-    await visit(cloudNetwork(stop.signal));
+    await visit(stop.signal);
   } catch (error) {
     if (stop.signal.aborted) say("");
     else say(error instanceof StorageError ? faultSentence(error.fault) : t("error_internal"), "error");
@@ -294,17 +298,18 @@ async function connect(pressed) {
     field("cloud-address")?.focus();
     return;
   }
-  const account = { address, user: field("cloud-user")?.value.trim() ?? "", password: field("cloud-password")?.value ?? "" };
+  /** @type {import("../lib/cloud/account.js").Account} */
+  const account = { kind: "webdav", address, user: field("cloud-user")?.value.trim() ?? "", password: field("cloud-password")?.value ?? "" };
   const deviceName = cleanDeviceName(field("cloud-device")?.value ?? "");
   const typed = field("cloud-code")?.value ?? "";
-  await ask(t("options_cloud_connecting"), async (network) => {
+  await ask(t("options_cloud_connecting"), async (stop) => {
     const code = await keyOfCode(typed);
     if (!code.ok && code.fault !== "empty") {
       say(code.fault === "newer" ? copySentence("newer") : t("cloud_code_slip"), "error");
       return;
     }
     const key = code.ok ? code.key : (here?.key ?? null);
-    const joined = await joinFolder(webdavStorage(account, network), key);
+    const joined = await joinFolder(storageOf(account, stop), key);
     if (!joined.ok) {
       // Without a code typed, "another code" is a folder with somebody
       // else's copy to this device - and the question is the same. It is no
@@ -346,7 +351,7 @@ async function sayNameTaken(account, key, name) {
   const line = $("cloud-status");
   const said = line?.textContent;
   const { copies } = await otherCopies({
-    storage: webdavStorage(account, cloudNetwork()),
+    storage: storageOf(account),
     key,
     device: here.mark.device,
     open: (state) => deviceNameIn(state),
@@ -360,8 +365,8 @@ async function sayNameTaken(account, key, name) {
 async function check() {
   if (asking !== null || here === null) return;
   const { account, key } = here;
-  await ask(t("options_cloud_connecting"), async (network) => {
-    const joined = await joinFolder(webdavStorage(account, network), key);
+  await ask(t("options_cloud_connecting"), async (stop) => {
+    const joined = await joinFolder(storageOf(account, stop), key);
     if (!joined.ok) say(copySentence(joined.why), "error");
     else say(joined.states === 0 ? t("options_cloud_check_empty") : t("options_cloud_check_good"));
   });

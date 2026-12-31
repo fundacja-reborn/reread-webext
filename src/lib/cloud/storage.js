@@ -40,6 +40,8 @@ export const StorageFault = Object.freeze({
   FULL: "full",
   /** The server, or what stands in front of it, takes no file this large. */
   LARGE: "large",
+  /** The server puts the request off: asked too much, or not at work at the moment. */
+  BUSY: "busy",
   /** An answer, and not one a server of this kind gives. */
   UNEXPECTED: "unexpected",
 });
@@ -58,6 +60,73 @@ export class StorageError extends Error {
     this.name = "StorageError";
     /** @type {StorageFaultCode} */
     this.fault = fault;
+  }
+}
+
+/** The folder everything is kept in, made inside the one the reader named or the one Dropbox gives. */
+export const FOLDER = "reread-copy";
+
+/** How long a server may take over a request that carries nothing. */
+const PATIENCE_MS = 60_000;
+/** The slowest line a file is still waited for on: 32 KB a second. */
+const SLOWEST_PER_MS = 32;
+/** What a file is taken for when the list did not say how large it is: one full part. */
+export const UNSAID_BYTES = 32 * 1024 * 1024;
+
+/**
+ * How long one request may take. The clock runs over the whole of it, the
+ * file included, and a full part on a home line's way up takes minutes: a
+ * minute for everything would end the same sending at the same place every
+ * time.
+ *
+ * @param {number} bytes what travels with it, either way
+ * @returns {number} milliseconds
+ */
+export function patienceFor(bytes) {
+  return PATIENCE_MS + Math.ceil(bytes / SLOWEST_PER_MS);
+}
+
+/**
+ * One request, the same way to every place: with nothing of the browser's
+ * own about the reader, not waited for without end, and with a redirect seen
+ * rather than followed - what opens the reader's folder is in a header, and
+ * would travel with it.
+ *
+ * @param {typeof fetch} fetcher
+ * @param {string} url
+ * @param {{ method: string, headers: Record<string, string>, body?: BodyInit }} init
+ * @param {number} [bytes] how much travels with it, for `patienceFor`
+ * @returns {Promise<Response>} an answer of any status
+ */
+export async function request(fetcher, url, init, bytes = 0) {
+  try {
+    return await fetcher(url, {
+      ...init,
+      redirect: "manual",
+      credentials: "omit",
+      cache: "no-store",
+      referrerPolicy: "no-referrer",
+      signal: AbortSignal.timeout(patienceFor(bytes)),
+    });
+  } catch (error) {
+    throw new StorageError(StorageFault.UNREACHABLE, error instanceof Error ? error.name : "");
+  }
+}
+
+/**
+ * What an answer carries, read to its end. One that breaks off on the way is
+ * the line's failure, like one that never came.
+ *
+ * @template T
+ * @param {Promise<T>} reading
+ * @param {string} what for the console
+ * @returns {Promise<T>}
+ */
+export async function wholeOf(reading, what) {
+  try {
+    return await reading;
+  } catch {
+    throw new StorageError(StorageFault.UNREACHABLE, `${what} cut off`);
   }
 }
 
