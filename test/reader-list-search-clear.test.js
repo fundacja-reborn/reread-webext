@@ -71,11 +71,11 @@ describe("the reading list's search, taken back", () => {
     );
   });
 
-  it("starts the list over behind a door named for it, from a document or the highlights alone", async () => {
+  it("starts the list over behind a door named for it, from another view alone", async () => {
     const reader = await source("reader/reader.js");
     assert.match(
       bodyOf(reader, "leaveToList"),
-      /^\{\s*if \(shown !== null \|\| marksShown !== null\) startListOver\(\);\s*walkToList\(\);\s*\}$/,
+      /^\{\s*if \(shown !== null \|\| marksShown !== null \|\| cloudOnScreen\(\)\) startListOver\(\);\s*walkToList\(\);\s*\}$/,
       "the list's doors find the old search, or take one back over a list nobody left",
     );
     // The popup's row is the same door, asked from outside this page: over

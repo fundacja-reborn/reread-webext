@@ -1,6 +1,6 @@
 /**
  * What the copy in the reader's cloud says for itself, on both pages that
- * speak of it - the settings and the reading list (D364): why a server or a
+ * speak of it - the settings and the reader's own (D364, D370): why a server or a
  * code did not do, and when this device last sent and last downloaded. One
  * place, so that the same trouble is the same sentence on both.
  */

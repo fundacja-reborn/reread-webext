@@ -62,6 +62,8 @@ describe("the reader's menu", () => {
       "nav-fullscreen",
       // The doors: the extension's own rooms, then the one out of it.
       "nav-vocabulary",
+      // The copy in the reader's cloud (D370), on a connected device alone.
+      "nav-cloud",
       "nav-library",
       "original",
       // The door every menu keeps at the bottom.

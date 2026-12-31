@@ -5,7 +5,8 @@
  * with the other places of the extension that can.
  *
  * Two pages use it, each from the handler of a press: the settings, to
- * connect and to check the connection, and the reading list, to send.
+ * connect and to check the connection, and the reader, to send and to
+ * download.
  * Nothing calls it on a clock, when a page opens, or from the background.
  */
 

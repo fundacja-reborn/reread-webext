@@ -1,8 +1,10 @@
 /**
  * The settings of the copy in the reader's cloud (D364): a server of the
  * reader's own, connected with one press, the code the copy opens with, and
- * the way out. Sending and downloading are buttons of the reading list,
- * where the documents are (`reader/cloud-copy.js`).
+ * the way out. Sending and downloading are on a page of the reader, where
+ * the documents are (`reader/cloud-copy.js`). The connected card says how to
+ * get there and has no link: the settings can be a tab of their own, and no
+ * message of the extension opens that page from another tab.
  *
  * This section talks to a server on exactly two presses - Connect and Check
  * the connection - and each begins with the browser's own question where the

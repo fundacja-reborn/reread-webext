@@ -1380,7 +1380,15 @@
   },
   "reader_cloud_hint": {
     "message": "\"Send\" writes an encrypted copy of the whole reading list to your server, with the highlights, the reading positions and the saved phrases. \"Download\" adds here what your other devices have sent. Documents that are already on the other side are not transferred again. The copy is encrypted on this device (end-to-end encryption), and the key is not sent anywhere.",
-    "description": "Under the heading cloud_title in the reading list, on a device connected to the reader's server."
+    "description": "Under the heading of the page cloud_title in the reader, on a device connected to the reader's server."
+  },
+  "reader_cloud_elsewhere": {
+    "message": "You can also send the reading list to your own server and download it on another device:",
+    "description": "The last line of Import and export in the reading list, on a device connected to the reader's server (D370). cloud_title follows it as a link to that page."
+  },
+  "reader_cloud_waits": {
+    "message": "Wait until the export or import of a file in the reading list ends.",
+    "description": "On the page cloud_title, over the grey buttons reader_cloud_send and action_download, while the reading list writes or reads a file."
   },
   "reader_cloud_send": {
     "message": "Send"
@@ -1396,7 +1404,7 @@
     "message": "Sending progress"
   },
   "reader_cloud_keep_open": {
-    "message": "Keep this page open until the sending ends. If you stop it, what has been sent stays on the server and the next \"Send\" goes on from there.",
+    "message": "Keep this tab open until the sending ends. You can read in it in the meantime. If you stop the sending, what has been sent stays on the server and the next \"Send\" goes on from there.",
     "description": "Under the bar while a copy is being sent; the word Send is reader_cloud_send."
   },
   "reader_cloud_stage_folder": {
@@ -1458,7 +1466,7 @@
   },
   "reader_cloud_in_settings": {
     "message": "Nothing was sent. The connection is in the settings, under Data and copies: \"Change the connection\".",
-    "description": "Follows cloud_copy_wants_code, cloud_copy_newer or cloud_copy_damaged in the reading list. The words in quotation marks are options_cloud_change."
+    "description": "Follows cloud_copy_wants_code, cloud_copy_newer or cloud_copy_damaged on the page cloud_title in the reader. The words in quotation marks are options_cloud_change."
   },
   "reader_cloud_receiving": {
     "message": "Downloading..."
@@ -1471,7 +1479,7 @@
     "message": "Download progress"
   },
   "reader_cloud_receive_keep_open": {
-    "message": "Keep this page open until the download ends. If you stop it, what has been downloaded stays here and the next \"Download\" goes on from there.",
+    "message": "Keep this tab open until the download ends. You can read in it in the meantime. If you stop the download, what has been downloaded stays here and the next \"Download\" goes on from there.",
     "description": "Under the bar while a copy is being downloaded; the word Download is action_download."
   },
   "reader_cloud_stage_reading": {
@@ -3414,7 +3422,7 @@
   },
   "cloud_title": {
     "message": "Copy in your cloud",
-    "description": "Heading of the encrypted copy in the reader's own cloud (D364): in the settings, and under Import and export in the reading list."
+    "description": "Heading of the encrypted copy in the reader's own cloud (D364): in the settings, and on its own page in the reader (D370); also that page's row in the reader's menu, and the link after reader_cloud_elsewhere."
   },
   "cloud_fault_address": {
     "message": "This is not a folder address: it has to begin with https://."
@@ -3571,7 +3579,7 @@
     }
   },
   "options_cloud_where_to_send": {
-    "message": "To send the copy, or to download what your other devices sent, press \"Send\" or \"Download\" at the bottom of the reading list, under Import and export.",
+    "message": "To send the copy, or to download what your other devices sent, go to the reading list and choose \"Copy in your cloud\" from its menu.",
     "description": "The word in quotation marks is reader_cloud_send; Import and export is transfer_heading."
   },
   "options_cloud_show_code": {

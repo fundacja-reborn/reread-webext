@@ -472,7 +472,8 @@ describe("the import that follows deletions (D359)", () => {
     assert.match(listing, /item\.textContent = title;/);
     assert.doesNotMatch(listing, /innerHTML/);
     const running = bodyOf(reader, "runBackup");
-    assert.match(running, /const leaving = removal\.documents\.filter\(\(doc\) => named\.has\(doc\.docId\)\);/);
+    // Named, and not opened since the press (`cloud-page.test.js` runs it).
+    assert.match(running, /const leaving = removal\.documents\.filter\(\s*\(doc\) => named\.has\(doc\.docId\) && /);
     assert.match(running, /for \(const doc of leaving\) \{/);
     assert.match(running, /await recordRemoved\(removal\.toRecord\.filter\(\(row\) => !unnamed\.has\(row\.key\)\)\);/);
   });

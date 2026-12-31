@@ -1,12 +1,18 @@
 /**
- * The reading list's part of the copy in the reader's cloud (D364): Send
- * and Download, under Import and export, on a device that has a connection
- * (`options/cloud-copy.js`) and nowhere else - a reader who never set one
- * up sees no trace of it.
+ * The page of the copy in the reader's cloud (D364, a page of its own since
+ * D370): Send and Download, and the two doors to them - a row of the
+ * reader's menu and a line at the end of Import and export in the reading
+ * list. The doors stand on a device that has a connection
+ * (`options/cloud-copy.js`) and nowhere else: a reader who never set one up
+ * sees no trace of it.
  *
- * The two presses on this page that talk to the reader's server. The page
- * opening, the list redrawn, the clock - none of them does; what a sending
- * is made of stands in `lib/cloud/send.js`, a download in
+ * The page is a view of the reader, so what a press started goes on while
+ * the reader is back at the list or in a document of the same tab, and
+ * stands here when they return.
+ *
+ * The two presses here are the reader's only ones that talk to the server.
+ * The page opening, a view changing, the clock - none of them does; what a
+ * sending is made of stands in `lib/cloud/send.js`, a download in
  * `lib/cloud/receive.js`.
  *
  * Download (D365) reads what the reader's other devices sent and changes
@@ -162,13 +168,17 @@ export function endingsSaid(endings, faults) {
  * }} page `gather` reads everything a state is made of, off the databases, at the press;
  *   `makeWay` closes a file's frame, which a download's would stand beside; `offer` shows what a
  *   copy brings, writes it when the reader says so, and answers when that is over
- * @returns {{ refresh: () => Promise<void>, follow: (page: { picking: boolean, busy: boolean }) => void }}
+ * @returns {{ refresh: () => Promise<void>, follow: (page: { here: boolean, busy: boolean }) => void }}
  *   `refresh` asks this device whether it has a connection and when it last sent and downloaded;
- *   `follow` hides the section inside a selection, and holds its buttons while the page writes a
- *   file or reads one
+ *   `follow` is told whether this page is the one on screen, and whether the reader is writing a
+ *   file or reading one, which holds the two buttons
  */
 export function armCloudCopy({ gather, nextPaint, makeWay, offer }) {
   const section = document.getElementById("cloud-copy");
+  const row = document.getElementById("nav-cloud");
+  const word = document.getElementById("library-cloud");
+  const none = document.getElementById("cloud-none");
+  const waits = document.getElementById("cloud-waits");
   const send = document.getElementById("cloud-send");
   const receive = document.getElementById("cloud-receive");
   const stop = document.getElementById("cloud-stop");
@@ -180,8 +190,9 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer }) {
   const lastReceived = document.getElementById("cloud-last-received");
   const line = document.getElementById("cloud-status");
 
-  let connected = false;
-  let picking = false;
+  /** Null until this device has been asked. @type {boolean | null} */
+  let connected = null;
+  let here = false;
   let busy = false;
   /**
    * The press being answered. A download stands still while its frame waits
@@ -192,8 +203,16 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer }) {
   let round = null;
 
   const paint = () => {
-    if (section !== null) section.hidden = !connected || picking;
-    const held = busy || round !== null;
+    if (section !== null) section.hidden = !here;
+    // The menu does not list the page it stands in; the list's line is on
+    // another page than this one whenever it can be seen at all.
+    if (row !== null) row.hidden = connected !== true || here;
+    if (word !== null) word.hidden = connected !== true;
+    // A reload or a step forward can land here after the connection is gone.
+    if (none !== null) none.hidden = connected !== false || round !== null;
+    // Said, because the file being written or read is on another page.
+    if (waits !== null) waits.hidden = !busy || round !== null;
+    const held = busy || round !== null || connected !== true;
     const moving = round?.moving === true;
     const receiving = round?.act === "receive";
     if (send instanceof HTMLButtonElement) {
@@ -318,6 +337,11 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer }) {
     }
     // Stopped while a copy was being laid against the library: no frame, and nothing written.
     if (stopped() && !endings.some(({ end }) => end === "written")) return { text: t("reader_cloud_receive_failed") };
+    // A file picked in the reading list took the frame's place, on a page
+    // the reader has left by now: what stood here is said to be gone.
+    if (endings.some(({ end }) => end === "gone") && !endings.some(({ end }) => end === "written")) {
+      return { text: t("reader_cloud_receive_failed") };
+    }
     return endingsSaid(endings, faults);
   };
 
@@ -371,12 +395,12 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer }) {
   onStorageChanged((changes, area) => {
     if (area === "local" && CLOUD_MARK_KEY in changes) void refresh();
   });
+  void refresh();
 
   return {
     refresh,
     follow(page) {
-      picking = page.picking;
-      busy = page.busy;
+      ({ here, busy } = page);
       paint();
     },
   };

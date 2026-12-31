@@ -1098,6 +1098,12 @@
   "reader_cloud_hint": {
     "message": "« Envoyer » enregistre sur votre serveur une copie chiffrée de toute la liste de lecture, avec les surlignages, les positions de lecture et les phrases enregistrées. « Télécharger » ajoute ici ce que vos autres appareils ont envoyé. Les documents qui sont déjà de l'autre côté ne sont pas transférés à nouveau. La copie est chiffrée sur cet appareil (chiffrement de bout en bout), et la clé n'est envoyée nulle part."
   },
+  "reader_cloud_elsewhere": {
+    "message": "Vous pouvez aussi envoyer la liste de lecture sur votre propre serveur et la télécharger sur un autre appareil :"
+  },
+  "reader_cloud_waits": {
+    "message": "Attendez la fin de l'exportation ou de l'importation d'un fichier dans la liste de lecture."
+  },
   "reader_cloud_send": {
     "message": "Envoyer"
   },
@@ -1111,7 +1117,7 @@
     "message": "Progression de l'envoi"
   },
   "reader_cloud_keep_open": {
-    "message": "Gardez cette page ouverte jusqu'à la fin de l'envoi. Si vous l'interrompez, ce qui a été envoyé reste sur le serveur et le prochain « Envoyer » reprend à partir de là."
+    "message": "Gardez cet onglet ouvert jusqu'à la fin de l'envoi. Vous pouvez y lire en attendant. Si vous interrompez l'envoi, ce qui a été envoyé reste sur le serveur et le prochain « Envoyer » reprend à partir de là."
   },
   "reader_cloud_stage_folder": {
     "message": "Connexion au serveur..."
@@ -1177,7 +1183,7 @@
     "message": "Progression du téléchargement"
   },
   "reader_cloud_receive_keep_open": {
-    "message": "Gardez cette page ouverte jusqu'à la fin du téléchargement. Si vous l'interrompez, ce qui a été téléchargé reste ici et le prochain « Télécharger » reprend à partir de là."
+    "message": "Gardez cet onglet ouvert jusqu'à la fin du téléchargement. Vous pouvez y lire en attendant. Si vous interrompez le téléchargement, ce qui a été téléchargé reste ici et le prochain « Télécharger » reprend à partir de là."
   },
   "reader_cloud_stage_reading": {
     "message": "Lecture des copies..."
@@ -2982,7 +2988,7 @@
     }
   },
   "options_cloud_where_to_send": {
-    "message": "Pour envoyer la copie ou télécharger ce que vos autres appareils ont envoyé, appuyez sur « Envoyer » ou « Télécharger » en bas de la liste de lecture, sous « Import et export »."
+    "message": "Pour envoyer la copie ou télécharger ce que vos autres appareils ont envoyé, ouvrez la liste de lecture et choisissez « Copie dans votre cloud » dans son menu."
   },
   "options_cloud_show_code": {
     "message": "Afficher le code"

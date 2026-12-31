@@ -1087,13 +1087,16 @@ html {
    the rows say which with `data-scope`, reader.html): the reading list the
    three its titles wear - the paper, the face, the size - and the
    highlights page those and the three its quotes answer to - the
-   underline, the voice, the speed. An open document shows them all. The
+   underline, the voice, the speed. The page of the copy in the reader's
+   cloud (D370) holds no titles and no text: the paper alone changes
+   something there. An open document shows them all. The
    list ignores the Width row on purpose (its column is the list's own),
    and the layout, the line spacing and the rest are set on prose. Taken
    out whole, so no key and no screen reader finds a row that changes
    nothing here. */
 body.reader[data-view="list"] .reader-setting:not([data-scope="page"]),
-body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
+body.reader[data-view="marks"] .reader-setting:not([data-scope]),
+body.reader[data-view="cloud"] .reader-setting:not(#theme-setting) {
   display: none;
 }
 
@@ -1962,7 +1965,8 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
 /* The list reads at the phrases page's width, not the article's measure: the
    measure is a choice about prose, and rows of titles are not prose. `:has`
    rather than a script-set class, so the stylesheet alone owns the switch. */
-body.reader:has(#library:not([hidden])) {
+body.reader:has(#library:not([hidden])),
+body.reader[data-view="cloud"] {
   max-width: 46rem;
 }
 
@@ -4244,20 +4248,46 @@ a.quiet-link[href]:focus-visible {
   font-size: 1.05rem;
 }
 
-/* The copy in the reader's cloud (D364): another errand under the same
-   heading, a step further from the files than they stand from each other. */
-.cloud-copy {
-  margin-top: 1.75rem;
+/* The line that ends the section on a device with a copy in the reader's
+   cloud (D370): the hint's voice, a step further from the files than they
+   stand from each other, and in it the page's name as a quiet link of the
+   line's own height - a 44px box in the middle of a sentence would push its
+   lines apart. The finger gets its height from the reach drawn around the
+   words, which takes no room. */
+.library-cloud {
+  margin-top: 1.25rem;
 }
 
-.cloud-copy h3 {
-  margin: 0 0 0.25rem;
-  font-size: 1rem;
+.library-cloud > .quiet-link {
+  position: relative;
+  display: inline-block;
+  margin: 0;
+  min-height: 0;
+  font-size: inherit;
+  line-height: inherit;
+  text-align: start;
 }
 
-.cloud-copy > .hint,
-.cloud-copy .export-progress > .hint {
-  margin: 0.5rem 0 0;
+.library-cloud > .quiet-link::after {
+  content: "";
+  position: absolute;
+  inset: calc((1.6em - 44px) / 2) 0;
+}
+
+/* --- the page of the copy in the reader's cloud (D364, D370) --- */
+
+/* The heading takes the focus when the page is opened, so that a screen
+   reader starts there and the next Tab goes on from there; it is no
+   control, and wears no ring. */
+#cloud-copy-title:focus {
+  outline: none;
+}
+
+/* On a phone the two presses share the line edge to edge, as the pair of
+   Import and Export does; the media query below gives them their own
+   width. */
+.cloud-copy > .transfer button {
+  flex: 1 1 0;
 }
 
 /* Several devices' copies taken one after another (D365): each has a
@@ -5429,23 +5459,26 @@ body.reader:has(#mark-bar:not([hidden])) {
     flex: none;
   }
 
-  .transfer-section > .transfer button {
+  .transfer-section > .transfer button,
+  .cloud-copy > .transfer button {
     flex: none;
   }
 }
 
 /* --- the colophon, only where a room of ours ends --- */
 
-/* The reading list and the highlights end in our own rows and close like
-   any page of this extension (the line lives in reader.html, its dress in
-   page.css); the document view is somebody else's text, and the room
-   disappears around it - no maker's mark under an article. Hidden rather
-   than absent, so one footer serves every view without script moving it. */
+/* The reading list, the highlights and the page of the copy in the reader's
+   cloud end in our own words and close like any page of this extension (the
+   line lives in reader.html, its dress in page.css); the document view is
+   somebody else's text, and the room disappears around it - no maker's mark
+   under an article. Hidden rather than absent, so one footer serves every
+   view without script moving it. */
 body.reader .page-end {
   display: none;
 }
 
 body.reader[data-view="list"] .page-end,
-body.reader[data-view="marks"] .page-end {
+body.reader[data-view="marks"] .page-end,
+body.reader[data-view="cloud"] .page-end {
   display: block;
 }

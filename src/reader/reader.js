@@ -133,10 +133,12 @@ import {
 } from "../lib/store/articles-archive.js";
 import { fileOrder } from "../lib/store/articles-file.js";
 import {
+  asCloudState,
   asDocState,
   asMarksState,
   asPictureState,
   asRoomState,
+  cloudState,
   docState,
   marksState,
   pictureState,
@@ -771,9 +773,9 @@ const exportBar = /** @type {HTMLProgressElement | null} */ (
   document.getElementById("library-export-bar")
 );
 const exportStage = document.getElementById("library-export-stage");
-// Send and Download, under the files, on a device connected to the reader's
-// own server (D364, D365) - their elements and their presses are the
-// module's own; what a download brings is offered in the import's frame.
+// The page of the copy in the reader's cloud (D370), on a device connected
+// to the reader's own server (D364, D365): its elements and its presses are
+// the module's own; what a download brings is offered in the import's frame.
 const cloudCopy = armCloudCopy({
   gather: cloudLibrary,
   nextPaint,
@@ -783,6 +785,9 @@ const cloudCopy = armCloudCopy({
   },
   offer: offerCloudCopy,
 });
+const navCloud = document.getElementById("nav-cloud");
+const libraryCloudLink = document.getElementById("library-cloud-link");
+const cloudTitle = document.getElementById("cloud-copy-title");
 // The highlights page (D108): the reading list's furniture repeated - a
 // filter, an empty state, the rows, a pager - plus the scoped page's title
 // line, its own export, and the template a row's copy button is cloned from.
@@ -6063,7 +6068,8 @@ async function showPage(firstLoad = false) {
   if (source === null) {
     const doc = asDocState(history.state);
     const quotes = asMarksState(history.state);
-    if (doc === null && quotes === null) {
+    const cloud = asCloudState(history.state);
+    if (doc === null && quotes === null && cloud === null) {
       // Asked for the list over a live page, which has no entry of ours to
       // step back over: the same door as below, so the same fresh start
       // (D306). On the list itself nothing is taken back - nobody left it.
@@ -6078,6 +6084,8 @@ async function showPage(firstLoad = false) {
       // make that the view, or the page would stand blank.
       if (quotes !== null) {
         await showMarks(quotes.scope, { fresh: true });
+      } else if (cloud !== null) {
+        showCloud(cloud.over);
       } else if (doc !== null) {
         if (doc.kind === "book") await openBook(doc.url);
         else await openSaved(doc.url);
@@ -7874,10 +7882,11 @@ function carryReadingOn() {
  * rule is about a room changing, so it is said where the room changes
  * rather than on each of the doors.
  *
- * @param {"doc" | "list" | "marks"} room
+ * @param {"doc" | "list" | "marks" | "cloud"} room
  */
 function enterView(room) {
   document.body.dataset["view"] = room;
+  followCloudCopy();
   // The word about the list (D335) is said over the list and leaves with it.
   if (noticeOffer === "list" && room !== "list") hideNotice();
   closePanels();
@@ -7994,14 +8003,13 @@ async function showLibrary(visit) {
   await refreshLibrary();
   void refreshBackupLine();
   if (place > 0) scrollTo(0, place);
-  void cloudCopy.refresh();
 }
 
 /**
  * The window's place on the list, kept on the way out of it (D313) - to a
- * document, to the highlights - for the step back to return to. Nothing
- * while the list is not what stands on screen: a document left for another
- * has no place on the list to keep.
+ * document, to the highlights, to the copy's page - for the step back to
+ * return to. Nothing while the list is not what stands on screen: a document
+ * left for another has no place on the list to keep.
  */
 function keepListPlace() {
   if (library !== null && !library.hidden) listPlace = scrollY;
@@ -8052,6 +8060,60 @@ async function showMarks(scope, { fresh = false } = {}) {
   rootReadingSide(marksRowsList);
   scrollTo(0, 0);
   await refreshMarks();
+}
+
+/** @returns {boolean} whether the copy's page is the view on screen */
+const cloudOnScreen = () => document.body.dataset["view"] === "cloud";
+
+/**
+ * The page of the copy in the reader's cloud as the view (D370). A sending
+ * or a download goes on whatever view is on screen, so nothing here starts
+ * or ends one: the page is shown as `cloud-copy.js` holds it.
+ *
+ * @param {import("../lib/reader/history-state.js").CloudState["over"]} over
+ */
+function showCloud(over) {
+  keepListPlace();
+  leaveDocView();
+  enterView("cloud");
+  marksShown = null;
+  if (library !== null) library.hidden = true;
+  if (marksSection !== null) marksSection.hidden = true;
+  if (navLibrary !== null) navLibrary.hidden = false;
+  if (navMarks !== null) navMarks.hidden = false;
+  if (navSearch !== null) navSearch.hidden = true;
+  if (toLibraryButton !== null) toLibraryButton.hidden = false;
+  if (over === "doc") setBackDoor(t("back_to_reading"), t("back_to_reading"));
+  else if (over === "marks") setBackDoor(t("reader_marks_back"), t("reader_marks_title"));
+  else setBackDoor(t("reader_back_to_list"), t("reading_list"));
+  document.title = `${t("cloud_title")} - re/read`;
+  scrollTo(0, 0);
+  void cloudCopy.refresh();
+}
+
+/**
+ * What the keyboard goes back to when the reader returns to the list from
+ * the copy's page: the door it was opened by.
+ *
+ * @type {HTMLElement | null}
+ */
+let cloudOpener = null;
+
+/**
+ * The copy's page opened by one of its two doors - a real step, as the
+ * highlights are, so Back returns to what stood here.
+ *
+ * @param {HTMLElement | null} opener
+ */
+function openCloud(opener) {
+  hideNotice();
+  // A page read live has no entry of its own: under this one lies the list.
+  const over = marksShown !== null ? "marks" : shown !== null && shown.origin !== "live" ? "doc" : "list";
+  cloudOpener = opener;
+  history.pushState(cloudState(over), "");
+  showCloud(over);
+  // The door pressed is out of sight now, and the focus with it.
+  cloudTitle?.focus({ preventScroll: true });
 }
 
 /**
@@ -8742,12 +8804,11 @@ function renderExportControls() {
 }
 
 /**
- * The copy in the reader's cloud (D364), told what the list is doing: the
- * section leaves a selection, whose buttons are about what is ticked, and
- * Send waits while a file is written or read here.
+ * The copy's page (D370), told whether it is the one on screen, and whether
+ * a file is being written or read here, which Send and Download wait for.
  */
 function followCloudCopy() {
-  cloudCopy.follow({ picking, busy: exportBusy !== null || importBusy });
+  cloudCopy.follow({ here: cloudOnScreen(), busy: exportBusy !== null || importBusy });
 }
 
 /**
@@ -10519,8 +10580,9 @@ function closeImportOffer() {
 
 /**
  * The frame, in the place of what asked for it: under the file buttons, or
- * under Send and Download (D365) - one frame, because it is one question
- * with one set of rules, and never two of them at once.
+ * under Send and Download on the copy's page (D365, D370) - one frame,
+ * because it is one question with one set of rules, and never two of them
+ * at once.
  *
  * @param {boolean} cloud
  */
@@ -11124,14 +11186,15 @@ function sayCloudSize() {
  *
  * A copy from the reader's server (D365) goes the same way with three
  * differences: its documents are fetched one at a time, each written before
- * the next is asked for; its bar, its Stop and its report are the cloud
- * section's; and the report says what was done and nothing about what was
+ * the next is asked for; its bar, its Stop and its report are the copy's
+ * page's; and the report says what was done and nothing about what was
  * here already, which is most of such a copy.
  */
 async function runBackup() {
   if (pendingBackup === null || importRun === null || importBusy) return;
   const offered = pendingBackup;
   const { cloud } = offered;
+  const pressedAt = Date.now();
   // Whether the progress made on the other device is taken (D311): the box
   // as it stands at the press, and only while it is on the page - or, in a
   // download, unless it stands there unticked: with nothing to ask about,
@@ -11308,13 +11371,16 @@ async function runBackup() {
       meter.stage(() => t("reader_import_progress_highlights"), units.highlights);
       await nextPaint();
       await restoreMarks();
-      const [articles, books, standing] = await Promise.all([listArticles(), listBooks(), allMarksRows()]);
+      const [articles, books] = await Promise.all([listArticles(), listBooks()]);
       // A book's marks laid against its text first (D223): a book that
       // stood here before this import may be cut otherwise than the one
       // the file's anchors count on. A book this same import just wrote
       // came with the file's own parts, so its anchors fit as they are.
       const written = new Set(shelved.map((book) => book.meta.id));
       const laid = await layBookMarks(comingDocs, books, written);
+      // Read after the laying, which can take seconds: the plan replaces a
+      // document's highlights whole, and one drawn meanwhile must be in it.
+      const standing = await allMarksRows();
       // With the box, a mark and a document's note that stand on both
       // devices follow the file where it changed them later (D358).
       const how = { newer: takesProgress && !cut, now: Date.now() };
@@ -11332,6 +11398,7 @@ async function runBackup() {
       if (cloud === undefined) sentences.push(...marksImportNotes(plan, 0));
       if (cloud === undefined || plan.added > 0) sentences.push(...unplacedNotes(laid.unplaced));
     }
+    if (leavingMarks.length > 0 || comingDocs.length > 0) await rereadMarks();
     // The reading progress (D311), when its box is ticked: after every part
     // that adds, so a document this import brought is already here with the
     // file's own place and is left as it came.
@@ -11351,12 +11418,17 @@ async function runBackup() {
     // next file. Deleted without a moment of its own - the row that
     // remembers each is the file's, written below with the file's moment.
     // Only what the frame named: a document that came under the plan after
-    // the offer was made stays, and its deletion is not kept either.
+    // the offer was made stays, and its deletion is not kept either. Nor
+    // does one leave that the reader has opened since the press (D370) - a
+    // download takes minutes, and may be read through.
     if (removal !== null && !cut) {
       const named = new Set((offered.progress?.removing ?? []).map((doc) => doc.docId));
-      const leaving = removal.documents.filter((doc) => named.has(doc.docId));
+      const places = await allPositions();
+      const leaving = removal.documents.filter(
+        (doc) => named.has(doc.docId) && (places.get(doc.docId)?.updatedAt ?? 0) <= pressedAt,
+      );
       const unnamed = new Set([
-        ...removal.documents.filter((doc) => !named.has(doc.docId)).map((doc) => doc.key),
+        ...removal.documents.filter((doc) => !leaving.includes(doc)).map((doc) => doc.key),
         ...removal.marks.filter((mark) => !leavingMarks.includes(mark)).map((mark) => mark.key),
       ]);
       for (const doc of leaving) {
@@ -11745,6 +11817,23 @@ async function deleteMarksHere(leaving) {
     const kept = standing.filter((mark) => !gone.has(markIdentity("", mark)));
     if (kept.length !== standing.length) await putMarks(docId, kept);
   }
+}
+
+/**
+ * The highlights of the document on screen, read again once an import or a
+ * download has written some (D370). This page writes a document's highlights
+ * whole, from the list it holds: one drawn over the list read at the opening
+ * would take the new ones out again and remember them as deleted here, for
+ * the next sending to delete on the other device as well.
+ */
+async function rereadMarks() {
+  const target = shown;
+  if (target === null) return;
+  const marks = await getMarks(target.url).catch(() => null);
+  if (marks === null || shown !== target || JSON.stringify(marks) === JSON.stringify(docMarks)) return;
+  deselectMark();
+  docMarks = marks;
+  repaintMarks();
 }
 
 /** How much of a highlight's words names it in a list. */
@@ -15132,8 +15221,18 @@ function setBackDoor(sentence, room) {
 }
 
 /**
+ * Whether the tab stands on an entry this page pushed for one of its views:
+ * a document, the highlights, the copy's page.
+ *
+ * @param {unknown} [state]
+ */
+function ownEntry(state = history.state) {
+  return asDocState(state) !== null || asMarksState(state) !== null || asCloudState(state) !== null;
+}
+
+/**
  * The bar's way back (D102, widened by D108): standing on an entry this page
- * pushed - a document's or the highlights' - leaving is a real step back,
+ * pushed (`ownEntry`) leaving is a real step back,
  * the same step the browser's Back button, Alt+Left, a mouse's back button
  * and Android's back gesture take, so every one of them lands on the same
  * view (the popstate below does the showing). With no entry beneath - the
@@ -15142,7 +15241,7 @@ function setBackDoor(sentence, room) {
  */
 function onBackPress() {
   hideNotice();
-  if (asDocState(history.state) !== null || asMarksState(history.state) !== null) history.back();
+  if (ownEntry()) history.back();
   else void showLibrary();
 }
 
@@ -15156,7 +15255,7 @@ function onBackPress() {
  */
 function walkToList() {
   hideNotice();
-  if (asDocState(history.state) !== null || asMarksState(history.state) !== null) {
+  if (ownEntry()) {
     unwindToList = true;
     history.back();
   } else void showLibrary();
@@ -15172,11 +15271,11 @@ function walkToList() {
  * keeps the search (`onBackPress`, popstate): Back from a found document
  * lands on the results it was opened from, so the next one is a press away
  * and not a phrase typed again - the rule the highlights page keeps (D108).
- * Only from a document or the highlights: a room standing over the list
- * itself never left it.
+ * Only from one of the other views: a room standing over the list itself
+ * never left it.
  */
 function leaveToList() {
-  if (shown !== null || marksShown !== null) startListOver();
+  if (shown !== null || marksShown !== null || cloudOnScreen()) startListOver();
   walkToList();
 }
 
@@ -15232,11 +15331,12 @@ window.addEventListener("popstate", (event) => {
   }
   const doc = asDocState(event.state);
   const quotes = asMarksState(event.state);
+  const cloud = asCloudState(event.state);
   // Mid-walk to the list (the menu's list row over stacked entries, D108):
   // keep stepping while the entries are this page's own, and show the list
   // on the first one that is not.
   if (unwindToList) {
-    if (doc !== null || quotes !== null) {
+    if (ownEntry(event.state)) {
       history.back();
       return;
     }
@@ -15253,16 +15353,22 @@ window.addEventListener("popstate", (event) => {
     void showMarks(quotes.scope);
     return;
   }
+  if (cloud !== null) {
+    hideNotice();
+    showCloud(cloud.over);
+    return;
+  }
   if (doc === null) {
     // Back under every entry this page pushed. The list is what lies there -
-    // but only if an article or the highlights page is actually on screen: a
-    // fragment jump on the list view (the transfer anchor) walks through
-    // here too, and rebuilding the list over it would tear the jump away
-    // mid-scroll.
-    if (shown !== null || marksShown !== null) {
+    // but only if another view is actually on screen: a fragment jump on the
+    // list view (the transfer anchor) walks through here too, and rebuilding
+    // the list over it would tear the jump away mid-scroll.
+    const fromCloud = cloudOnScreen();
+    if (shown !== null || marksShown !== null || fromCloud) {
       hideNotice();
       // A step back, so the list is found where it was left (D313).
-      void showLibrary({ keepPlace: true });
+      const back = showLibrary({ keepPlace: true });
+      if (fromCloud) void back.then(() => cloudOpener?.focus({ preventScroll: true }));
     }
     return;
   }
@@ -15710,6 +15816,15 @@ navMarks?.addEventListener("click", () => {
   history.pushState(marksState(scope), "");
   void showMarks(scope, { fresh: true });
 });
+
+// The page of the copy in the reader's cloud (D370), by the menu's row and
+// by the line at the end of the list's Import and export. The keyboard goes
+// back to the menu's button from the first: its row is put away.
+navCloud?.addEventListener("click", () => {
+  setPanel(menuButton, menuPanel, false);
+  openCloud(menuButton);
+});
+libraryCloudLink?.addEventListener("click", () => openCloud(libraryCloudLink));
 
 // The document's note row (D282), the act beside the note under the title
 // (D284) and the note act on the document's highlights page: three doors to

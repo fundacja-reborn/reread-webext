@@ -1613,6 +1613,12 @@
   "reader_cloud_hint": {
     "message": "„Wyślij” zapisuje na twoim serwerze zaszyfrowaną kopię całej czytelni, z zakreśleniami, miejscami czytania i zapisanymi frazami. „Pobierz” dodaje tutaj to, co wysłały twoje inne urządzenia. Dokumenty, które już są po drugiej stronie, nie są przesyłane ponownie. Kopia jest szyfrowana na tym urządzeniu (szyfrowanie end-to-end), a klucz nie jest nigdzie wysyłany."
   },
+  "reader_cloud_elsewhere": {
+    "message": "Czytelnię możesz też wysłać na swój serwer i pobrać na innym urządzeniu:"
+  },
+  "reader_cloud_waits": {
+    "message": "Poczekaj, aż w czytelni skończy się eksport albo import pliku."
+  },
   "reader_cloud_send": {
     "message": "Wyślij"
   },
@@ -1626,7 +1632,7 @@
     "message": "Postęp wysyłania"
   },
   "reader_cloud_keep_open": {
-    "message": "Nie zamykaj tej strony do końca wysyłania. Jeśli je przerwiesz, to, co już wysłano, zostanie na serwerze, a następne „Wyślij” zacznie od tego miejsca."
+    "message": "Nie zamykaj tej karty do końca wysyłania. W tym czasie możesz w niej czytać. Jeśli przerwiesz wysyłanie, to, co już wysłano, zostanie na serwerze, a następne „Wyślij” zacznie od tego miejsca."
   },
   "reader_cloud_stage_folder": {
     "message": "Łączenie z serwerem..."
@@ -1692,7 +1698,7 @@
     "message": "Postęp pobierania"
   },
   "reader_cloud_receive_keep_open": {
-    "message": "Nie zamykaj tej strony do końca pobierania. Jeśli je przerwiesz, to, co już pobrano, zostanie tutaj, a następne „Pobierz” zacznie od tego miejsca."
+    "message": "Nie zamykaj tej karty do końca pobierania. W tym czasie możesz w niej czytać. Jeśli przerwiesz pobieranie, to, co już pobrano, zostanie tutaj, a następne „Pobierz” zacznie od tego miejsca."
   },
   "reader_cloud_stage_reading": {
     "message": "Odczytywanie kopii..."
@@ -3952,7 +3958,7 @@
     }
   },
   "options_cloud_where_to_send": {
-    "message": "Żeby wysłać kopię albo pobrać to, co wysłały inne urządzenia, naciśnij „Wyślij” albo „Pobierz” na dole czytelni, w części Import i eksport."
+    "message": "Żeby wysłać kopię albo pobrać to, co wysłały inne urządzenia, przejdź do czytelni i wybierz z menu „Kopia w twojej chmurze”."
   },
   "options_cloud_show_code": {
     "message": "Pokaż kod"
