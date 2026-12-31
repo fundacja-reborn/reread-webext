@@ -821,7 +821,7 @@
     "description": "The checkbox under a backup's offer, below reader_backup_settings_restore (D311): whether the place the reader stopped at and the read mark of documents already here follow the file where the file's are newer, and phrases learned in the file are marked learned here. Ticked by default."
   },
   "reader_transfer_progress": {
-    "message": "Quand « Reprendre aussi ce qui est plus récent dans le fichier » est coché, un document présent sur les deux appareils reprend du fichier l'endroit où vous vous êtes arrêté, s'il a été quitté plus tard que celui d'ici, ainsi que sa marque de lecture, ses étiquettes et son titre, si vous les avez modifiés là-bas plus tard qu'ici, et une phrase présente sur les deux appareils reprend ses sens et le fait d'être apprise ou non, si vous les avez modifiés là-bas plus tard qu'ici. La case est affichée, déjà cochée, quand une sauvegarde complète contient quelque chose de plus récent pour ce qui est déjà présent ici ; décochez-la pour que tout reste ici tel quel.",
+    "message": "Quand « Reprendre aussi ce qui est plus récent dans le fichier » est coché, un document présent sur les deux appareils reprend du fichier l'endroit où vous vous êtes arrêté, s'il a été quitté plus tard que celui d'ici, ainsi que sa marque de lecture, ses étiquettes et son titre, si vous les avez modifiés là-bas plus tard qu'ici, et une phrase présente sur les deux appareils reprend ses sens et le fait d'être apprise ou non, si vous les avez modifiés là-bas plus tard qu'ici ; un surlignage et la note sur un document entier suivent la même règle. La case est affichée, déjà cochée, quand une sauvegarde complète contient quelque chose de plus récent pour ce qui est déjà présent ici ; décochez-la pour que tout reste ici tel quel.",
     "description": "Third paragraph of the .zip entry in the File format notes: the progress box, named by its own label (reader_backup_progress_take)."
   },
   "reader_backup_part_progress_one": {
@@ -890,6 +890,38 @@
   },
   "reader_backup_meanings_done_other": {
     "message": "Sens modifiés pour $COUNT$ phrases.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_newer_marks_one": {
+    "message": "Une couleur ou une note plus récente pour $COUNT$ surlignage déjà présent",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_newer_marks_other": {
+    "message": "Une couleur ou une note plus récente pour $COUNT$ surlignages déjà présents",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_newer_doc_notes_one": {
+    "message": "Une note plus récente pour $COUNT$ document déjà présent",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_newer_doc_notes_other": {
+    "message": "Une note plus récente pour $COUNT$ documents déjà présents",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_newer_marks_done_one": {
+    "message": "Couleur ou note modifiée pour $COUNT$ surlignage.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_newer_marks_done_other": {
+    "message": "Couleur ou note modifiée pour $COUNT$ surlignages.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_newer_doc_notes_done_one": {
+    "message": "Note modifiée pour $COUNT$ document.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_newer_doc_notes_done_other": {
+    "message": "Note modifiée pour $COUNT$ documents.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_progress_done_one": {

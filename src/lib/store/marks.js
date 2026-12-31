@@ -41,31 +41,49 @@ import { asSavedMeta } from "./saved-article.js";
 /**
  * One row as it is written: the document's marks in reading order, and its
  * note where it has one - the field absent otherwise, the mark's own rule.
+ * `noteAt` is the moment the reader last wrote, changed or took off the
+ * document's note (D358) - kept also when the note is gone, because "the
+ * note was taken off then" is what stops an older file from bringing it
+ * back. Absent on a row whose note was never touched since D358.
  *
- * @typedef {{ docId: string, marks: Mark[], note?: string }} MarksRow
+ * @typedef {{ docId: string, marks: Mark[], note?: string, noteAt?: number }} MarksRow
  */
 
 /**
+ * @param {unknown} value
+ * @returns {value is number} a finite moment after the epoch
+ */
+function isMoment(value) {
+  return typeof value === "number" && Number.isFinite(value) && value > 0;
+}
+
+/**
  * A row as it came back from the database, narrowed field by field, or
- * null for a row that holds nothing readable - no mark that narrows and no
- * note. A mark that does not narrow drops alone, the lean of `asMark`; the
- * note narrows through the mark's own door (`asNote`), so a hand-edited row
- * reads by the rule the editor writes by.
+ * null for a row that holds nothing readable - no mark that narrows, no
+ * note and no moment of a note taken off. A mark that does not narrow drops
+ * alone, the lean of `asMark`; the note narrows through the mark's own door
+ * (`asNote`), so a hand-edited row reads by the rule the editor writes by.
  *
  * @param {unknown} value
  * @returns {MarksRow | null}
  */
 function asRow(value) {
   if (typeof value !== "object" || value === null) return null;
-  const { docId, marks, note } = /** @type {Record<string, unknown>} */ (value);
+  const { docId, marks, note, noteAt } = /** @type {Record<string, unknown>} */ (value);
   if (typeof docId !== "string" || docId.length === 0) return null;
   const kept = (Array.isArray(marks) ? marks : [])
     .map(asMark)
     .filter((mark) => mark !== null)
     .sort(compareMarks);
   const words = asNote(note);
-  if (kept.length === 0 && words === undefined) return null;
-  return { docId, marks: kept, ...(words === undefined ? {} : { note: words }) };
+  const at = isMoment(noteAt) ? noteAt : undefined;
+  if (kept.length === 0 && words === undefined && at === undefined) return null;
+  return {
+    docId,
+    marks: kept,
+    ...(words === undefined ? {} : { note: words }),
+    ...(at === undefined ? {} : { noteAt: at }),
+  };
 }
 
 /**
@@ -81,18 +99,48 @@ export function noteOfRow(row) {
 }
 
 /**
- * The row written as the two fields stand - or taken out, when the
- * document has neither a mark nor a note: a row saying "nothing" and no
- * row must mean the same thing, and only one of them costs nothing.
+ * What a stored row says of the document's note, as the fields a row is
+ * written with: the note and the moment it was last changed (D358), each
+ * only when it stands. For the writes that replace a row and must carry
+ * the note across with its moment - spread into the row they put.
+ *
+ * @param {unknown} row whatever `stores.marks.get` answered
+ * @returns {{ note?: string, noteAt?: number }}
+ */
+export function notePartOf(row) {
+  const kept = asRow(row);
+  return {
+    ...(kept?.note === undefined ? {} : { note: kept.note }),
+    ...(kept?.noteAt === undefined ? {} : { noteAt: kept.noteAt }),
+  };
+}
+
+/**
+ * The row written as the fields stand - or taken out, when the document
+ * has neither a mark nor a note, nor the moment of a note taken off: a row
+ * saying "nothing" and no row must mean the same thing, and only one of
+ * them costs nothing. A row left with the moment alone (D358) says one
+ * thing still: when its note was taken off.
  *
  * @param {import("./library-db.js").LibraryStores} stores
  * @param {string} docId
  * @param {Mark[]} marks
- * @param {string | undefined} note
+ * @param {{ note?: string, noteAt?: number }} [words] the document's note and its moment
  */
-async function writeRow(stores, docId, marks, note) {
-  if (marks.length === 0 && note === undefined) await promisify(stores.marks.delete(docId));
-  else await promisify(stores.marks.put({ docId, marks, ...(note === undefined ? {} : { note }) }));
+async function writeRow(stores, docId, marks, words = {}) {
+  const { note, noteAt } = words;
+  if (marks.length === 0 && note === undefined && noteAt === undefined) {
+    await promisify(stores.marks.delete(docId));
+    return;
+  }
+  await promisify(
+    stores.marks.put({
+      docId,
+      marks,
+      ...(note === undefined ? {} : { note }),
+      ...(noteAt === undefined ? {} : { noteAt }),
+    }),
+  );
 }
 
 /**
@@ -117,6 +165,19 @@ export async function getMarks(docId) {
 export async function getDocNote(docId) {
   const row = await withLibrary("readonly", (stores) => promisify(stores.marks.get(docId)));
   return noteOfRow(row);
+}
+
+/**
+ * The reader's note on one document with the moment it was last changed
+ * (D358), each only when it stands - for a note that moves with its
+ * document from one copy of a book to another.
+ *
+ * @param {string} docId
+ * @returns {Promise<{ note?: string, noteAt?: number }>}
+ */
+export async function getDocNotePart(docId) {
+  const row = await withLibrary("readonly", (stores) => promisify(stores.marks.get(docId)));
+  return notePartOf(row);
 }
 
 /**
@@ -155,8 +216,7 @@ export async function putMarks(docId, marks) {
   // from this one row alone.
   await restoreMarks();
   await withLibrary("readwrite", async (stores) => {
-    const note = noteOfRow(await promisify(stores.marks.get(docId)));
-    await writeRow(stores, docId, marks, note);
+    await writeRow(stores, docId, marks, notePartOf(await promisify(stores.marks.get(docId))));
   });
   await rebuildMarksBackup();
 }
@@ -164,18 +224,27 @@ export async function putMarks(docId, marks) {
 /**
  * The document's note, replaced whole (D282) - the marks standing as they
  * stood, the mirror of `putMarks`. Whatever the text holds narrows through
- * `asNote`: an emptied box saved is the note removed, and a document left
- * with no note and no mark loses its row.
+ * `asNote`: an emptied box saved is the note removed. The moment of the
+ * press is kept with the note (D358) when the note really changed - a
+ * dialog saved over the words that stood dates nothing - and stays on the
+ * row when the note is gone, so a document left with no note and no mark
+ * keeps a row that says when the note was taken off.
  *
  * @param {string} docId
  * @param {string} text the note as the box holds it
+ * @param {number} [at] the moment of the press
  * @returns {Promise<void>}
  */
-export async function putDocNote(docId, text) {
+export async function putDocNote(docId, text, at) {
   await restoreMarks();
   await withLibrary("readwrite", async (stores) => {
-    const marks = asRow(await promisify(stores.marks.get(docId)))?.marks ?? [];
-    await writeRow(stores, docId, marks, asNote(text));
+    const row = asRow(await promisify(stores.marks.get(docId)));
+    const note = asNote(text);
+    const noteAt = note !== row?.note && isMoment(at) ? at : row?.noteAt;
+    await writeRow(stores, docId, row?.marks ?? [], {
+      ...(note === undefined ? {} : { note }),
+      ...(noteAt === undefined ? {} : { noteAt }),
+    });
   });
   await rebuildMarksBackup();
 }
@@ -184,18 +253,27 @@ export async function putDocNote(docId, text) {
  * Several documents' rows replaced whole in one transaction - `putMarks`
  * for a list, the highlights import's write (D168): the copy's rule settled
  * once before, the copy rebuilt once after, and no document written while
- * another is not. A row that names a note writes it; one that names none
- * keeps the note standing under its key, as `putMarks` does.
+ * another is not. A row marked `noted` writes the document's note as the
+ * row says it - the words and their moment, or no words for a note taken
+ * off (D358); a row not marked keeps the note standing under its key, as
+ * `putMarks` does.
  *
- * @param {{ docId: string, marks: Mark[], note?: string }[]} rows
+ * @param {{ docId: string, marks: Mark[], noted?: boolean, note?: string, noteAt?: number }[]} rows
  * @returns {Promise<void>}
  */
 export async function putMarksRows(rows) {
   await restoreMarks();
   await withLibrary("readwrite", async (stores) => {
-    for (const { docId, marks, note } of rows) {
-      const kept = note === undefined ? noteOfRow(await promisify(stores.marks.get(docId))) : asNote(note);
-      await writeRow(stores, docId, marks, kept);
+    for (const { docId, marks, noted, note, noteAt } of rows) {
+      if (noted !== true) {
+        await writeRow(stores, docId, marks, notePartOf(await promisify(stores.marks.get(docId))));
+        continue;
+      }
+      const words = asNote(note);
+      await writeRow(stores, docId, marks, {
+        ...(words === undefined ? {} : { note: words }),
+        ...(isMoment(noteAt) ? { noteAt } : {}),
+      });
     }
   });
   await rebuildMarksBackup();
@@ -208,9 +286,11 @@ export async function putMarksRows(rows) {
  * beside it, the highlights file is nothing but these maps dressed in
  * titles. One `getAll` for the same reason the list reads positions in
  * bulk. Rows narrow like `getMarks` narrows, and a document stands in a
- * map only with something in it: no empty lists, no empty notes.
+ * map only with something in it: no empty lists, no empty notes. The third
+ * map holds the moment each document's note was last changed (D358), also
+ * for a note that is gone.
  *
- * @returns {Promise<{ marks: Map<string, Mark[]>, notes: Map<string, string> }>} both keyed by `docId`
+ * @returns {Promise<{ marks: Map<string, Mark[]>, notes: Map<string, string>, noteMoments: Map<string, number> }>} all keyed by `docId`
  */
 export async function allMarksRows() {
   const rows = /** @type {unknown[]} */ (
@@ -269,20 +349,23 @@ export function docNotesOf(rows) {
 
 /**
  * @param {unknown[]} rows
- * @returns {{ marks: Map<string, Mark[]>, notes: Map<string, string> }} both keyed by `docId`
+ * @returns {{ marks: Map<string, Mark[]>, notes: Map<string, string>, noteMoments: Map<string, number> }} all keyed by `docId`
  */
 function narrowRows(rows) {
   /** @type {Map<string, Mark[]>} */
   const marks = new Map();
   /** @type {Map<string, string>} */
   const notes = new Map();
+  /** @type {Map<string, number>} */
+  const noteMoments = new Map();
   for (const value of rows) {
     const row = asRow(value);
     if (row === null) continue;
     if (row.marks.length > 0) marks.set(row.docId, row.marks);
     if (row.note !== undefined) notes.set(row.docId, row.note);
+    if (row.noteAt !== undefined) noteMoments.set(row.docId, row.noteAt);
   }
-  return { marks, notes };
+  return { marks, notes, noteMoments };
 }
 
 /**
@@ -334,14 +417,18 @@ function backupDeps() {
         metas: /** @type {unknown[]} */ (await promisify(stores.meta.getAll())),
         books: /** @type {unknown[]} */ (await promisify(stores.books.getAll())),
       }));
-      const { marks, notes } = narrowRows(rows);
-      return { marks, notes, titles: titlesOf(metas, books) };
+      return { ...narrowRows(rows), titles: titlesOf(metas, books) };
     },
     empty: () => withLibrary("readonly", isEmpty),
     putRows: async (docs) => {
       await withLibrary("readwrite", async (stores) => {
         if (!(await isEmpty(stores))) return;
-        for (const doc of docs) await writeRow(stores, doc.docId, doc.marks, doc.note);
+        for (const doc of docs) {
+          await writeRow(stores, doc.docId, doc.marks, {
+            ...(doc.note === undefined ? {} : { note: doc.note }),
+            ...(doc.noteAt === undefined ? {} : { noteAt: doc.noteAt }),
+          });
+        }
       });
     },
   };

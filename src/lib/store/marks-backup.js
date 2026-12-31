@@ -51,7 +51,16 @@ import { copiesWritable } from "./private-copies.js";
  * @property {string} title
  * @property {Mark[]} marks in reading order - empty under a document that has only a note
  * @property {string} [note] the reader's note on the whole document (D282), where there is one
+ * @property {number} [noteAt] the moment that note was last changed or taken off (D358)
  */
+
+/**
+ * @param {unknown} value
+ * @returns {value is number} a finite moment after the epoch
+ */
+function isMoment(value) {
+  return typeof value === "number" && Number.isFinite(value) && value > 0;
+}
 
 /**
  * @typedef {object} MarksBackup
@@ -62,9 +71,9 @@ import { copiesWritable } from "./private-copies.js";
 
 /**
  * @typedef {object} MarksBackupDeps
- * @property {() => Promise<{ marks: Map<string, Mark[]>, notes: Map<string, string>, titles: Map<string, DocTitle> }>} snapshot
- *   every marks row - the marks and the document notes it holds - and the titles the library
- *   can still put to them
+ * @property {() => Promise<{ marks: Map<string, Mark[]>, notes: Map<string, string>, noteMoments?: Map<string, number>, titles: Map<string, DocTitle> }>} snapshot
+ *   every marks row - the marks and the document notes it holds, with the moments the notes were
+ *   last changed (D358) - and the titles the library can still put to them
  * @property {() => Promise<boolean>} empty whether the library holds no article, no book and no marks
  * @property {(docs: BackupDoc[]) => Promise<void>} putRows the marks rows written back - into an
  *   empty library only, checked again where the write is atomic
@@ -112,21 +121,25 @@ export function storageDeps(isPrivate = inPrivateContext) {
  * the library no longer names keeps the row's own key as its title - the
  * copy carries what is there, and a name is better than none. A document
  * that has a note and no mark (D282) is an entry too, with an empty list:
- * the note is the reader's words as much as a mark's is.
+ * the note is the reader's words as much as a mark's is. So is a document
+ * left with nothing but the moment its note was taken off (D358): the copy
+ * must bring that back too, or an older file would bring back the note.
  *
  * @param {Map<string, Mark[]>} marks keyed by `docId`
  * @param {Map<string, DocTitle>} titles
  * @param {number} now
  * @param {Map<string, string>} [notes] each document's note, keyed by `docId`
+ * @param {Map<string, number>} [noteMoments] when each document's note was last changed, keyed by `docId`
  * @returns {MarksBackup}
  */
-export function marksBackupOf(marks, titles, now, notes = new Map()) {
+export function marksBackupOf(marks, titles, now, notes = new Map(), noteMoments = new Map()) {
   /** @type {BackupDoc[]} */
   const docs = [];
-  for (const docId of new Set([...marks.keys(), ...notes.keys()])) {
+  for (const docId of new Set([...marks.keys(), ...notes.keys(), ...noteMoments.keys()])) {
     const list = marks.get(docId) ?? [];
     const note = notes.get(docId);
-    if (list.length === 0 && note === undefined) continue;
+    const noteAt = noteMoments.get(docId);
+    if (list.length === 0 && note === undefined && noteAt === undefined) continue;
     const doc = titles.get(docId);
     docs.push({
       docId,
@@ -134,6 +147,7 @@ export function marksBackupOf(marks, titles, now, notes = new Map()) {
       title: doc?.title ?? docId,
       marks: [...list].sort(compareMarks),
       ...(note === undefined ? {} : { note }),
+      ...(noteAt === undefined ? {} : { noteAt }),
     });
   }
   docs.sort((a, b) => a.docId.localeCompare(b.docId));
@@ -146,7 +160,7 @@ export function marksBackupOf(marks, titles, now, notes = new Map()) {
  */
 function asDoc(value) {
   if (typeof value !== "object" || value === null) return null;
-  const { docId, kind, title, marks, note } = /** @type {Record<string, unknown>} */ (value);
+  const { docId, kind, title, marks, note, noteAt } = /** @type {Record<string, unknown>} */ (value);
   if (typeof docId !== "string" || docId.length === 0) return null;
   if (kind !== "article" && kind !== "book") return null;
   if (!Array.isArray(marks)) return null;
@@ -155,16 +169,19 @@ function asDoc(value) {
     .map(asMark)
     .filter((mark) => mark !== null)
     .sort(compareMarks);
-  // The document's note through the mark's own door (D282); an entry with
-  // neither a mark nor a note names nothing to bring back.
+  // The document's note through the mark's own door (D282), its moment
+  // only as a moment (D358); an entry with no mark, no note and no moment
+  // names nothing to bring back.
   const words = asNote(note);
-  if (kept.length === 0 && words === undefined) return null;
+  const at = isMoment(noteAt) ? noteAt : undefined;
+  if (kept.length === 0 && words === undefined && at === undefined) return null;
   return {
     docId,
     kind,
     title: typeof title === "string" && title.length > 0 ? title : docId,
     marks: kept,
     ...(words === undefined ? {} : { note: words }),
+    ...(at === undefined ? {} : { noteAt: at }),
   };
 }
 
@@ -221,8 +238,8 @@ export function marksInBackup(backup) {
  * @returns {Promise<number>} how many marks the copy now holds
  */
 export async function rebuildMarksBackup(deps) {
-  const { marks, notes, titles } = await deps.snapshot();
-  const backup = marksBackupOf(marks, titles, deps.now(), notes);
+  const { marks, notes, noteMoments, titles } = await deps.snapshot();
+  const backup = marksBackupOf(marks, titles, deps.now(), notes, noteMoments);
   await deps.write(backup);
   return marksInBackup(backup);
 }

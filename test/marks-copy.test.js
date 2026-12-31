@@ -141,7 +141,16 @@ describe("marksImportPlan", () => {
     assert.equal(plan.added, 2);
     assert.deepEqual(plan.missing, []);
     assert.deepEqual(plan.targets, [
-      { docId: ARTICLE.url, kind: "article", title: "Saved under another title", marks: ARTICLE.marks, added: 2, noted: false },
+      {
+        docId: ARTICLE.url,
+        kind: "article",
+        title: "Saved under another title",
+        marks: ARTICLE.marks,
+        added: 2,
+        updated: 0,
+        noted: false,
+        renoted: false,
+      },
     ]);
   });
 

@@ -155,6 +155,7 @@ import {
   comparePoints,
   fitsProse,
   handleAt,
+  inheritedChanges,
   isMarkColor,
   markRecord,
   mergePlan,
@@ -332,12 +333,21 @@ import {
   progressPlan,
 } from "../lib/store/progress-file.js";
 import { backupReminder, readExportStamp, stampOf, writeExportStamp } from "../lib/store/export-stamp.js";
-import { booksOf, fromMarksCopy, isMarksCopy, marksImportPlan, missingByKind } from "../lib/store/marks-copy.js";
+import {
+  booksOf,
+  fromMarksCopy,
+  isMarksCopy,
+  marksImportPlan,
+  missingByKind,
+  planWrites,
+  rowsOfPlan,
+} from "../lib/store/marks-copy.js";
 import { MARKS_FILENAME, toMarksFile } from "../lib/store/marks-file.js";
 import { fromSettingsFile, restoresSettingsUnasked } from "../lib/store/settings-file.js";
 import { newerPhrases } from "../lib/store/phrase.js";
 import { allPhrases, phraseTotal } from "../lib/store/vocab.js";
 import { fromVocabularyFile } from "../lib/store/vocabulary-file.js";
+import { MarkPart, withChange } from "../lib/store/changed.js";
 import { completeLibraryCopy, restoreLibrary } from "../lib/store/library-copy.js";
 import {
   allDocNotes,
@@ -345,6 +355,7 @@ import {
   allMarks,
   allMarksRows,
   getDocNote,
+  getDocNotePart,
   getMarks,
   putDocNote,
   putMarks,
@@ -1467,6 +1478,8 @@ let pendingImport = null;
  *     learned: number,
  *     relearned: number,
  *     meanings: number,
+ *     marks: number,
+ *     docNotes: number,
  *   } | null,
  *   books: {
  *     rows: import("../lib/store/books-file.js").FileBook[],
@@ -4964,6 +4977,9 @@ async function commitSpan(span, color, reshaped) {
           createdAt: reshaped === undefined ? Date.now() : reshaped.createdAt,
           text,
           note: mergedNote(plan.absorbed),
+          // And the moment that note was last written (D358), when one of
+          // the absorbed marks had one.
+          changed: inheritedChanges(plan.absorbed),
         });
   if (mark === null) return;
 
@@ -5600,7 +5616,9 @@ async function applyNoteInDoc(target, mark, text) {
     return;
   }
 
-  const next = markRecord({ ...mark, note: text });
+  // The press is the moment of the note's change (D358) - on the record
+  // only if the note really changes, which the next line asks.
+  const next = markRecord(withChange({ ...mark, note: text }, MarkPart.NOTE, Date.now()));
   if (next === null || (next.note ?? "") === (mark.note ?? "")) return;
 
   const before = docMarks;
@@ -5645,7 +5663,7 @@ async function writeNoteByAnchor(docId, mark, text) {
     const list = await getMarks(docId);
     const found = list.find((one) => compareMarks(one, mark) === 0);
     if (found === undefined) return false;
-    const next = markRecord({ ...found, note: text });
+    const next = markRecord(withChange({ ...found, note: text }, MarkPart.NOTE, Date.now()));
     if (next === null || (next.note ?? "") === (found.note ?? "")) return false;
     await putMarks(
       docId,
@@ -5701,7 +5719,8 @@ async function onMarkInkPress(ink) {
   }
   if (target === null || active.color === ink) return;
 
-  const next = markRecord({ ...active, color: ink });
+  // A new colour is a change of the mark, dated by the press (D358).
+  const next = markRecord(withChange({ ...active, color: ink }, MarkPart.COLOR, Date.now()));
   if (next === null) return;
   const before = docMarks;
   docMarks = docMarks.map((one) => (one === active ? next : one));
@@ -9841,6 +9860,7 @@ async function exportPickedDocuments(format) {
  *   author: string | null,
  *   at: number,
  *   note?: string,
+ *   noteAt?: number,
  *   marks: import("../lib/reader/marks.js").Mark[],
  * }} MarksDoc
  */
@@ -9853,7 +9873,7 @@ async function exportPickedDocuments(format) {
  * @returns {Promise<MarksDoc[]>}
  */
 async function marksDocs(wanted) {
-  const [metas, books, { marks, notes }, backup] = await Promise.all([
+  const [metas, books, { marks, notes, noteMoments }, backup] = await Promise.all([
     listArticles(),
     listBooks(),
     allMarksRows(),
@@ -9861,13 +9881,21 @@ async function marksDocs(wanted) {
   ]);
   /**
    * @param {string} docId
-   * @returns {{ note?: string, marks: import("../lib/reader/marks.js").Mark[] } | null}
+   * @returns {{ note?: string, noteAt?: number, marks: import("../lib/reader/marks.js").Mark[] } | null}
    */
   const wordsOf = (docId) => {
     const kept = marks.get(docId);
     const note = notes.get(docId);
-    if ((kept === undefined && note === undefined) || !wanted(docId)) return null;
-    return { ...(note === undefined ? {} : { note }), marks: kept ?? [] };
+    // The moment a note was last changed (D358) goes with the document,
+    // also when the note is gone and no mark stands: the backup then says
+    // "the note was taken off then", and the notes file leaves it out.
+    const noteAt = noteMoments.get(docId);
+    if ((kept === undefined && note === undefined && noteAt === undefined) || !wanted(docId)) return null;
+    return {
+      ...(note === undefined ? {} : { note }),
+      ...(noteAt === undefined ? {} : { noteAt }),
+      marks: kept ?? [],
+    };
   };
 
   /** @type {MarksDoc[]} */
@@ -9938,7 +9966,10 @@ function notesDocOf(doc) {
  * @returns {import("../lib/store/marks-copy.js").CopyDoc}
  */
 function copyDocOf(doc) {
-  const note = doc.note === undefined ? {} : { note: doc.note };
+  const note = {
+    ...(doc.note === undefined ? {} : { note: doc.note }),
+    ...(doc.noteAt === undefined ? {} : { noteAt: doc.noteAt }),
+  };
   return doc.kind === "article"
     ? { kind: "article", url: doc.docId, title: doc.title, ...note, marks: doc.marks }
     : { kind: "book", title: doc.identity ?? doc.title, author: doc.author, ...note, marks: doc.marks };
@@ -9955,7 +9986,11 @@ function copyDocOf(doc) {
 async function exportMarksPage() {
   try {
     const scope = marksShown === null ? null : marksShown.scope;
-    const docs = await marksDocs((docId) => scope === null || docId === scope);
+    // The notes file holds words: a document left with nothing but the
+    // moment its note was taken off (D358) is the backup's to carry.
+    const docs = (await marksDocs((docId) => scope === null || docId === scope)).filter(
+      (doc) => doc.marks.length > 0 || doc.note !== undefined,
+    );
     if (docs.length === 0) return;
     const size = downloadFile(toMarksFile(docs.map(notesDocOf)), MARKS_FILENAME, "text/markdown");
     marksNotesStatus(
@@ -10406,9 +10441,12 @@ async function offerParts(name, parts) {
   // be taken would be offered again at every import. The press makes the
   // plan again.
   const bookProgress = parts.progress?.books ?? progressOfIndex(filed);
-  /** @type {{ books: typeof bookProgress, documents: number, tagged: number, titled: number, learned: number, relearned: number, meanings: number } | null} */
+  /** @type {{ books: typeof bookProgress, documents: number, tagged: number, titled: number, learned: number, relearned: number, meanings: number, marks: number, docNotes: number } | null} */
   let progress = null;
-  if (parts.manifest?.scope === "everything" && (articles.length > 0 || bookProgress.length > 0 || phrases.length > 0)) {
+  if (
+    parts.manifest?.scope === "everything" &&
+    (articles.length > 0 || bookProgress.length > 0 || phrases.length > 0 || highlights.length > 0)
+  ) {
     const plan = progressPlan(
       { articles, books: bookProgress },
       {
@@ -10428,6 +10466,29 @@ async function offerParts(name, parts) {
     const newer = dated
       ? newerPhrases(phrases, await allPhrases().catch(() => []), Date.now())
       : { learned: 0, relearned: 0, meanings: 0 };
+    // The highlights and the documents' notes the file changed later than
+    // this device did (D358), counted by the plan the press makes - the
+    // marks of a book laid against its text first, as the press lays them.
+    // Only for a file that holds a dated change at all: a backup from
+    // before the moments can change nothing that stands, and costs nothing.
+    const newerMarks = { marks: 0, docNotes: 0 };
+    if (highlights.some((doc) => doc.noteAt !== undefined || doc.marks.some((mark) => mark.changed !== undefined))) {
+      // The list read above is empty for a file without articles; the
+      // highlights may still be of articles that are here.
+      const [here, shelf, standing] = await Promise.all([
+        articles.length === 0 ? listArticles() : metas,
+        listBooks(),
+        allMarksRows(),
+      ]);
+      const laid = await layBookMarks(highlights, shelf, new Set());
+      const plan = marksImportPlan(
+        laid.documents,
+        { articles: here, books: shelf, ...standing },
+        { newer: true, now: Date.now() },
+      );
+      newerMarks.marks = plan.updated;
+      newerMarks.docNotes = plan.renoted;
+    }
     progress = {
       books: bookProgress,
       documents: plannedDocuments({ ...plan, articlePlaces: same }),
@@ -10437,6 +10498,7 @@ async function offerParts(name, parts) {
       // file (D356).
       titled: plannedTitled(plan),
       ...newer,
+      ...newerMarks,
     };
   }
   pendingImport = null;
@@ -10541,6 +10603,12 @@ function renderBackupOffer() {
     if (offer.progress !== null && offer.progress.meanings > 0) {
       lines.push(plural(offer.progress.meanings, "reader_backup_part_meanings"));
     }
+    if (offer.progress !== null && offer.progress.marks > 0) {
+      lines.push(plural(offer.progress.marks, "reader_backup_part_newer_marks"));
+    }
+    if (offer.progress !== null && offer.progress.docNotes > 0) {
+      lines.push(plural(offer.progress.docNotes, "reader_backup_part_newer_doc_notes"));
+    }
     if (offer.invalid > 0) lines.push(plural(offer.invalid, "reader_import_unreadable"));
     importParts.replaceChildren(
       ...lines.map((line) => {
@@ -10573,12 +10641,14 @@ function renderBackupOffer() {
   // The progress box (D311): there only when the file has something newer
   // for what is already here - a later place, a read mark, tags or a title
   // in a document, a phrase whose learned state or meanings were decided
-  // later there. Ticked for the reader (Michał's call): the file is a
-  // backup of everything, which only ever comes from a device of their
-  // own, and each of its rules takes the later of two versions (D356,
-  // D357) - a later place, a mark, a set of tags or a title changed later,
-  // a phrase's learned state and meanings - so an old file can take
-  // nothing back. One press leaves the import as it always was.
+  // later there, a highlight or a document's note changed later there.
+  // Ticked for the reader (Michał's call): the file is a backup of
+  // everything, which only ever comes from a device of their own, and each
+  // of its rules takes the later of two versions (D356, D357, D358) - a
+  // later place, a mark, a set of tags or a title changed later, a
+  // phrase's learned state and meanings, a highlight's colour and note -
+  // so an old file can take nothing back. One press leaves the import as
+  // it always was.
   if (importReadingProgressRow !== null) {
     importReadingProgressRow.hidden =
       offer.progress === null ||
@@ -10587,7 +10657,9 @@ function renderBackupOffer() {
         offer.progress.titled === 0 &&
         offer.progress.learned === 0 &&
         offer.progress.relearned === 0 &&
-        offer.progress.meanings === 0);
+        offer.progress.meanings === 0 &&
+        offer.progress.marks === 0 &&
+        offer.progress.docNotes === 0);
   }
   if (importReadingProgress !== null) importReadingProgress.checked = true;
 }
@@ -10690,23 +10762,24 @@ async function runBackup() {
       meter.stage(() => t("reader_import_progress_highlights"), units.highlights);
       await nextPaint();
       await restoreMarks();
-      const [articles, books, { marks, notes }] = await Promise.all([listArticles(), listBooks(), allMarksRows()]);
+      const [articles, books, standing] = await Promise.all([listArticles(), listBooks(), allMarksRows()]);
       // A book's marks laid against its text first (D223): a book that
       // stood here before this import may be cut otherwise than the one
       // the file's anchors count on. A book this same import just wrote
       // came with the file's own parts, so its anchors fit as they are.
       const written = new Set(offered.books === null ? [] : offered.books.plan.toAdd.map((book) => book.meta.id));
       const laid = await layBookMarks(offered.highlights, books, written);
-      const plan = marksImportPlan(laid.documents, { articles, books, marks, notes });
+      // With the box, a mark and a document's note that stand on both
+      // devices follow the file where it changed them later (D358).
+      const how = { newer: takesProgress, now: Date.now() };
+      const plan = marksImportPlan(laid.documents, { articles, books, ...standing }, how);
       // The rows as the plan lays them, document notes included (D282): a
-      // target's note is the one that stood or the file's where none did.
-      if (plan.added > 0 || plan.notes > 0) {
-        await putMarksRows(
-          plan.targets.map(({ docId, marks, note }) => ({ docId, marks, ...(note === undefined ? {} : { note }) })),
-        );
-      }
+      // target's note is written only where the plan changes it.
+      if (planWrites(plan)) await putMarksRows(rowsOfPlan(plan));
       sentences.push(plural(plan.added, "reader_marks_import_done"));
       if (plan.notes > 0) sentences.push(plural(plan.notes, "reader_marks_import_notes_done"));
+      if (plan.updated > 0) sentences.push(plural(plan.updated, "reader_backup_newer_marks_done"));
+      if (plan.renoted > 0) sentences.push(plural(plan.renoted, "reader_backup_newer_doc_notes_done"));
       sentences.push(...marksImportNotes(plan, 0), ...unplacedNotes(laid.unplaced));
     }
     // The reading progress (D311), when its box is ticked: after every part
@@ -11244,9 +11317,12 @@ function onDocNotePress() {
  */
 async function applyDocNote(target, text) {
   const next = asNote(text);
+  // The press is the moment of the change (D358); the store keeps it only
+  // when the note really changes.
+  const at = Date.now();
   if (shown !== target) {
     try {
-      await putDocNote(target.url, text);
+      await putDocNote(target.url, text, at);
     } catch {
       showNotice(t("reader_list_write_failed"));
     }
@@ -11257,7 +11333,7 @@ async function applyDocNote(target, text) {
   docNote = next;
   dressDocNote();
   try {
-    await putDocNote(target.url, text);
+    await putDocNote(target.url, text, at);
   } catch {
     if (shown !== target) return;
     docNote = before;
@@ -11280,7 +11356,7 @@ function onMarksDocNotePress() {
   openNoteDialog({ text: doc.title, note: doc.note }, (text) => {
     void (async () => {
       try {
-        await putDocNote(scope, text);
+        await putDocNote(scope, text, Date.now());
       } catch {
         showNotice(t("reader_list_write_failed"));
       }
@@ -13874,14 +13950,14 @@ async function runReplace() {
     const stood = await wholeBookProse(older);
     const came = await wholeBookProse(newer);
 
-    const [marks, note, ownMarks, ownNote] = await Promise.all([
+    const [marks, words, ownMarks, ownNote] = await Promise.all([
       getMarks(older.id),
-      getDocNote(older.id),
+      getDocNotePart(older.id),
       getMarks(newer.id),
       getDocNote(newer.id),
     ]);
     let lost = 0;
-    if (marks.length > 0 || note !== undefined) {
+    if (marks.length > 0 || words.note !== undefined) {
       const laid = reanchorMarks(came, marks);
       lost = laid.lost;
       const plan = marksImportPlan(
@@ -13892,7 +13968,8 @@ async function runReplace() {
             title: identityTitle(newer),
             author: newer.author,
             marks: laid.marks,
-            ...(note === undefined ? {} : { note }),
+            // The note with the moment it was last changed (D358).
+            ...words,
           },
         ],
         {
@@ -13902,15 +13979,7 @@ async function runReplace() {
           notes: new Map(ownNote === undefined ? [] : [[newer.id, ownNote]]),
         },
       );
-      if (plan.added > 0 || plan.notes > 0) {
-        await putMarksRows(
-          plan.targets.map(({ docId, marks: all, note: kept }) => ({
-            docId,
-            marks: all,
-            ...(kept === undefined ? {} : { note: kept }),
-          })),
-        );
-      }
+      if (planWrites(plan)) await putMarksRows(rowsOfPlan(plan));
     }
 
     const place = await getPosition(older.id);

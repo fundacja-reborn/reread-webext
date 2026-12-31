@@ -506,7 +506,7 @@ describe("a book imported again is asked about before anything is replaced", () 
     assert.match(run, /const plan = marksImportPlan\(/);
     assert.match(run, /docId: newer\.id,\s*title: identityTitle\(newer\),\s*author: newer\.author,\s*marks: laid\.marks,/);
     assert.match(run, /marks: new Map\(\[\[newer\.id, ownMarks\]\]\)/);
-    assert.match(run, /if \(plan\.added > 0 \|\| plan\.notes > 0\) \{\s*await putMarksRows\(/);
+    assert.match(run, /if \(planWrites\(plan\)\) await putMarksRows\(rowsOfPlan\(plan\)\);/);
   });
 
   it("reads both rows again at the press, and replaces nothing when one is gone", () => {

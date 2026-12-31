@@ -74,7 +74,7 @@ decision, and re/read has no part in it. The backup's file name carries the date
 in the settings, your name for the device; that name is kept in the settings on this device,
 is used for nothing else, and is the one setting a backup does not carry. Importing a backup writes only what is missing here and changes nothing already
 saved, with two exceptions that are yours to choose: the settings in it replace yours only when
-you tick the box, and the place you stopped at, the read mark, the tags and the title of a document already here, and the meanings and the learned mark of a phrase already here, follow the file only while the box for that is ticked (it is offered ticked for a backup of everything, and one press unticks it). To tell the later version from the earlier one, re/read keeps the date on which you last changed a document's title, its tags and its read mark, and a phrase's meanings and its learned mark, on your device and in the backup file.
+you tick the box, and the place you stopped at, the read mark, the tags and the title of a document already here, the meanings and the learned mark of a phrase already here, and the colour and the note of a highlight and the note on a whole document already here, follow the file only while the box for that is ticked (it is offered ticked for a backup of everything, and one press unticks it). To tell the later version from the earlier one, re/read keeps the date on which you last changed a document's title, its tags and its read mark, a phrase's meanings and its learned mark, a highlight's colour and note, and the note on a whole document, on your device and in the backup file.
 
 ## What leaves your device
 
