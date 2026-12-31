@@ -24,7 +24,8 @@ import { StorageError, StorageFault, openFolder } from "./storage.js";
  * @typedef {import("./key.js").Bytes} Bytes
  * @typedef {import("./state.js").Content} Content
  * @typedef {{ stage: "folder" | "state" | "clearing", fraction: number }
- *   | { stage: "content", fraction: number, at: number, count: number, content: Content }} SendStep
+ *   | { stage: "content", fraction: number, at: number, count: number, left: number, content: Content }} SendStep
+ *   `left` counts the contents not there yet as this one is about to go, the ones passed over too
  * @typedef {{
  *   state: boolean,
  *   sent: Content[],
@@ -125,7 +126,7 @@ async function sendContents(report, { storage, keys, read, stopped, onStep }) {
       return;
     }
     const fraction = STATE_SHARE + (1 - STATE_SHARE) * (weight === 0 ? 0 : done / weight);
-    onStep({ stage: "content", fraction, at: at + 1, count: missing.length, content });
+    onStep({ stage: "content", fraction, at: at + 1, count: missing.length, left: report.left.length, content });
     done += content.weight;
     const bytes = await read(content);
     if (bytes === null) {

@@ -18,6 +18,7 @@ import { connectionHere, forgetConnection, keepConnection } from "../lib/cloud/c
 import { agreedToSend, browserAsks } from "../lib/cloud/consent.js";
 import { joinFolder } from "../lib/cloud/join.js";
 import { codeOfKey, keyOfCode } from "../lib/cloud/key.js";
+import { CLOUD_MARK_KEY, readCloudMark } from "../lib/cloud/mark.js";
 import { cloudNetwork } from "../lib/cloud/network.js";
 import { otherCopies } from "../lib/cloud/receive.js";
 import { StorageError, StorageFault } from "../lib/cloud/storage.js";
@@ -25,6 +26,7 @@ import { webdavAddress, webdavStorage } from "../lib/cloud/webdav.js";
 import { copySentence, faultSentence, receivedSentence, sentSentence } from "../lib/cloud/words.js";
 import { cleanDeviceName, readConfig, sameDeviceName, writeConfig } from "../lib/config.js";
 import { t } from "../lib/i18n.js";
+import { onStorageChanged } from "../lib/storage-changes.js";
 import { deviceNameIn } from "../reader/cloud-contents.js";
 
 /** @typedef {Awaited<ReturnType<typeof connectionHere>>} Here */
@@ -115,6 +117,18 @@ function paint() {
     disconnect.toggleAttribute("data-armed", armed);
     disconnect.textContent = armed ? t("options_delete_confirm") : t("options_cloud_disconnect");
   }
+}
+
+/**
+ * The two lines about the last sending and the last download, said again
+ * when the reader's page has written something down: the settings may stand
+ * open beside a sending, and give the number of files it began with.
+ */
+async function follow() {
+  const mark = await readCloudMark().catch(() => null);
+  if (here === null || mark?.connected !== true) return;
+  here = { ...here, mark };
+  paint();
 }
 
 /** The code taken off the page. It stands there only while it is asked for. */
@@ -409,6 +423,9 @@ export async function armCloudCopy() {
     (button("cloud-setup")?.offsetParent ? button("cloud-setup") : button("cloud-change"))?.focus();
   });
   $("cloud-check")?.addEventListener("click", () => void check());
+  onStorageChanged((changes, area) => {
+    if (area === "local" && CLOUD_MARK_KEY in changes) void follow();
+  });
   $("cloud-code-toggle")?.addEventListener("click", () => {
     if ($("cloud-code-shown")?.hidden === false) hideCode();
     else void showCode();

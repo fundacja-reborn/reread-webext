@@ -667,6 +667,7 @@ describe("the page of the copy and its two doors (D370)", () => {
     shown.follow({ here: true, busy: false });
     const { storage } = globals.browser;
     const last = () => at("cloud-last-sent").textContent;
+    const inSettings = () => at("cloud-sent").textContent;
     const urls = ["one", "two", "three"].map((name) => `https://example.org/${name}`);
     const articles = urls.map((url, n) => ({ url, hostname: "example.org", title: `T${n}`, savedAt: 1, readAt: null, words: 1 }));
     asks.gather = async () => /** @type {any} */ ({ ...EMPTY, articles });
@@ -693,8 +694,11 @@ describe("the page of the copy and its two doors (D370)", () => {
     await storage.local.set({ cloudCopy: { ...mark() } });
     await settle();
     assert.doesNotMatch(last(), /still to send/);
+    assert.match(inSettings(), /Files still to send: 3\.$/);
     held.shift()?.();
     await step();
+    assert.deepEqual([mark().left, last().includes("still to send")], [2, false], "the number stays the one the sending began with");
+    assert.match(inSettings(), /Files still to send: 2\.$/, "settings open beside a sending give an old number");
     // The storage's own word of the change may come late: the line must not
     // wait for it with the number the sending began with.
     const { changed } = heard;

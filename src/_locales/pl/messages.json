@@ -1935,56 +1935,56 @@
     }
   },
   "reader_backup_part_articles_one": {
-    "message": "$COUNT$ artykuł, w tym $NEW$ nowych",
+    "message": "$COUNT$ artykuł, w tym nowych: $NEW$",
     "placeholders": {
       "count": { "content": "$1", "example": "12" },
       "new": { "content": "$2", "example": "3" }
     }
   },
   "reader_backup_part_articles_few": {
-    "message": "$COUNT$ artykuły, w tym $NEW$ nowych",
+    "message": "$COUNT$ artykuły, w tym nowych: $NEW$",
     "placeholders": {
       "count": { "content": "$1", "example": "12" },
       "new": { "content": "$2", "example": "3" }
     }
   },
   "reader_backup_part_articles_many": {
-    "message": "$COUNT$ artykułów, w tym $NEW$ nowych",
+    "message": "$COUNT$ artykułów, w tym nowych: $NEW$",
     "placeholders": {
       "count": { "content": "$1", "example": "12" },
       "new": { "content": "$2", "example": "3" }
     }
   },
   "reader_backup_part_articles_other": {
-    "message": "$COUNT$ artykułu, w tym $NEW$ nowych",
+    "message": "$COUNT$ artykułu, w tym nowych: $NEW$",
     "placeholders": {
       "count": { "content": "$1", "example": "12" },
       "new": { "content": "$2", "example": "3" }
     }
   },
   "reader_backup_part_books_one": {
-    "message": "$COUNT$ książka, w tym $NEW$ nowych",
+    "message": "$COUNT$ książka, w tym nowych: $NEW$",
     "placeholders": {
       "count": { "content": "$1", "example": "1" },
       "new": { "content": "$2", "example": "2" }
     }
   },
   "reader_backup_part_books_few": {
-    "message": "$COUNT$ książki, w tym $NEW$ nowych",
+    "message": "$COUNT$ książki, w tym nowych: $NEW$",
     "placeholders": {
       "count": { "content": "$1", "example": "3" },
       "new": { "content": "$2", "example": "2" }
     }
   },
   "reader_backup_part_books_many": {
-    "message": "$COUNT$ książek, w tym $NEW$ nowych",
+    "message": "$COUNT$ książek, w tym nowych: $NEW$",
     "placeholders": {
       "count": { "content": "$1", "example": "3" },
       "new": { "content": "$2", "example": "2" }
     }
   },
   "reader_backup_part_books_other": {
-    "message": "$COUNT$ książki, w tym $NEW$ nowych",
+    "message": "$COUNT$ książki, w tym nowych: $NEW$",
     "placeholders": {
       "count": { "content": "$1", "example": "3" },
       "new": { "content": "$2", "example": "2" }

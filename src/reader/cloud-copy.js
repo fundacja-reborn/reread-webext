@@ -218,9 +218,9 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer }) {
     const moving = round?.moving === true;
     const receiving = round?.act === "receive";
     if (last !== null) {
-      // How many files are left is written down as they begin to go, for a
-      // page closed in the middle. The bar under this line counts them from
-      // then on, so the number is said again when the sending has ended.
+      // How many files are left is written down as they go. The bar right
+      // under this line counts them meanwhile, so the number is said again
+      // when the sending has ended.
       last.textContent = mark === null ? "" : sentSentence(moving && !receiving ? { ...mark, left: 0 } : mark);
     }
     if (lastReceived !== null) {
@@ -268,8 +268,8 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer }) {
     const now = Date.now();
     const library = await gather();
     const contents = await contentsOf(await keysOf(connection.key), library);
-    /** @type {Promise<unknown> | null} */
-    let counted = null;
+    /** The number written last, so that each is written after the one before it. @type {Promise<unknown>} */
+    let counted = Promise.resolve();
     const report = await sendCopy({
       storage: webdavStorage(connection.account, cloudNetwork(mine.stop.signal)),
       key: connection.key,
@@ -281,9 +281,10 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer }) {
       stopped: () => mine.stop.signal.aborted,
       onStep: (step) => {
         show(step.fraction, stageSaid(step));
-        // Written down as soon as the state is there: a page closed in the
-        // middle has sent what it has sent.
-        if (step.stage === "content") counted ??= changeCloudMark({ sentAt: now, left: step.count });
+        // Written down as soon as the state is there and again with every
+        // file: a page closed in the middle has sent what it has sent, and
+        // the settings, which may stand open beside it, say the same.
+        if (step.stage === "content") counted = counted.then(() => changeCloudMark({ sentAt: now, left: step.left }));
       },
     });
     await counted;
