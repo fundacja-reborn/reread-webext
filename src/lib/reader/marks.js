@@ -23,6 +23,8 @@
  * no tokenizer at all.
  */
 
+import { MARK_PARTS, MarkPart, asChanged, changedAt } from "../store/changed.js";
+
 /**
  * The colours a mark may wear, and the one it wears by default. Names rather
  * than values, because a colour has to answer differently per theme - the
@@ -103,12 +105,13 @@ export function isMarkColor(value) {
  * absence and emptiness must read the same - and plain text when present,
  * newlines and all.
  *
- * The optional `changedAt` is the moment the reader last changed the mark's
- * colour or its note (D358): by it a backup carried between the reader's own
- * devices tells which of two versions of the same mark is the later one.
- * Absent on a mark that still has the colour and the note it was drawn
- * with, and on every mark from before D358 - and absent is older than any
- * moment.
+ * The optional `changed` says when the reader last changed the mark's
+ * colour and when its note (D358, `lib/store/changed.js`): by these a
+ * backup carried between the reader's own devices tells which of two
+ * versions of the same mark is the later one, part by part - a colour and
+ * a note are changed on different days and on different devices. A part
+ * that is absent still is what the mark was drawn with, and is older than
+ * any moment; the field is absent on every mark from before D358.
  *
  * @typedef {{
  *   segmentIndex: number,
@@ -118,17 +121,9 @@ export function isMarkColor(value) {
  *   createdAt: number,
  *   text: string,
  *   note?: string,
- *   changedAt?: number,
+ *   changed?: import("../store/changed.js").Changed,
  * }} Mark
  */
-
-/**
- * @param {unknown} value
- * @returns {value is number} a finite moment after the epoch
- */
-function isMoment(value) {
-  return typeof value === "number" && Number.isFinite(value) && value > 0;
-}
 
 /**
  * @param {unknown} value
@@ -185,8 +180,8 @@ export function compareMarks(a, b) {
  * with the rest - a mark "ending" at the very start of a block really ends in
  * the block before, and the gesture never produces one. The note alone
  * cannot refuse a record: whatever it holds narrows through `asNote`, and a
- * mark is a mark with or without one. Nor can the moment of its last change
- * (D358): what is not a moment is left out.
+ * mark is a mark with or without one. Nor can the moments of its changes
+ * (D358): what is not a moment is left out (`asChanged`).
  *
  * @param {{
  *   segmentIndex: number,
@@ -196,11 +191,11 @@ export function compareMarks(a, b) {
  *   createdAt: number,
  *   text: string,
  *   note?: string,
- *   changedAt?: number,
+ *   changed?: unknown,
  * }} input
  * @returns {Mark | null}
  */
-export function markRecord({ segmentIndex, start, end, color, createdAt, text, note, changedAt }) {
+export function markRecord({ segmentIndex, start, end, color, createdAt, text, note, changed }) {
   if (!isIndex(segmentIndex)) return null;
   const from = asPoint(start);
   const to = asPoint(end);
@@ -210,6 +205,7 @@ export function markRecord({ segmentIndex, start, end, color, createdAt, text, n
   if (typeof createdAt !== "number" || !Number.isFinite(createdAt)) return null;
   if (typeof text !== "string" || text.length === 0) return null;
   const kept = asNote(note);
+  const moments = asChanged(changed, MARK_PARTS);
   return {
     segmentIndex,
     start: from,
@@ -218,7 +214,7 @@ export function markRecord({ segmentIndex, start, end, color, createdAt, text, n
     createdAt,
     text,
     ...(kept === undefined ? {} : { note: kept }),
-    ...(isMoment(changedAt) ? { changedAt } : {}),
+    ...(moments === undefined ? {} : { changed: moments }),
   };
 }
 
@@ -235,7 +231,7 @@ export function markRecord({ segmentIndex, start, end, color, createdAt, text, n
  */
 export function asMark(value) {
   if (typeof value !== "object" || value === null) return null;
-  const { segmentIndex, start, end, color, createdAt, text, note, changedAt } =
+  const { segmentIndex, start, end, color, createdAt, text, note, changed } =
     /** @type {Record<string, unknown>} */ (value);
   if (typeof text === "string" && text.length > MAX_MARK_TEXT_LENGTH) return null;
   return markRecord({
@@ -246,35 +242,35 @@ export function asMark(value) {
     createdAt: typeof createdAt === "number" && Number.isFinite(createdAt) ? createdAt : 0,
     text: /** @type {string} */ (text),
     note: typeof note === "string" ? note : undefined,
-    changedAt: isMoment(changedAt) ? changedAt : undefined,
+    changed,
   });
 }
 
 /**
- * Whether two marks say the same about their quote: the same colour and the
- * same note, a mark without a note and one with an empty one reading alike.
- * What a change of a mark is measured by (D358).
+ * Whether two marks have the same note: a mark without one and a mark with
+ * an empty one read alike. What a change of a note is measured by (D358).
  *
- * @param {Pick<Mark, "color" | "note">} a
- * @param {Pick<Mark, "color" | "note">} b
+ * @param {Pick<Mark, "note">} a
+ * @param {Pick<Mark, "note">} b
  * @returns {boolean}
  */
-export function sameColorAndNote(a, b) {
-  return a.color === b.color && (a.note ?? "") === (b.note ?? "");
+export function sameNote(a, b) {
+  return (a.note ?? "") === (b.note ?? "");
 }
 
 /**
- * The latest moment any of some marks was changed, or nothing when none
- * was (D358): what a mark grown out of others keeps, because the note it
- * inherits was last written then.
+ * The moments a mark grown out of others keeps (D358): the note it
+ * inherits (`mergedNote`) was last written when the latest of the absorbed
+ * notes was, so that moment goes with it; its colour is the stroke's own
+ * and takes none. Nothing when no absorbed mark dated its note.
  *
- * @param {Mark[]} marks
- * @returns {number | undefined}
+ * @param {Mark[]} absorbed
+ * @returns {import("../store/changed.js").Changed | undefined}
  */
-export function latestChange(marks) {
+export function inheritedChanges(absorbed) {
   let latest = 0;
-  for (const mark of marks) if (isMoment(mark.changedAt) && mark.changedAt > latest) latest = mark.changedAt;
-  return latest === 0 ? undefined : latest;
+  for (const mark of absorbed) latest = Math.max(latest, changedAt(mark, MarkPart.NOTE));
+  return latest === 0 ? undefined : { [MarkPart.NOTE]: latest };
 }
 
 /**

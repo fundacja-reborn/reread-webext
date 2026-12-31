@@ -741,7 +741,7 @@ describe("the progress box on the reading list page (D311)", () => {
     // The highlights and the documents' notes changed later in the file
     // (D358), counted by the plan the press makes - a book's marks laid
     // against its text first - and only for a file that dates a change.
-    assert.match(offering, /if \(highlights\.some\(\(doc\) => doc\.noteAt !== undefined \|\| doc\.marks\.some\(\(mark\) => mark\.changedAt !== undefined\)\)\) \{/, "the highlights are planned for a file that dates nothing");
+    assert.match(offering, /if \(highlights\.some\(\(doc\) => doc\.noteAt !== undefined \|\| doc\.marks\.some\(\(mark\) => mark\.changed !== undefined\)\)\) \{/, "the highlights are planned for a file that dates nothing");
     assert.match(offering, /const laid = await layBookMarks\(highlights, shelf, new Set\(\)\);\s*const plan = marksImportPlan\(\s*laid\.documents,\s*\{ articles: here, books: shelf, \.\.\.standing \},\s*\{ newer: true, now: Date\.now\(\) \},\s*\);\s*newerMarks\.marks = plan\.updated;\s*newerMarks\.docNotes = plan\.renoted;/, "the offer does not count the highlights by the plan of the press");
     // The plan is made at this device's clock (D356): a moment the file
     // dates later than now is held to it.

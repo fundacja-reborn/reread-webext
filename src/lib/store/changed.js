@@ -57,6 +57,19 @@ export const PhrasePart = Object.freeze({
 export const PHRASE_PARTS = Object.freeze([PhrasePart.MEANINGS, PhrasePart.LEARNED]);
 
 /**
+ * The parts of a highlight that carry a moment (D358): its colour and its
+ * note, which the reader changes apart - a colour put right on one device
+ * must not undo the note written on another an hour earlier.
+ */
+export const MarkPart = Object.freeze({
+  COLOR: "color",
+  NOTE: "note",
+});
+
+/** Every part a highlight may name; anything else in the field is dropped. */
+export const MARK_PARTS = Object.freeze([MarkPart.COLOR, MarkPart.NOTE]);
+
+/**
  * A row's moments, part by part. Never empty: a row whose reader changed
  * nothing has no field at all.
  *

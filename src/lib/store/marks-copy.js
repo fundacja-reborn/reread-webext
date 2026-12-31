@@ -33,10 +33,11 @@
  *
  * One thing more, and only when the reader asks for what is newer in a
  * backup of their own other device (D358, the import's box): a mark that
- * stands on both takes the colour and the note the file changed later, and
- * the document's note follows the file where it was changed - or taken
- * off - later there. The moments ride in the file with what they date: a
- * mark's `changedAt`, a document's `noteAt`.
+ * stands on both takes the colour the file changed later and the note the
+ * file changed later, each on its own, and the document's note follows
+ * the file where it was changed - or taken off - later there. The moments
+ * ride in the file with what they date: a mark's `changed`, a document's
+ * `noteAt`.
  *
  * A book's marks reach the plan laid against the book's own text (D223,
  * the reader page): the file's anchors count on the cut the book had
@@ -51,8 +52,8 @@
  * `marks.js`, and the reader page dresses the map it returns in titles.
  */
 
-import { asMark, asNote, compareMarks, mergePlan, sameColorAndNote } from "../reader/marks.js";
-import { heldToNow } from "./changed.js";
+import { asMark, asNote, compareMarks, mergePlan, sameNote } from "../reader/marks.js";
+import { MarkPart, changedAt, heldToNow, withChange } from "./changed.js";
 import { identityTitle } from "./title.js";
 
 /** @typedef {import("../reader/marks.js").Mark} Mark */
@@ -331,6 +332,36 @@ function sameMark(a, b) {
 }
 
 /**
+ * A mark standing here with what the file's version of it changed later
+ * (D358): the colour, when the two differ and the file's was changed
+ * later; the note, by its own moment, the same way - a note the file took
+ * off later comes off. Each with the file's moment, held to this device's
+ * present. The same object back when nothing in the file is later, so the
+ * plan can tell there is nothing to write.
+ *
+ * @param {Mark} standing
+ * @param {Mark} theirs the same mark as the file has it
+ * @param {number} now this device's clock
+ * @returns {Mark}
+ */
+function laterOf(standing, theirs, now) {
+  let taken = standing;
+  const colored = heldToNow(changedAt(theirs, MarkPart.COLOR), now);
+  if (theirs.color !== standing.color && colored > changedAt(standing, MarkPart.COLOR)) {
+    taken = withChange({ ...taken, color: theirs.color }, MarkPart.COLOR, colored);
+  }
+  const noted = heldToNow(changedAt(theirs, MarkPart.NOTE), now);
+  if (!sameNote(theirs, standing) && noted > changedAt(standing, MarkPart.NOTE)) {
+    /** @type {Mark} */
+    const next = { ...taken };
+    if (theirs.note === undefined) delete next.note;
+    else next.note = theirs.note;
+    taken = withChange(next, MarkPart.NOTE, noted);
+  }
+  return taken;
+}
+
+/**
  * The copies of a file's book in the library: by title and author, every
  * one of them - two copies of the same book standing side by side both
  * receive the marks (the one that has them already leaves the twins out),
@@ -383,8 +414,8 @@ function targetsOf(doc, library) {
  * device (D358) - two things standing here may follow the file, each only
  * where the file's was changed later (a moment the file dates ahead of
  * this device's clock held to `how.now`): a mark that is the same mark
- * takes the file's colour and note, and the document's note takes the
- * file's words or is taken off. What has no moment was never changed and
+ * takes the file's colour, and its note, each by its own moment, and the
+ * document's note takes the file's words or is taken off. What has no moment was never changed and
  * is older than any moment, so a file from before the moments changes
  * nothing that stands. A note the reader took off here (a moment and no
  * words) is not "no note": no file brings it back unless its own is later
@@ -453,14 +484,11 @@ export function marksImportPlan(documents, library, how = {}) {
       for (const mark of doc.marks) {
         const twin = row.marks.find((standing) => sameMark(standing, mark));
         if (twin !== undefined) {
-          const theirs = heldToNow(mark.changedAt ?? 0, now);
-          if (newer && !sameColorAndNote(twin, mark) && theirs > (twin.changedAt ?? 0)) {
-            // The same mark, said otherwise later in the file: its colour
-            // and its note are the file's, everything else the row's own.
-            /** @type {Mark} */
-            const taken = { ...twin, color: mark.color, changedAt: theirs };
-            if (mark.note === undefined) delete taken.note;
-            else taken.note = mark.note;
+          // The same mark, said otherwise later in the file: the colour
+          // and the note are each the file's where the file changed that
+          // one later, and everything else is the row's own.
+          const taken = newer ? laterOf(twin, mark, now) : twin;
+          if (taken !== twin) {
             row.marks = row.marks.map((one) => (one === twin ? taken : one));
             row.updated += 1;
             updated += 1;

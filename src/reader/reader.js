@@ -155,8 +155,8 @@ import {
   comparePoints,
   fitsProse,
   handleAt,
+  inheritedChanges,
   isMarkColor,
-  latestChange,
   markRecord,
   mergePlan,
   mergedNote,
@@ -347,6 +347,7 @@ import { fromSettingsFile, restoresSettingsUnasked } from "../lib/store/settings
 import { newerPhrases } from "../lib/store/phrase.js";
 import { allPhrases, phraseTotal } from "../lib/store/vocab.js";
 import { fromVocabularyFile } from "../lib/store/vocabulary-file.js";
+import { MarkPart, withChange } from "../lib/store/changed.js";
 import { completeLibraryCopy, restoreLibrary } from "../lib/store/library-copy.js";
 import {
   allDocNotes,
@@ -4978,7 +4979,7 @@ async function commitSpan(span, color, reshaped) {
           note: mergedNote(plan.absorbed),
           // And the moment that note was last written (D358), when one of
           // the absorbed marks had one.
-          changedAt: latestChange(plan.absorbed),
+          changed: inheritedChanges(plan.absorbed),
         });
   if (mark === null) return;
 
@@ -5615,9 +5616,9 @@ async function applyNoteInDoc(target, mark, text) {
     return;
   }
 
-  // The press is the moment of the change (D358) - on the record only if
-  // the note really changes, which the next line asks.
-  const next = markRecord({ ...mark, note: text, changedAt: Date.now() });
+  // The press is the moment of the note's change (D358) - on the record
+  // only if the note really changes, which the next line asks.
+  const next = markRecord(withChange({ ...mark, note: text }, MarkPart.NOTE, Date.now()));
   if (next === null || (next.note ?? "") === (mark.note ?? "")) return;
 
   const before = docMarks;
@@ -5662,7 +5663,7 @@ async function writeNoteByAnchor(docId, mark, text) {
     const list = await getMarks(docId);
     const found = list.find((one) => compareMarks(one, mark) === 0);
     if (found === undefined) return false;
-    const next = markRecord({ ...found, note: text, changedAt: Date.now() });
+    const next = markRecord(withChange({ ...found, note: text }, MarkPart.NOTE, Date.now()));
     if (next === null || (next.note ?? "") === (found.note ?? "")) return false;
     await putMarks(
       docId,
@@ -5719,7 +5720,7 @@ async function onMarkInkPress(ink) {
   if (target === null || active.color === ink) return;
 
   // A new colour is a change of the mark, dated by the press (D358).
-  const next = markRecord({ ...active, color: ink, changedAt: Date.now() });
+  const next = markRecord(withChange({ ...active, color: ink }, MarkPart.COLOR, Date.now()));
   if (next === null) return;
   const before = docMarks;
   docMarks = docMarks.map((one) => (one === active ? next : one));
@@ -10471,7 +10472,7 @@ async function offerParts(name, parts) {
     // Only for a file that holds a dated change at all: a backup from
     // before the moments can change nothing that stands, and costs nothing.
     const newerMarks = { marks: 0, docNotes: 0 };
-    if (highlights.some((doc) => doc.noteAt !== undefined || doc.marks.some((mark) => mark.changedAt !== undefined))) {
+    if (highlights.some((doc) => doc.noteAt !== undefined || doc.marks.some((mark) => mark.changed !== undefined))) {
       // The list read above is empty for a file without articles; the
       // highlights may still be of articles that are here.
       const [here, shelf, standing] = await Promise.all([
