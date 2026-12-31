@@ -790,7 +790,7 @@
     "description": "The checkbox under a backup's offer, below reader_backup_settings_restore (D311): whether the place the reader stopped at and the read mark of documents already here follow the file where the file's are newer, and phrases learned in the file are marked learned here. Ticked by default."
   },
   "reader_transfer_progress": {
-    "message": "Ist „Auch übernehmen, was in der Datei neuer ist“ angekreuzt, übernimmt ein Dokument, das auf beiden Geräten vorhanden ist, aus der Datei die Stelle, an der Sie aufgehört haben, wenn sie später verlassen wurde als die hiesige, sowie die Markierung als gelesen, die Tags und den Titel, wenn Sie sie dort später geändert haben als hier; eine Phrase, die in der Datei als gelernt markiert ist, wird auch hier als gelernt markiert. Das Feld erscheint bereits angekreuzt, wenn eine Sicherung von allem etwas Neueres für hier Vorhandenes enthält; entfernen Sie das Kreuz, damit hier alles bleibt, wie es ist.",
+    "message": "Ist „Auch übernehmen, was in der Datei neuer ist“ angekreuzt, übernimmt ein Dokument, das auf beiden Geräten vorhanden ist, aus der Datei die Stelle, an der Sie aufgehört haben, wenn sie später verlassen wurde als die hiesige, sowie die Markierung als gelesen, die Tags und den Titel, wenn Sie sie dort später geändert haben als hier; eine Phrase, die auf beiden Geräten vorhanden ist, übernimmt ihre Bedeutungen und ob sie gelernt ist, wenn Sie das dort später geändert haben als hier. Das Feld erscheint bereits angekreuzt, wenn eine Sicherung von allem etwas Neueres für hier Vorhandenes enthält; entfernen Sie das Kreuz, damit hier alles bleibt, wie es ist.",
     "description": "Third paragraph of the .zip entry in the File format notes: the progress box, named by its own label (reader_backup_progress_take)."
   },
   "reader_backup_part_progress_one": {
@@ -827,6 +827,38 @@
   },
   "reader_backup_learned_done_other": {
     "message": "$COUNT$ Phrasen als gelernt markiert.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_relearned_one": {
+    "message": "$COUNT$ Phrase hier gelernt, in der Datei wieder zum Lernen",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_relearned_other": {
+    "message": "$COUNT$ Phrasen hier gelernt, in der Datei wieder zum Lernen",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_meanings_one": {
+    "message": "Neuere Bedeutungen für $COUNT$ hier vorhandene Phrase",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_meanings_other": {
+    "message": "Neuere Bedeutungen für $COUNT$ hier vorhandene Phrasen",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_relearned_done_one": {
+    "message": "$COUNT$ Phrase wieder zum Lernen gesetzt.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_relearned_done_other": {
+    "message": "$COUNT$ Phrasen wieder zum Lernen gesetzt.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_meanings_done_one": {
+    "message": "Bedeutungen von $COUNT$ Phrase geändert.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_meanings_done_other": {
+    "message": "Bedeutungen von $COUNT$ Phrasen geändert.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_progress_done_one": {

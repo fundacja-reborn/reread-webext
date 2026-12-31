@@ -11,15 +11,18 @@
  *
  * The rows are the wire's rows (`RestoreRow` in `protocol.js`): what the
  * page reads off the file is exactly what the background is handed,
- * narrowed by one rule in one place. Import adds and never rewrites what a
- * saved row says - it takes only what the row lacks (`restored` in
- * `phrase.js`), so the same file twice writes nothing the second time.
+ * narrowed by one rule in one place. Import adds, and of a saved row it
+ * takes only what the row lacks (`restored` in `phrase.js`) - unless the
+ * reader asks for what is newer in the file (D357), and then the row takes
+ * the meanings and the learned state decided later there. Either way the
+ * same file twice writes nothing the second time.
  *
  * Everything here is a value in and a value out; the database and the
  * message wire live elsewhere.
  */
 
 import { asRestoreRow } from "../protocol.js";
+import { PHRASE_PARTS, asChanged } from "./changed.js";
 import { countsOf, hasSentence, isLearned } from "./phrase.js";
 
 /** @typedef {import("./phrase.js").Phrase} Phrase */
@@ -47,7 +50,9 @@ export const VOCABULARY_ENTRY = "vocabulary.json";
  * (D224), and the file of somebody who never turned either on reads as
  * plainly as their TSV. The learned rows are in the file - it is the one
  * file that carries them, so that a backup restored on a fresh device
- * brings them back learned and not underlined.
+ * brings them back learned and not underlined. The moments of the reader's
+ * changes (D357) ride with the row that has any, for the device that
+ * reads the file to tell the later version of a phrase it holds too.
  *
  * @param {Phrase[]} phrases as the store holds them, any pair
  * @returns {RestoreRow[]}
@@ -81,6 +86,8 @@ export function vocabularyRows(phrases) {
         if (typeof phrase.lastReadAt === "number") row.lastReadAt = phrase.lastReadAt;
       }
       if (isLearned(phrase)) row.learnedAt = /** @type {number} */ (phrase.learnedAt);
+      const moments = asChanged(phrase.changed, PHRASE_PARTS);
+      if (moments !== undefined) row.changed = moments;
       return row;
     });
 }

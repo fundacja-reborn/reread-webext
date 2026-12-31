@@ -10,6 +10,7 @@
 import { collapseWhitespace, normalize, trimPhrase } from "../normalize.js";
 import { ErrorCode, fail, ok } from "../protocol.js";
 import { MAX_SENTENCE_LENGTH } from "../sentence.js";
+import { PHRASE_PARTS, PhrasePart, asChanged, changedAt, heldToNow, learnedChangedAt, withChange } from "./changed.js";
 
 /**
  * A phrase somebody kept.
@@ -61,6 +62,15 @@ import { MAX_SENTENCE_LENGTH } from "../sentence.js";
  * off by name (`unlearned`), and deletes the row for good only from that
  * shelf, on a second press.
  *
+ * `changed` says when the reader last decided two things about the row
+ * (D357, `changed.js`): what the phrase means and how it is written
+ * (`meanings` - a save), and whether it is learned (`learned` - Learned,
+ * back to learning, a save of a learned phrase). By these a backup carried
+ * between the reader's own devices can tell which of two versions is the
+ * later one. Only a decision of the reader's is dated: a row that came out
+ * of a file has the file's moments or none, and a part without a moment is
+ * older than any moment. Absent on every row from before D357.
+ *
  * @typedef {object} Phrase
  * @property {string} id
  * @property {string} langFrom
@@ -76,6 +86,16 @@ import { MAX_SENTENCE_LENGTH } from "../sentence.js";
  * @property {number} [readCount] occurrences in the texts finished since then (D209)
  * @property {number} [lastReadAt] epoch milliseconds of the last text finished with it
  * @property {number} [learnedAt] epoch milliseconds of the reader marking it learned (D224); absent while it is being learned
+ * @property {import("./changed.js").Changed} [changed] when the reader last changed the meanings and the learned state (D357)
+ */
+
+/**
+ * What two versions of a phrase are compared by (D357): how it is written,
+ * what it means, whether it is learned and when either was last decided. A
+ * row of the store is one; so is a row of a file, once its text and its
+ * meanings are cleaned the way a row's are.
+ *
+ * @typedef {Pick<Phrase, "phrase" | "translations" | "learnedAt" | "changed">} Version
  */
 
 /**
@@ -202,16 +222,43 @@ export function hasSentence(phrase) {
  * before the setting was on, or from the phrases page, gets its sentence the
  * first time it is saved from a bubble with the setting on.
  *
+ * The save's moment is the incoming row's (D357, `changed.meanings` - the
+ * background dates what it builds for a save): it becomes the moment of the
+ * meanings when the save changed them or the spelling, and of the learned
+ * state when the save took the mark off. A save that says what the row
+ * already says dates nothing - a press that changed nothing must not beat
+ * a change made on another device.
+ *
  * @param {Phrase} existing
  * @param {Phrase} incoming
  * @returns {Phrase}
  */
 export function resaved(existing, incoming) {
+  const at = changedAt(incoming, PhrasePart.MEANINGS);
   /** @type {Phrase} */
-  const next = { ...existing, phrase: incoming.phrase, translations: incoming.translations };
+  let next = { ...existing, phrase: incoming.phrase, translations: incoming.translations };
   if (!hasSentence(existing) && hasSentence(incoming)) next.context = incoming.context;
+  if (!sameMeanings(existing, incoming)) next = withChange(next, PhrasePart.MEANINGS, at);
   delete next.learnedAt;
+  if (isLearned(existing)) next = withChange(next, PhrasePart.LEARNED, at);
   return next;
+}
+
+/**
+ * Whether two versions of a phrase say the same: written the same way, the
+ * same meanings in the same order - the order is part of what a save says,
+ * the meaning that fits best goes first.
+ *
+ * @param {Pick<Phrase, "phrase" | "translations">} one
+ * @param {Pick<Phrase, "phrase" | "translations">} other
+ * @returns {boolean}
+ */
+export function sameMeanings(one, other) {
+  return (
+    one.phrase === other.phrase &&
+    one.translations.length === other.translations.length &&
+    one.translations.every((meaning, at) => meaning === other.translations[at])
+  );
 }
 
 /**
@@ -220,7 +267,7 @@ export function resaved(existing, incoming) {
  * anything there, and anything else reads as still being learned - the
  * state that costs the reader nothing they cannot undo with one press.
  *
- * @param {Phrase} phrase
+ * @param {{ learnedAt?: number }} phrase
  * @returns {boolean}
  */
 export function isLearned(phrase) {
@@ -240,7 +287,8 @@ function isMoment(value) {
  * - the meanings, the sentence, the counts stay, because they are what the
  * learned shelf is for. A row already learned is the same object back, so
  * the store can tell there is nothing to write - and the day it was first
- * marked stands: a second press is not a second learning.
+ * marked stands: a second press is not a second learning. The press is the
+ * moment of the learned state (D357).
  *
  * @param {Phrase} phrase
  * @param {number} now epoch milliseconds
@@ -248,23 +296,28 @@ function isMoment(value) {
  */
 export function learned(phrase, now) {
   if (isLearned(phrase)) return phrase;
-  return { ...phrase, learnedAt: now };
+  return withChange({ ...phrase, learnedAt: now }, PhrasePart.LEARNED, now);
 }
 
 /**
  * The row back to being learned (D224): the mark taken off, nothing else
  * touched. The same object back for a row that was not learned, the
- * store's rule for a write that would change nothing.
+ * store's rule for a write that would change nothing. The press is kept as
+ * the moment of the learned state (D357): with the mark gone, nothing else
+ * on the row would say that "being learned" is the later decision, and the
+ * next file from a device that still holds the phrase as learned would
+ * mark it again.
  *
  * @param {Phrase} phrase
+ * @param {number} [now] epoch milliseconds of the press
  * @returns {Phrase}
  */
-export function unlearned(phrase) {
+export function unlearned(phrase, now) {
   if (!isLearned(phrase)) return phrase;
   /** @type {Phrase} */
   const next = { ...phrase };
   delete next.learnedAt;
-  return next;
+  return withChange(next, PhrasePart.LEARNED, now);
 }
 
 /**
@@ -279,6 +332,21 @@ export function unlearned(phrase) {
  */
 export function withLearnedAt(phrase, at) {
   return isMoment(at) ? { ...phrase, learnedAt: at } : phrase;
+}
+
+/**
+ * A row built from a file or a copy, with the moments of its changes as it
+ * carried them (D357) - the parts a phrase has, each only when it is a
+ * moment (`asChanged`). A row from a file is never dated "now": the file
+ * says when the reader decided, or it says nothing.
+ *
+ * @param {Phrase} phrase as `buildPhrase` made it
+ * @param {unknown} changed what the file or the copy had under `changed`
+ * @returns {Phrase}
+ */
+export function withMoments(phrase, changed) {
+  const moments = asChanged(changed, PHRASE_PARTS);
+  return moments === undefined ? phrase : { ...phrase, changed: moments };
 }
 
 /**
@@ -387,33 +455,75 @@ export function withRestoredCounts(phrase, counts) {
 }
 
 /**
+ * What a file's version of a phrase says later than the one here (D357),
+ * part by part: the learned state where the two differ and the file's was
+ * decided later, the meanings and the spelling where they differ and the
+ * file's save is the later one. A moment the file dates ahead of this
+ * device's clock is held to the present (`heldToNow`). A part without a
+ * moment was never changed and is older than any moment - so a file from
+ * before the moments can still mark a phrase learned (the mark is a moment
+ * itself) and can do nothing else, which is what it could do before.
+ *
+ * One rule for the offer and for the write: the page counts with it what
+ * the box would change, the store changes it.
+ *
+ * @param {Version} existing
+ * @param {Version} incoming
+ * @param {number} now this device's clock
+ * @returns {{ learned: boolean, meanings: boolean }}
+ */
+export function newerInFile(existing, incoming, now) {
+  return {
+    learned:
+      isLearned(incoming) !== isLearned(existing) &&
+      heldToNow(learnedChangedAt(incoming), now) > learnedChangedAt(existing),
+    meanings:
+      !sameMeanings(existing, incoming) &&
+      heldToNow(changedAt(incoming, PhrasePart.MEANINGS), now) > changedAt(existing, PhrasePart.MEANINGS),
+  };
+}
+
+/**
  * A saved row met by the backup of everything (D213): what the file knows
  * and the row does not is taken - the sentence where there was none (the
  * TSV import's rule, D212), and of each count the greater, with the later
- * of the two moments - and what the row says stays: its meanings, its
- * spelling, the day it was kept, and whether the reader marked it learned
- * (D224). A file never brings back a phrase this device marked learned:
- * the whole point of the mark is that no file undoes it. The other way is
- * the reader's to ask for (D311): with `takeLearned` - the import's box
- * for the progress made on another device of their own - a phrase the file
- * holds as learned is marked learned here too, with the file's moment;
- * without it a file cannot make a learned phrase of one this device is
- * still learning. Never lower: the backup was made somewhere the reader
- * read as well, not instead. The same object back when nothing rises, so
- * the store can tell there is nothing to write.
+ * of the two moments. What the row says stays - its meanings, its spelling,
+ * the day it was kept, whether the reader marked it learned (D224) - unless
+ * the reader asks for more: with `takeNewer` - the import's box for what is
+ * newer on another device of their own (D311, D357) - the row takes the
+ * file's learned state and the file's meanings and spelling, each where the
+ * file's was decided later than the one here (`newerInFile`), and with it
+ * the file's moment. So a phrase marked learned there is learned here, one
+ * put back to learning there later than it was learned here is underlined
+ * here again, and a meaning corrected there is corrected here. Without the
+ * box no file changes what a row says or whether it is learned. The counts
+ * never go lower: the backup was made somewhere the reader read as well,
+ * not instead. The same object back when nothing rises, so the store can
+ * tell there is nothing to write.
  *
  * @param {Phrase} existing
  * @param {Phrase} incoming as the file's row was built
- * @param {boolean} [takeLearned] whether the file's learned mark is taken; not by default
+ * @param {boolean} [takeNewer] whether what the file decided later is taken; not by default
+ * @param {number} [now] this device's clock, which a moment from the file is held to; none holds nothing
  * @returns {Phrase}
  */
-export function restored(existing, incoming, takeLearned = false) {
+export function restored(existing, incoming, takeNewer = false, now = Number.POSITIVE_INFINITY) {
   let next = withImportedSentence(existing, incoming);
   const mine = countsOf(existing);
   const theirs = countsOf(incoming);
   const own = () => (next === existing ? (next = { ...existing }) : next);
-  if (takeLearned && isLearned(incoming) && !isLearned(existing)) {
-    own().learnedAt = incoming.learnedAt;
+  const newer = takeNewer ? newerInFile(existing, incoming, now) : { learned: false, meanings: false };
+  if (newer.learned) {
+    const row = own();
+    if (isLearned(incoming)) row.learnedAt = incoming.learnedAt;
+    else delete row.learnedAt;
+    next = withChange(row, PhrasePart.LEARNED, heldToNow(learnedChangedAt(incoming), now));
+  }
+  if (newer.meanings) {
+    const row = own();
+    row.phrase = incoming.phrase;
+    row.translations = [...incoming.translations];
+    next = withChange(row, PhrasePart.MEANINGS, heldToNow(changedAt(incoming, PhrasePart.MEANINGS), now));
   }
   if (theirs.recalls > mine.recalls) {
     const row = own();
@@ -488,26 +598,43 @@ export function counted(phrase, counts, now) {
 }
 
 /**
- * How many of a backup's phrases the file holds as learned while this
- * device is still learning them (D311) - what the import's box would mark
- * learned, counted for the offer before anything is written. A phrase is
- * found the way the store finds it: its pair and its normalized text.
+ * What a backup's phrases would change in the ones already here (D311,
+ * D357) - what the import's box would write, counted for the offer before
+ * anything is written: how many the file holds as learned while this
+ * device is still learning them, how many it put back to learning after
+ * they were learned here, and how many have meanings or a spelling saved
+ * later there. A phrase is found the way the store finds it - its pair and
+ * its normalized text - and the file's row is cleaned the way the
+ * background builds it, so the count is the count of the writes
+ * (`newerInFile` is the store's rule too).
  *
- * @param {{ text: string, langFrom: string, langTo: string, learnedAt?: number }[]} rows the file's
+ * @param {{ text: string, translations: string[], langFrom: string, langTo: string, learnedAt?: number, changed?: import("./changed.js").Changed }[]} rows the file's
  * @param {Phrase[]} phrases every phrase here, every pair
- * @returns {number}
+ * @param {number} now this device's clock
+ * @returns {{ learned: number, relearned: number, meanings: number }}
  */
-export function learnedElsewhere(rows, phrases) {
-  const learning = new Set();
-  for (const phrase of phrases) {
-    if (!isLearned(phrase)) learning.add(`${phrase.langFrom}\t${phrase.langTo}\t${phrase.normalized}`);
-  }
-  let count = 0;
+export function newerPhrases(rows, phrases, now) {
+  /** @type {Map<string, Phrase>} */
+  const here = new Map();
+  for (const phrase of phrases) here.set(`${phrase.langFrom}\t${phrase.langTo}\t${phrase.normalized}`, phrase);
+  const counts = { learned: 0, relearned: 0, meanings: 0 };
   for (const row of rows) {
-    if (!isMoment(row.learnedAt)) continue;
     const key = `${row.langFrom}\t${row.langTo}\t${normalize(row.text)}`;
-    // Once per phrase: a file naming one twice marks it once.
-    if (learning.delete(key)) count += 1;
+    const existing = here.get(key);
+    if (existing === undefined) continue;
+    // Once per phrase: a file naming one twice changes it once.
+    here.delete(key);
+    const translations = cleanTranslations(row.translations);
+    // A row with no meaning in it is one the background refuses.
+    if (translations.length === 0) continue;
+    /** @type {Version} */
+    const incoming = { phrase: trimPhrase(row.text), translations };
+    if (isMoment(row.learnedAt)) incoming.learnedAt = row.learnedAt;
+    const moments = asChanged(row.changed, PHRASE_PARTS);
+    if (moments !== undefined) incoming.changed = moments;
+    const newer = newerInFile(existing, incoming, now);
+    if (newer.learned) counts[isLearned(incoming) ? "learned" : "relearned"] += 1;
+    if (newer.meanings) counts.meanings += 1;
   }
-  return count;
+  return counts;
 }

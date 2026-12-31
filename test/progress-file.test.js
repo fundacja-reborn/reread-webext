@@ -737,20 +737,27 @@ describe("the progress box on the reading list page (D311)", () => {
     // The offer counts only what the press could write: an article whose
     // text here is another one would otherwise bring the box back at every
     // import, for a place that cannot be taken.
-    assert.match(offering, /const \{ same \} = await placesInSameText\(plan\.articlePlaces\);\s*[\s\S]*?progress = \{\s*books: bookProgress,\s*documents: plannedDocuments\(\{ \.\.\.plan, articlePlaces: same \}\),[\s\S]*?tagged: plannedTagged\(plan\),[\s\S]*?titled: plannedTitled\(plan\),\s*learned,\s*\};/, "the offer counts places it cannot take, or does not count the tags and the titles");
+    assert.match(offering, /const \{ same \} = await placesInSameText\(plan\.articlePlaces\);\s*[\s\S]*?progress = \{\s*books: bookProgress,\s*documents: plannedDocuments\(\{ \.\.\.plan, articlePlaces: same \}\),[\s\S]*?tagged: plannedTagged\(plan\),[\s\S]*?titled: plannedTitled\(plan\),\s*\.\.\.newer,\s*\};/, "the offer counts places it cannot take, or does not count the tags, the titles and the phrases");
     // The plan is made at this device's clock (D356): a moment the file
     // dates later than now is held to it.
     assert.match(offering, /positions: await allPositions\(\),\s*\},\s*Date\.now\(\),\s*\);/, "the offer's plan is made without the device's clock");
     // The phrases learned on the other device (Michał: "it is the state of
-    // my learning"), read from the store only for a file that holds one.
-    assert.match(offering, /const learned = phrases\.some\(\(row\) => row\.learnedAt !== undefined\)\s*\? learnedElsewhere\(phrases, await allPhrases\(\)\.catch\(\(\) => \[\]\)\)\s*: 0;/, "the offer does not count the phrases learned in the file");
+    // my learning"), and since D357 the ones put back to learning there and
+    // the ones saved there with other meanings - read from the store only
+    // for a file that holds a learned phrase or a dated change, and counted
+    // at this device's clock, by the rule the write follows.
+    assert.match(offering, /const dated = phrases\.some\(\(row\) => row\.learnedAt !== undefined \|\| row\.changed !== undefined\);\s*const newer = dated\s*\? newerPhrases\(phrases, await allPhrases\(\)\.catch\(\(\) => \[\]\), Date\.now\(\)\)\s*: \{ learned: 0, relearned: 0, meanings: 0 \};/, "the offer does not count what the file decided later about the phrases");
     assert.match(offering, /const bookProgress = parts\.progress\?\.books \?\? progressOfIndex\(filed\);/, "an older backup's books say nothing of their progress");
     const rendering = bodyOf(script, "renderBackupOffer");
-    assert.match(rendering, /importReadingProgressRow\.hidden =\s*offer\.progress === null \|\|\s*\(offer\.progress\.documents === 0 &&\s*offer\.progress\.tagged === 0 &&\s*offer\.progress\.titled === 0 &&\s*offer\.progress\.learned === 0\);/, "the box stands with nothing to take, or is missing over a file that has only tags or only a title to give");
+    assert.match(rendering, /importReadingProgressRow\.hidden =\s*offer\.progress === null \|\|\s*\(offer\.progress\.documents === 0 &&\s*offer\.progress\.tagged === 0 &&\s*offer\.progress\.titled === 0 &&\s*offer\.progress\.learned === 0 &&\s*offer\.progress\.relearned === 0 &&\s*offer\.progress\.meanings === 0\);/, "the box stands with nothing to take, or is missing over a file that has only tags, only a title or only a phrase to give");
     // Ticked for the reader (Michał's call): every rule moves one way, so
     // an old file can take nothing back.
     assert.match(rendering, /importReadingProgress\.checked = true;/, "the box is not ticked for the reader");
     assert.match(rendering, /plural\(offer\.progress\.learned, "reader_backup_part_learned"\)/, "the offer does not say how many phrases the box is about");
+    // The phrases put back to learning in the file and the newer meanings
+    // have lines of their own (D357): each says another thing the press does.
+    assert.match(rendering, /if \(offer\.progress !== null && offer\.progress\.relearned > 0\) \{\s*lines\.push\(plural\(offer\.progress\.relearned, "reader_backup_part_relearned"\)\);/, "the offer does not say how many phrases go back to learning");
+    assert.match(rendering, /if \(offer\.progress !== null && offer\.progress\.meanings > 0\) \{\s*lines\.push\(plural\(offer\.progress\.meanings, "reader_backup_part_meanings"\)\);/, "the offer does not say how many phrases get newer meanings");
     assert.match(rendering, /plural\(offer\.progress\.documents, "reader_backup_part_progress"\)/, "the offer does not say how many documents the box is about");
     // The tags have a line of their own (D333): a tag is not reading
     // progress, and "newer progress for 3 documents" over three documents
@@ -801,7 +808,12 @@ describe("the progress box on the reading list page (D311)", () => {
     const guide = await readFile(new URL("../docs/GUIDE.md", import.meta.url), "utf8");
     assert.match(guide, /\*\*Take what is newer in the file too\*\*/);
     assert.match(guide, /A phrase marked as learned in the file is marked as learned here as well/);
-    assert.match(guide, /a phrase learned here is never brought back to the pages by a file/);
+    // The phrases follow the rule of the later change too (D357), and the
+    // guide says what a backup without dates still does.
+    assert.match(guide, /A phrase you put back to learning there, later than you marked it as learned here, is underlined here again\./);
+    assert.match(guide, /A phrase whose meanings or spelling you saved there later than here takes them from the file\./);
+    assert.match(guide, /A backup from an older version of re\/read has no dates for phrases: it can mark a phrase as learned, it never brings a learned phrase back to the pages, and it never changes meanings\./);
+    assert.match(guide, /A backup of everything from another device of yours brings it back only when you put the phrase back to learning there later than you marked it as learned here, and only while the box \*\*Take what is newer in the file too\*\* is ticked/);
     assert.match(guide, /takes from the file the place you stopped at, when it was left later than the one here\./);
     // The later change wins, part by part (D356), and the guide says what
     // that costs: the earlier change, and for tags the whole set.
@@ -812,10 +824,11 @@ describe("the progress box on the reading list page (D311)", () => {
     assert.match(guide, /A change made in an older version of re\/read has no date, and for it the earlier rule holds: a read mark in the file is put on a document that is unread here and is never taken off, the tags the document has in the file are added to the ones it has here, and a title you changed there is taken where you did not change it here\./);
     assert.match(guide, /A document deleted on one device is not deleted on the other/);
     const privacy = await readFile(new URL("../PRIVACY.md", import.meta.url), "utf8");
-    assert.match(privacy, /the place you stopped at, the read mark, the tags and the title of a document already here, and the learned mark of a phrase, follow the file only while the box for that is ticked/);
+    assert.match(privacy, /the place you stopped at, the read mark, the tags and the title of a document already here, and the meanings and the learned mark of a phrase already here, follow the file only while the box for that is ticked/);
     // The moments are data about the reader's own doing, kept on the device
     // and written into the file: the privacy note says so.
-    assert.match(privacy, /re\/read keeps the date on which you last changed a document's title, its tags and its read mark, on your device and in the backup file\./);
+    assert.match(privacy, /re\/read keeps the date on which you last changed a document's title, its tags and its read mark, and a phrase's meanings and its learned mark, on your device and in the backup file\./);
+    assert.match(privacy, /the dates on which you last changed its meanings and whether it is learned/);
     // The books' tags and names travel in the backup of everything whether
     // or not the books do (D333, D356).
     assert.match(guide, /the backup of everything always says where you stopped in each book, which tags the book has and what you named it\./);

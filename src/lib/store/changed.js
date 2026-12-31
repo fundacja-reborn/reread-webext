@@ -44,6 +44,19 @@ export const DocPart = Object.freeze({
 export const DOC_PARTS = Object.freeze([DocPart.TITLE, DocPart.TAGS, DocPart.READ]);
 
 /**
+ * The parts of a saved phrase that carry a moment (D357): what it means and
+ * how it is written, which the reader decides as one in a save, and whether
+ * it is learned.
+ */
+export const PhrasePart = Object.freeze({
+  MEANINGS: "meanings",
+  LEARNED: "learned",
+});
+
+/** Every part a phrase's row may name; anything else in the field is dropped. */
+export const PHRASE_PARTS = Object.freeze([PhrasePart.MEANINGS, PhrasePart.LEARNED]);
+
+/**
  * A row's moments, part by part. Never empty: a row whose reader changed
  * nothing has no field at all.
  *
@@ -179,4 +192,19 @@ export function renameMoment(changed, renamed) {
 export function readChangedAt(row) {
   const at = changedAt(row, DocPart.READ);
   return at > 0 ? at : (row.readAt ?? 0);
+}
+
+/**
+ * When a phrase's learned state was last changed (D357) - the read mark's
+ * rule: the learned mark is a moment itself, so a row marked learned before
+ * the moments were kept says when; "still being learned" without a moment
+ * was never changed.
+ *
+ * @param {{ learnedAt?: number, changed?: Changed }} row
+ * @returns {number}
+ */
+export function learnedChangedAt(row) {
+  const at = changedAt(row, PhrasePart.LEARNED);
+  if (at > 0) return at;
+  return isMoment(row.learnedAt) ? row.learnedAt : 0;
 }
