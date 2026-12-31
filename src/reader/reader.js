@@ -327,6 +327,7 @@ import {
   fromProgressFile,
   plannedDocuments,
   plannedTagged,
+  plannedTitled,
   progressOfIndex,
   progressPlan,
 } from "../lib/store/progress-file.js";
@@ -1462,6 +1463,7 @@ let pendingImport = null;
  *     books: import("../lib/store/progress-file.js").BookProgress[],
  *     documents: number,
  *     tagged: number,
+ *     titled: number,
  *     learned: number,
  *   } | null,
  *   books: {
@@ -8220,10 +8222,13 @@ async function retagDocuments(name, change, onStep) {
       .map((book) => ({ kind: /** @type {const} */ ("book"), id: book.id, tags: book.tags ?? [] })),
   ];
   let done = 0;
+  // One press, one moment (D356): every document the change reaches says
+  // its tags were changed when the reader pressed.
+  const at = Date.now();
   for (const doc of docs) {
     const next = change(doc.tags);
-    if (doc.kind === "book") await setBookTags(doc.id, next);
-    else await setArticleTags(doc.id, next);
+    if (doc.kind === "book") await setBookTags(doc.id, next, at);
+    else await setArticleTags(doc.id, next, at);
     done += 1;
     onStep(done, docs.length);
   }
@@ -8336,12 +8341,14 @@ async function onPickTagsPress() {
  */
 async function applyPickedTags(docs, worn, mixed) {
   let failed = false;
+  // One press, one moment (D356).
+  const at = Date.now();
   for (const doc of docs) {
     const next = withShared(doc.tags, worn, mixed);
     if (sameTags(doc.tags, next)) continue;
     try {
-      if (doc.kind === "book") await setBookTags(doc.id, next);
-      else await setArticleTags(doc.id, next);
+      if (doc.kind === "book") await setBookTags(doc.id, next, at);
+      else await setArticleTags(doc.id, next, at);
     } catch {
       failed = true;
     }
@@ -10397,7 +10404,7 @@ async function offerParts(name, parts) {
   // be taken would be offered again at every import. The press makes the
   // plan again.
   const bookProgress = parts.progress?.books ?? progressOfIndex(filed);
-  /** @type {{ books: typeof bookProgress, documents: number, tagged: number, learned: number } | null} */
+  /** @type {{ books: typeof bookProgress, documents: number, tagged: number, titled: number, learned: number } | null} */
   let progress = null;
   if (parts.manifest?.scope === "everything" && (articles.length > 0 || bookProgress.length > 0 || phrases.length > 0)) {
     const plan = progressPlan(
@@ -10407,6 +10414,7 @@ async function offerParts(name, parts) {
         books: bookProgress.length === 0 ? [] : await listBooks(),
         positions: await allPositions(),
       },
+      Date.now(),
     );
     const { same } = await placesInSameText(plan.articlePlaces);
     // The phrases learned there and still being learned here - the reader's
@@ -10418,8 +10426,11 @@ async function offerParts(name, parts) {
     progress = {
       books: bookProgress,
       documents: plannedDocuments({ ...plan, articlePlaces: same }),
-      // The documents already here that the file has a tag more for (D333).
+      // The documents already here whose tags the file changes (D333, D356).
       tagged: plannedTagged(plan),
+      // The documents already here whose title was changed later in the
+      // file (D356).
+      titled: plannedTitled(plan),
       learned,
     };
   }
@@ -10513,6 +10524,9 @@ function renderBackupOffer() {
     if (offer.progress !== null && offer.progress.tagged > 0) {
       lines.push(plural(offer.progress.tagged, "reader_backup_part_tags"));
     }
+    if (offer.progress !== null && offer.progress.titled > 0) {
+      lines.push(plural(offer.progress.titled, "reader_backup_part_titles"));
+    }
     if (offer.progress !== null && offer.progress.learned > 0) {
       lines.push(plural(offer.progress.learned, "reader_backup_part_learned"));
     }
@@ -10546,16 +10560,21 @@ function renderBackupOffer() {
   if (importSettingsRow !== null) importSettingsRow.hidden = offer.settings === null;
   if (importSettings !== null) importSettings.checked = offer.settingsTicked;
   // The progress box (D311): there only when the file has something newer
-  // for what is already here - a later place or a read mark in a document,
-  // a phrase learned there and still being learned here. Ticked for the
-  // reader (Michał's call): the file is a backup of everything, which only
-  // ever comes from a device of their own, and each of its rules moves one
-  // way - a later place, a read mark, a learned mark - so an old file can
-  // take nothing back. One press leaves the import as it always was.
+  // for what is already here - a later place, a read mark, tags or a title
+  // in a document, a phrase learned there and still being learned here.
+  // Ticked for the reader (Michał's call): the file is a backup of
+  // everything, which only ever comes from a device of their own, and each
+  // of its rules takes the later of two versions (D356) - a later place, a
+  // mark, a set of tags or a title changed later, a learned mark - so an
+  // old file can take nothing back. One press leaves the import as it
+  // always was.
   if (importReadingProgressRow !== null) {
     importReadingProgressRow.hidden =
       offer.progress === null ||
-      (offer.progress.documents === 0 && offer.progress.tagged === 0 && offer.progress.learned === 0);
+      (offer.progress.documents === 0 &&
+        offer.progress.tagged === 0 &&
+        offer.progress.titled === 0 &&
+        offer.progress.learned === 0);
   }
   if (importReadingProgress !== null) importReadingProgress.checked = true;
 }
@@ -10683,6 +10702,7 @@ async function runBackup() {
       // alone, and "0 documents" would read as a failure.
       if (report.documents > 0) sentences.push(plural(report.documents, "reader_backup_progress_done"));
       if (report.tagged > 0) sentences.push(plural(report.tagged, "reader_backup_tags_done"));
+      if (report.titled > 0) sentences.push(plural(report.titled, "reader_backup_titles_done"));
       if (report.kept > 0) sentences.push(plural(report.kept, "reader_backup_progress_kept"));
     }
     if (offered.settings !== null && importSettings !== null && importSettings.checked) {
@@ -10734,19 +10754,23 @@ async function placesInSameText(places) {
  * is written only where the file's text is the text stored here
  * (`placesInSameText`). A document counts once however much of it moved.
  *
- * The file's tags are added the same way (D333), through the writers the
- * Tags window has, and counted on their own: a tag is not reading progress,
- * and the report says each in its own sentence.
+ * The file's tags are taken the same way (D333), through the writers the
+ * Tags window has, and its titles through the writers the title's dialog
+ * has (D356) - each counted on its own: a tag or a title is not reading
+ * progress, and the report says each in its own sentence. What the file
+ * changed later than this device did is written with the file's own moment
+ * for it, so the row goes on saying when the reader made the change, not
+ * when the file was read.
  *
  * @param {import("../lib/store/articles-file.js").FileArticle[]} articles the file's
  * @param {import("../lib/store/progress-file.js").BookProgress[]} books the file's
- * @returns {Promise<{ documents: number, kept: number, tagged: number }>} how many documents took
- *   a place or a read mark, how many kept their place because their text is not the file's,
- *   and how many took tags
+ * @returns {Promise<{ documents: number, kept: number, tagged: number, titled: number }>} how many
+ *   documents took a place or a read mark, how many kept their place because their text is not
+ *   the file's, how many took tags and how many took a title
  */
 async function takeProgress(articles, books) {
   const [metas, shelf, positions] = await Promise.all([listArticles(), listBooks(), allPositions()]);
-  const plan = progressPlan({ articles, books }, { articles: metas, books: shelf, positions });
+  const plan = progressPlan({ articles, books }, { articles: metas, books: shelf, positions }, Date.now());
   const moved = new Set();
   const { same, differing } = await placesInSameText(plan.articlePlaces);
   const kept = plan.recut + differing;
@@ -10758,20 +10782,27 @@ async function takeProgress(articles, books) {
     await putPosition(position);
     moved.add(position.docId);
   }
-  for (const { url, readAt } of plan.articlesRead) {
-    if ((await setReadAt(url, readAt)) !== null) moved.add(url);
+  for (const { url, readAt, at } of plan.articlesRead) {
+    if ((await setReadAt(url, readAt, at)) !== null) moved.add(url);
   }
-  for (const { id, readAt } of plan.booksRead) {
-    if ((await setBookReadAt(id, readAt)) !== null) moved.add(id);
+  for (const { id, readAt, at } of plan.booksRead) {
+    if ((await setBookReadAt(id, readAt, at)) !== null) moved.add(id);
   }
   let tagged = 0;
-  for (const { url, tags } of plan.articleTags) {
-    if ((await setArticleTags(url, tags)) !== null) tagged += 1;
+  for (const { url, tags, at } of plan.articleTags) {
+    if ((await setArticleTags(url, tags, at)) !== null) tagged += 1;
   }
-  for (const { id, tags } of plan.bookTags) {
-    if ((await setBookTags(id, tags)) !== null) tagged += 1;
+  for (const { id, tags, at } of plan.bookTags) {
+    if ((await setBookTags(id, tags, at)) !== null) tagged += 1;
   }
-  return { documents: moved.size, kept, tagged };
+  let titled = 0;
+  for (const { url, title, at } of plan.articleTitles) {
+    if ((await setArticleTitle(url, title, at)) !== null) titled += 1;
+  }
+  for (const { id, title, at } of plan.bookTitles) {
+    if ((await setBookTitle(id, title, at)) !== null) titled += 1;
+  }
+  return { documents: moved.size, kept, tagged, titled };
 }
 
 /**
@@ -11345,7 +11376,8 @@ async function applyTags(target, tags) {
   /** @type {{ tags?: string[] } | null} */
   let row;
   try {
-    row = target.origin === "book" ? await setBookTags(target.url, tags) : await setArticleTags(target.url, tags);
+    const at = Date.now();
+    row = target.origin === "book" ? await setBookTags(target.url, tags, at) : await setArticleTags(target.url, tags, at);
   } catch {
     showNotice(t("reader_list_write_failed"));
     return;
@@ -11408,7 +11440,8 @@ async function applyTitle(target, text) {
   /** @type {{ title: string } | null} */
   let row;
   try {
-    row = target.origin === "book" ? await setBookTitle(target.url, text) : await setArticleTitle(target.url, text);
+    const at = Date.now();
+    row = target.origin === "book" ? await setBookTitle(target.url, text, at) : await setArticleTitle(target.url, text, at);
   } catch {
     showNotice(t("reader_list_write_failed"));
     return;
@@ -11912,16 +11945,20 @@ async function onMarkReadPress() {
     // counted as Next under their text left them, and the mark is the last
     // part's way of arriving. Before the write, while the page still shows
     // what is being marked.
+    // The press's own moment goes with the mark both ways (D356): taking a
+    // mark off leaves no moment in `readAt`, and another device has to tell
+    // "marked unread again" from "never read".
+    const now = Date.now();
     if (target.origin === "book") {
       const book = await getBook(target.url);
       if (shown !== target || book === null) return;
       if (book.readAt === null) countFinished();
-      await setBookReadAt(target.url, book.readAt === null ? Date.now() : null);
+      await setBookReadAt(target.url, book.readAt === null ? now : null, now);
     } else {
       const meta = await getArticleMeta(target.url);
       if (shown !== target || meta === null) return;
       if (meta.readAt === null) countFinished();
-      await setReadAt(target.url, meta.readAt === null ? Date.now() : null);
+      await setReadAt(target.url, meta.readAt === null ? now : null, now);
     }
   } catch {
     showNotice(t("reader_list_write_failed"));

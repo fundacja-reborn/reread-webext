@@ -74,7 +74,7 @@ describe("the rename dialog (D307) - the reader page", () => {
     const applying = bodyOf(script, "applyTitle");
     assert.match(
       applying,
-      /target\.origin === "book" \? await setBookTitle\(target\.url, text\) : await setArticleTitle\(target\.url, text\)/,
+      /const at = Date\.now\(\);\s*row = target\.origin === "book" \? await setBookTitle\(target\.url, text, at\) : await setArticleTitle\(target\.url, text, at\)/,
     );
     assert.match(applying, /showNotice\(t\("reader_list_write_failed"\)\);/);
     assert.match(applying, /showTitle\(row\.title\);\n\s+await refreshActions\(\);/);
@@ -110,8 +110,11 @@ describe("renaming in the store (D307)", () => {
     ];
     for (const { file, name, patch } of writers) {
       const body = bodyOf(await source(file), name);
-      assert.match(body, /const updated = retitled\(row, text\);/, name);
-      assert.match(body, /if \(updated === null\) return \{ row, changed: false \};/, name);
+      assert.match(body, /const retitledRow = retitled\(row, text\);/, name);
+      assert.match(body, /if \(retitledRow === null\) return \{ row, changed: false \};/, name);
+      // The moment of the change goes on the row with the title (D356), and
+      // only when the title changed.
+      assert.match(body, /const updated = withChange\(retitledRow, DocPart\.TITLE, at\);/, name);
       assert.match(
         body,
         new RegExp(`if \\(row !== null && changed\\) \\{\\n\\s+await ${patch}\\(row\\);\\n\\s+await rebuildMarksBackup\\(\\);`),

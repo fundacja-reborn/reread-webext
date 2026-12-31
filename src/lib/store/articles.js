@@ -24,6 +24,7 @@
 import { asPictureRow } from "../reader/pictures.js";
 import { asPosition } from "../reader/position.js";
 import { importPlan } from "./articles-file.js";
+import { DocPart, withChange } from "./changed.js";
 import {
   copyArticle,
   copyPicture,
@@ -77,7 +78,8 @@ function pictureRange(url) {
  *
  * The reader's tags (D331) stay as the note does, and for the same reason:
  * they are words about the document, not places in its text. An article
- * that comes with tags of its own - one out of a file - wears those.
+ * that comes with tags of its own - one out of a file - wears those. The
+ * moment the tags that stay were last changed (D356) stays with them.
  *
  * @param {SavedArticle} article
  * @returns {Promise<void>}
@@ -88,8 +90,11 @@ export async function putArticle(article) {
   let saved = article;
   const replaced = await withLibrary("readwrite", async (stores) => {
     const existing = await promisify(stores.meta.get(article.url));
-    const worn = article.tags === undefined ? asSavedMeta(existing)?.tags : undefined;
-    if (worn !== undefined) saved = { ...article, tags: worn };
+    const standing = article.tags === undefined ? asSavedMeta(existing) : null;
+    const worn = standing?.tags;
+    if (standing !== null && worn !== undefined) {
+      saved = withChange({ ...article, tags: worn }, DocPart.TAGS, standing.changed?.[DocPart.TAGS]);
+    }
     const { content, dir, lang, ...meta } = saved;
     await promisify(stores.meta.put(meta));
     await promisify(stores.content.put({ url: article.url, content, dir, lang }));
@@ -254,18 +259,24 @@ export async function setArticlePair(url, answer) {
  * not change, and when the article is gone, like every patch of the light
  * row.
  *
+ * `at` is when the reader made the change (D356, `changed.js`): now for a
+ * press in the Tags window, the file's own moment for tags a backup brings.
+ * Tags added from a file that has no moment for them are written without
+ * one, and the row's moment stays as it was.
+ *
  * @param {string} url
  * @param {readonly string[]} tags
+ * @param {number} [at]
  * @returns {Promise<SavedMeta | null>} the row as it stands now
  */
-export async function setArticleTags(url, tags) {
+export async function setArticleTags(url, tags, at) {
   const named = asTags(tags);
   const { row, changed } = await withLibrary("readwrite", async (stores) => {
     const row = asSavedMeta(await promisify(stores.meta.get(url)));
     if (row === null) return { row: null, changed: false };
     if (sameTags(row.tags ?? [], named)) return { row, changed: false };
     /** @type {SavedMeta} */
-    const updated = { ...row };
+    const updated = withChange({ ...row }, DocPart.TAGS, at);
     if (named.length === 0) delete updated.tags;
     else updated.tags = named;
     await promisify(stores.meta.put(updated));
@@ -521,15 +532,21 @@ export async function importArticles(articles, onStep) {
  * in the article view. Read-and-write in one transaction, and a no-op when
  * the article is gone: marking is never a way to resurrect a row.
  *
+ * `at` is when the reader pressed (D356, `changed.js`): now for the toggle,
+ * the file's own moment for a mark a backup brings. Taking a mark off has
+ * no moment of its own in `readAt`, so this is what lets another device
+ * tell an article marked unread again from one that was never read.
+ *
  * @param {string} url
  * @param {number | null} readAt
+ * @param {number} at
  * @returns {Promise<SavedMeta | null>} the row as it stands now
  */
-export async function setReadAt(url, readAt) {
+export async function setReadAt(url, readAt, at) {
   const updated = await withLibrary("readwrite", async (stores) => {
     const row = asSavedMeta(await promisify(stores.meta.get(url)));
     if (row === null) return null;
-    const updated = { ...row, readAt };
+    const updated = withChange({ ...row, readAt }, DocPart.READ, at);
     await promisify(stores.meta.put(updated));
     return updated;
   });
@@ -545,16 +562,21 @@ export async function setReadAt(url, readAt) {
  * for the day the library is lost (`marks-backup.js`), so it is rebuilt
  * after a change, the way every write that touches what it holds is.
  *
+ * `at` is when the reader changed the title (D356, `changed.js`): now for
+ * the dialog, the file's own moment for a title a backup brings.
+ *
  * @param {string} url
  * @param {string} text what the reader typed
+ * @param {number} at
  * @returns {Promise<SavedMeta | null>} the row as it stands now
  */
-export async function setArticleTitle(url, text) {
+export async function setArticleTitle(url, text, at) {
   const { row, changed } = await withLibrary("readwrite", async (stores) => {
     const row = asSavedMeta(await promisify(stores.meta.get(url)));
     if (row === null) return { row: null, changed: false };
-    const updated = retitled(row, text);
-    if (updated === null) return { row, changed: false };
+    const retitledRow = retitled(row, text);
+    if (retitledRow === null) return { row, changed: false };
+    const updated = withChange(retitledRow, DocPart.TITLE, at);
     await promisify(stores.meta.put(updated));
     return { row: updated, changed: true };
   });

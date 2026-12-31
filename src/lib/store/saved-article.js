@@ -42,6 +42,12 @@
  * Absent on a document with none - every row from before the field - and
  * never empty: taking the last tag off takes the field off.
  *
+ * `changed` says when the reader last changed the title, the tags and the
+ * read mark (D356, `changed.js`), part by part, so that a backup from
+ * another of their devices can tell which version is the later one. Absent
+ * on a row whose reader changed none of them - every row from before the
+ * field - and never empty.
+ *
  * @typedef {{
  *   url: string,
  *   hostname: string,
@@ -53,6 +59,7 @@
  *   words?: number,
  *   pair?: import("./pair-answer.js").PairAnswer,
  *   tags?: string[],
+ *   changed?: import("./changed.js").Changed,
  * }} SavedMeta
  */
 
@@ -67,6 +74,7 @@
 import { t } from "../i18n.js";
 import { asWordCount, wordsIn } from "../reader/length.js";
 import { asPicturesSummary } from "../reader/pictures.js";
+import { DOC_PARTS, asChanged } from "./changed.js";
 import { asPairAnswer } from "./pair-answer.js";
 import { asTags } from "./tags.js";
 import { asOriginalTitle } from "./title.js";
@@ -166,7 +174,7 @@ function keptWord(value) {
  */
 export function asSavedMeta(value) {
   if (typeof value !== "object" || value === null) return null;
-  const { url, hostname, title, originalTitle, savedAt, readAt, pictures, words, pair, tags } =
+  const { url, hostname, title, originalTitle, savedAt, readAt, pictures, words, pair, tags, changed } =
     /** @type {Record<string, unknown>} */ (value);
   if (typeof url !== "string" || url.length === 0) return null;
 
@@ -177,6 +185,7 @@ export function asSavedMeta(value) {
   const counted = asWordCount(words);
   const answered = asPairAnswer(pair);
   const tagged = asTags(tags);
+  const moments = asChanged(changed, DOC_PARTS);
 
   return {
     url,
@@ -197,6 +206,9 @@ export function asSavedMeta(value) {
     ...(answered === null ? {} : { pair: answered }),
     // Only on a document that wears tags (D331).
     ...(tagged.length === 0 ? {} : { tags: tagged }),
+    // Only where the reader changed the title, the tags or the read mark
+    // since the moments are kept (D356).
+    ...(moments === undefined ? {} : { changed: moments }),
   };
 }
 

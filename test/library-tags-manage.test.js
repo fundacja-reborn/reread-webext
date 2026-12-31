@@ -234,7 +234,9 @@ describe("renaming and deleting tags (D333) - the reader page", () => {
     const retag = bodyOf(script, "retagDocuments");
     assert.match(retag, /\.filter\(\(meta\) => hasTag\(meta\.tags \?\? \[\], name\)\)/);
     assert.match(retag, /\.filter\(\(book\) => hasTag\(book\.tags \?\? \[\], name\)\)/);
-    assert.match(retag, /const next = change\(doc\.tags\);\s*if \(doc\.kind === "book"\) await setBookTags\(doc\.id, next\);\s*else await setArticleTags\(doc\.id, next\);\s*done \+= 1;\s*onStep\(done, docs\.length\);/);
+    // One press, one moment for every document the change reaches (D356).
+    assert.match(retag, /const at = Date\.now\(\);\s*for \(const doc of docs\) \{/);
+    assert.match(retag, /const next = change\(doc\.tags\);\s*if \(doc\.kind === "book"\) await setBookTags\(doc\.id, next, at\);\s*else await setArticleTags\(doc\.id, next, at\);\s*done \+= 1;\s*onStep\(done, docs\.length\);/);
     const press = bodyOf(script, "onTagManagePress");
     assert.match(press, /retagDocuments\(from, \(worn\) => renamedTags\(worn, from, to\), onStep\)/);
     assert.match(press, /retagDocuments\(name, \(worn\) => withoutTag\(worn, name\), onStep\)/);
@@ -297,7 +299,7 @@ describe("renaming, deleting and carrying tags in the user guide (D333)", () => 
     assert.match(guide, /the file of a document with no tags has no such block/);
   });
 
-  it("is promised in the user guide: a backup adds its tags to a document that is on both devices", () => {
-    assert.match(guide, /The tags such a document has in a backup of everything are added to them while the box \*\*Take the newer reading progress, tags and learned phrases too\*\* is ticked/);
+  it("is promised in the user guide: a document that is on both devices takes the tags a backup has for it when they were changed there later", () => {
+    assert.match(guide, /While the box \*\*Take what is newer in the file too\*\* is ticked, such a document takes the tags it has in a backup of everything when you changed them there later than here/);
   });
 });

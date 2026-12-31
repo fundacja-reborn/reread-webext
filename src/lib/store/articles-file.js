@@ -28,6 +28,7 @@
 import { MAX_PAGE_HTML } from "../protocol.js";
 import { asMark, compareMarks } from "../reader/marks.js";
 import { asPosition } from "../reader/position.js";
+import { DOC_PARTS, asChanged } from "./changed.js";
 import { savedArticle } from "./saved-article.js";
 import { asTags } from "./tags.js";
 import { asOriginalTitle } from "./title.js";
@@ -99,6 +100,7 @@ export const ARTICLES_FILENAME = "reread-articles.json";
  *   marks?: Mark[],
  *   position?: FilePosition,
  *   tags?: string[],
+ *   changed?: import("./changed.js").Changed,
  * }} FileRow
  */
 
@@ -114,8 +116,11 @@ export const ARTICLES_FILENAME = "reread-articles.json";
  * page's own beside it; a row whose title nobody changed carries no such
  * field. The reader's tags (D331) travel the same way: they are the
  * reader's words about the document, as that title is, and a row without
- * tags carries no field. The archive with pictures (`articles-archive.js`)
- * starts from these same rows.
+ * tags carries no field. When the reader last changed the title, the tags
+ * and the read mark (D356, `changed.js`) travels beside them, so that the
+ * device the file is read on can tell which version is the later one; a row
+ * whose reader changed none of them carries no such field. The archive with
+ * pictures (`articles-archive.js`) starts from these same rows.
  *
  * @param {SavedArticle[]} articles
  * @param {Map<string, Mark[]>} [marks] each article's marks, keyed by `url`
@@ -123,7 +128,7 @@ export const ARTICLES_FILENAME = "reread-articles.json";
  * @returns {FileRow[]}
  */
 export function fileRows(articles, marks = new Map(), positions = new Map()) {
-  return fileOrder(articles).map(({ url, title, originalTitle, savedAt, readAt, content, dir, lang, tags }) => {
+  return fileOrder(articles).map(({ url, title, originalTitle, savedAt, readAt, content, dir, lang, tags, changed }) => {
     const kept = marks.get(url);
     const where = positions.get(url);
     return {
@@ -138,6 +143,7 @@ export function fileRows(articles, marks = new Map(), positions = new Map()) {
       ...(kept === undefined || kept.length === 0 ? {} : { marks: kept }),
       ...(where === undefined ? {} : { position: filePosition(where) }),
       ...(tags === undefined || tags.length === 0 ? {} : { tags }),
+      ...(changed === undefined ? {} : { changed }),
     };
   });
 }
@@ -245,7 +251,7 @@ export function fromArticlesFile(text) {
  */
 function asFileArticle(value) {
   if (typeof value !== "object" || value === null) return null;
-  const { url, title, originalTitle, savedAt, readAt, content, dir, lang, marks, position, tags } =
+  const { url, title, originalTitle, savedAt, readAt, content, dir, lang, marks, position, tags, changed } =
     /** @type {Record<string, unknown>} */ (value);
 
   if (typeof url !== "string" || typeof content !== "string") return null;
@@ -276,6 +282,9 @@ function asFileArticle(value) {
   // The reader's tags (D331), each name by the store's own rule; what is
   // not a list of names reads as no tags, and the entry stays.
   const tagged = asTags(tags);
+  // When the reader last changed the title, the tags and the read mark
+  // (D356), by the row's own rule; what is not a moment reads as no change.
+  const moments = asChanged(changed, DOC_PARTS);
   return {
     ...built,
     ...(original === undefined ? {} : { originalTitle: original }),
@@ -283,6 +292,7 @@ function asFileArticle(value) {
     ...(kept.length === 0 ? {} : { marks: kept }),
     ...(where === null ? {} : { position: where }),
     ...(tagged.length === 0 ? {} : { tags: tagged }),
+    ...(moments === undefined ? {} : { changed: moments }),
   };
 }
 

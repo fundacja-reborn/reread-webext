@@ -1092,11 +1092,11 @@
     "message": "Налаштування відновлено."
   },
   "reader_backup_progress_take": {
-    "message": "Перенести також новіший прогрес читання, теги і вивчені фрази",
+    "message": "Перенести також те, що у файлі новіше",
     "description": "The checkbox under a backup's offer, below reader_backup_settings_restore (D311): whether the place the reader stopped at and the read mark of documents already here follow the file where the file's are newer, and phrases learned in the file are marked learned here. Ticked by default."
   },
   "reader_transfer_progress": {
-    "message": "Якщо поле «Перенести також новіший прогрес читання, теги і вивчені фрази» позначене, документ, який є на обох пристроях, бере з файлу місце, де ви зупинилися, якщо воно пізніше, ніж тут, і позначку «Прочитано»; теги, які він має у файлі, додаються до тих, які він має тут; а фраза, позначена у файлі як вивчена, позначається як вивчена і тут. Поле видно й одразу позначено, коли копія всього має такий прогрес або теги для того, що вже є тут; зніміть позначку, щоб усе тут залишилося без змін.",
+    "message": "Якщо поле «Перенести також те, що у файлі новіше» позначене, документ, який є на обох пристроях, бере з файлу місце, де ви зупинилися, якщо воно пізніше, ніж тут, а також позначку «Прочитано», теги і назву, якщо ви змінили їх там пізніше, ніж тут; а фраза, позначена у файлі як вивчена, позначається як вивчена і тут. Поле видно й одразу позначено, коли копія всього має щось новіше для того, що вже є тут; зніміть позначку, щоб усе тут залишилося без змін.",
     "description": "Third paragraph of the .zip entry in the File format notes: the progress box, named by its own label (reader_backup_progress_take)."
   },
   "reader_backup_part_progress_one": {
@@ -1117,20 +1117,20 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_tags_one": {
-    "message": "Нові теги для $COUNT$ документа, який уже є тут",
+    "message": "Новіші теги для $COUNT$ документа, який уже є тут",
     "description": "One line of the backup offer's list of parts (D333): how many documents already here the file has a tag more for. Shown with the box reader_backup_progress_take.",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_part_tags_few": {
-    "message": "Нові теги для $COUNT$ документів, які вже є тут",
+    "message": "Новіші теги для $COUNT$ документів, які вже є тут",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_tags_many": {
-    "message": "Нові теги для $COUNT$ документів, які вже є тут",
+    "message": "Новіші теги для $COUNT$ документів, які вже є тут",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_tags_other": {
-    "message": "Нові теги для $COUNT$ документа, який уже є тут",
+    "message": "Новіші теги для $COUNT$ документа, який уже є тут",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_learned_one": {
@@ -1185,20 +1185,52 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_tags_done_one": {
-    "message": "Додано теги до $COUNT$ документа.",
+    "message": "Змінено теги $COUNT$ документа.",
     "description": "The import report's sentence after the file's tags were added to documents already here (D333).",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_tags_done_few": {
-    "message": "Додано теги до $COUNT$ документів.",
+    "message": "Змінено теги $COUNT$ документів.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_tags_done_many": {
-    "message": "Додано теги до $COUNT$ документів.",
+    "message": "Змінено теги $COUNT$ документів.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_tags_done_other": {
-    "message": "Додано теги до $COUNT$ документа.",
+    "message": "Змінено теги $COUNT$ документа.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_titles_one": {
+    "message": "Новіша назва для $COUNT$ документа, який уже є тут",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_titles_few": {
+    "message": "Новіша назва для $COUNT$ документів, які вже є тут",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_titles_many": {
+    "message": "Новіша назва для $COUNT$ документів, які вже є тут",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_titles_other": {
+    "message": "Новіша назва для $COUNT$ документа, який уже є тут",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_titles_done_one": {
+    "message": "Змінено назву $COUNT$ документа.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_titles_done_few": {
+    "message": "Змінено назву $COUNT$ документів.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_titles_done_many": {
+    "message": "Змінено назву $COUNT$ документів.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_titles_done_other": {
+    "message": "Змінено назву $COUNT$ документа.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_progress_kept_one": {

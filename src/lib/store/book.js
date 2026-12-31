@@ -11,6 +11,7 @@
 
 import { asWordCount } from "../reader/length.js";
 import { asPicturesSummary } from "../reader/pictures.js";
+import { DOC_PARTS, asChanged } from "./changed.js";
 import { asPairAnswer } from "./pair-answer.js";
 import { asTags } from "./tags.js";
 import { asOriginalTitle } from "./title.js";
@@ -56,6 +57,10 @@ import { asOriginalTitle } from "./title.js";
  * `tags` are the names the reader put on the book (D331, `tags.js`) - an
  * article's field. Absent on a book with none, and never empty.
  *
+ * `changed` says when the reader last changed the title, the tags and the
+ * read mark (D356, `changed.js`) - an article's field. Absent on a book
+ * whose reader changed none of them; an import never writes it.
+ *
  * @typedef {{
  *   id: string,
  *   title: string,
@@ -72,6 +77,7 @@ import { asOriginalTitle } from "./title.js";
  *   words?: number,
  *   pair?: import("./pair-answer.js").PairAnswer,
  *   tags?: string[],
+ *   changed?: import("./changed.js").Changed,
  * }} BookMeta
  */
 
@@ -198,7 +204,7 @@ export function bookRecord({ id, title, author, lang, segmentCount, totalChars, 
  */
 export function asBookMeta(value) {
   if (typeof value !== "object" || value === null) return null;
-  const { id, title, originalTitle, author, lang, segmentCount, totalChars, addedAt, readAt, toc, pictures, cut, words, pair, tags } =
+  const { id, title, originalTitle, author, lang, segmentCount, totalChars, addedAt, readAt, toc, pictures, cut, words, pair, tags, changed } =
     /** @type {Record<string, unknown>} */ (value);
   if (typeof id !== "string" || id.length === 0) return null;
   if (!isCount(segmentCount)) return null;
@@ -208,6 +214,7 @@ export function asBookMeta(value) {
   const original = asOriginalTitle(originalTitle, shown);
   const answered = asPairAnswer(pair);
   const tagged = asTags(tags);
+  const moments = asChanged(changed, DOC_PARTS);
 
   return {
     id,
@@ -238,6 +245,9 @@ export function asBookMeta(value) {
     ...(answered === null ? {} : { pair: answered }),
     // Only on a book that wears tags (D331), as on an article's row.
     ...(tagged.length === 0 ? {} : { tags: tagged }),
+    // Only where the reader changed the title, the tags or the read mark
+    // since the moments are kept (D356), as on an article's row.
+    ...(moments === undefined ? {} : { changed: moments }),
   };
 }
 

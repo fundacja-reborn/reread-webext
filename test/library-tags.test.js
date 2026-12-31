@@ -107,8 +107,10 @@ describe("tags in the store (D331)", () => {
 
   it("stay on an article saved again, as its note does; an article that brings its own wears those", () => {
     const body = bodyOf(articles, "putArticle");
-    assert.match(body, /const worn = article\.tags === undefined \? asSavedMeta\(existing\)\?\.tags : undefined;/);
-    assert.match(body, /if \(worn !== undefined\) saved = \{ \.\.\.article, tags: worn \};/);
+    assert.match(body, /const standing = article\.tags === undefined \? asSavedMeta\(existing\) : null;\s*const worn = standing\?\.tags;/);
+    // The tags that stay keep the moment they were last changed at (D356):
+    // saving the page again is not a change of its tags.
+    assert.match(body, /if \(standing !== null && worn !== undefined\) \{\s*saved = withChange\(\{ \.\.\.article, tags: worn \}, DocPart\.TAGS, standing\.changed\?\.\[DocPart\.TAGS\]\);/);
     // The row and the copy are written from the same article.
     assert.match(body, /const \{ content, dir, lang, \.\.\.meta \} = saved;\s*await promisify\(stores\.meta\.put\(meta\)\);/);
     assert.match(body, /await copyArticle\(saved, replaced\);/);
@@ -435,7 +437,7 @@ describe("the tags of the open document (D331) - the reader page", () => {
 
   it("writes the tags to the row of the document's kind, and says so when the write does not land", () => {
     const apply = bodyOf(script, "applyTags");
-    assert.match(apply, /row = target\.origin === "book" \? await setBookTags\(target\.url, tags\) : await setArticleTags\(target\.url, tags\);/);
+    assert.match(apply, /const at = Date\.now\(\);\s*row = target\.origin === "book" \? await setBookTags\(target\.url, tags, at\) : await setArticleTags\(target\.url, tags, at\);/);
     assert.match(apply, /\} catch \{\s*showNotice\(t\("reader_list_write_failed"\)\);\s*return;/);
     assert.match(apply, /if \(row === null \|\| shown !== target\) return;\s*await refreshActions\(\);/);
   });

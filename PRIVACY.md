@@ -1,6 +1,6 @@
 # Privacy policy for re/read
 
-Last updated: 29 November 2026. This document is kept in the extension's repository, so
+Last updated: 31 December 2026. This document is kept in the extension's repository, so
 every change to it is a commit anyone can read: [`PRIVACY.md`](https://github.com/fundacja-reborn/reread-webext/blob/main/PRIVACY.md).
 
 ## The short version
@@ -74,7 +74,7 @@ decision, and re/read has no part in it. The backup's file name carries the date
 in the settings, your name for the device; that name is kept in the settings on this device,
 is used for nothing else, and is the one setting a backup does not carry. Importing a backup writes only what is missing here and changes nothing already
 saved, with two exceptions that are yours to choose: the settings in it replace yours only when
-you tick the box, and the place you stopped at, the read mark and the tags of a document already here, and the learned mark of a phrase, follow the file only while the box for that is ticked (it is offered ticked for a backup of everything, and one press unticks it).
+you tick the box, and the place you stopped at, the read mark, the tags and the title of a document already here, and the learned mark of a phrase, follow the file only while the box for that is ticked (it is offered ticked for a backup of everything, and one press unticks it). To tell the later version from the earlier one, re/read keeps the date on which you last changed a document's title, its tags and its read mark, on your device and in the backup file.
 
 ## What leaves your device
 

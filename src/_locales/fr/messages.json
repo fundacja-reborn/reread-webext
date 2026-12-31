@@ -817,11 +817,11 @@
     "message": "Paramètres restaurés."
   },
   "reader_backup_progress_take": {
-    "message": "Reprendre aussi la progression de lecture plus récente, les étiquettes et les phrases apprises",
+    "message": "Reprendre aussi ce qui est plus récent dans le fichier",
     "description": "The checkbox under a backup's offer, below reader_backup_settings_restore (D311): whether the place the reader stopped at and the read mark of documents already here follow the file where the file's are newer, and phrases learned in the file are marked learned here. Ticked by default."
   },
   "reader_transfer_progress": {
-    "message": "Quand « Reprendre aussi la progression de lecture plus récente, les étiquettes et les phrases apprises » est coché, un document présent sur les deux appareils reprend du fichier l'endroit où vous vous êtes arrêté, s'il a été quitté plus tard que celui d'ici, et sa marque de lecture, les étiquettes qu'il a dans le fichier s'ajoutent à celles qu'il a ici, et une phrase marquée comme apprise dans le fichier l'est aussi ici. La case est affichée, déjà cochée, quand une sauvegarde complète contient une telle progression ou de telles étiquettes pour ce qui est déjà présent ici ; décochez-la pour que tout reste ici tel quel.",
+    "message": "Quand « Reprendre aussi ce qui est plus récent dans le fichier » est coché, un document présent sur les deux appareils reprend du fichier l'endroit où vous vous êtes arrêté, s'il a été quitté plus tard que celui d'ici, ainsi que sa marque de lecture, ses étiquettes et son titre, si vous les avez modifiés là-bas plus tard qu'ici, et une phrase marquée comme apprise dans le fichier l'est aussi ici. La case est affichée, déjà cochée, quand une sauvegarde complète contient quelque chose de plus récent pour ce qui est déjà présent ici ; décochez-la pour que tout reste ici tel quel.",
     "description": "Third paragraph of the .zip entry in the File format notes: the progress box, named by its own label (reader_backup_progress_take)."
   },
   "reader_backup_part_progress_one": {
@@ -834,12 +834,12 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_tags_one": {
-    "message": "Nouvelles étiquettes pour $COUNT$ document déjà présent",
+    "message": "Étiquettes plus récentes pour $COUNT$ document déjà présent",
     "description": "One line of the backup offer's list of parts (D333): how many documents already here the file has a tag more for. Shown with the box reader_backup_progress_take.",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_part_tags_other": {
-    "message": "Nouvelles étiquettes pour $COUNT$ documents déjà présents",
+    "message": "Étiquettes plus récentes pour $COUNT$ documents déjà présents",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_learned_one": {
@@ -870,12 +870,28 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_tags_done_one": {
-    "message": "Étiquettes ajoutées à $COUNT$ document.",
+    "message": "Étiquettes modifiées dans $COUNT$ document.",
     "description": "The import report's sentence after the file's tags were added to documents already here (D333).",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_tags_done_other": {
-    "message": "Étiquettes ajoutées à $COUNT$ documents.",
+    "message": "Étiquettes modifiées dans $COUNT$ documents.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_titles_one": {
+    "message": "Un titre plus récent pour $COUNT$ document déjà présent",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_titles_other": {
+    "message": "Un titre plus récent pour $COUNT$ documents déjà présents",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_titles_done_one": {
+    "message": "Titre modifié pour $COUNT$ document.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_titles_done_other": {
+    "message": "Titre modifié pour $COUNT$ documents.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_progress_kept_one": {
