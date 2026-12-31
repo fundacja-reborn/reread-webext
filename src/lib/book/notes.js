@@ -59,11 +59,15 @@ export const NOTE_MARK = "a[data-note], a[data-note-mark]";
 
 /**
  * What a footnote mark stands glued to: a letter, a digit, or the
- * punctuation a clause closes with - the full stop, the closing quote, the
- * closing bracket. Spelled as codes where the character is a typographic
- * one, so the diff shows which.
+ * punctuation a clause closes or breaks off with - the full stop, the
+ * closing quote, the closing bracket, the ellipsis, the long dash of a
+ * sentence left unfinished (U+2014; one of the 122 marks of the book this
+ * was measured on stands after one). Not the short dash and not the
+ * hyphen: those join the two page numbers of a range in an index. Spelled
+ * as codes where the character is a typographic one, so the diff shows
+ * which.
  */
-const GLUED_TO = new RegExp("[\\p{L}\\p{N}.,;:!?\"'\\u2019\\u201d\\u00bb\\u2026)\\]]$", "u");
+const GLUED_TO = new RegExp("[\\p{L}\\p{N}.,;:!?\"'\\u2019\\u201d\\u00bb\\u2026\\u2014)\\]]$", "u");
 
 /**
  * Whether a bare anchor - no href, no note - is a footnote mark all the

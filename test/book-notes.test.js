@@ -107,10 +107,23 @@ describe("isBareNoteMark", () => {
     assert.ok(!isBareNoteMark("1", ""));
   });
 
-  it("does not read a mark after an opening bracket or a dash", () => {
+  it("takes a mark after the long dash of a sentence left unfinished", () => {
+    // "Meditations" again: one of its 122 marks stands after a dash, with a
+    // word joiner between the word and the dash.
     const emDash = String.fromCodePoint(0x2014);
+    const wordJoiner = String.fromCodePoint(0xfeff);
+    assert.ok(isBareNoteMark("116", "thy efforts be" + wordJoiner + emDash));
+  });
+
+  it("does not read a mark after an opening bracket, or inside a range of pages", () => {
+    const enDash = String.fromCodePoint(0x2013);
+    const enSpace = String.fromCodePoint(0x2002);
     assert.ok(!isBareNoteMark("12", "see ("));
-    assert.ok(!isBareNoteMark("12", "pages 4" + emDash));
+    assert.ok(!isBareNoteMark("12", "pages 4" + enDash));
+    assert.ok(!isBareNoteMark("12", "pages 4-"));
+    // The index of the other book this was measured on: 1147 page numbers,
+    // each after an en space.
+    assert.ok(!isBareNoteMark("154", "Adams, Robert," + enSpace));
   });
 
   it("takes only what is a mark: words stay words wherever they stand", () => {
