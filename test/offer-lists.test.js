@@ -112,14 +112,14 @@ describe("a list in the import's frame (D371)", () => {
 
   it("ends after five in a button that says how many there are in all, and of what", () => {
     const { lists } = arm();
-    const items = lists.items(many(1300), "Documents that stay here");
+    const items = lists.items(many(13000), "Documents that stay here");
     assert.equal(items.length, 6);
     assert.deepEqual(said(items[4]), ["T5", "site5.example"]);
     const button = buttonOf(items);
     assert.equal(/** @type {any} */ (items[5]).className, "import-more");
-    assert.deepEqual([button.tag, button.type, button.textContent], ["button", "button", `Show all (${(1300).toLocaleString()})`]);
+    assert.deepEqual([button.tag, button.type, button.textContent], ["button", "button", `Show all (${(13000).toLocaleString()})`]);
     assert.deepEqual(button.attributes, {
-      "aria-label": `Show all (${(1300).toLocaleString()}) - Documents that stay here`,
+      "aria-label": `Show all (${(13000).toLocaleString()}) - Documents that stay here`,
       "aria-haspopup": "dialog",
     });
   });
@@ -137,7 +137,7 @@ describe("the order of a list (D371)", () => {
     const marks = [
       { docId: "b", within: "Night train", mark: mark(3) },
       { docId: "c", within: "A map", mark: mark(9) },
-      { docId: "a", within: "Night train", mark: mark(1) },
+      { docId: "a", within: "Night train", mark: mark(2) },
       { docId: "b", within: "Night train", mark: mark(1, 1) },
       { docId: "b", within: "Night train", mark: mark(1) },
       { docId: "c", within: "A map", mark: mark(10) },
