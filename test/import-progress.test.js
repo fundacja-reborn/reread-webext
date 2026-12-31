@@ -168,7 +168,7 @@ describe("the import's progress on the reading list page", () => {
     assert.match(running, /const meter = progressMeter\(units\.total, paintImportProgress\);/, "the meter does not paint the frame's bar");
     assert.match(running, /const onArticle = adding\.length > 0 \? articlesStage\(meter, adding\.length, units\.articles\) : undefined;/, "a file with no new article shows an empty count");
     assert.match(running, /await writePictures\(offered\.pictures, report\.urls, meter\)/, "the pictures are written without the meter");
-    assert.match(running, /meter\.stage\(\(\) => t\("reader_import_progress_phrases", \[offered\.phrases\.length\.toLocaleString\(\)\]\), units\.phrases\);/, "the vocabulary's wait has no line");
+    assert.match(running, /meter\.stage\(\(\) => t\("reader_import_progress_phrases", \[comingPhrases\.length\.toLocaleString\(\)\]\), units\.phrases\);/, "the vocabulary's wait has no line");
     assert.match(running, /meter\.stage\(\(\) => t\("reader_import_progress_highlights"\), units\.highlights\);/, "the highlights' wait has no line");
 
     // An article is counted once it is both written and copied.

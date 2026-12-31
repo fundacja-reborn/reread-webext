@@ -345,7 +345,8 @@ import {
 import { MARKS_FILENAME, toMarksFile } from "../lib/store/marks-file.js";
 import { fromSettingsFile, restoresSettingsUnasked } from "../lib/store/settings-file.js";
 import { newerPhrases } from "../lib/store/phrase.js";
-import { allPhrases, phraseTotal } from "../lib/store/vocab.js";
+import { normalize } from "../lib/normalize.js";
+import { allPhrases, listRemovedPhrases, phraseTotal } from "../lib/store/vocab.js";
 import { fromVocabularyFile } from "../lib/store/vocabulary-file.js";
 import { MarkPart, withChange } from "../lib/store/changed.js";
 import {
@@ -357,6 +358,7 @@ import {
   lastBorn,
   lastTouched,
   markIdentity,
+  phraseIdentity,
   removalKey,
   removalPlan,
 } from "../lib/store/removed.js";
@@ -1498,6 +1500,8 @@ let pendingImport = null;
  *     leftOut: number,
  *     removingMarks: { docId: string, key: string, title: string }[],
  *     leftOutMarks: number,
+ *     removingPhrases: { key: string, title: string }[],
+ *     leftOutPhrases: number,
  *   } | null,
  *   books: {
  *     rows: import("../lib/store/books-file.js").FileBook[],
@@ -9565,7 +9569,7 @@ async function exportList() {
       await exportSelection();
       return;
     }
-    const [articles, marks, positions, phrases, docs, config, shelf, removed] = await Promise.all([
+    const [articles, marks, positions, phrases, docs, config, shelf, removed, removedPhrases] = await Promise.all([
       allArticles(),
       allMarks(),
       allPositions(),
@@ -9574,6 +9578,7 @@ async function exportList() {
       readConfig(),
       listBooks(),
       listRemoved(),
+      listRemovedPhrases(),
     ]);
     const withPictures = exportPictures !== null && !exportPicturesRow?.hidden && exportPictures.checked;
     // The books only when their box says so (D218): unticked, the backup
@@ -9596,7 +9601,7 @@ async function exportList() {
         // where the reader stopped in each.
         shelf,
         // What was deleted here within the last twelve months (D359).
-        removed: keptRemovals(removed, Date.now()),
+        removed: keptRemovals([...removed, ...removedPhrases], Date.now()),
       }),
     );
     // Named for the day it is written on, and for this device when the
@@ -10488,11 +10493,13 @@ async function offerParts(name, parts) {
   const removed = parts.manifest?.scope === "everything" ? (parts.removed?.removed ?? []) : [];
   const removal =
     parts.manifest?.scope === "everything" ? await removalsOf({ removed, articles, books: filed, highlights }) : null;
-  /** @type {{ books: typeof bookProgress, documents: number, tagged: number, titled: number, learned: number, relearned: number, meanings: number, marks: number, docNotes: number, removing: { docId: string, title: string }[], leftOut: number, removingMarks: { docId: string, key: string, title: string }[], leftOutMarks: number } | null} */
+  const phraseRemoval =
+    parts.manifest?.scope === "everything" ? await phraseRemovalsOf({ removed, rows: phrases }) : null;
+  /** @type {{ books: typeof bookProgress, documents: number, tagged: number, titled: number, learned: number, relearned: number, meanings: number, marks: number, docNotes: number, removing: { docId: string, title: string }[], leftOut: number, removingMarks: { docId: string, key: string, title: string }[], leftOutMarks: number, removingPhrases: { key: string, title: string }[], leftOutPhrases: number } | null} */
   let progress = null;
   if (
     parts.manifest?.scope === "everything" &&
-    (articles.length > 0 || bookProgress.length > 0 || phrases.length > 0 || highlights.length > 0 || removal !== null)
+    (articles.length > 0 || bookProgress.length > 0 || phrases.length > 0 || highlights.length > 0 || removal !== null || phraseRemoval !== null)
   ) {
     const plan = progressPlan(
       { articles, books: bookProgress },
@@ -10553,6 +10560,9 @@ async function offerParts(name, parts) {
       // The highlights the same way (D360), named by their words.
       removingMarks: (removal?.marks ?? []).map(({ docId, key, title }) => ({ docId, key, title })),
       leftOutMarks: removal?.leftOutMarks ?? 0,
+      // And the saved phrases (D361).
+      removingPhrases: (phraseRemoval?.leaving ?? []).map(({ key, phrase }) => ({ key, title: phrase.phrase })),
+      leftOutPhrases: phraseRemoval?.leftOut.size ?? 0,
     };
   }
   pendingImport = null;
@@ -10680,6 +10690,12 @@ function renderBackupOffer() {
     if (offer.progress !== null && offer.progress.leftOutMarks > 0) {
       lines.push(plural(offer.progress.leftOutMarks, "reader_backup_part_left_out_marks"));
     }
+    const removingPhrases = offer.progress === null ? [] : offer.progress.removingPhrases;
+    const removingPhrasesAt = removingPhrases.length > 0 ? lines.length : -1;
+    if (removingPhrases.length > 0) lines.push(plural(removingPhrases.length, "reader_backup_part_removed_phrases"));
+    if (offer.progress !== null && offer.progress.leftOutPhrases > 0) {
+      lines.push(plural(offer.progress.leftOutPhrases, "reader_backup_part_left_out_phrases"));
+    }
     if (offer.invalid > 0) lines.push(plural(offer.invalid, "reader_import_unreadable"));
     importParts.replaceChildren(
       ...lines.map((line, index) => {
@@ -10695,6 +10711,9 @@ function renderBackupOffer() {
         if (index === removingAt) item.append(titlesList(removing.map((doc) => doc.title), REMOVAL_TITLES));
         if (index === removingMarksAt) {
           item.append(titlesList(removingMarks.map((mark) => firstWords(mark.title)), REMOVAL_TITLES));
+        }
+        if (index === removingPhrasesAt) {
+          item.append(titlesList(removingPhrases.map((phrase) => firstWords(phrase.title)), REMOVAL_TITLES));
         }
         return item;
       }),
@@ -10732,7 +10751,9 @@ function renderBackupOffer() {
         offer.progress.removing.length === 0 &&
         offer.progress.leftOut === 0 &&
         offer.progress.removingMarks.length === 0 &&
-        offer.progress.leftOutMarks === 0);
+        offer.progress.leftOutMarks === 0 &&
+        offer.progress.removingPhrases.length === 0 &&
+        offer.progress.leftOutPhrases === 0);
   }
   if (importReadingProgress !== null) importReadingProgress.checked = true;
 }
@@ -10834,19 +10855,45 @@ async function runBackup() {
       }
       if (report.unreadable > 0) sentences.push(plural(report.unreadable, "reader_import_unreadable"));
     }
-    if (offered.phrases.length > 0) {
+    // The phrases deleted for good on either side (D361), by the same box:
+    // the ones deleted here stay out of what is sent, and the ones the
+    // frame named go with it.
+    const phraseRemoval = takesProgress
+      ? await phraseRemovalsOf({ removed: offered.removed, rows: offered.phrases })
+      : null;
+    const comingPhrases =
+      phraseRemoval === null
+        ? offered.phrases
+        : offered.phrases.filter((row) => !phraseRemoval.leftOut.has(phraseRemoval.rowKeys.get(row) ?? ""));
+    const namedPhrases = new Set((offered.progress?.removingPhrases ?? []).map((phrase) => phrase.key));
+    const leavingPhrases = (phraseRemoval?.leaving ?? []).filter((one) => namedPhrases.has(one.key));
+    const unnamedPhrases = new Set(
+      (phraseRemoval?.leaving ?? []).filter((one) => !namedPhrases.has(one.key)).map((one) => one.key),
+    );
+    const phraseDeletions = (phraseRemoval?.toRecord ?? []).filter((row) => !unnamedPhrases.has(row.key));
+    if (comingPhrases.length > 0 || leavingPhrases.length > 0 || phraseDeletions.length > 0) {
       // One message, written by the background: the line says how many are
       // on their way, and the bar takes their share when the answer comes.
-      meter.stage(() => t("reader_import_progress_phrases", [offered.phrases.length.toLocaleString()]), units.phrases);
+      meter.stage(() => t("reader_import_progress_phrases", [comingPhrases.length.toLocaleString()]), units.phrases);
       await nextPaint();
       const answer = asResult(
         await webext().runtime.sendMessage({
           kind: Message.RESTORE_VOCABULARY,
-          rows: offered.phrases,
+          rows: comingPhrases,
           // What the file decided later goes with the box (D311, D357): the
           // background writes the vocabulary, so it is told what the reader
           // chose.
           ...(takesProgress ? { newer: true } : {}),
+          ...(leavingPhrases.length === 0
+            ? {}
+            : {
+                leaving: leavingPhrases.map(({ phrase }) => ({
+                  langFrom: phrase.langFrom,
+                  langTo: phrase.langTo,
+                  normalized: phrase.normalized,
+                })),
+              }),
+          ...(phraseDeletions.length === 0 ? {} : { removed: phraseDeletions }),
         }),
       );
       if (answer.ok) {
@@ -10858,6 +10905,9 @@ async function runBackup() {
         if (report.learned > 0) sentences.push(plural(report.learned, "reader_backup_learned_done"));
         if (report.relearned > 0) sentences.push(plural(report.relearned, "reader_backup_relearned_done"));
         if (report.meanings > 0) sentences.push(plural(report.meanings, "reader_backup_meanings_done"));
+        if (report.removed > 0) sentences.push(plural(report.removed, "reader_backup_removed_phrases_done"));
+        const outPhrases = phraseRemoval?.leftOut.size ?? 0;
+        if (outPhrases > 0) sentences.push(plural(outPhrases, "reader_backup_left_out_phrases_done"));
       } else {
         sentences.push(describeError(answer.code));
       }
@@ -10972,7 +11022,7 @@ async function runBackup() {
  *   articles: import("../lib/store/articles-file.js").FileArticle[],
  *   books: import("../lib/store/books-file.js").FileBook[],
  *   highlights: import("../lib/store/marks-copy.js").CopyDoc[],
- * }} file
+ * }} file the file's deletions and documents
  * @returns {Promise<(Pick<import("../lib/store/removed.js").RemovalPlan, "toRecord" | "leftOut"> & {
  *   documents: import("../lib/store/removed.js").RemovalPlan["toDelete"],
  *   marks: import("../lib/store/removed.js").RemovalPlan["toDelete"],
@@ -10983,7 +11033,10 @@ async function runBackup() {
  * }) | null>} the documents and the highlights to delete here, what stays out of the file's, and
  *   the keys: of the file's documents by address or id, of its highlights by the record itself
  */
-async function removalsOf(file) {
+async function removalsOf({ removed, ...parts }) {
+  // The phrases' rows ride in the same entry and are the vocabulary's
+  // (`phraseRemovalsOf`): recorded here they would stand in the wrong store.
+  const file = { ...parts, removed: removed.filter((row) => row.kind !== RemovedKind.PHRASE) };
   const mine = await listRemoved();
   if (file.removed.length === 0 && mine.length === 0) return null;
   /** @type {Map<string, string>} */
@@ -11095,6 +11148,58 @@ async function removalsOf(file) {
     filedKeys,
     markKeys,
   };
+}
+
+/**
+ * The file's deletions of saved phrases laid against the vocabulary here,
+ * and the deletions made here against the file's phrases (D361), by the
+ * rules of the documents - or nothing when neither side deleted a phrase
+ * for good. A phrase here is weighed by when it was saved, marked learned
+ * or changed: its counts are not dated and keep nothing.
+ *
+ * @param {{ removed: import("../lib/store/removed.js").Removal[], rows: import("../lib/protocol.js").RestoreRow[] }} file
+ * @returns {Promise<{
+ *   leaving: { key: string, phrase: import("../lib/store/phrase.js").Phrase }[],
+ *   leftOut: Set<string>,
+ *   toRecord: import("../lib/store/removed.js").Removal[],
+ *   rowKeys: Map<import("../lib/protocol.js").RestoreRow, string>,
+ * } | null>} the phrases to delete here, the keys of the file's that stay out, the deletions to
+ *   remember, and the key of each of the file's rows
+ */
+async function phraseRemovalsOf(file) {
+  const theirs = file.removed.filter((row) => row.kind === RemovedKind.PHRASE);
+  const mine = await listRemovedPhrases();
+  if (theirs.length === 0 && mine.length === 0) return null;
+  /** @param {{ langFrom: string, langTo: string, normalized: string }} phrase */
+  const keyOf = (phrase) => removalKey(RemovedKind.PHRASE, phraseIdentity(phrase));
+  const filedKeys = await Promise.all(
+    file.rows.map(({ langFrom, langTo, text }) => keyOf({ langFrom, langTo, normalized: normalize(text) })),
+  );
+  const rowKeys = new Map(file.rows.map((row, at) => [row, filedKeys[at] ?? ""]));
+  const filed = file.rows.map((row, at) => ({
+    key: filedKeys[at] ?? "",
+    born: lastBorn({ created: row.createdAt ?? 0, changed: row.changed }),
+  }));
+  const phrases = theirs.length === 0 ? [] : await allPhrases();
+  const heldKeys = await Promise.all(phrases.map(keyOf));
+  const byId = new Map(phrases.map((phrase) => [phrase.id, phrase]));
+  /** @type {import("../lib/store/removed.js").HeldDoc[]} */
+  const held = phrases.map((phrase, at) => ({
+    key: heldKeys[at] ?? "",
+    docId: phrase.id,
+    kind: "phrase",
+    title: phrase.phrase,
+    touched: Math.max(
+      phrase.learnedAt ?? 0,
+      lastTouched({ created: phrase.createdAt, changed: phrase.changed }),
+    ),
+  }));
+  const plan = removalPlan({ removed: theirs, docs: filed }, { removed: mine, docs: held }, Date.now());
+  const leaving = plan.toDelete.flatMap(({ key, docId }) => {
+    const phrase = byId.get(docId);
+    return phrase === undefined ? [] : [{ key, phrase }];
+  });
+  return { leaving, leftOut: plan.leftOut, toRecord: plan.toRecord, rowKeys };
 }
 
 /**

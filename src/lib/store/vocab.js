@@ -32,10 +32,15 @@ import {
   withImportedSentence,
   withSentence,
 } from "./phrase.js";
+import { RemovedKind, asRemoval, phraseIdentity, removalKey } from "./removed.js";
+import { forgetRemoval, rememberRemoval, sweepRemoved } from "./removed-store.js";
 
 const DB_NAME = "reread-vocab";
-const DB_VERSION = 1;
+/** 1 - `phrases`; 2 - `removed`, the phrases deleted for good (D361). */
+const DB_VERSION = 2;
 const PHRASES = "phrases";
+/** What was deleted for good (D361): the rows of `removed.js`, keyed `key`. */
+const REMOVED = "removed";
 
 /** `(langFrom, langTo, normalized)` - the key from the brief, unique. */
 const BY_KEY = "by_key";
@@ -68,6 +73,7 @@ function open() {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
     request.onupgradeneeded = () => {
       const db = request.result;
+      if (!db.objectStoreNames.contains(REMOVED)) db.createObjectStore(REMOVED, { keyPath: "key" });
       if (db.objectStoreNames.contains(PHRASES)) return;
       const phrases = db.createObjectStore(PHRASES, { keyPath: "id" });
       phrases.createIndex(BY_KEY, ["langFrom", "langTo", "normalized"], { unique: true });
@@ -82,16 +88,19 @@ function open() {
 }
 
 /**
+ * One transaction over both stores: a phrase deleted for good and the row
+ * that remembers it are one write (D361).
+ *
  * @template T
  * @param {IDBTransactionMode} mode
- * @param {(store: IDBObjectStore) => Promise<T>} work
+ * @param {(store: IDBObjectStore, stores: { removed: IDBObjectStore }) => Promise<T>} work
  * @returns {Promise<T>}
  */
 async function withPhrases(mode, work) {
   const db = await open();
   try {
-    const transaction = db.transaction([PHRASES], mode);
-    const result = await work(transaction.objectStore(PHRASES));
+    const transaction = db.transaction([PHRASES, REMOVED], mode);
+    const result = await work(transaction.objectStore(PHRASES), { removed: transaction.objectStore(REMOVED) });
     await new Promise((resolve, reject) => {
       transaction.oncomplete = () => resolve(undefined);
       transaction.onerror = () => reject(transaction.error ?? new Error("Vocabulary transaction failed"));
@@ -101,6 +110,32 @@ async function withPhrases(mode, work) {
   } finally {
     db.close();
   }
+}
+
+/**
+ * The key under which a phrase stands deleted, or would.
+ *
+ * @param {PhraseKey} key
+ * @returns {Promise<string>}
+ */
+function removedKey(key) {
+  return removalKey(RemovedKind.PHRASE, phraseIdentity(key));
+}
+
+/**
+ * The keys under which phrases about to be written may stand deleted, by
+ * the phrase - worked out before the write's transaction, which would end
+ * while a digest was waited for, and empty while no phrase is remembered
+ * as deleted: a vocabulary nobody deleted from pays nothing for this.
+ *
+ * @param {Phrase[]} phrases
+ * @returns {Promise<Map<Phrase, string>>}
+ */
+async function keysIfRemoved(phrases) {
+  const count = await withPhrases("readonly", (_store, stores) => promisify(stores.removed.count()));
+  if (count === 0) return new Map();
+  const keys = await Promise.all(phrases.map(removedKey));
+  return new Map(phrases.map((phrase, at) => [phrase, keys[at] ?? ""]));
 }
 
 /**
@@ -121,11 +156,15 @@ function indexKey({ langFrom, langTo, normalized }) {
  * @returns {Promise<void>}
  */
 export async function putPhrase(phrase) {
-  await withPhrases("readwrite", async (store) => {
+  const keys = await keysIfRemoved([phrase]);
+  await withPhrases("readwrite", async (store, stores) => {
     const existing = /** @type {Phrase | undefined} */ (
       await promisify(store.index(BY_KEY).get(indexKey(phrase)))
     );
-    await promisify(store.put(existing === undefined ? phrase : resaved(existing, phrase)));
+    // Saved again after it was deleted for good: the deletion is forgotten
+    // (D361). The row's own day says it came after, so nothing is dated.
+    const row = await forgetRemoval(stores, keys.get(phrase), phrase, phrase.createdAt, Date.now());
+    await promisify(store.put(existing === undefined ? row : resaved(existing, phrase)));
   });
 }
 
@@ -152,7 +191,8 @@ export async function putPhrase(phrase) {
  *   `sentenced` counts the saved rows that took a sentence from the file
  */
 export async function putMissingPhrases(phrases) {
-  return await withPhrases("readwrite", async (store) => {
+  const keys = await keysIfRemoved(phrases);
+  return await withPhrases("readwrite", async (store, stores) => {
     const index = store.index(BY_KEY);
     let added = 0;
     let skipped = 0;
@@ -160,7 +200,8 @@ export async function putMissingPhrases(phrases) {
     for (const phrase of phrases) {
       const existing = /** @type {Phrase | undefined} */ (await promisify(index.get(indexKey(phrase))));
       if (existing === undefined) {
-        await promisify(store.put(phrase));
+        const row = await forgetRemoval(stores, keys.get(phrase), phrase, phrase.createdAt, Date.now());
+        await promisify(store.put(row));
         added += 1;
         continue;
       }
@@ -197,7 +238,8 @@ export async function putMissingPhrases(phrases) {
  *   meanings or spelling it changed
  */
 export async function restorePhrases(phrases, takeNewer = false, now = Number.POSITIVE_INFINITY) {
-  return await withPhrases("readwrite", async (store) => {
+  const keys = await keysIfRemoved(phrases);
+  return await withPhrases("readwrite", async (store, stores) => {
     const index = store.index(BY_KEY);
     let added = 0;
     let skipped = 0;
@@ -209,7 +251,10 @@ export async function restorePhrases(phrases, takeNewer = false, now = Number.PO
     for (const phrase of phrases) {
       const existing = /** @type {Phrase | undefined} */ (await promisify(index.get(indexKey(phrase))));
       if (existing === undefined) {
-        await promisify(store.put(phrase));
+        // A phrase deleted for good here comes back only when the import was
+        // told to add everything (D361): then it is dated as brought back.
+        const row = await forgetRemoval(stores, keys.get(phrase), phrase, phrase.createdAt, Date.now());
+        await promisify(store.put(row));
         added += 1;
         continue;
       }
@@ -366,13 +411,22 @@ export async function unlearnPhrase(key, now) {
  * learned shelf, behind a second press, where it used to be what Learned
  * did everywhere.
  *
+ * `at` is the moment of that press (D361): given, the deletion is
+ * remembered in the same transaction. Not given - the touch chain taking
+ * back a step it kept on its own (D81) - nothing is: the word may be one
+ * the reader saved on purpose on another device, and a row here would
+ * delete it there.
+ *
  * @param {PhraseKey} key
+ * @param {number} [at]
  * @returns {Promise<boolean>} whether there was anything to delete
  */
-export async function deletePhrase(key) {
-  return await withPhrases("readwrite", async (store) => {
+export async function deletePhrase(key, at) {
+  const removal = at === undefined ? null : { key: await removedKey(key), kind: RemovedKind.PHRASE, at };
+  return await withPhrases("readwrite", async (store, stores) => {
     const id = await promisify(store.index(BY_KEY).getKey(indexKey(key)));
     if (id === undefined) return false;
+    if (removal !== null) await rememberRemoval(stores, removal);
     await promisify(store.delete(id));
     return true;
   });
@@ -382,24 +436,79 @@ export async function deletePhrase(key) {
  * Deletes every learned row of one pair for good (D224): the learned
  * shelf emptied in one transaction, so a browser closed halfway leaves the
  * shelf whole rather than half gone. The rows still being learned are
- * read past, never touched.
+ * read past, never touched. Each deletion is remembered at `at` (D361); the
+ * keys are worked out before the transaction, and a row marked learned in
+ * the moment between is deleted without one.
  *
  * @param {Pair} pair
+ * @param {number} at the moment of the press
  * @returns {Promise<number>} how many rows were deleted
  */
-export async function deleteLearned(pair) {
-  return await withPhrases("readwrite", async (store) => {
+export async function deleteLearned(pair, at) {
+  /** @type {Map<string, string>} */
+  const keys = new Map();
+  for (const phrase of (await listPhrases(pair)).filter(isLearned)) keys.set(phrase.id, await removedKey(phrase));
+  return await withPhrases("readwrite", async (store, stores) => {
     const records = /** @type {Phrase[]} */ (
       await promisify(store.index(BY_PAIR).getAll([pair.langFrom, pair.langTo]))
     );
     let deleted = 0;
     for (const phrase of records) {
       if (!isLearned(phrase)) continue;
+      const key = keys.get(phrase.id);
+      if (key !== undefined) await rememberRemoval(stores, { key, kind: RemovedKind.PHRASE, at });
       await promisify(store.delete(phrase.id));
       deleted += 1;
     }
     return deleted;
   });
+}
+
+/**
+ * The deletions a backup brought (D361): the phrases it names deleted here,
+ * and its rows kept, in one transaction. Which phrases those are was
+ * decided by the page that read the file (`removalPlan`) and shown to the
+ * reader by it; one that is no longer there is not counted.
+ *
+ * @param {PhraseKey[]} phrases
+ * @param {import("./removed.js").Removal[]} removals
+ * @returns {Promise<number>} how many phrases went
+ */
+export async function followRemovals(phrases, removals) {
+  return await withPhrases("readwrite", async (store, stores) => {
+    let deleted = 0;
+    for (const key of phrases) {
+      const id = await promisify(store.index(BY_KEY).getKey(indexKey(key)));
+      if (id === undefined) continue;
+      await promisify(store.delete(id));
+      deleted += 1;
+    }
+    for (const removal of removals) await rememberRemoval(stores, removal);
+    return deleted;
+  });
+}
+
+/**
+ * Every phrase remembered as deleted for good (D361).
+ *
+ * @returns {Promise<import("./removed.js").Removal[]>}
+ */
+export async function listRemovedPhrases() {
+  const rows = /** @type {unknown[]} */ (
+    await withPhrases("readonly", (_store, stores) => promisify(stores.removed.getAll()))
+  );
+  return rows.map(asRemoval).filter((row) => row !== null);
+}
+
+/**
+ * The deletions past their twelve months forgotten (`sweepRemoved`), at
+ * every start of the background.
+ *
+ * @param {number} now
+ * @returns {Promise<void>}
+ */
+export async function sweepRemovedPhrases(now) {
+  await withPhrases("readwrite", (_store, stores) => sweepRemoved(stores, now));
 }
 
 /**

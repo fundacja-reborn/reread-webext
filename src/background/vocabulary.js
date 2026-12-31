@@ -37,11 +37,13 @@ import {
   deleteLearned as deleteLearnedRows,
   deletePhrase as deleteRow,
   fillSentences,
+  followRemovals,
   learnPhrase,
   listPhrases,
   putMissingPhrases,
   putPhrase,
   restorePhrases,
+  sweepRemovedPhrases,
   unlearnPhrase as unlearnRow,
 } from "../lib/store/vocab.js";
 
@@ -170,6 +172,8 @@ const started = settled()
     await ensureBackupOnce();
     await migrateSemicolonsOnce();
     await sweepSemicolonBackup();
+    // What was deleted more than twelve months ago is forgotten (D361).
+    await sweepRemovedPhrases(Date.now());
   })
   .catch(() => undefined);
 
@@ -264,7 +268,9 @@ export async function unlearnPhrase(request) {
  * @returns {Promise<import("../lib/protocol.js").Result<null>>}
  */
 export async function deletePhrase(request) {
-  return await markPhrase(request.text, deleteRow);
+  // Remembered only when the page asks (D361): the reader's own press.
+  const at = request.remember === true ? Date.now() : undefined;
+  return await markPhrase(request.text, (key) => deleteRow(key, at));
 }
 
 /**
@@ -310,7 +316,7 @@ export async function deleteLearned() {
   const config = await readConfig();
   const pair = pairOf(config);
   if (pair === null) return ok({ deleted: 0 });
-  const deleted = await deleteLearnedRows(pair);
+  const deleted = await deleteLearnedRows(pair, Date.now());
   if (deleted > 0 || restored > 0) await afterWrite(config);
   return ok({ deleted });
 }
@@ -461,14 +467,19 @@ export async function restoreFromBackup(request) {
   }
 
   const report = await restorePhrases(rows, request.newer === true, now);
+  // The phrases deleted for good on the file's device (D361): decided by
+  // the page, which named them to the reader before the press.
+  const leaving = request.leaving ?? [];
+  const deletions = request.removed ?? [];
+  const removed = leaving.length + deletions.length === 0 ? 0 : await followRemovals(leaving, deletions);
   // Anything written reaches the mirror and the copy; a restore of what the
   // browser deleted is a change too - and so is a phrase marked learned,
   // which leaves the mirror and with it every page's underlines, one put
   // back to learning, which returns to it, and a meaning the bubble shows.
   const written =
-    report.added + report.sentenced + report.counted + report.learned + report.relearned + report.meanings;
+    report.added + report.sentenced + report.counted + report.learned + report.relearned + report.meanings + removed;
   if (written > 0 || restored > 0) await afterWrite(config);
-  return ok({ ...report, invalid });
+  return ok({ ...report, removed, invalid });
 }
 
 /**

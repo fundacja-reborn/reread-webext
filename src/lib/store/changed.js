@@ -59,10 +59,13 @@ export const DOC_PARTS = Object.freeze([DocPart.TITLE, DocPart.TAGS, DocPart.REA
 export const PhrasePart = Object.freeze({
   MEANINGS: "meanings",
   LEARNED: "learned",
+  // As a document's (D359): the moment a phrase deleted for good was
+  // brought back by an import told to add everything (D361).
+  RESTORED: "restored",
 });
 
 /** Every part a phrase's row may name; anything else in the field is dropped. */
-export const PHRASE_PARTS = Object.freeze([PhrasePart.MEANINGS, PhrasePart.LEARNED]);
+export const PHRASE_PARTS = Object.freeze([PhrasePart.MEANINGS, PhrasePart.LEARNED, PhrasePart.RESTORED]);
 
 /**
  * The parts of a highlight that carry a moment (D358): its colour and its

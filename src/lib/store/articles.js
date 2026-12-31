@@ -39,13 +39,12 @@ import { promisify, withLibrary } from "./library-db.js";
 import { notePartOf, rebuildMarksBackup, restoreMarks } from "./marks.js";
 import {
   forgetMarks,
-  forgetRemoval,
   hasRemoved,
   keyIfRemoved,
   markKeysIfRemoved,
-  rememberRemoval,
   removalOf,
 } from "./removed-rows.js";
+import { forgetRemoval, rememberRemoval } from "./removed-store.js";
 import { RemovedKind, articleIdentity, removalKey } from "./removed.js";
 import { asSavedMeta } from "./saved-article.js";
 import { asTags, sameTags } from "./tags.js";

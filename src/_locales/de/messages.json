@@ -790,7 +790,7 @@
     "description": "The checkbox under a backup's offer, below reader_backup_settings_restore (D311): whether the place the reader stopped at and the read mark of documents already here follow the file where the file's are newer, and phrases learned in the file are marked learned here. Ticked by default."
   },
   "reader_transfer_progress": {
-    "message": "Ist „Auch übernehmen, was in der Datei neuer ist“ angekreuzt, übernimmt ein Dokument, das auf beiden Geräten vorhanden ist, aus der Datei die Stelle, an der Sie aufgehört haben, wenn sie später verlassen wurde als die hiesige, sowie die Markierung als gelesen, die Tags und den Titel, wenn Sie sie dort später geändert haben als hier; eine Phrase, die auf beiden Geräten vorhanden ist, übernimmt ihre Bedeutungen und ob sie gelernt ist, wenn Sie das dort später geändert haben als hier; für eine Markierung und für die Notiz zu einem ganzen Dokument gilt dieselbe Regel. Ein auf dem anderen Gerät gelöschtes Dokument wird auch hier gelöscht, außer Sie haben hier danach noch etwas darin getan, und ein hier gelöschtes Dokument kommt mit der Datei nicht zurück. Dasselbe gilt für eine einzelne Markierung. Das Feld erscheint bereits angekreuzt, wenn eine Sicherung von allem etwas Neueres für hier Vorhandenes enthält; entfernen Sie das Kreuz, damit hier alles bleibt, wie es ist.",
+    "message": "Ist „Auch übernehmen, was in der Datei neuer ist“ angekreuzt, übernimmt ein Dokument, das auf beiden Geräten vorhanden ist, aus der Datei die Stelle, an der Sie aufgehört haben, wenn sie später verlassen wurde als die hiesige, sowie die Markierung als gelesen, die Tags und den Titel, wenn Sie sie dort später geändert haben als hier; eine Phrase, die auf beiden Geräten vorhanden ist, übernimmt ihre Bedeutungen und ob sie gelernt ist, wenn Sie das dort später geändert haben als hier; für eine Markierung und für die Notiz zu einem ganzen Dokument gilt dieselbe Regel. Ein auf dem anderen Gerät gelöschtes Dokument wird auch hier gelöscht, außer Sie haben hier danach noch etwas darin getan, und ein hier gelöschtes Dokument kommt mit der Datei nicht zurück. Dasselbe gilt für eine einzelne Markierung und für eine gespeicherte Phrase. Das Feld erscheint bereits angekreuzt, wenn eine Sicherung von allem etwas Neueres für hier Vorhandenes enthält; entfernen Sie das Kreuz, damit hier alles bleibt, wie es ist.",
     "description": "Third paragraph of the .zip entry in the File format notes: the progress box, named by its own label (reader_backup_progress_take)."
   },
   "reader_backup_part_progress_one": {
@@ -955,6 +955,38 @@
   },
   "reader_backup_left_out_marks_done_other": {
     "message": "$COUNT$ hier gelöschte Markierungen ausgelassen.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_removed_phrases_one": {
+    "message": "$COUNT$ gespeicherte Phrase, die auf dem Gerät der Datei gelöscht wurde, wird hier gelöscht:",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_removed_phrases_other": {
+    "message": "$COUNT$ gespeicherte Phrasen, die auf dem Gerät der Datei gelöscht wurden, werden hier gelöscht:",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_left_out_phrases_one": {
+    "message": "$COUNT$ hier gelöschte Phrase wird ausgelassen; entfernen Sie das Kreuz unten, um sie zurückzuholen",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_left_out_phrases_other": {
+    "message": "$COUNT$ hier gelöschte Phrasen werden ausgelassen; entfernen Sie das Kreuz unten, um sie zurückzuholen",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_removed_phrases_done_one": {
+    "message": "$COUNT$ gespeicherte Phrase gelöscht.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_removed_phrases_done_other": {
+    "message": "$COUNT$ gespeicherte Phrasen gelöscht.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_left_out_phrases_done_one": {
+    "message": "$COUNT$ hier gelöschte Phrase ausgelassen.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_left_out_phrases_done_other": {
+    "message": "$COUNT$ hier gelöschte Phrasen ausgelassen.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_progress_done_one": {

@@ -34,7 +34,8 @@ import {
   storageDeps,
 } from "./marks-backup.js";
 import { asSavedMeta } from "./saved-article.js";
-import { forgetMarks, markChanges, markKeysIfRemoved, rememberRemoval } from "./removed-rows.js";
+import { forgetMarks, markChanges, markKeysIfRemoved } from "./removed-rows.js";
+import { rememberRemoval } from "./removed-store.js";
 
 /** @typedef {import("../reader/marks.js").Mark} Mark */
 /** @typedef {import("./marks-backup.js").DocTitle} DocTitle */
