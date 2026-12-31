@@ -62,6 +62,20 @@ function pairOf(config) {
 }
 
 /**
+ * The pair a request about saved phrases acts within (D366): the one it
+ * names, the configured one when it names none. Only the row's: the mirror
+ * and the setting for the sentence stay the configured pair's and the
+ * settings' business, whatever pair a row was changed in.
+ *
+ * @param {import("../lib/protocol.js").NamedPair} request
+ * @param {import("../lib/config.js").Config} config
+ * @returns {{ langFrom: string, langTo: string } | null}
+ */
+function pairFor({ langFrom, langTo }, config) {
+  return langFrom === undefined || langTo === undefined ? pairOf(config) : { langFrom, langTo };
+}
+
+/**
  * With no pair there is nothing to mirror, and the empty mirror is still
  * written: pages match it against the pairless settings and stay quiet,
  * instead of reading its absence as "ask the background", forever.
@@ -201,7 +215,7 @@ export async function savePhrase(request) {
   await started;
   await settled();
   const config = await readConfig();
-  const pair = pairOf(config);
+  const pair = pairFor(request, config);
   // Unreachable through the UI - a bubble with no pair shows the model error
   // and offers no Save - so this is the belt for a stale page mid-change:
   // the same code, pointing at the same settings page.
@@ -244,7 +258,7 @@ export async function savePhrase(request) {
  * @returns {Promise<import("../lib/protocol.js").Result<null>>}
  */
 export async function forgetPhrase(request) {
-  return await markPhrase(request.text, (key) => learnPhrase(key, Date.now()));
+  return await markPhrase(request, (key) => learnPhrase(key, Date.now()));
 }
 
 /**
@@ -256,7 +270,7 @@ export async function forgetPhrase(request) {
  * @returns {Promise<import("../lib/protocol.js").Result<null>>}
  */
 export async function unlearnPhrase(request) {
-  return await markPhrase(request.text, (key) => unlearnRow(key, Date.now()));
+  return await markPhrase(request, (key) => unlearnRow(key, Date.now()));
 }
 
 /**
@@ -270,11 +284,11 @@ export async function unlearnPhrase(request) {
 export async function deletePhrase(request) {
   // Remembered only when the page asks (D361): the reader's own press.
   const at = request.remember === true ? Date.now() : undefined;
-  return await markPhrase(request.text, (key) => deleteRow(key, at));
+  return await markPhrase(request, (key) => deleteRow(key, at));
 }
 
 /**
- * One phrase of the configured pair, changed by one store call - the road
+ * One phrase of the request's pair, changed by one store call - the road
  * Learned, back-to-learning and the deletion for good share: the phrase
  * by its text, normalized here and nowhere else; the copies rebuilt only
  * when the store says something moved, because an untouched mirror
@@ -282,19 +296,20 @@ export async function deletePhrase(request) {
  * them would rebuild for nothing. A restore on the way is a change too -
  * the pages must learn what came back.
  *
- * @param {string} text the phrase as the page had it
+ * @param {{ text: string } & import("../lib/protocol.js").NamedPair} request the phrase as the
+ *   page had it, and its pair when the page named one
  * @param {(key: { langFrom: string, langTo: string, normalized: string }) => Promise<boolean>} change
  *   the store call, answering whether a row was written
  * @returns {Promise<import("../lib/protocol.js").Result<null>>}
  */
-async function markPhrase(text, change) {
-  const normalized = normalize(text);
+async function markPhrase(request, change) {
+  const normalized = normalize(request.text);
   if (normalized.length === 0) return ok(null);
 
   await started;
   const restored = await settled();
   const config = await readConfig();
-  const pair = pairOf(config);
+  const pair = pairFor(request, config);
   // No pair holds no phrases, so there is nothing to change - true, not an error.
   if (pair === null) return ok(null);
   const changed = await change({ ...pair, normalized });
@@ -303,18 +318,19 @@ async function markPhrase(text, change) {
 }
 
 /**
- * The learned shelf of the configured pair emptied for good (D224): every
+ * The learned shelf of the request's pair emptied for good (D224): every
  * row marked learned deleted in one transaction, the rows still being
  * learned untouched. Answers how many went, for the page's report; an
  * empty shelf answers zero and rebuilds nothing.
  *
+ * @param {import("../lib/protocol.js").DeleteLearnedRequest} request
  * @returns {Promise<import("../lib/protocol.js").Result<import("../lib/protocol.js").DeleteLearnedReport>>}
  */
-export async function deleteLearned() {
+export async function deleteLearned(request) {
   await started;
   const restored = await settled();
   const config = await readConfig();
-  const pair = pairOf(config);
+  const pair = pairFor(request, config);
   if (pair === null) return ok({ deleted: 0 });
   const deleted = await deleteLearnedRows(pair, Date.now());
   if (deleted > 0 || restored > 0) await afterWrite(config);

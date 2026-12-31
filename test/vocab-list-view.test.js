@@ -16,6 +16,7 @@ import {
   recentlyLearnedFirst,
   searchablePhrase,
   sentenceSegments,
+  shownPairFor,
   splitSegments,
 } from "../src/vocab/list-view.js";
 
@@ -207,6 +208,45 @@ describe("pairChoicesFor", () => {
     // Nothing chosen, nothing saved: an empty select behind the page's own
     // empty state.
     assert.deepEqual(pairChoicesFor(none, []), []);
+  });
+});
+
+describe("shownPairFor (D366)", () => {
+  const NONE = { sourceLang: null, targetLang: null };
+  const saved = [
+    { langFrom: "de", langTo: "pl", count: 3 },
+    { langFrom: "en", langTo: "pl", count: 40 },
+    { langFrom: "fr", langTo: "pl", count: 40 },
+  ];
+  /**
+   * @param {{ sourceLang: string | null, targetLang: string | null }} config
+   * @param {{ from: string, to: string } | null} [shown]
+   */
+  const shownOf = (config, shown, held = saved) => shownPairFor(config, pairChoicesFor(config, held), shown)?.pair ?? null;
+
+  it("is the chosen pair whenever there is one, however little it holds and whatever was shown", () => {
+    assert.equal(shownOf({ sourceLang: "de", targetLang: "pl" }), "depl");
+    assert.equal(shownOf({ sourceLang: "uk", targetLang: "pl" }, { from: "en", to: "pl" }), "ukpl");
+    assert.equal(shownOf({ sourceLang: "en", targetLang: "pl" }, null, []), "enpl");
+  });
+
+  it("is the pair that holds the most phrases while none is chosen, the first in the select between equals", () => {
+    assert.equal(shownOf(NONE), "enpl");
+    assert.equal(shownOf(NONE, null, [...saved].reverse()), "enpl");
+    assert.equal(shownOf(NONE, null, [...saved, { langFrom: "uk", langTo: "pl", count: 41 }]), "ukpl");
+    assert.equal(shownOf(NONE, null, [{ langFrom: "de", langTo: "pl", count: 1 }]), "depl");
+  });
+
+  it("stays on the pair shown while it holds anything, so that a deletion does not put another list on the screen", () => {
+    assert.equal(shownOf(NONE, { from: "de", to: "pl" }), "depl");
+    // One that shares a language with it is another pair.
+    assert.equal(shownOf(NONE, { from: "de", to: "en" }), "enpl");
+    assert.equal(shownOf(NONE, { from: "uk", to: "pl" }), "enpl", "an emptied pair keeps the page");
+  });
+
+  it("is nothing with none chosen and nothing saved", () => {
+    assert.equal(shownPairFor(NONE, []), null);
+    assert.equal(shownPairFor(NONE, [], { from: "en", to: "pl" }), null);
   });
 });
 

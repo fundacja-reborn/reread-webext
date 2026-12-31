@@ -241,7 +241,7 @@ async function handle(request, sender) {
     case Message.DELETE_PHRASE:
       return await deletePhrase(request);
     case Message.DELETE_LEARNED:
-      return await deleteLearned();
+      return await deleteLearned(request);
     case Message.LIST_PHRASES:
       return await listVocabulary();
     case Message.IMPORT_PHRASES:

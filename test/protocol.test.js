@@ -516,6 +516,26 @@ describe("asRequest", () => {
     assert.deepEqual(asRequest({ kind: Message.DELETE_LEARNED, text: "bank" }), { kind: Message.DELETE_LEARNED });
   });
 
+  it("carries the pair an act on a saved phrase names, and refuses half of one or something else (D366)", () => {
+    const pair = { langFrom: "en", langTo: "zh_hant" };
+    const acts = [
+      { kind: Message.SAVE_PHRASE, text: "bank", translations: ["brzeg"], context: "The bank was steep." },
+      { kind: Message.FORGET_PHRASE, text: "bank" },
+      { kind: Message.UNLEARN_PHRASE, text: "bank" },
+      { kind: Message.DELETE_PHRASE, text: "bank" },
+      { kind: Message.DELETE_PHRASE, text: "bank", remember: true },
+      { kind: Message.DELETE_LEARNED },
+    ];
+    for (const act of acts) {
+      assert.deepEqual(asRequest({ ...act, ...pair }), { ...act, ...pair });
+      assert.deepEqual(asRequest(act), act, "a sender that names no pair is refused, or given one");
+      // Never read as "no pair named": that would act on the configured pair.
+      for (const broken of [{ langFrom: "en" }, { langTo: "pl" }, { langFrom: "en", langTo: "" }, { langFrom: "EN", langTo: "pl" }, { langFrom: null, langTo: null }, { langFrom: "en", langTo: 7 }]) {
+        assert.equal(asRequest({ ...act, ...broken }), null, `${act.kind} ${JSON.stringify(broken)}`);
+      }
+    }
+  });
+
   it("accepts a look-up, and only with the text (D162)", () => {
     assert.deepEqual(asRequest({ kind: Message.LOOK_UP, text: "bank" }), {
       kind: Message.LOOK_UP,

@@ -179,7 +179,9 @@ export const ErrorCode = Object.freeze({
  * the background, and a content script that never has to look them up is a
  * content script that cannot disagree with the background about which pair is
  * configured. The same is true of every request below - phrases are addressed
- * by their text, and the background is the only side that normalizes it.
+ * by their text, and the background is the only side that normalizes it - but
+ * for the acts on a saved phrase, which may name the pair they are about
+ * (`NamedPair`).
  *
  * `context` is the sentence, not a promise about it: the background may ignore
  * it, and nothing about the answer's shape depends on whether it was sent. On
@@ -227,13 +229,22 @@ export const ErrorCode = Object.freeze({
  * sends them: `unlearn-phrase` takes the mark off (back to learning, the
  * row's history intact), `delete-phrase` deletes one row for good - what
  * Learned used to do - and `delete-learned` deletes every learned row of
- * the configured pair, answering how many. One other sender of
+ * the pair, answering how many. One other sender of
  * `delete-phrase`: the touch chain's revision (D81), which takes back the
  * step it kept automatically once the phrase grew past it - scaffolding
  * the reader never learned, so it goes for good rather than onto the
- * shelf. Each names its phrase by text, as `forget-phrase` does, and acts
- * within the configured pair, as every phrase request does; deleting what
- * is not there is not a failure either.
+ * shelf. Each names its phrase by text, as `forget-phrase` does; deleting
+ * what is not there is not a failure either.
+ *
+ * `save-phrase` and the four above act within the configured pair unless
+ * they name another (D366, `NamedPair`). The phrases page names the pair
+ * whose list is on the screen: that need not be the configured one - a
+ * device that got its phrases from a backup and has had no pair chosen
+ * shows them all the same - and a press on a row is about that row. The
+ * pages phrases are saved from name none, and follow the settings as they
+ * always did. Half a pair, or something that is not one, refuses the
+ * message: read as "no pair named", it would act on another vocabulary than
+ * the sender meant.
  *
  * `open-reader` may say which tab the reader should read - the popup knows,
  * because it stood over it, and passes the id along. Without one the reader
@@ -253,8 +264,8 @@ export const ErrorCode = Object.freeze({
  *
  * `open-vocabulary` brings the saved-phrases page forward, one tab like the
  * reader. It carries no tab and no pair for the same reason `open-library`
- * carries nothing: the page shows the vocabulary of the configured pair, and
- * the pair lives in the settings, not in a message. Since D197 it may carry
+ * carries nothing: which pair the page shows is the page's to work out, from
+ * the settings and from what is saved. Since D197 it may carry
  * `text` - a phrase to look up on arrival, in the page's "Add a phrase" fold:
  * the popup's look-up field only reads, and this is its door to the page
  * where a press on a meaning saves. An extra like the settings' `section`:
@@ -297,13 +308,14 @@ export const ErrorCode = Object.freeze({
  * @typedef {{ kind: typeof Message.OPEN_MARKS }} OpenMarksRequest
  * @typedef {{ kind: typeof Message.OPEN_VOCABULARY, text?: string }} OpenVocabularyRequest
  * @typedef {{ kind: typeof Message.OPEN_SETTINGS, section?: SettingsSection }} OpenSettingsRequest
- * @typedef {{ kind: typeof Message.SAVE_PHRASE, text: string, translations: string[], context?: string }} SavePhraseRequest
- * @typedef {{ kind: typeof Message.FORGET_PHRASE, text: string }} ForgetPhraseRequest
- * @typedef {{ kind: typeof Message.UNLEARN_PHRASE, text: string }} UnlearnPhraseRequest
- * @typedef {{ kind: typeof Message.DELETE_PHRASE, text: string, remember?: true }} DeletePhraseRequest
+ * @typedef {{ langFrom?: string, langTo?: string }} NamedPair both or neither (`asNamedPair`)
+ * @typedef {{ kind: typeof Message.SAVE_PHRASE, text: string, translations: string[], context?: string } & NamedPair} SavePhraseRequest
+ * @typedef {{ kind: typeof Message.FORGET_PHRASE, text: string } & NamedPair} ForgetPhraseRequest
+ * @typedef {{ kind: typeof Message.UNLEARN_PHRASE, text: string } & NamedPair} UnlearnPhraseRequest
+ * @typedef {{ kind: typeof Message.DELETE_PHRASE, text: string, remember?: true } & NamedPair} DeletePhraseRequest
  *   `remember` (D361): the reader's own deletion, from the phrases page, which a backup takes to
  *   their other devices - never sent by the touch chain, whose step was not a decision
- * @typedef {{ kind: typeof Message.DELETE_LEARNED }} DeleteLearnedRequest
+ * @typedef {{ kind: typeof Message.DELETE_LEARNED } & NamedPair} DeleteLearnedRequest
  * @typedef {{ deleted: number }} DeleteLearnedReport
  * @typedef {{ kind: typeof Message.LIST_PHRASES }} ListPhrasesRequest
  * @typedef {{ text: string, translations: string[], context?: string }} ImportRow
@@ -586,6 +598,19 @@ function asPhraseName(value) {
 }
 
 /**
+ * The pair an act on a saved phrase names (D366): both codes, or an empty
+ * object for a message that names none.
+ *
+ * @param {object} message
+ * @returns {NamedPair | null} null for half a pair, or one that is not a pair
+ */
+function asNamedPair(message) {
+  const { langFrom, langTo } = /** @type {Record<string, unknown>} */ (message);
+  if (langFrom === undefined && langTo === undefined) return {};
+  return isLanguageCode(langFrom) && isLanguageCode(langTo) ? { langFrom, langTo } : null;
+}
+
+/**
  * One row of the vocabulary as the backup of everything carries it (D213),
  * narrowed field by field - the shape the file and the wire share, so a
  * file read on the page and a row that reaches the background are one
@@ -669,7 +694,10 @@ export function asRequest(message) {
       : { kind: Message.OPEN_SETTINGS };
   }
   if (kind === Message.LIST_PHRASES) return { kind: Message.LIST_PHRASES };
-  if (kind === Message.DELETE_LEARNED) return { kind: Message.DELETE_LEARNED };
+  if (kind === Message.DELETE_LEARNED) {
+    const pair = asNamedPair(message);
+    return pair === null ? null : { kind: Message.DELETE_LEARNED, ...pair };
+  }
   if (kind === Message.READ_PAGE) return { kind: Message.READ_PAGE };
 
   const { text, translations, context, sourceTabId, rows } = /** @type {Record<string, unknown>} */ (message);
@@ -709,34 +737,39 @@ export function asRequest(message) {
   }
 
   if (kind === Message.FORGET_PHRASE) {
-    if (typeof text !== "string") return null;
-    return { kind: Message.FORGET_PHRASE, text };
+    const pair = asNamedPair(message);
+    if (typeof text !== "string" || pair === null) return null;
+    return { kind: Message.FORGET_PHRASE, text, ...pair };
   }
 
   // The learned shelf's two acts on one phrase (D224): the phrase by its
-  // text and nothing else, exactly as forgetting is asked.
+  // text, exactly as forgetting is asked.
   if (kind === Message.UNLEARN_PHRASE) {
-    if (typeof text !== "string") return null;
-    return { kind: Message.UNLEARN_PHRASE, text };
+    const pair = asNamedPair(message);
+    if (typeof text !== "string" || pair === null) return null;
+    return { kind: Message.UNLEARN_PHRASE, text, ...pair };
   }
 
   if (kind === Message.DELETE_PHRASE) {
-    if (typeof text !== "string") return null;
+    const pair = asNamedPair(message);
+    if (typeof text !== "string" || pair === null) return null;
     // Only a plain true asks for the deletion to be remembered (D361).
     return /** @type {Record<string, unknown>} */ (message)["remember"] === true
-      ? { kind: Message.DELETE_PHRASE, text, remember: true }
-      : { kind: Message.DELETE_PHRASE, text };
+      ? { kind: Message.DELETE_PHRASE, text, remember: true, ...pair }
+      : { kind: Message.DELETE_PHRASE, text, ...pair };
   }
 
   if (kind === Message.SAVE_PHRASE) {
     if (typeof text !== "string") return null;
     if (!Array.isArray(translations)) return null;
     if (!translations.every((one) => typeof one === "string")) return null;
+    const pair = asNamedPair(message);
+    if (pair === null) return null;
     // The sentence (D210) is an extra, read the way `translate` reads its
     // own: a string rides along, anything else is dropped - a save must not
     // fail over the part of it the reader never asked to see.
     /** @type {SavePhraseRequest} */
-    const request = { kind: Message.SAVE_PHRASE, text, translations };
+    const request = { kind: Message.SAVE_PHRASE, text, translations, ...pair };
     if (typeof context === "string") request.context = context;
     return request;
   }

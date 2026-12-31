@@ -29,15 +29,15 @@ describe("Learned as a state (D224) - the background", () => {
 
   it("marks on Learned, unmarks on back-to-learning, deletes for good on the shelf's act - one shared road", async () => {
     const background = await source("background/vocabulary.js");
-    assert.match(bodyOf(background, "forgetPhrase"), /markPhrase\(request\.text, \(key\) => learnPhrase\(key, Date\.now\(\)\)\)/, "Learned does not mark the row");
+    assert.match(bodyOf(background, "forgetPhrase"), /markPhrase\(request, \(key\) => learnPhrase\(key, Date\.now\(\)\)\)/, "Learned does not mark the row");
     assert.doesNotMatch(bodyOf(background, "forgetPhrase"), /deleteRow|deletePhrase\(/, "Learned still deletes");
     // Back to learning keeps the moment of the press (D357): a file from a
     // device that still holds the phrase as learned must not mark it again.
-    assert.match(bodyOf(background, "unlearnPhrase"), /markPhrase\(request\.text, \(key\) => unlearnRow\(key, Date\.now\(\)\)\)/, "back to learning does not unmark, or keeps no moment");
+    assert.match(bodyOf(background, "unlearnPhrase"), /markPhrase\(request, \(key\) => unlearnRow\(key, Date\.now\(\)\)\)/, "back to learning does not unmark, or keeps no moment");
     assert.match(bodyOf(await source("lib/store/vocab.js"), "unlearnPhrase"), /const next = unlearned\(existing, now\);/, "the store drops the moment of the press");
-    assert.match(bodyOf(background, "deletePhrase"), /markPhrase\(request\.text, \(key\) => deleteRow\(key, at\)\)/, "the deletion for good does not delete");
+    assert.match(bodyOf(background, "deletePhrase"), /markPhrase\(request, \(key\) => deleteRow\(key, at\)\)/, "the deletion for good does not delete");
     const road = bodyOf(background, "markPhrase");
-    assert.match(road, /const normalized = normalize\(text\);/, "the phrase is not normalized on the shared road");
+    assert.match(road, /const normalized = normalize\(request\.text\);/, "the phrase is not normalized on the shared road");
     assert.match(road, /if \(changed \|\| restored > 0\) await afterWrite\(config\);/, "the copies are rebuilt for nothing, or not at all");
     const whole = bodyOf(background, "deleteLearned");
     assert.match(whole, /const deleted = await deleteLearnedRows\(pair, Date\.now\(\)\);/, "the shelf-wide deletion does not reach the store");
@@ -54,7 +54,7 @@ describe("Learned as a state (D224) - the background", () => {
     const router = await source("background/index.js");
     assert.match(router, /case Message\.UNLEARN_PHRASE:\s*return await unlearnPhrase\(request\);/, "back to learning has no door");
     assert.match(router, /case Message\.DELETE_PHRASE:\s*return await deletePhrase\(request\);/, "the deletion for good has no door");
-    assert.match(router, /case Message\.DELETE_LEARNED:\s*return await deleteLearned\(\);/, "the shelf-wide deletion has no door");
+    assert.match(router, /case Message\.DELETE_LEARNED:\s*return await deleteLearned\(request\);/, "the shelf-wide deletion has no door");
   });
 
   it("leaves a learned row alone when a stale page reports a count or a sentence for it", async () => {
