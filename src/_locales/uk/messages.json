@@ -3910,6 +3910,15 @@
   "options_cloud_connecting": {
     "message": "З'єднання із сервером..."
   },
+  "options_cloud_same_name": {
+    "message": "У цій копії вже є пристрій з назвою «$NAME$». Якщо це інший пристрій, змініть назву цього в полі «Назва цього пристрою», щоб їх розрізняти.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "mac"
+      }
+    }
+  },
   "options_cloud_connected_new": {
     "message": "З'єднано. Це нова копія: запишіть її код."
   },

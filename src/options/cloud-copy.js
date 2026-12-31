@@ -17,11 +17,13 @@ import { agreedToSend, browserAsks } from "../lib/cloud/consent.js";
 import { joinFolder } from "../lib/cloud/join.js";
 import { codeOfKey, keyOfCode } from "../lib/cloud/key.js";
 import { cloudNetwork } from "../lib/cloud/network.js";
+import { otherCopies } from "../lib/cloud/receive.js";
 import { StorageError, StorageFault } from "../lib/cloud/storage.js";
 import { webdavAddress, webdavStorage } from "../lib/cloud/webdav.js";
 import { copySentence, faultSentence, receivedSentence, sentSentence } from "../lib/cloud/words.js";
-import { cleanDeviceName, readConfig, writeConfig } from "../lib/config.js";
+import { cleanDeviceName, readConfig, sameDeviceName, writeConfig } from "../lib/config.js";
 import { t } from "../lib/i18n.js";
+import { deviceNameIn } from "../reader/cloud-contents.js";
 
 /** @typedef {Awaited<ReturnType<typeof connectionHere>>} Here */
 
@@ -304,7 +306,38 @@ async function connect(pressed) {
     closeForm();
     if (joined.made) await showCode();
     say(joined.made ? t("options_cloud_connected_new") : t("options_cloud_connected"));
+    // Connected already, whatever comes of this: the page does not wait for it.
+    if (!joined.made) void sayNameTaken(account, joined.key, deviceName).catch(() => undefined);
   });
+}
+
+/**
+ * Says, after "Connected", that another device in the copy has the name
+ * this one was given. No fault and no obstacle - after re/read is installed
+ * again the other device is this one's own past, still in the folder - but
+ * two frames under one name cannot be told apart.
+ *
+ * The names stand inside the sealed states, so each is fetched for it. One
+ * that does not open is passed over, and a request that fails says nothing:
+ * the connection was made before it.
+ *
+ * @param {import("../lib/cloud/connection.js").Connection["account"]} account
+ * @param {import("../lib/cloud/key.js").Bytes} key
+ * @param {string} name
+ */
+async function sayNameTaken(account, key, name) {
+  if (here === null) return;
+  const line = $("cloud-status");
+  const said = line?.textContent;
+  const { copies } = await otherCopies({
+    storage: webdavStorage(account, cloudNetwork()),
+    key,
+    device: here.mark.device,
+    open: (state) => deviceNameIn(state),
+  });
+  const taken = copies.find((other) => sameDeviceName(other, name));
+  // Only while the line still says what this belongs to.
+  if (taken !== undefined && line?.textContent === said) say(`${said} ${t("options_cloud_same_name", [taken])}`);
 }
 
 /** Check the connection: the same question the first Connect asked, and nothing kept. */

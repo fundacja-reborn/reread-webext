@@ -316,7 +316,7 @@ This is optional. re/read can keep an encrypted copy of your library on a server
 - the address of a folder on your server. It begins with `https://`. In Nextcloud it is in Files, under Files settings, as WebDAV. re/read makes a folder named `reread-copy` there and uses nothing outside it,
 - the user name,
 - the password. If your server has app passwords, make one for re/read: you can cancel it later without changing your own password. Whether the password opens only one folder or everything the user has is decided by the server; re/read itself reads and writes only in `reread-copy`,
-- the name of this device, for example `mac` or `phone`. Your other devices show the copy from this one under that name. It is the same setting as **Name of this device** higher on the page.
+- the name of this device, for example `mac` or `phone`. Your other devices show the copy from this one under that name. It is the same setting as **Name of this device** higher on the page. After connecting you will see a message if the copy already has a device with the same name: give one of them another name, so that you can tell them apart. What they send is kept apart either way. You will also see it after installing re/read again, because what the earlier installation sent is still in the folder.
 
 Firefox then shows its own window that requests your consent to data collection. re/read sends the data only to the server whose address you entered. Without the consent nothing is sent.
 

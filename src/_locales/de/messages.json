@@ -2830,6 +2830,15 @@
   "options_cloud_connecting": {
     "message": "Verbindung zum Server..."
   },
+  "options_cloud_same_name": {
+    "message": "In dieser Kopie gibt es bereits ein Gerät mit dem Namen „$NAME$“. Wenn es ein anderes Gerät ist, ändern Sie den Namen von diesem im Feld „Name dieses Geräts“, um sie unterscheiden zu können.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "mac"
+      }
+    }
+  },
   "options_cloud_connected_new": {
     "message": "Verbunden. Das ist eine neue Kopie: Notieren Sie ihren Code."
   },

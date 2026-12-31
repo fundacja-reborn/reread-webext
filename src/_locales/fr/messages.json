@@ -2948,6 +2948,15 @@
   "options_cloud_connecting": {
     "message": "Connexion au serveur..."
   },
+  "options_cloud_same_name": {
+    "message": "Cette copie contient déjà un appareil nommé « $NAME$ ». S'il s'agit d'un autre appareil, changez le nom de celui-ci dans le champ « Nom de cet appareil », pour les distinguer.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "mac"
+      }
+    }
+  },
   "options_cloud_connected_new": {
     "message": "Connecté. C'est une nouvelle copie : notez son code."
   },

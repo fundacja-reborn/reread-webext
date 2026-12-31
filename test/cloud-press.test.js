@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
+import { registerHooks } from "node:module";
 import { beforeEach, describe, it } from "node:test";
 
+import { codeOfKey, keysOf } from "../src/lib/cloud/key.js";
+import { newDevice, putState } from "../src/lib/cloud/layout.js";
+import { stateEntries } from "../src/lib/cloud/state.js";
+import { sameDeviceName } from "../src/lib/config.js";
+import { packed } from "../src/reader/cloud-contents.js";
+import { NOW, folder } from "./cloud-folder.js";
 import { getMessage } from "./i18n-en.js";
 
 /**
@@ -91,7 +98,9 @@ const heard = {
   given: false,
   /** @type {(answer: boolean) => void} */
   answer: () => {},
-  /** @type {(method: string) => Response} */
+  /** What every file after the first waits for, when a test holds them back. @type {Promise<unknown> | null} */
+  held: null,
+  /** @type {(method: string, url: string) => Response} */
   server: () => new Response(null, { status: 401 }),
   clipboard: { copied: /** @type {string[]} */ ([]), refuses: false, selected: 0 },
 };
@@ -139,9 +148,10 @@ globals.HTMLButtonElement = FakeButton;
 globals.HTMLProgressElement = FakeProgress;
 globals.indexedDB = fakeIndexedDB;
 globals.getSelection = () => ({ selectAllChildren: () => (heard.clipboard.selected += 1) });
-globals.fetch = async (/** @type {string} */ _, /** @type {RequestInit} */ init) => {
+globals.fetch = async (/** @type {string} */ url, /** @type {RequestInit} */ init) => {
   heard.requests.push(init.method ?? "GET");
-  return heard.server(init.method ?? "GET");
+  if (heard.held !== null && heard.requests.filter((method) => method === "GET").length > 1) await heard.held;
+  return heard.server(init.method ?? "GET", url);
 };
 Object.defineProperty(globalThis, "navigator", {
   configurable: true,
@@ -175,6 +185,10 @@ globals.browser = {
     onChanged: { addListener() {}, removeListener() {} },
   },
 };
+
+// The library stands beside the pages in a package, and beside `src` here.
+const FFLATE = new URL("../vendor/fflate/browser.js", import.meta.url).href;
+registerHooks({ resolve: (name, context, next) => next(name === "../vendor/fflate/browser.js" ? FFLATE : name, context) });
 
 const settings = await import("../src/options/cloud-copy.js");
 const list = await import("../src/reader/cloud-copy.js");
@@ -342,6 +356,85 @@ describe("the form that connects a folder (D365)", () => {
       await settle();
       assert.deepEqual([mark().sentAt, mark().receivedAt, at("cloud-form").hidden], [...days, true], address);
     }
+  });
+});
+
+describe("a name that another device in the copy has already (D365)", () => {
+  const KEY = new Uint8Array(32).fill(9);
+  const own = () => /** @type {any} */ (stored["cloudCopy"]).device;
+
+  /**
+   * Connects this device as "Mac" to a folder with some states in it.
+   *
+   * @param {{ device?: string, name: string | null }[]} states a null name for a state that does not open
+   * @param {(method: string, asked: number) => boolean} [down] whether a request fails
+   */
+  const join = async (states, down = () => false) => {
+    const at_ = folder();
+    const keys = await keysOf(KEY);
+    // The one connected by, sent last: it opens, and its reader named no device.
+    for (const { device = newDevice(), name } of [...states, { name: "" }]) {
+      at_.how.now += 1000;
+      const library = { app: "0", now: NOW, device: name ?? "", articles: [], books: [], positions: new Map(), phrases: [], highlights: [], removed: [] };
+      const state = name === null ? new Uint8Array([1, 2, 3]) : await packed(stateEntries(library, []));
+      await putState(at_.storage, keys, device, state);
+    }
+    let asked = 0;
+    heard.requests = [];
+    heard.given = true;
+    heard.server = (method, url) => {
+      asked += 1;
+      if (down(method, asked)) return new Response(null, { status: 500 });
+      if (method === "GET") return new Response(at_.files.get(decodeURIComponent(url.split("/").pop() ?? ""))?.content ?? null, { status: 200 });
+      const rows = [...at_.files].map(([name, { content, modified }]) => `<d:response><d:href>/home/${name}</d:href><d:propstat><d:prop><d:getcontentlength>${content.length}</d:getcontentlength><d:getlastmodified>${new Date(modified).toUTCString()}</d:getlastmodified></d:prop></d:propstat></d:response>`);
+      return new Response(`<?xml version="1.0"?><d:multistatus xmlns:d="DAV:">${rows.join("")}</d:multistatus>`, { status: 207 });
+    };
+    click("cloud-change");
+    await settle();
+    type({ ...FULL, "cloud-device": "Mac", "cloud-code": await codeOfKey(KEY) });
+    submit("press");
+    await settle();
+    await settle();
+    assert.deepEqual([rows.size, at("cloud-form").hidden, at("cloud-status").dataset["tone"]], [1, true, "idle"], "the connection is not kept");
+    return line();
+  };
+  const TAKEN = 'Connected. This copy already has a device named "mac". If it is another device, change the name of this one in the "Name of this device" field, so that you can tell them apart.';
+
+  it("is said after connecting, whatever the case of its letters", async () => {
+    assert.equal(await join([{ name: "boox" }, { name: "mac" }]), TAKEN);
+    assert.equal(await join([{ name: null }, { name: "mac" }]), TAKEN, "a state that does not open hides the rest");
+    assert.deepEqual([sameDeviceName(" Mac ", "mac"), sameDeviceName("mac", "mac 2"), sameDeviceName("", "")], [true, false, false]);
+  });
+
+  it("is not said of this device's own state, of another name, or of none", async () => {
+    assert.equal(await join([{ device: own(), name: "mac" }]), "Connected.");
+    assert.equal(await join([{ name: "boox" }, { name: "" }, { name: null }]), "Connected.");
+  });
+
+  it("takes nothing back when the server fails in the meantime, and nothing over what the line says by then", async () => {
+    assert.equal(await join([{ name: "mac" }], (method, asked) => method === "GET" && asked > 2), "Connected.");
+    // Another button pressed while the names were on their way.
+    /** @type {() => void} */
+    let arrive = () => {};
+    heard.held = new Promise((resolve) => (arrive = () => resolve(undefined)));
+    assert.equal(await join([{ name: "mac" }]), "Connected.");
+    click("cloud-disconnect");
+    const asking = line();
+    assert.notEqual(asking, "Connected.");
+    arrive();
+    heard.held = null;
+    await settle();
+    assert.equal(line(), asking);
+    page.dispatchEvent(Object.assign(new Event("keydown"), { key: "Escape" }));
+  });
+
+  it("is asked for by Connect alone", async () => {
+    await join([{ name: "mac" }]);
+    heard.requests = [];
+    click("cloud-check");
+    await settle();
+    assert.equal(line().includes("already has a device"), false);
+    assert.deepEqual(heard.requests.filter((method) => method === "GET").length, 1);
   });
 });
 

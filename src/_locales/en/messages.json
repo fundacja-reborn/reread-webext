@@ -3532,6 +3532,16 @@
   "options_cloud_connecting": {
     "message": "Connecting to the server..."
   },
+  "options_cloud_same_name": {
+    "message": "This copy already has a device named \"$NAME$\". If it is another device, change the name of this one in the \"Name of this device\" field, so that you can tell them apart.",
+    "description": "Added to 'Connected.' when another device in the copy has the name this one has. Not an error: after installing the extension again the name is the reader's own old one. The second quoted name is options_device_name.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "mac"
+      }
+    }
+  },
   "options_cloud_connected_new": {
     "message": "Connected. This is a new copy: write down its code.",
     "description": "After the first device connected to an empty folder; the code stands under this section."

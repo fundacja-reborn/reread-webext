@@ -191,6 +191,25 @@ export async function namedInState(state, lib) {
 }
 
 /**
+ * The name of the device a state is from, and nothing else of it: for a
+ * device that has just joined the copy, whose reader may have given it a
+ * name that is taken.
+ *
+ * @param {Bytes} state
+ * @param {Parameters<typeof entryReader>[1]} [lib]
+ * @returns {Promise<{ ok: true, copy: string } | { ok: false, fault: "newer" | "damaged" }>}
+ */
+export async function deviceNameIn(state, lib) {
+  try {
+    const documents = (await entryReader(state, lib))(DOCUMENTS_ENTRY, MAX_DOCUMENTS_BYTES);
+    const read = fromDocuments(documents === null ? "" : new TextDecoder().decode(documents));
+    return read.ok ? { ok: true, copy: read.device } : read;
+  } catch {
+    return { ok: false, fault: "damaged" };
+  }
+}
+
+/**
  * What another device sent, as the import's frame takes it: the parts of a
  * backup of everything, with the documents out of the state's own list. An
  * article stands there without its text, which is a file of its own - an

@@ -2904,6 +2904,15 @@
   "options_cloud_connecting": {
     "message": "Conectando con el servidor..."
   },
+  "options_cloud_same_name": {
+    "message": "En esta copia ya hay un dispositivo llamado «$NAME$». Si es otro dispositivo, cambia el nombre de este en el campo «Nombre de este dispositivo», para distinguirlos.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "mac"
+      }
+    }
+  },
   "options_cloud_connected_new": {
     "message": "Conectado. Es una copia nueva: anota su código."
   },

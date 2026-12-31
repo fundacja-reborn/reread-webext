@@ -826,6 +826,20 @@ export function cleanDeviceName(value) {
 }
 
 /**
+ * Whether two devices have one name, as far as a reader can tell: spaces
+ * around it and the case of its letters are no difference. Two without a
+ * name have none in common.
+ *
+ * @param {string} one
+ * @param {string} other
+ * @returns {boolean}
+ */
+export function sameDeviceName(one, other) {
+  const name = cleanDeviceName(one).toLowerCase();
+  return name.length > 0 && name === cleanDeviceName(other).toLowerCase();
+}
+
+/**
  * Pure half of reading the config, so the rules can be tested without a browser.
  *
  * Unknown keys are dropped and wrong types fall back to the default: stored

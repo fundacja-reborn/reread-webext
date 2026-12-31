@@ -3910,6 +3910,15 @@
   "options_cloud_connecting": {
     "message": "Łączenie z serwerem..."
   },
+  "options_cloud_same_name": {
+    "message": "W tej kopii jest już urządzenie o nazwie „$NAME$”. Jeśli to inne urządzenie, zmień nazwę tego w polu „Nazwa tego urządzenia”, żeby je odróżnić.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "mac"
+      }
+    }
+  },
   "options_cloud_connected_new": {
     "message": "Połączono. To nowa kopia: zapisz jej kod."
   },
