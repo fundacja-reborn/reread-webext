@@ -64,8 +64,9 @@
  */
 
 import { webext } from "../browser.js";
+import { PHRASE_PARTS } from "./changed.js";
 import { bucketFor, digestOf } from "./digest.js";
-import { isCount, withLearnedAt } from "./phrase.js";
+import { isCount, withLearnedAt, withMoments } from "./phrase.js";
 import { allPhrases, hasPhrases, putMissingPhrases } from "./vocab.js";
 
 /** @typedef {import("./phrase.js").Phrase} Phrase */
@@ -136,7 +137,12 @@ const BUCKET_KEYS = Array.from({ length: BACKUP_BUCKETS }, (_, index) => bucketK
  * The fields a bucket's digest is taken over, in the order they are
  * written: every field of a phrase but its counts (see the head of this
  * file). A field added to `Phrase` belongs here unless it is a count -
- * `test/backup.test.js` holds this list against `asPhrase`.
+ * `test/backup.test.js` holds this list against `asPhrase`. `changed`
+ * (D357) is the one field that is an object, and a list given to
+ * `JSON.stringify` names the keys it keeps at every depth - so the digest
+ * is taken with the names of the moments beside these (`DIGESTED_KEYS`),
+ * or a moment could change without its bucket being written. A row
+ * without the field digests to what it always did.
  */
 const DIGESTED = [
   "id",
@@ -149,7 +155,10 @@ const DIGESTED = [
   "context",
   "sourceUrl",
   "learnedAt",
+  "changed",
 ];
+
+const DIGESTED_KEYS = [...DIGESTED, ...PHRASE_PARTS];
 
 /**
  * @returns {BackupDeps}
@@ -229,6 +238,7 @@ function asPhrase(row) {
     readCount,
     lastReadAt,
     learnedAt,
+    changed,
   } = /** @type {Record<string, unknown>} */ (row);
   if (!isWord(id) || !isWord(langFrom) || !isWord(langTo) || !isWord(phrase) || !isWord(normalized)) return null;
   if (!Array.isArray(translations)) return null;
@@ -255,8 +265,9 @@ function asPhrase(row) {
   // The learned mark (D224) comes back as it was, and only as a moment: a
   // phrase the reader had marked learned must not come back underlined
   // because the database was deleted - and a broken mark must not make a
-  // learned phrase of one still being learned.
-  return withLearnedAt(clean, learnedAt);
+  // learned phrase of one still being learned. The moments of the reader's
+  // changes (D357) come back by the same rule: each only as a moment.
+  return withMoments(withLearnedAt(clean, learnedAt), changed);
 }
 
 /**
@@ -337,7 +348,7 @@ export async function rebuildBackup(deps = defaults()) {
   for (const [index, bucket] of bucketsOf(phrases).entries()) {
     // One pass over the bucket's text for both numbers: what it weighs, and
     // what tells it from the bucket the head remembers.
-    const text = JSON.stringify(bucket, DIGESTED);
+    const text = JSON.stringify(bucket, DIGESTED_KEYS);
     const digest = digestOf(text);
     digests.push(digest);
     bytes += text.length;

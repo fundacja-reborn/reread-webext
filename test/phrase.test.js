@@ -12,14 +12,17 @@ import {
   hasSentence,
   isLearned,
   learned,
-  learnedElsewhere,
   learnedOf,
   learningOf,
+  newerInFile,
+  newerPhrases,
   resaved,
   restored,
+  sameMeanings,
   unlearned,
   withImportedSentence,
   withLearnedAt,
+  withMoments,
   withRestoredCounts,
   withSentence,
 } from "../src/lib/store/phrase.js";
@@ -425,7 +428,8 @@ describe("the learned mark (D224)", () => {
   it("marks a row learned with one field and keeps everything else - the meanings, the sentence, the counts", () => {
     const row = bank({ context: "The bank was steep.", recallCount: 3, lastRecallAt: 10, readCount: 1, lastReadAt: 20 });
     const marked = learned(row, 5000);
-    assert.deepEqual(marked, { ...row, learnedAt: 5000 });
+    // The press is the moment of the learned state too (D357).
+    assert.deepEqual(marked, { ...row, learnedAt: 5000, changed: { learned: 5000 } });
     assert.notEqual(marked, row, "a copy, not the row mutated");
     assert.equal(isLearned(marked), true);
   });
@@ -442,6 +446,10 @@ describe("the learned mark (D224)", () => {
     assert.equal("learnedAt" in unlearned(marked), false);
     const plain = bank();
     assert.equal(unlearned(plain), plain);
+    // The press stays on the row as the moment of the learned state (D357):
+    // with the mark gone, nothing else would say when it was taken off.
+    assert.deepEqual(unlearned(marked, 8000), bank({ recallCount: 3, context: "Mine.", changed: { learned: 8000 } }));
+    assert.equal(unlearned(plain, 8000), plain);
   });
 
   it("comes off with a save of the phrase again - resaved brings the row back to learning with its history", () => {
@@ -453,16 +461,18 @@ describe("the learned mark (D224)", () => {
     assert.deepEqual(saved.translations, ["instytucja"]);
   });
 
-  it("is taken from a file only when the reader asks for the progress made on their other device (D311), and never taken away", () => {
+  it("is taken from a file only when the reader asks for what is newer on their other device (D311), and an undated file never takes it away", () => {
     const learningHere = bank();
     const marked = restored(learningHere, bank({ learnedAt: 7000 }), true);
     assert.equal(marked.learnedAt, 7000, "the file's moment is the mark's");
+    assert.deepEqual(marked.changed, { learned: 7000 }, "and the moment of the learned state (D357)");
     assert.notEqual(marked, learningHere, "the row is written");
     assert.deepEqual(marked.translations, learningHere.translations, "the meanings are the row's own");
     // The same file again finds the phrase learned, and writes nothing.
     assert.equal(restored(marked, bank({ learnedAt: 7000 }), true), marked);
-    // Asked or not, no file brings a learned phrase back to the pages, and
-    // the device's own moment stays.
+    // Asked or not, a file that does not say when the phrase was put back
+    // to learning brings no learned phrase back to the pages, and the
+    // device's own moment stays.
     const learnedHere = bank({ learnedAt: 5000 });
     assert.equal(restored(learnedHere, bank(), true), learnedHere);
     assert.equal(restored(learnedHere, bank({ learnedAt: 9000 }), true).learnedAt, 5000);
@@ -475,9 +485,9 @@ describe("the learned mark (D224)", () => {
   it("counts for the offer the phrases learned in the file and still being learned here", () => {
     const here = [bank(), { ...bank(), id: "id-river", phrase: "river", normalized: "river" }, { ...bank({ learnedAt: 5000 }), id: "id-shore", phrase: "shore", normalized: "shore" }];
     /** @param {string} text @param {number} [learnedAt] */
-    const row = (text, learnedAt) => ({ text, langFrom: "en", langTo: "pl", ...(learnedAt === undefined ? {} : { learnedAt }) });
-    assert.equal(
-      learnedElsewhere(
+    const row = (text, learnedAt) => ({ text, translations: ["brzeg"], langFrom: "en", langTo: "pl", ...(learnedAt === undefined ? {} : { learnedAt }) });
+    assert.deepEqual(
+      newerPhrases(
         [
           // Learned there, learning here - by the store's own key: the pair and the normalized text.
           row("Bank,", 7000),
@@ -493,10 +503,11 @@ describe("the learned mark (D224)", () => {
           { ...row("river", 7000), langFrom: "de" },
         ],
         here,
+        100_000,
       ),
-      1,
+      { learned: 1, relearned: 0, meanings: 0 },
     );
-    assert.equal(learnedElsewhere([], here), 0);
+    assert.deepEqual(newerPhrases([], here, 100_000), { learned: 0, relearned: 0, meanings: 0 });
   });
 
   it("is the row's own against a file, in both directions - restored and the import's sentence never touch it", () => {
@@ -522,5 +533,190 @@ describe("the learned mark (D224)", () => {
     const rows = [bank({ id: "a" }), bank({ id: "b", learnedAt: 5000 }), bank({ id: "c" })];
     assert.deepEqual(learningOf(rows).map((one) => one.id), ["a", "c"]);
     assert.deepEqual(learnedOf(rows).map((one) => one.id), ["b"]);
+  });
+});
+
+describe("the later change of a phrase wins (D357)", () => {
+  const NOW = 100_000;
+
+  /**
+   * @param {Partial<import("../src/lib/store/phrase.js").Phrase>} [rest]
+   * @returns {import("../src/lib/store/phrase.js").Phrase}
+   */
+  function bank(rest = {}) {
+    const built = buildPhrase({ text: "bank", translations: ["brzeg"], langFrom: "en", langTo: "pl", id: "id-bank", now: 1 });
+    assert.ok(built.ok);
+    return { ...built.value, ...rest };
+  }
+
+  it("tells two versions apart by the spelling and by the meanings in their order", () => {
+    assert.equal(sameMeanings(bank(), bank({ id: "other", createdAt: 9, context: "Mine." })), true);
+    assert.equal(sameMeanings(bank(), bank({ phrase: "Bank" })), false);
+    assert.equal(sameMeanings(bank(), bank({ translations: ["brzeg", "bank"] })), false);
+    assert.equal(sameMeanings(bank({ translations: ["bank", "brzeg"] }), bank({ translations: ["brzeg", "bank"] })), false);
+  });
+
+  it("dates a save by what it changed: the meanings, the spelling, the learned mark it took off - and nothing when it changed nothing", () => {
+    const existing = bank();
+    const save = bank({ id: "id-save", changed: { meanings: 9000 } });
+    assert.deepEqual(resaved(existing, { ...save, translations: ["instytucja"] }).changed, { meanings: 9000 });
+    assert.deepEqual(resaved(existing, { ...save, phrase: "Bank" }).changed, { meanings: 9000 });
+    // A press that says what the row says is no later decision.
+    assert.equal("changed" in resaved(existing, save), false);
+    assert.deepEqual(resaved(bank({ changed: { meanings: 2000 } }), save).changed, { meanings: 2000 });
+    // A learned phrase saved again: the mark comes off at the save's moment.
+    const marked = learned(bank(), 5000);
+    assert.deepEqual(resaved(marked, save).changed, { learned: 9000 });
+    assert.deepEqual(resaved(marked, { ...save, translations: ["instytucja"] }).changed, { meanings: 9000, learned: 9000 });
+    // A row built without a moment - an import's - dates nothing.
+    assert.equal("changed" in resaved(existing, bank({ translations: ["instytucja"] })), false);
+  });
+
+  it("keeps back-to-learning against a file that still holds the phrase as learned", () => {
+    const back = unlearned(learned(bank(), 5000), 8000);
+    assert.deepEqual(back.changed, { learned: 8000 });
+    // The other device learned it before the return here, with a date or without.
+    assert.equal(restored(back, bank({ learnedAt: 6000 }), true, NOW), back);
+    assert.equal(restored(back, bank({ learnedAt: 6000, changed: { learned: 6000 } }), true, NOW), back);
+    // Learned there after the return here: learned here again, with the file's moment.
+    const again = restored(back, bank({ learnedAt: 9000, changed: { learned: 9000 } }), true, NOW);
+    assert.equal(again.learnedAt, 9000);
+    assert.deepEqual(again.changed, { learned: 9000 });
+  });
+
+  it("brings a phrase back to learning when the file put it back later than it was learned here - and only then", () => {
+    const learnedHere = learned(bank({ recallCount: 3 }), 5000);
+    const putBack = bank({ changed: { learned: 8000 } });
+    const merged = restored(learnedHere, putBack, true, NOW);
+    assert.equal(isLearned(merged), false);
+    assert.equal("learnedAt" in merged, false);
+    assert.deepEqual(merged.changed, { learned: 8000 });
+    assert.equal(merged.recallCount, 3, "the row's history stays");
+    // Put back there before it was learned here: the later decision is this device's.
+    assert.equal(restored(learnedHere, bank({ changed: { learned: 4000 } }), true, NOW), learnedHere);
+    // At the very same moment neither is the later one: each device keeps its own,
+    // where "the file wins a tie" would have the two swap states at every import.
+    assert.equal(restored(learnedHere, bank({ changed: { learned: 5000 } }), true, NOW), learnedHere);
+    // A file that does not say when: it never changed the state, so it changes nothing.
+    assert.equal(restored(learnedHere, bank(), true, NOW), learnedHere);
+    // And nothing without the box.
+    assert.equal(restored(learnedHere, putBack, false, NOW), learnedHere);
+    assert.equal(restored(learnedHere, putBack), learnedHere);
+  });
+
+  it("takes the meanings and the spelling saved later in the file, with their moment, and nothing else of the file's row", () => {
+    const existing = bank({ context: "Mine.", recallCount: 3, changed: { meanings: 2000 } });
+    const incoming = bank({ id: "id-file", createdAt: 77, phrase: "Bank", translations: ["instytucja", "brzeg"], changed: { meanings: 6000 } });
+    const merged = restored(existing, incoming, true, NOW);
+    assert.deepEqual(merged, { ...existing, phrase: "Bank", translations: ["instytucja", "brzeg"], changed: { meanings: 6000 } });
+    assert.notEqual(merged.translations, incoming.translations, "a copy of the list, not the file's");
+    // The same file again writes nothing.
+    assert.equal(restored(merged, incoming, true, NOW), merged);
+    // Saved earlier there, at the same moment, or without a moment: the row's own stay.
+    for (const changed of [{ meanings: 1000 }, { meanings: 2000 }, undefined]) {
+      const older = bank({ translations: ["instytucja"], ...(changed === undefined ? {} : { changed }) });
+      assert.equal(restored(existing, older, true, NOW), existing, JSON.stringify(changed));
+    }
+    // Without the box no file rewrites what a row says.
+    assert.equal(restored(existing, incoming, false, NOW), existing);
+    // A row never saved again here is older than any save there.
+    assert.deepEqual(restored(bank(), incoming, true, NOW).translations, ["instytucja", "brzeg"]);
+  });
+
+  it("takes each part on its own: the meanings from the file, the learned state from here", () => {
+    const here = learned(bank({ changed: { meanings: 2000 } }), 9000);
+    const file = bank({ translations: ["instytucja"], changed: { meanings: 6000, learned: 7000 } });
+    const merged = restored(here, file, true, NOW);
+    assert.deepEqual(merged.translations, ["instytucja"]);
+    assert.equal(merged.learnedAt, 9000, "learned here later than it was put back there");
+    assert.deepEqual(merged.changed, { meanings: 6000, learned: 9000 });
+  });
+
+  it("holds a moment from a clock set ahead to this device's present", () => {
+    const existing = bank({ changed: { meanings: 90_000 } });
+    const ahead = bank({ translations: ["instytucja"], changed: { meanings: 10_000_000 } });
+    const merged = restored(existing, ahead, true, NOW);
+    assert.deepEqual(merged.translations, ["instytucja"]);
+    assert.deepEqual(merged.changed, { meanings: NOW }, "written as changed now, never later");
+    // What was saved here at this very moment is not older than a date held to it.
+    const present = bank({ changed: { meanings: NOW } });
+    assert.equal(restored(present, ahead, true, NOW), present);
+  });
+
+  it("leaves both devices saying the same after the file went each way", () => {
+    // Device one corrected the meaning; device two learned the phrase later.
+    const one = bank({ translations: ["instytucja"], changed: { meanings: 3000 } });
+    const two = learned(bank(), 4000);
+    const oneAfter = restored(one, two, true, NOW);
+    const twoAfter = restored(two, one, true, NOW);
+    assert.equal(sameMeanings(oneAfter, twoAfter), true);
+    assert.equal(oneAfter.learnedAt, twoAfter.learnedAt);
+    assert.deepEqual(oneAfter.changed, twoAfter.changed);
+    assert.deepEqual(oneAfter.translations, ["instytucja"]);
+    assert.equal(isLearned(oneAfter), true);
+  });
+
+  it("says for one phrase what the file decided later - the rule the offer and the write share", () => {
+    const here = learned(bank({ changed: { meanings: 2000 } }), 5000);
+    assert.deepEqual(newerInFile(here, bank({ changed: { learned: 8000 } }), NOW), { learned: true, meanings: false });
+    assert.deepEqual(newerInFile(here, bank({ translations: ["instytucja"], changed: { meanings: 6000 } }), NOW), { learned: false, meanings: true });
+    assert.deepEqual(newerInFile(here, bank({ learnedAt: 9000 }), NOW), { learned: false, meanings: false }, "learned on both: nothing differs");
+    assert.deepEqual(newerInFile(here, bank(), NOW), { learned: false, meanings: false });
+  });
+
+  it("counts for the offer what the box would write, phrase by phrase", () => {
+    const here = [
+      bank(),
+      { ...learned(bank(), 5000), id: "id-river", phrase: "river", normalized: "river" },
+      { ...bank({ changed: { meanings: 2000 } }), id: "id-shore", phrase: "shore", normalized: "shore" },
+      { ...bank({ changed: { meanings: 9000 } }), id: "id-meadow", phrase: "meadow", normalized: "meadow" },
+    ];
+    /**
+     * @param {string} text
+     * @param {{ translations?: string[], learnedAt?: number, changed?: Record<string, number> }} [rest]
+     */
+    const row = (text, rest = {}) => ({ text, translations: ["brzeg"], langFrom: "en", langTo: "pl", ...rest });
+    assert.deepEqual(
+      newerPhrases(
+        [
+          // Learned there, still being learned here.
+          row("bank", { learnedAt: 7000, changed: { learned: 7000 } }),
+          // Put back to learning there after it was learned here.
+          row("river", { changed: { learned: 8000 } }),
+          // Saved there later with another meaning - the file's row cleaned as the background builds it.
+          row("Shore,", { translations: [" brzeg  morza ", "brzeg  morza"], changed: { meanings: 6000 } }),
+          // Saved there earlier than here: this device's stays.
+          row("meadow", { translations: ["polana"], changed: { meanings: 3000 } }),
+          // Not here at all: the import adds it.
+          row("hill", { changed: { meanings: 6000 } }),
+        ],
+        here,
+        NOW,
+      ),
+      { learned: 1, relearned: 1, meanings: 1 },
+    );
+    // The same meanings in the file's own spelling are no change of meaning - only the spelling's.
+    assert.deepEqual(
+      newerPhrases([row("Shore", { changed: { meanings: 6000 } })], here, NOW),
+      { learned: 0, relearned: 0, meanings: 1 },
+    );
+    assert.deepEqual(
+      newerPhrases([row("shore", { changed: { meanings: 6000 } })], here, NOW),
+      { learned: 0, relearned: 0, meanings: 0 },
+    );
+    // A row with no meaning in it is one the background refuses.
+    assert.deepEqual(
+      newerPhrases([row("shore", { translations: ["  "], changed: { meanings: 6000 } })], here, NOW),
+      { learned: 0, relearned: 0, meanings: 0 },
+    );
+  });
+
+  it("takes the moments from a file or a copy only as moments, and only a phrase's parts (withMoments)", () => {
+    assert.deepEqual(withMoments(bank(), { meanings: 6000, learned: 7000 }), bank({ changed: { meanings: 6000, learned: 7000 } }));
+    assert.deepEqual(withMoments(bank(), { meanings: 6000, title: 5, learned: "7000" }), bank({ changed: { meanings: 6000 } }));
+    const plain = bank();
+    for (const broken of [undefined, null, 5, "x", {}, { meanings: 0 }, { tags: 5 }]) {
+      assert.equal(withMoments(plain, broken), plain, JSON.stringify(broken));
+    }
   });
 });

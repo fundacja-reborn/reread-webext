@@ -34,7 +34,7 @@ kept with a phrase (below), which a private window adds to like any other.
 
 | What | Why it is stored |
 |---|---|
-| Saved phrases with their meanings, two counts per phrase (how many times you opened its bubble, how many times it occurred in the texts you finished), the day you marked a phrase **Learned** if you did, and, only when you turn on **Save the sentence with the phrase**, the sentence each phrase was saved in (or, for a phrase saved without one, the sentence its bubble was next opened in) - see *Page content* | To underline them on later pages and show your meaning again; the counts, to help you decide what you have learned; the Learned mark, to keep a learned phrase off the pages without losing it; the sentence, for a flashcard that shows the phrase in use |
+| Saved phrases with their meanings, two counts per phrase (how many times you opened its bubble, how many times it occurred in the texts you finished), the day you marked a phrase **Learned** if you did, the dates on which you last changed its meanings and whether it is learned, and, only when you turn on **Save the sentence with the phrase**, the sentence each phrase was saved in (or, for a phrase saved without one, the sentence its bubble was next opened in) - see *Page content* | To underline them on later pages and show your meaning again; the counts, to help you decide what you have learned; the Learned mark, to keep a learned phrase off the pages without losing it; the sentence, for a flashcard that shows the phrase in use |
 | Translation models you downloaded | So translation works offline |
 | Dictionaries you installed | So dictionary lookups work offline |
 | Articles and books you saved to the reading list | So they open with no network, and after the original page has changed or gone |
@@ -74,7 +74,7 @@ decision, and re/read has no part in it. The backup's file name carries the date
 in the settings, your name for the device; that name is kept in the settings on this device,
 is used for nothing else, and is the one setting a backup does not carry. Importing a backup writes only what is missing here and changes nothing already
 saved, with two exceptions that are yours to choose: the settings in it replace yours only when
-you tick the box, and the place you stopped at, the read mark, the tags and the title of a document already here, and the learned mark of a phrase, follow the file only while the box for that is ticked (it is offered ticked for a backup of everything, and one press unticks it). To tell the later version from the earlier one, re/read keeps the date on which you last changed a document's title, its tags and its read mark, on your device and in the backup file.
+you tick the box, and the place you stopped at, the read mark, the tags and the title of a document already here, and the meanings and the learned mark of a phrase already here, follow the file only while the box for that is ticked (it is offered ticked for a backup of everything, and one press unticks it). To tell the later version from the earlier one, re/read keeps the date on which you last changed a document's title, its tags and its read mark, and a phrase's meanings and its learned mark, on your device and in the backup file.
 
 ## What leaves your device
 

@@ -30,7 +30,8 @@ import { backupScheduler, ensureBackup, rebuildBackup, restoreVocabulary } from 
 import { migrateSemicolonsOnce, sweepSemicolonBackup } from "../lib/store/semicolon-migration.js";
 import { mirrorWithForms } from "../lib/store/forms.js";
 import { writeMirror } from "../lib/store/mirror.js";
-import { buildPhrase, learningOf, withLearnedAt, withRestoredCounts } from "../lib/store/phrase.js";
+import { PhrasePart, withChange } from "../lib/store/changed.js";
+import { buildPhrase, learningOf, withLearnedAt, withMoments, withRestoredCounts } from "../lib/store/phrase.js";
 import {
   countPhrases as countRows,
   deleteLearned as deleteLearnedRows,
@@ -201,13 +202,14 @@ export async function savePhrase(request) {
   // and offers no Save - so this is the belt for a stale page mid-change:
   // the same code, pointing at the same settings page.
   if (pair === null) return fail(ErrorCode.MODEL_MISSING);
+  const now = Date.now();
   const built = buildPhrase({
     text: request.text,
     translations: request.translations,
     langFrom: pair.langFrom,
     langTo: pair.langTo,
     id: crypto.randomUUID(),
-    now: Date.now(),
+    now,
     // The sentence the phrase stood in (D210) is kept only while the setting
     // asks for it, and the setting is read here, fresh, on every save: the
     // page sends what it has, and this is the one place that knows whether
@@ -217,7 +219,11 @@ export async function savePhrase(request) {
   });
   if (!built.ok) return built;
 
-  await putPhrase(built.value);
+  // A save is the reader deciding what the phrase means, and the one write
+  // that is dated as that (D357): a new row keeps the moment, a row already
+  // there takes it when the save changed something (`resaved`). The rows
+  // an import builds are never dated here - a file says its own moments.
+  await putPhrase(withChange(built.value, PhrasePart.MEANINGS, now));
   await afterWrite(config);
   return ok(null);
 }
@@ -239,13 +245,14 @@ export async function forgetPhrase(request) {
 
 /**
  * Back to learning (D224): the mark taken off, the row back in the mirror
- * with everything it had. Nothing to take off is not a failure either.
+ * with everything it had, and the press kept as the moment of the learned
+ * state (D357). Nothing to take off is not a failure either.
  *
  * @param {import("../lib/protocol.js").UnlearnPhraseRequest} request
  * @returns {Promise<import("../lib/protocol.js").Result<null>>}
  */
 export async function unlearnPhrase(request) {
-  return await markPhrase(request.text, unlearnRow);
+  return await markPhrase(request.text, (key) => unlearnRow(key, Date.now()));
 }
 
 /**
@@ -410,13 +417,17 @@ export async function importPhrases(request) {
  * pair the file holds, whatever the settings say the pair being read is -
  * a backup restores what was, not what is chosen now. A phrase not yet
  * saved is added as the file has it - the day it was kept, its sentence,
- * its counts, and whether the reader had marked it learned (D224); a saved
- * one takes only what it lacks (`restored`), and its learned mark is its
- * own - unless the request says the reader asked for the progress made on
- * their other device (D311), and then a phrase the file holds as learned is
- * marked learned here too. Never the other way: no file brings a learned
- * phrase back. The setting for the sentence does not enter, as
- * it does not for the TSV import (D212): the file is the reader's own.
+ * its counts, whether the reader had marked it learned (D224) and the
+ * moments of its changes (D357); a saved one takes only what it lacks
+ * (`restored`), and its meanings and its learned state are its own - unless
+ * the request says the reader asked for what is newer on their other
+ * device (D311, D357), and then the phrase takes the file's learned state
+ * and the file's meanings, each where the file's was decided later than
+ * the one here: a phrase learned there is learned here, one put back to
+ * learning there after it was learned here is underlined again, a meaning
+ * corrected there is corrected here. The setting for the sentence does not
+ * enter, as it does not for the TSV import (D212): the file is the
+ * reader's own.
  *
  * @param {import("../lib/protocol.js").RestoreVocabularyRequest} request
  * @returns {Promise<import("../lib/protocol.js").Result<import("../lib/protocol.js").RestoreReport>>}
@@ -442,17 +453,21 @@ export async function restoreFromBackup(request) {
       now: row.createdAt ?? now + at,
       context: row.context,
     });
-    if (built.ok) rows.push(withLearnedAt(withRestoredCounts(built.value, row), row.learnedAt));
-    else invalid += 1;
+    if (built.ok) {
+      rows.push(withMoments(withLearnedAt(withRestoredCounts(built.value, row), row.learnedAt), row.changed));
+    } else {
+      invalid += 1;
+    }
   }
 
-  const report = await restorePhrases(rows, request.learned === true);
+  const report = await restorePhrases(rows, request.newer === true, now);
   // Anything written reaches the mirror and the copy; a restore of what the
   // browser deleted is a change too - and so is a phrase marked learned,
-  // which leaves the mirror and with it every page's underlines.
-  if (report.added > 0 || report.sentenced > 0 || report.counted > 0 || report.learned > 0 || restored > 0) {
-    await afterWrite(config);
-  }
+  // which leaves the mirror and with it every page's underlines, one put
+  // back to learning, which returns to it, and a meaning the bubble shows.
+  const written =
+    report.added + report.sentenced + report.counted + report.learned + report.relearned + report.meanings;
+  if (written > 0 || restored > 0) await afterWrite(config);
   return ok({ ...report, invalid });
 }
 

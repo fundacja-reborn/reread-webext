@@ -335,7 +335,7 @@ import { backupReminder, readExportStamp, stampOf, writeExportStamp } from "../l
 import { booksOf, fromMarksCopy, isMarksCopy, marksImportPlan, missingByKind } from "../lib/store/marks-copy.js";
 import { MARKS_FILENAME, toMarksFile } from "../lib/store/marks-file.js";
 import { fromSettingsFile, restoresSettingsUnasked } from "../lib/store/settings-file.js";
-import { learnedElsewhere } from "../lib/store/phrase.js";
+import { newerPhrases } from "../lib/store/phrase.js";
 import { allPhrases, phraseTotal } from "../lib/store/vocab.js";
 import { fromVocabularyFile } from "../lib/store/vocabulary-file.js";
 import { completeLibraryCopy, restoreLibrary } from "../lib/store/library-copy.js";
@@ -1465,6 +1465,8 @@ let pendingImport = null;
  *     tagged: number,
  *     titled: number,
  *     learned: number,
+ *     relearned: number,
+ *     meanings: number,
  *   } | null,
  *   books: {
  *     rows: import("../lib/store/books-file.js").FileBook[],
@@ -10404,7 +10406,7 @@ async function offerParts(name, parts) {
   // be taken would be offered again at every import. The press makes the
   // plan again.
   const bookProgress = parts.progress?.books ?? progressOfIndex(filed);
-  /** @type {{ books: typeof bookProgress, documents: number, tagged: number, titled: number, learned: number } | null} */
+  /** @type {{ books: typeof bookProgress, documents: number, tagged: number, titled: number, learned: number, relearned: number, meanings: number } | null} */
   let progress = null;
   if (parts.manifest?.scope === "everything" && (articles.length > 0 || bookProgress.length > 0 || phrases.length > 0)) {
     const plan = progressPlan(
@@ -10417,12 +10419,15 @@ async function offerParts(name, parts) {
       Date.now(),
     );
     const { same } = await placesInSameText(plan.articlePlaces);
-    // The phrases learned there and still being learned here - the reader's
-    // progress as much as a place in a book is. The vocabulary is read only
-    // for a file that holds a learned phrase at all.
-    const learned = phrases.some((row) => row.learnedAt !== undefined)
-      ? learnedElsewhere(phrases, await allPhrases().catch(() => []))
-      : 0;
+    // The phrases the file decided later than this device did (D311, D357):
+    // learned there and still being learned here - the reader's progress as
+    // much as a place in a book is - put back to learning there, or saved
+    // there with other meanings. The vocabulary is read only for a file
+    // that holds a learned phrase or a dated change at all.
+    const dated = phrases.some((row) => row.learnedAt !== undefined || row.changed !== undefined);
+    const newer = dated
+      ? newerPhrases(phrases, await allPhrases().catch(() => []), Date.now())
+      : { learned: 0, relearned: 0, meanings: 0 };
     progress = {
       books: bookProgress,
       documents: plannedDocuments({ ...plan, articlePlaces: same }),
@@ -10431,7 +10436,7 @@ async function offerParts(name, parts) {
       // The documents already here whose title was changed later in the
       // file (D356).
       titled: plannedTitled(plan),
-      learned,
+      ...newer,
     };
   }
   pendingImport = null;
@@ -10530,6 +10535,12 @@ function renderBackupOffer() {
     if (offer.progress !== null && offer.progress.learned > 0) {
       lines.push(plural(offer.progress.learned, "reader_backup_part_learned"));
     }
+    if (offer.progress !== null && offer.progress.relearned > 0) {
+      lines.push(plural(offer.progress.relearned, "reader_backup_part_relearned"));
+    }
+    if (offer.progress !== null && offer.progress.meanings > 0) {
+      lines.push(plural(offer.progress.meanings, "reader_backup_part_meanings"));
+    }
     if (offer.invalid > 0) lines.push(plural(offer.invalid, "reader_import_unreadable"));
     importParts.replaceChildren(
       ...lines.map((line) => {
@@ -10561,20 +10572,22 @@ function renderBackupOffer() {
   if (importSettings !== null) importSettings.checked = offer.settingsTicked;
   // The progress box (D311): there only when the file has something newer
   // for what is already here - a later place, a read mark, tags or a title
-  // in a document, a phrase learned there and still being learned here.
-  // Ticked for the reader (Michał's call): the file is a backup of
-  // everything, which only ever comes from a device of their own, and each
-  // of its rules takes the later of two versions (D356) - a later place, a
-  // mark, a set of tags or a title changed later, a learned mark - so an
-  // old file can take nothing back. One press leaves the import as it
-  // always was.
+  // in a document, a phrase whose learned state or meanings were decided
+  // later there. Ticked for the reader (Michał's call): the file is a
+  // backup of everything, which only ever comes from a device of their
+  // own, and each of its rules takes the later of two versions (D356,
+  // D357) - a later place, a mark, a set of tags or a title changed later,
+  // a phrase's learned state and meanings - so an old file can take
+  // nothing back. One press leaves the import as it always was.
   if (importReadingProgressRow !== null) {
     importReadingProgressRow.hidden =
       offer.progress === null ||
       (offer.progress.documents === 0 &&
         offer.progress.tagged === 0 &&
         offer.progress.titled === 0 &&
-        offer.progress.learned === 0);
+        offer.progress.learned === 0 &&
+        offer.progress.relearned === 0 &&
+        offer.progress.meanings === 0);
   }
   if (importReadingProgress !== null) importReadingProgress.checked = true;
 }
@@ -10654,9 +10667,10 @@ async function runBackup() {
         await webext().runtime.sendMessage({
           kind: Message.RESTORE_VOCABULARY,
           rows: offered.phrases,
-          // The learned marks go with the box (D311): the background writes
-          // the vocabulary, so it is told what the reader chose.
-          ...(takesProgress ? { learned: true } : {}),
+          // What the file decided later goes with the box (D311, D357): the
+          // background writes the vocabulary, so it is told what the reader
+          // chose.
+          ...(takesProgress ? { newer: true } : {}),
         }),
       );
       if (answer.ok) {
@@ -10666,6 +10680,8 @@ async function runBackup() {
         if (report.sentenced > 0) sentences.push(plural(report.sentenced, "vocab_import_sentenced"));
         if (report.counted > 0) sentences.push(plural(report.counted, "reader_backup_phrases_counted"));
         if (report.learned > 0) sentences.push(plural(report.learned, "reader_backup_learned_done"));
+        if (report.relearned > 0) sentences.push(plural(report.relearned, "reader_backup_relearned_done"));
+        if (report.meanings > 0) sentences.push(plural(report.meanings, "reader_backup_meanings_done"));
       } else {
         sentences.push(describeError(answer.code));
       }

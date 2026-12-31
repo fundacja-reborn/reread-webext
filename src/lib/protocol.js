@@ -11,6 +11,10 @@
  *    has to be able to say it in a sentence a reader understands.
  */
 
+// The one import here, and a pure one: the shape of a row's change moments
+// has a single rule, and the wire reads it by that rule (D357).
+import { PHRASE_PARTS, asChanged } from "./store/changed.js";
+
 /**
  * Message kinds. The `kind` field is the discriminator on every request.
  *
@@ -314,11 +318,14 @@ export const ErrorCode = Object.freeze({
  *   readCount?: number,
  *   lastReadAt?: number,
  *   learnedAt?: number,
- * }} RestoreRow one phrase as the backup of everything carries it (D213) - its pair in the row, so one file holds every pair; `learnedAt` since D224, for a phrase the reader had marked learned
- * @typedef {{ kind: typeof Message.RESTORE_VOCABULARY, rows: RestoreRow[], learned?: true }} RestoreVocabularyRequest
- *   `learned` (D311): the reader ticked the import's box for the progress made on another
- *   device, so a saved phrase the file holds as learned is marked learned here too
- * @typedef {{ added: number, skipped: number, sentenced: number, counted: number, learned: number, invalid: number }} RestoreReport
+ *   changed?: import("./store/changed.js").Changed,
+ * }} RestoreRow one phrase as the backup of everything carries it (D213) - its pair in the row, so one file holds every pair; `learnedAt` since D224, for a phrase the reader had marked learned; `changed` since D357, the moments the reader last changed its meanings and its learned state
+ * @typedef {{ kind: typeof Message.RESTORE_VOCABULARY, rows: RestoreRow[], newer?: true }} RestoreVocabularyRequest
+ *   `newer` (D311, D357): the reader ticked the import's box for what is newer on another
+ *   device, so a saved phrase takes the learned state and the meanings the file decided later
+ * @typedef {{ added: number, skipped: number, sentenced: number, counted: number, learned: number, relearned: number, meanings: number, invalid: number }} RestoreReport
+ *   `learned`, `relearned`, `meanings` (D357): the saved phrases the file marked learned, put
+ *   back to learning, and gave other meanings or another spelling
  * @typedef {{ kind: typeof Message.COUNT_PHRASES, recalled: string[], read: Array<[string, number]>, sentences: Array<[string, string]> }} CountPhrasesRequest
  * @typedef {{ kind: typeof Message.READ_PAGE }} ReadPageRequest
  * @typedef {TranslateRequest
@@ -557,6 +564,7 @@ export function asRestoreRow(value) {
     readCount,
     lastReadAt,
     learnedAt,
+    changed,
   } = /** @type {Record<string, unknown>} */ (value);
   if (!isLanguageCode(langFrom) || !isLanguageCode(langTo)) return null;
   if (typeof text !== "string" || text.length === 0) return null;
@@ -577,6 +585,10 @@ export function asRestoreRow(value) {
   // hand-edited zero would be "learned at the epoch", and the store reads
   // it as not learned - so the wire does not carry it either.
   if (isMoment(learnedAt) && learnedAt > 0) row.learnedAt = learnedAt;
+  // The moments of the reader's changes (D357), by the rule every reader of
+  // the field shares: the parts a phrase has, each only when it is a moment.
+  const moments = asChanged(changed, PHRASE_PARTS);
+  if (moments !== undefined) row.changed = moments;
   return row;
 }
 
@@ -715,10 +727,11 @@ export function asRequest(message) {
       if (one === null) return null;
       clean.push(one);
     }
-    // The box for the other device's progress (D311) is an extra: only a
-    // plain true asks for it, and anything else is the import as it was.
-    return /** @type {Record<string, unknown>} */ (message)["learned"] === true
-      ? { kind: Message.RESTORE_VOCABULARY, rows: clean, learned: true }
+    // The box for what is newer on the other device (D311, D357) is an
+    // extra: only a plain true asks for it, and anything else is the import
+    // as it was.
+    return /** @type {Record<string, unknown>} */ (message)["newer"] === true
+      ? { kind: Message.RESTORE_VOCABULARY, rows: clean, newer: true }
       : { kind: Message.RESTORE_VOCABULARY, rows: clean };
   }
 

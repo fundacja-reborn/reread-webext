@@ -188,6 +188,40 @@ describe("the copy of the vocabulary", () => {
     assert.deepEqual(narrowed?.phrases, [phrase("2"), phrase("3"), phrase("4"), { ...phrase("5"), recallCount: 2, learnedAt: 7000 }]);
   });
 
+  it("carries the moments of the reader's changes (D357), each only as a moment, and writes a bucket again when one moves", async () => {
+    const dated = phrase("1", { changed: { meanings: 6000, learned: 7000 } });
+    assert.deepEqual(asWholeBackup(JSON.parse(JSON.stringify(whole([dated], 42))))?.phrases, [dated]);
+    const narrowed = asWholeBackup({
+      version: 1,
+      writtenAt: 1,
+      phrases: [
+        { ...phrase("2"), changed: { meanings: "6000" } },
+        { ...phrase("3"), changed: { meanings: 6000, title: 5, learned: 0 } },
+        { ...phrase("4"), changed: null },
+      ],
+    });
+    assert.deepEqual(narrowed?.phrases, [phrase("2"), { ...phrase("3"), changed: { meanings: 6000 } }, phrase("4")]);
+
+    // A moment is part of what a bucket is digested over: a phrase put back
+    // to learning twice differs from itself only by the moment, and the
+    // copy must hold the later one.
+    const world = standIn();
+    const row = phrase("900", { id: "ffffffff-0000-4000-8000-000000000900" });
+    world.store.phrases = [row];
+    await rebuildBackup(world.deps);
+    world.takeBuckets();
+    const own = bucketKey(bucketOf(row.id));
+    world.store.phrases = [{ ...row, changed: { learned: 7000 } }];
+    await rebuildBackup(world.deps);
+    assert.ok(world.takeBuckets().includes(own), "a moment set and the bucket not written");
+    world.store.phrases = [{ ...row, changed: { learned: 9000 } }];
+    await rebuildBackup(world.deps);
+    assert.ok(world.takeBuckets().includes(own), "a moment moved and the bucket not written");
+    world.store.phrases = [{ ...row, changed: { learned: 9000 } }];
+    await rebuildBackup(world.deps);
+    assert.equal(world.takeBuckets().includes(own), false, "nothing moved and the bucket written again");
+  });
+
   it("is no copy at all in another shape, and drops the rows that make no sense", async () => {
     assert.equal(asWholeBackup(undefined), null);
     assert.equal(asWholeBackup(null), null);

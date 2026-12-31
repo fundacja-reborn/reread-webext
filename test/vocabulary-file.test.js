@@ -74,6 +74,21 @@ describe("vocabularyRows", () => {
     assert.equal(fromVocabularyFile(text).rows[0]?.learnedAt, 5000);
   });
 
+  it("carries the moments of the reader's changes (D357) with the row that has any, and reads them back", () => {
+    const [plain, dated] = vocabularyRows([
+      phrase("plain"),
+      phrase("saved again", { changed: { meanings: 6000, learned: 7000 } }),
+    ]);
+    assert.equal(plain !== undefined && "changed" in plain, false, "a row never changed carries no field");
+    assert.deepEqual(dated?.changed, { meanings: 6000, learned: 7000 });
+    // Only a phrase's parts, only moments: what a hand put into the store stays there.
+    // @ts-expect-error - the point: a row from a hand-edited store
+    const [odd] = vocabularyRows([phrase("odd", { changed: { meanings: "6000", title: 5 } })]);
+    assert.equal(odd !== undefined && "changed" in odd, false);
+    const text = toVocabularyFile([phrase("saved again", { changed: { meanings: 6000 } })]);
+    assert.deepEqual(fromVocabularyFile(text).rows[0]?.changed, { meanings: 6000 });
+  });
+
   it("does not carry the id or the normalized form - the store mints one and derives the other", () => {
     const [row] = vocabularyRows([phrase("Bank")]);
     assert.ok(row !== undefined);

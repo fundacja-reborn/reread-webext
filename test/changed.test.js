@@ -9,10 +9,13 @@ import { fromBooksIndex, toBooksIndex } from "../src/lib/store/books-file.js";
 import {
   DOC_PARTS,
   DocPart,
+  PHRASE_PARTS,
+  PhrasePart,
   asChanged,
   changedAt,
   heldToNow,
   laterChanges,
+  learnedChangedAt,
   readChangedAt,
   renameMoment,
   titleChangedAt,
@@ -279,5 +282,52 @@ describe("who writes the moments (D356)", () => {
       const count = args.split(",").length;
       assert.equal(count, 3, `${name}(${args}) hands over no moment`);
     }
+  });
+});
+
+describe("the moments of a saved phrase (D357)", () => {
+  it("names what it means, with how it is written, and whether it is learned", () => {
+    assert.deepEqual({ ...PhrasePart }, { MEANINGS: "meanings", LEARNED: "learned" });
+    assert.deepEqual([...PHRASE_PARTS], ["meanings", "learned"]);
+    // A phrase's field never keeps a document's part, nor a document's a phrase's.
+    assert.deepEqual(asChanged({ meanings: 5, learned: 6, title: 7 }, PHRASE_PARTS), { meanings: 5, learned: 6 });
+    assert.equal(asChanged({ meanings: 5 }, DOC_PARTS), undefined);
+  });
+
+  it("dates the learned state by the mark itself where the row keeps no moment for it", () => {
+    assert.equal(learnedChangedAt({}), 0, "still being learned and never changed");
+    assert.equal(learnedChangedAt({ learnedAt: 5000 }), 5000, "a mark from before the moments says when");
+    assert.equal(learnedChangedAt({ changed: { learned: 8000 } }), 8000, "put back to learning: the mark is gone, the moment stays");
+    assert.equal(learnedChangedAt({ learnedAt: 5000, changed: { learned: 9000 } }), 9000);
+    assert.equal(learnedChangedAt({ changed: { meanings: 9000 } }), 0, "another part's moment says nothing of this one");
+    // @ts-expect-error - the point: a mark from a hand-edited copy
+    assert.equal(learnedChangedAt({ learnedAt: "5000" }), 0);
+  });
+});
+
+describe("who writes a phrase's moments (D357)", () => {
+  it("a save is dated in the background, with the moment the row was built at, and no import is", async () => {
+    const background = await source("background/vocabulary.js");
+    const saving = bodyOf(background, "savePhrase");
+    assert.match(saving, /const now = Date\.now\(\);/);
+    assert.match(saving, /await putPhrase\(withChange\(built\.value, PhrasePart\.MEANINGS, now\)\);/, "a save carries no moment to the store");
+    // A file is somebody's past: its rows are never dated as a decision of now.
+    assert.doesNotMatch(bodyOf(background, "importPhrases"), /withChange\(/, "a TSV import dates its rows");
+    assert.doesNotMatch(bodyOf(background, "restoreFromBackup"), /withChange\(/, "a backup's rows are dated as if saved now");
+  });
+
+  it("the store takes the save's moment by the rule of a row saved again, and marks with the moment of the press", async () => {
+    const store = await source("lib/store/vocab.js");
+    assert.match(bodyOf(store, "putPhrase"), /store\.put\(existing === undefined \? phrase : resaved\(existing, phrase\)\)/);
+    assert.match(bodyOf(store, "learnPhrase"), /const next = learned\(existing, now\);/);
+    assert.match(bodyOf(store, "unlearnPhrase"), /const next = unlearned\(existing, now\);/);
+  });
+
+  it("the page asks for what is newer by the box, and says in the report what was changed", async () => {
+    const reader = await source("reader/reader.js");
+    const running = bodyOf(reader, "runBackup");
+    assert.match(running, /\.\.\.\(takesProgress \? \{ newer: true \} : \{\}\),/);
+    assert.match(running, /if \(report\.relearned > 0\) sentences\.push\(plural\(report\.relearned, "reader_backup_relearned_done"\)\);/, "the report does not say how many phrases went back to learning");
+    assert.match(running, /if \(report\.meanings > 0\) sentences\.push\(plural\(report\.meanings, "reader_backup_meanings_done"\)\);/, "the report does not say how many phrases took other meanings");
   });
 });

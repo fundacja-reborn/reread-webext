@@ -1076,7 +1076,7 @@
     "description": "The checkbox under a backup's offer, below reader_backup_settings_restore (D311, D356): whether what is already here follows the file where the file's version is the later one - the place the reader stopped at, the read mark, the tags and the title of a document, and the learned mark of a phrase. The lines of the offer above it say what and for how many. Ticked by default."
   },
   "reader_transfer_progress": {
-    "message": "With \"Take what is newer in the file too\" ticked, a document that is on both devices takes from the file the place you stopped at, when it was left later than the one here, and its read mark, its tags and its title, when you changed them there later than here; and a phrase marked as learned in the file is marked as learned here. The box is shown, already ticked, when a backup of everything has something newer for what is already here; untick it to leave everything here as it is.",
+    "message": "With \"Take what is newer in the file too\" ticked, a document that is on both devices takes from the file the place you stopped at, when it was left later than the one here, and its read mark, its tags and its title, when you changed them there later than here; and a phrase that is on both devices takes its meanings and whether it is learned, when you changed them there later than here. The box is shown, already ticked, when a backup of everything has something newer for what is already here; untick it to leave everything here as it is.",
     "description": "Third paragraph of the .zip entry in the File format notes: the progress box, named by its own label (reader_backup_progress_take)."
   },
   "reader_backup_part_progress_one": {
@@ -1113,6 +1113,42 @@
   },
   "reader_backup_learned_done_other": {
     "message": "$COUNT$ phrases marked as learned.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_relearned_one": {
+    "message": "$COUNT$ phrase learned here and put back to learning in the file",
+    "description": "One line of the backup offer's list of parts (D357): how many saved phrases are learned on this device and were put back to learning later in the file. Shown with the box reader_backup_progress_take.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_relearned_other": {
+    "message": "$COUNT$ phrases learned here and put back to learning in the file",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_meanings_one": {
+    "message": "Newer meanings for $COUNT$ phrase already here",
+    "description": "One line of the backup offer's list of parts (D357): how many saved phrases already here have meanings or a spelling that were saved later in the file. Shown with the box reader_backup_progress_take.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_meanings_other": {
+    "message": "Newer meanings for $COUNT$ phrases already here",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_relearned_done_one": {
+    "message": "$COUNT$ phrase put back to learning.",
+    "description": "The import report's sentence for the phrases put back to learning because the backup put them back later than they were learned here (D357).",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_relearned_done_other": {
+    "message": "$COUNT$ phrases put back to learning.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_meanings_done_one": {
+    "message": "Meanings changed in $COUNT$ phrase.",
+    "description": "The import report's sentence after meanings saved later in the file were written to phrases already here (D357).",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_meanings_done_other": {
+    "message": "Meanings changed in $COUNT$ phrases.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_progress_done_one": {

@@ -717,15 +717,33 @@ describe("a row of the backup of everything (D213)", () => {
     assert.deepEqual(asRequest({ kind: Message.RESTORE_VOCABULARY, rows: [] }), { kind: Message.RESTORE_VOCABULARY, rows: [] });
     assert.equal(asRequest({ kind: Message.RESTORE_VOCABULARY, rows: [row, { text: "no pair" }] }), null);
     assert.equal(asRequest({ kind: Message.RESTORE_VOCABULARY }), null);
-    // The box for the other device's progress (D311): only a plain true
-    // asks for the learned marks, anything else is the restore as it was.
-    assert.deepEqual(asRequest({ kind: Message.RESTORE_VOCABULARY, rows: [row], learned: true }), {
+    // The box for what is newer on the other device (D311, D357): only a
+    // plain true asks for it, anything else is the restore as it was.
+    assert.deepEqual(asRequest({ kind: Message.RESTORE_VOCABULARY, rows: [row], newer: true }), {
       kind: Message.RESTORE_VOCABULARY,
       rows: [row],
-      learned: true,
+      newer: true,
     });
     for (const not of [false, "true", 1, null]) {
-      assert.deepEqual(asRequest({ kind: Message.RESTORE_VOCABULARY, rows: [row], learned: not }), { kind: Message.RESTORE_VOCABULARY, rows: [row] });
+      assert.deepEqual(asRequest({ kind: Message.RESTORE_VOCABULARY, rows: [row], newer: not }), { kind: Message.RESTORE_VOCABULARY, rows: [row] });
     }
+    // The name the flag had before D357 asks for nothing: a page left open
+    // across an update imports as with the box unticked.
+    assert.deepEqual(asRequest({ kind: Message.RESTORE_VOCABULARY, rows: [row], learned: true }), { kind: Message.RESTORE_VOCABULARY, rows: [row] });
+  });
+
+  it("carries the moments of the reader's changes, each only as a moment and only a phrase's parts (D357)", () => {
+    const row = { langFrom: "en", langTo: "pl", text: "bank", translations: ["brzeg"] };
+    assert.deepEqual(asRestoreRow({ ...row, changed: { meanings: 6000, learned: 7000 } }), { ...row, changed: { meanings: 6000, learned: 7000 } });
+    assert.deepEqual(asRestoreRow({ ...row, changed: { meanings: 6000, learned: "7000", title: 5 } }), { ...row, changed: { meanings: 6000 } });
+    for (const broken of [null, 5, "x", {}, { meanings: 0 }, { meanings: -1 }, { tags: 5 }, []]) {
+      assert.deepEqual(asRestoreRow({ ...row, changed: broken }), row, JSON.stringify(broken));
+    }
+    // And over the wire with its row.
+    assert.deepEqual(asRequest({ kind: Message.RESTORE_VOCABULARY, rows: [{ ...row, changed: { learned: 7000 } }], newer: true }), {
+      kind: Message.RESTORE_VOCABULARY,
+      rows: [{ ...row, changed: { learned: 7000 } }],
+      newer: true,
+    });
   });
 });

@@ -31,7 +31,10 @@ describe("Learned as a state (D224) - the background", () => {
     const background = await source("background/vocabulary.js");
     assert.match(bodyOf(background, "forgetPhrase"), /markPhrase\(request\.text, \(key\) => learnPhrase\(key, Date\.now\(\)\)\)/, "Learned does not mark the row");
     assert.doesNotMatch(bodyOf(background, "forgetPhrase"), /deleteRow|deletePhrase\(/, "Learned still deletes");
-    assert.match(bodyOf(background, "unlearnPhrase"), /markPhrase\(request\.text, unlearnRow\)/, "back to learning does not unmark");
+    // Back to learning keeps the moment of the press (D357): a file from a
+    // device that still holds the phrase as learned must not mark it again.
+    assert.match(bodyOf(background, "unlearnPhrase"), /markPhrase\(request\.text, \(key\) => unlearnRow\(key, Date\.now\(\)\)\)/, "back to learning does not unmark, or keeps no moment");
+    assert.match(bodyOf(await source("lib/store/vocab.js"), "unlearnPhrase"), /const next = unlearned\(existing, now\);/, "the store drops the moment of the press");
     assert.match(bodyOf(background, "deletePhrase"), /markPhrase\(request\.text, deleteRow\)/, "the deletion for good does not delete");
     const road = bodyOf(background, "markPhrase");
     assert.match(road, /const normalized = normalize\(text\);/, "the phrase is not normalized on the shared road");

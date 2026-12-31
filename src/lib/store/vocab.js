@@ -27,6 +27,7 @@ import {
   learned,
   resaved,
   restored,
+  sameMeanings,
   unlearned,
   withImportedSentence,
   withSentence,
@@ -176,20 +177,26 @@ export async function putMissingPhrases(phrases) {
 
 /**
  * Writes the rows of the backup of everything (D213): a phrase not yet
- * saved is added as the file has it - its day, its sentence, its counts -
- * and a saved one takes only what it lacks (`restored`): the sentence
- * where there was none, the greater of each count. Its meanings are never
- * rewritten, and the same file twice writes nothing the second time. One
- * transaction, each lookup paired with its write, the import's own reason.
+ * saved is added as the file has it - its day, its sentence, its counts,
+ * the moments of its changes - and a saved one takes only what it lacks
+ * (`restored`): the sentence where there was none, the greater of each
+ * count. Its meanings and its learned state are rewritten only when the
+ * reader asked for what is newer in the file (D311, D357), and only where
+ * the file's was decided later than the one here. The same file twice
+ * writes nothing the second time. One transaction, each lookup paired with
+ * its write, the import's own reason.
  *
  * @param {Phrase[]} phrases every pair at once - the row carries its own
- * @param {boolean} [takeLearned] whether a saved phrase the file holds as learned is marked
- *   learned here (D311, `restored`); not by default
- * @returns {Promise<{ added: number, skipped: number, sentenced: number, counted: number, learned: number }>}
+ * @param {boolean} [takeNewer] whether a saved phrase takes the learned state and the meanings
+ *   the file decided later (`restored`); not by default
+ * @param {number} [now] this device's clock, which a moment from the file is held to
+ * @returns {Promise<{ added: number, skipped: number, sentenced: number, counted: number, learned: number, relearned: number, meanings: number }>}
  *   `sentenced` and `counted` count the saved rows that took a sentence,
- *   and those whose counts rose; `learned` those marked learned by the file
+ *   and those whose counts rose; `learned` those marked learned by the
+ *   file, `relearned` those it put back to learning, `meanings` those whose
+ *   meanings or spelling it changed
  */
-export async function restorePhrases(phrases, takeLearned = false) {
+export async function restorePhrases(phrases, takeNewer = false, now = Number.POSITIVE_INFINITY) {
   return await withPhrases("readwrite", async (store) => {
     const index = store.index(BY_KEY);
     let added = 0;
@@ -197,6 +204,8 @@ export async function restorePhrases(phrases, takeLearned = false) {
     let sentenced = 0;
     let risen = 0;
     let learned = 0;
+    let relearned = 0;
+    let meanings = 0;
     for (const phrase of phrases) {
       const existing = /** @type {Phrase | undefined} */ (await promisify(index.get(indexKey(phrase))));
       if (existing === undefined) {
@@ -205,16 +214,18 @@ export async function restorePhrases(phrases, takeLearned = false) {
         continue;
       }
       skipped += 1;
-      const merged = restored(existing, phrase, takeLearned);
+      const merged = restored(existing, phrase, takeNewer, now);
       if (merged === existing) continue;
       await promisify(store.put(merged));
       if (isLearned(merged) && !isLearned(existing)) learned += 1;
+      if (!isLearned(merged) && isLearned(existing)) relearned += 1;
+      if (!sameMeanings(merged, existing)) meanings += 1;
       if (hasSentence(merged) !== hasSentence(existing)) sentenced += 1;
       const before = countsOf(existing);
       const after = countsOf(merged);
       if (after.recalls > before.recalls || after.reads > before.reads) risen += 1;
     }
-    return { added, skipped, sentenced, counted: risen, learned };
+    return { added, skipped, sentenced, counted: risen, learned, relearned, meanings };
   });
 }
 
@@ -331,17 +342,19 @@ export async function learnPhrase(key, now) {
 
 /**
  * Takes the learned mark off a phrase (D224) - "back to learning" on the
- * phrases page. Nothing else moves; a key that is not there, or a row not
- * learned, writes nothing.
+ * phrases page. Nothing else moves but the moment of the press, kept as
+ * the moment of the learned state (D357); a key that is not there, or a
+ * row not learned, writes nothing.
  *
  * @param {PhraseKey} key
+ * @param {number} now epoch milliseconds
  * @returns {Promise<boolean>} whether a row was unmarked
  */
-export async function unlearnPhrase(key) {
+export async function unlearnPhrase(key, now) {
   return await withPhrases("readwrite", async (store) => {
     const existing = /** @type {Phrase | undefined} */ (await promisify(store.index(BY_KEY).get(indexKey(key))));
     if (existing === undefined) return false;
-    const next = unlearned(existing);
+    const next = unlearned(existing, now);
     if (next === existing) return false;
     await promisify(store.put(next));
     return true;
