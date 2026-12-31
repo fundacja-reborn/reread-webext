@@ -2418,9 +2418,11 @@ body.reader:has(#library:not([hidden])) {
    the facts are moved toward the line's start by that width, and the line
    clips what stands before its edge - so the mark of whichever fact a line
    begins with is the one mark not seen. A fact longer than the whole line -
-   a book with four authors - breaks inside itself like any text. `:has`,
-   because the search's results and the quotes' rows wear the same line as
-   plain text and are not clipped. */
+   a book with four authors - breaks inside itself like any text, and its
+   next lines start under its first word: the mark's room is the fact's own
+   padding (D369), or they would start in it and lose their first letter to
+   the clipping. `:has`, because the search's results and the quotes' rows
+   wear the same line as plain text and are not clipped. */
 .library-item-detail:has(> .library-item-facts),
 .import-doc-detail {
   overflow: hidden;
@@ -2434,7 +2436,9 @@ body.reader:has(#library:not([hidden])) {
 
 .library-item-fact {
   display: inline-block;
+  box-sizing: border-box;
   max-width: 100%;
+  padding-inline-start: var(--fact-mark);
   vertical-align: top;
 }
 
@@ -2442,6 +2446,7 @@ body.reader:has(#library:not([hidden])) {
   content: "\00b7";
   display: inline-block;
   width: var(--fact-mark);
+  margin-inline-start: calc(-1 * var(--fact-mark));
   text-align: center;
 }
 
