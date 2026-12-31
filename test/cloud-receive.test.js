@@ -545,30 +545,31 @@ describe("what a download says (D365)", () => {
 
   it("begins with how it ended, then what it brought and what it could not", () => {
     const one = coming({ title: "One" });
-    const said = receivingSaid({ ...done, written: [one] }, ["Added 1 new article."]);
+    const said = receivingSaid({ ...done, written: [one] }, ["Added 1 new article."], "webdav");
     assert.deepEqual(said, { end: "written", text: "Added 1 new article.", whole: true, last: false });
-    const stopped = receivingSaid({ ...done, written: [one], stopped: true }, ["Added 1 new article."]);
+    const stopped = receivingSaid({ ...done, written: [one], stopped: true }, ["Added 1 new article."], "webdav");
     assert.match(stopped.text, /^Stopped\. What has been downloaded stays here;.* Added 1 new article\.$/);
     assert.deepEqual([stopped.tone, stopped.whole, stopped.last], [undefined, false, true]);
-    const cut = receivingSaid({ ...done, written: [one], fault: "unreachable" }, ["Added 1 new article."]);
+    const cut = receivingSaid({ ...done, written: [one], fault: "unreachable" }, ["Added 1 new article."], "webdav");
     assert.match(cut.text, /^Not everything was downloaded\. The server does not answer\./);
     assert.deepEqual([cut.tone, cut.whole, cut.last], ["error", false, true]);
-    assert.match(receivingSaid({ ...done, fault: "denied" }, []).text, /^Nothing was downloaded\. The server did not accept/);
-    const failed = receivingSaid({ ...done, failed: true }, []);
+    assert.match(receivingSaid({ ...done, fault: "denied" }, [], "webdav").text, /^Nothing was downloaded\. The server did not accept/);
+    assert.match(receivingSaid({ ...done, fault: "denied" }, [], "dropbox").text, /^Nothing was downloaded\. Dropbox no longer accepts/);
+    const failed = receivingSaid({ ...done, failed: true }, [], "webdav");
     assert.deepEqual([failed.tone, failed.last], ["error", true]);
-    const short = receivingSaid({ ...done, missing: [one], damaged: [coming({ title: "Two" })] }, []);
-    assert.match(short.text, /^Nothing was downloaded\. These documents are not on the server in full yet, so they were not added: One\..*damaged: Two\.$/);
+    const short = receivingSaid({ ...done, missing: [one], damaged: [coming({ title: "Two" })] }, [], "webdav");
+    assert.match(short.text, /^Nothing was downloaded\. These documents are not in your cloud in full yet, so they were not added: One\..*damaged: Two\.$/);
     assert.deepEqual([short.tone, short.whole, short.last], ["error", false, false]);
-    assert.equal(receivingSaid({ ...done, written: [one], missing: [one] }, ["x"]).tone, undefined);
+    assert.equal(receivingSaid({ ...done, written: [one], missing: [one] }, ["x"], "webdav").tone, undefined);
     const many = Array.from({ length: 7 }, (_, at) => coming({ title: `T${at}` }));
-    assert.match(receivingSaid({ ...done, missing: many }, []).text, /T0, T1, T2, T3, T4\.\.\./);
+    assert.match(receivingSaid({ ...done, missing: many }, [], "webdav").text, /T0, T1, T2, T3, T4\.\.\./);
   });
 
   it("asks for a sending only where the damaged files are gone from the server (D367)", () => {
     const [one, two] = [coming({ title: "One" }), coming({ title: "Two" })];
-    const damaged = "These documents could not be opened, because their files on the server are damaged";
+    const damaged = "These documents could not be opened, because their files in your cloud are damaged";
     const send = 'Press "Send" on the device that has them.';
-    const said = (/** @type {object} */ more) => receivingSaid({ ...done, written: [coming({})], ...more }, ["Added 1 new article."]);
+    const said = (/** @type {object} */ more) => receivingSaid({ ...done, written: [coming({})], ...more }, ["Added 1 new article."], "dropbox");
     assert.equal(said({ damaged: [one], removed: [one] }).text, `Added 1 new article. ${damaged}: One. ${send}`);
     assert.equal(said({ damaged: [one] }).text, `Added 1 new article. ${damaged}: One.`, "a sending is promised to help, and will pass the file by");
     assert.equal(said({ damaged: [one, two], removed: [two] }).text, `Added 1 new article. ${damaged}: One. ${damaged}: Two. ${send}`);
@@ -582,7 +583,7 @@ describe("what a download says (D365)", () => {
     assert.deepEqual(endingsSaid([nothing, nothing], []), { text: "Everything in the copy is already on this device." });
     assert.deepEqual(endingsSaid([written, nothing, { ...written, text: "Also." }], []), { text: "Added.\nAlso." });
     assert.deepEqual(endingsSaid([nothing, { end: "cancelled" }], []), { text: "" }, "a copy put aside is said to be here");
-    assert.match(endingsSaid([{ end: "nothing", missing: ["One"] }], []).text, /^These documents are not on the server in full yet.*One/);
+    assert.match(endingsSaid([{ end: "nothing", missing: ["One"] }], []).text, /^These documents are not in your cloud in full yet.*One/);
     const some = endingsSaid([written], ["newer", "damaged"]);
     assert.match(some.text, /^Added\.\nCopies from other devices that could not be opened: 2\. .*newer version of re\/read/);
     assert.equal(some.tone, "error");
@@ -590,7 +591,7 @@ describe("what a download says (D365)", () => {
   });
 
   it("tells a folder with no other device from one this code does not open", () => {
-    assert.deepEqual(noCopySaid([]), { text: 'There is no copy from another device on the server yet. Press "Send" on that device.' });
+    assert.deepEqual(noCopySaid([]), { text: 'There is no copy from another device in your cloud yet. Press "Send" on that device.' });
     assert.match(noCopySaid(["sealed", "newer"]).text, /Nothing was downloaded\. The connection is in the settings/);
     assert.match(noCopySaid(["newer"]).text, /^Nothing was downloaded\. The copy in this folder was made by a newer version/);
     assert.equal(noCopySaid(["damaged"]).tone, "error");

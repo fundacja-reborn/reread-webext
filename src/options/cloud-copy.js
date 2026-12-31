@@ -1,7 +1,7 @@
 /**
  * The settings of the copy in the reader's cloud (D364): a server of the
- * reader's own, connected with one press, the code the copy opens with, and
- * the way out. Sending and downloading are on a page of the reader, where
+ * reader's own or their Dropbox (D373), connected with one press, the code
+ * the copy opens with, and the way out. Sending and downloading are on a page of the reader, where
  * the documents are (`reader/cloud-copy.js`). The connected card says how to
  * get there and has no link: the settings can be a tab of their own, and no
  * message of the extension opens that page from another tab.
@@ -11,29 +11,52 @@
  * browser has one (`agreedToSend`). Opening the settings, typing an address
  * and showing the code ask nothing of anybody - and neither does Connect
  * while a field it needs is empty (D365).
+ *
+ * With Dropbox there is one errand more, on the press that ends the
+ * connection: what the reader allowed there is given back (`leave`). It asks
+ * the reader nothing, and the connection here ends whatever comes of it.
+ *
+ * Two codes meet in this section. The code of the copy is its key, made here
+ * and the same for as long as the copy lives. The access code from Dropbox
+ * stands for the reader's permission, is used up by the first Connect, and
+ * its field is gone from the form by the time the other code is asked for.
  */
 
 import { inPrivateContext } from "../lib/browser.js";
-import { storageOf } from "../lib/cloud/account.js";
+import { giveBack, sameFolder, signInWith, storageOf } from "../lib/cloud/account.js";
 import { connectionHere, forgetConnection, keepConnection } from "../lib/cloud/connection.js";
-import { agreedToSend, browserAsks } from "../lib/cloud/consent.js";
+import { agreedToSend, browserAsks, mayAlreadySend } from "../lib/cloud/consent.js";
+import { DROPBOX_APP, dropboxOffered } from "../lib/cloud/dropbox-app.js";
+import { authorizeAddress, newVerifier } from "../lib/cloud/dropbox.js";
 import { joinFolder } from "../lib/cloud/join.js";
-import { codeOfKey, keyOfCode } from "../lib/cloud/key.js";
+import { codeOfKey, keyOfCode, looksLikeCode } from "../lib/cloud/key.js";
 import { CLOUD_MARK_KEY, readCloudMark } from "../lib/cloud/mark.js";
 import { otherCopies } from "../lib/cloud/receive.js";
-import { StorageError, StorageFault } from "../lib/cloud/storage.js";
+import { forgetSignIn, rememberSignIn, rememberedSignIn } from "../lib/cloud/sign-in.js";
+import { FOLDER, StorageError, StorageFault } from "../lib/cloud/storage.js";
 import { webdavAddress } from "../lib/cloud/webdav.js";
 import { copySentence, faultSentence, receivedSentence, sentSentence } from "../lib/cloud/words.js";
 import { cleanDeviceName, readConfig, sameDeviceName, writeConfig } from "../lib/config.js";
 import { t } from "../lib/i18n.js";
+import { dropboxAppsLink } from "../lib/sources.js";
 import { onStorageChanged } from "../lib/storage-changes.js";
 import { deviceNameIn } from "../reader/cloud-contents.js";
 
-/** @typedef {Awaited<ReturnType<typeof connectionHere>>} Here */
+/**
+ * @typedef {Awaited<ReturnType<typeof connectionHere>>} Here
+ * @typedef {import("../lib/cloud/account.js").Account} Account
+ * @typedef {import("../lib/cloud/account.js").AccountKind} AccountKind
+ */
 
 /** Every field of the form, and the ones Connect cannot do without, in the order they stand in. */
-const FIELDS = ["cloud-address", "cloud-user", "cloud-password", "cloud-device", "cloud-code"];
-const NEEDED = ["cloud-address", "cloud-user", "cloud-password", "cloud-device"];
+const FIELDS = ["cloud-address", "cloud-user", "cloud-password", "cloud-device", "cloud-dropbox-code", "cloud-code"];
+/** @type {Record<AccountKind, string[]>} */
+const NEEDED = {
+  webdav: ["cloud-address", "cloud-user", "cloud-password", "cloud-device"],
+  dropbox: ["cloud-device", "cloud-dropbox-code"],
+};
+/** The form's first question, asked where there is a choice. @type {AccountKind[]} */
+const KINDS = ["dropbox", "webdav"];
 
 /** How far a pointer moves over the code before it is selecting it and not pressing it. */
 const DRAGGED_PX = 6;
@@ -86,22 +109,50 @@ let editing = false;
 let asking = /** @type {AbortController | null} */ (null);
 /** Whether Disconnect has been pressed once and is asking. */
 let armed = false;
+/** What the form connects to; null until the reader has said, where they are asked. */
+let kind = /** @type {AccountKind | null} */ (null);
+/** What the link to Dropbox's page is made from: a code from there is worth something with it alone. */
+let verifier = /** @type {string | null} */ (null);
+/**
+ * What an access code was exchanged for, while the form still stands open:
+ * the code is used up, and the folder may have a question of its own.
+ */
+let signedIn = /** @type {{ account: Account, code: string } | null} */ (null);
 
 /** The reader's own server, when that is what this device is connected to. */
 const serverHere = () => (here?.account.kind === "webdav" ? here.account : null);
 
-/** Draws the section from the four things above. */
+/**
+ * Where this device is connected to, as a sentence.
+ *
+ * @param {Account} account
+ */
+const whereSaid = (account) =>
+  account.kind === "dropbox"
+    ? t("options_cloud_where_dropbox", [`${DROPBOX_APP.folder}/${FOLDER}`])
+    : t("options_cloud_where", [account.address, account.user]);
+
+/** Draws the section from the things above. */
 function paint() {
   const secret = inPrivateContext();
   show("cloud-private", secret);
   show("cloud-offer", !secret && here === null && !editing);
   show("cloud-form", !secret && editing);
   show("cloud-connected", !secret && here !== null && !editing);
-  show("cloud-browser-asks", browserAsks());
+  show("cloud-kind", dropboxOffered());
+  show("cloud-webdav", kind === "webdav");
+  show("cloud-dropbox", kind === "dropbox" && signedIn === null);
+  for (const id of ["cloud-device-row", "cloud-connect"]) show(id, kind !== null);
+  show("cloud-browser-asks", kind !== null && browserAsks());
+  for (const one of KINDS) {
+    const choice = field(`cloud-kind-${one}`);
+    if (choice === null) continue;
+    choice.checked = kind === one;
+    choice.disabled = asking !== null;
+  }
   if (here !== null) {
     const where = $("cloud-where");
-    const server = serverHere();
-    if (where !== null) where.textContent = server === null ? "" : t("options_cloud_where", [server.address, server.user]);
+    if (where !== null) where.textContent = whereSaid(here.account);
     const sent = $("cloud-sent");
     if (sent !== null) sent.textContent = sentSentence(here.mark);
     const received = $("cloud-received");
@@ -191,31 +242,48 @@ function pressCode(event) {
 /**
  * The form opened: on the address and the user of the connection being
  * changed, never its password, and on the name this device has in the
- * settings.
+ * settings. Where there is a choice of clouds it stands on the one connected
+ * now, and the first time on neither.
+ *
+ * @param {ReturnType<typeof rememberedSignIn>} [begun] a sign-in at Dropbox the reader is back from,
+ *   to a page the browser has loaded anew
  */
-function openForm() {
+function openForm(begun = null) {
   editing = true;
   hideCode();
   say("");
-  const [address, user, password, device, code] = FIELDS.map(field);
+  kind = begun !== null ? "dropbox" : dropboxOffered() ? (here?.account.kind ?? null) : "webdav";
+  for (const id of FIELDS) {
+    const one = field(id);
+    if (one !== null) one.value = "";
+  }
+  const address = field("cloud-address");
+  const user = field("cloud-user");
+  const device = field("cloud-device");
   if (address) address.value = serverHere()?.address ?? "";
   if (user) user.value = serverHere()?.user ?? "";
-  if (password) password.value = "";
-  if (device) device.value = "";
-  if (code) code.value = "";
+  if (device) device.value = begun?.device ?? "";
   void readConfig()
     .then(({ deviceName }) => {
       if (device && editing && device.value === "") device.value = deviceName;
     })
     .catch(() => undefined);
+  if (kind === "dropbox") beginSignIn(begun?.verifier);
   show("cloud-code-row", false);
   paint();
-  address?.focus();
+  if (begun !== null) field("cloud-dropbox-code")?.focus();
+  else if (dropboxOffered()) field(`cloud-kind-${kind ?? KINDS[0]}`)?.focus();
+  else address?.focus();
 }
 
 /** The form closed, and nothing typed left behind in it. */
 function closeForm() {
   editing = false;
+  kind = null;
+  signedIn = null;
+  verifier = null;
+  forgetSignIn();
+  $("cloud-dropbox-link")?.removeAttribute("href");
   for (const id of FIELDS) {
     const one = field(id);
     if (one !== null) one.value = "";
@@ -225,13 +293,60 @@ function closeForm() {
 }
 
 /**
+ * The form's first question answered: the fields of that cloud come up, and
+ * what was typed for the other waits, should the reader go back to it.
+ *
+ * @param {AccountKind} chosen
+ */
+function choose(chosen) {
+  kind = chosen;
+  say("");
+  show("cloud-code-row", false);
+  if (chosen === "dropbox" && signedIn === null && verifier === null) beginSignIn();
+  paint();
+}
+
+/**
+ * The link to Dropbox's page made ready. Nothing is asked of Dropbox: the
+ * address is put together here, and the page is the reader's to open.
+ *
+ * @param {string} [letters] of a sign-in begun already, whose code may be on its way
+ */
+function beginSignIn(letters = newVerifier()) {
+  verifier = letters;
+  void authorizeAddress(letters).then((address) => {
+    const link = $("cloud-dropbox-link");
+    if (verifier !== letters || link === null) return;
+    link.setAttribute("href", address);
+    const { host, pathname } = new URL(address);
+    link.textContent = host + pathname;
+  });
+}
+
+/** Kept from the press that opens Dropbox's page, for a page the browser puts away meanwhile. */
+function keepSignIn() {
+  if (verifier !== null) rememberSignIn({ verifier, device: field("cloud-device")?.value ?? "" });
+}
+
+/**
+ * An account this device is not going to use: nobody is told should Dropbox
+ * not hear of it, because nothing here is waiting for it.
+ *
+ * @param {Account} account
+ */
+function drop(account) {
+  void giveBack(account).catch(() => undefined);
+}
+
+/**
  * One visit to the server: what is typed waits while it lasts, and whatever
  * comes of it the page is given back.
  *
  * @param {string} busy what the line says meanwhile
+ * @param {AccountKind} cloud what is visited, for the sentence about what went wrong
  * @param {(stop: AbortSignal) => Promise<void>} visit handed what Cancel ends its requests with
  */
-async function ask(busy, visit) {
+async function ask(busy, cloud, visit) {
   // First, and before anything is awaited: the browser's question comes up
   // only as the answer to a press.
   const stop = new AbortController();
@@ -250,7 +365,7 @@ async function ask(busy, visit) {
     await visit(stop.signal);
   } catch (error) {
     if (stop.signal.aborted) say("");
-    else say(error instanceof StorageError ? faultSentence(error.fault) : t("error_internal"), "error");
+    else say(error instanceof StorageError ? faultSentence(error.fault, cloud) : t("error_internal"), "error");
   } finally {
     asking = null;
     paint();
@@ -262,19 +377,71 @@ async function ask(busy, visit) {
  * An address alone sent to the server comes back as "wrong user or
  * password", which is a verdict on what was never typed.
  *
+ * @param {AccountKind} cloud
  * @returns {{ field: HTMLInputElement, text: string } | null}
  */
-function lacking() {
+function lacking(cloud) {
   /** @param {string} id */
   const empty = (id) => {
     const typed = field(id)?.value ?? "";
     // A password may be anything, spaces included; the other three are nothing without a letter.
     return (id === "cloud-password" ? typed : id === "cloud-device" ? cleanDeviceName(typed) : typed.trim()).length === 0;
   };
-  const lacks = NEEDED.filter(empty);
+  const lacks = NEEDED[cloud].filter(empty);
   const first = field(lacks[0] ?? "");
   if (first === null) return null;
   return { field: first, text: first.id === "cloud-device" ? t("options_cloud_device_wanted") : t("options_cloud_fill_all") };
+}
+
+/**
+ * The account at Dropbox: the one an access code was exchanged for already,
+ * or the one the pasted code stands for. Null, with the reason said, for the
+ * code of the copy in the wrong field - which can be told here, before
+ * Dropbox is shown a key it must never see.
+ *
+ * @param {AbortSignal} stop
+ * @returns {Promise<Account | null>}
+ */
+async function dropboxAccount(stop) {
+  if (signedIn !== null) return signedIn.account;
+  const code = field("cloud-dropbox-code")?.value.trim() ?? "";
+  if (await looksLikeCode(code)) {
+    say(t("options_cloud_dropbox_code_other"), "error");
+    focusAfter("cloud-dropbox-code");
+    return null;
+  }
+  const account = await signInWith(code, verifier ?? "", stop);
+  if (stop.aborted) {
+    drop(account);
+    return null;
+  }
+  signedIn = { account, code };
+  verifier = null;
+  forgetSignIn();
+  return account;
+}
+
+/**
+ * The access code Dropbox turned down, or took back before the folder was
+ * open: the form is where it was before the code, on the way to another one.
+ */
+function refuseCode() {
+  signedIn = null;
+  if (verifier === null) beginSignIn();
+  const code = field("cloud-dropbox-code");
+  if (code !== null) code.value = "";
+  say(t("options_cloud_dropbox_refused"), "error");
+  focusAfter("cloud-dropbox-code");
+}
+
+/**
+ * The focus into a field that is grey as long as a visit lasts: once `ask`
+ * has given it back.
+ *
+ * @param {string} id
+ */
+function focusAfter(id) {
+  setTimeout(() => field(id)?.focus(), 0);
 }
 
 /**
@@ -285,31 +452,47 @@ function lacking() {
  *   is not filled in yet is the way to the next one, and nothing to be told off for
  */
 async function connect(pressed) {
-  if (asking !== null) return;
-  const lacks = lacking();
+  const chosen = kind;
+  if (asking !== null || chosen === null) return;
+  const lacks = lacking(chosen);
   if (lacks !== null) {
     if (pressed) say(lacks.text, "error");
     lacks.field.focus();
     return;
   }
-  const address = webdavAddress(field("cloud-address")?.value ?? "");
-  if (address === null) {
-    say(faultSentence(StorageFault.ADDRESS), "error");
-    field("cloud-address")?.focus();
-    return;
+  /** @type {Account | null} */
+  let server = null;
+  if (chosen === "webdav") {
+    const address = webdavAddress(field("cloud-address")?.value ?? "");
+    if (address === null) {
+      say(faultSentence(StorageFault.ADDRESS, chosen), "error");
+      field("cloud-address")?.focus();
+      return;
+    }
+    server = { kind: "webdav", address, user: field("cloud-user")?.value.trim() ?? "", password: field("cloud-password")?.value ?? "" };
   }
-  /** @type {import("../lib/cloud/account.js").Account} */
-  const account = { kind: "webdav", address, user: field("cloud-user")?.value.trim() ?? "", password: field("cloud-password")?.value ?? "" };
   const deviceName = cleanDeviceName(field("cloud-device")?.value ?? "");
   const typed = field("cloud-code")?.value ?? "";
-  await ask(t("options_cloud_connecting"), async (stop) => {
+  await ask(t("options_cloud_connecting"), chosen, async (stop) => {
     const code = await keyOfCode(typed);
     if (!code.ok && code.fault !== "empty") {
-      say(code.fault === "newer" ? copySentence("newer") : t("cloud_code_slip"), "error");
+      const swapped = typed.trim() === signedIn?.code;
+      say(swapped ? t("options_cloud_code_other") : code.fault === "newer" ? copySentence("newer") : t("cloud_code_slip"), "error");
       return;
     }
     const key = code.ok ? code.key : (here?.key ?? null);
-    const joined = await joinFolder(storageOf(account, stop), key);
+    /** @type {Account | null} */
+    let account = server;
+    /** @type {Awaited<ReturnType<typeof joinFolder>>} */
+    let joined;
+    try {
+      account ??= await dropboxAccount(stop);
+      if (account === null) return;
+      joined = await joinFolder(storageOf(account, stop), key);
+    } catch (error) {
+      if (chosen === "webdav" || stop.aborted || !(error instanceof StorageError) || error.fault !== StorageFault.DENIED) throw error;
+      return refuseCode();
+    }
     if (!joined.ok) {
       // Without a code typed, "another code" is a folder with somebody
       // else's copy to this device - and the question is the same. It is no
@@ -317,13 +500,18 @@ async function connect(pressed) {
       const why = joined.why === "other" && !code.ok ? "code" : joined.why;
       say(copySentence(why), why === "code" ? "idle" : "error");
       show("cloud-code-row", true);
-      // The field takes the focus once `ask` has given it back.
-      setTimeout(() => field("cloud-code")?.focus(), 0);
+      focusAfter("cloud-code");
       return;
     }
+    const before = here?.account;
     await writeConfig({ deviceName });
     await keepConnection({ account, key: joined.key });
     here = await connectionHere();
+    // What this device could open until now, or was about to, and will not.
+    // Not where it is the same Dropbox again: whether that would take the
+    // new permission back with the old one, Dropbox does not say.
+    if (before !== undefined && !sameFolder(before, account)) drop(before);
+    if (signedIn !== null && signedIn.account !== account) drop(signedIn.account);
     closeForm();
     if (joined.made) await showCode();
     say(joined.made ? t("options_cloud_connected_new") : t("options_cloud_connected"));
@@ -365,7 +553,7 @@ async function sayNameTaken(account, key, name) {
 async function check() {
   if (asking !== null || here === null) return;
   const { account, key } = here;
-  await ask(t("options_cloud_connecting"), async (stop) => {
+  await ask(t("options_cloud_connecting"), account.kind, async (stop) => {
     const joined = await joinFolder(storageOf(account, stop), key);
     if (!joined.ok) say(copySentence(joined.why), "error");
     else say(joined.states === 0 ? t("options_cloud_check_empty") : t("options_cloud_check_good"));
@@ -382,12 +570,42 @@ async function disconnect() {
     return;
   }
   armed = false;
+  const { account } = here;
   await forgetConnection();
   here = null;
   hideCode();
   paint();
   say(t("options_cloud_disconnected"));
   button("cloud-setup")?.focus();
+  if (account.kind === "dropbox") void leave(account);
+}
+
+/**
+ * Gives back at Dropbox what the reader allowed there. The connection is
+ * gone from this device before it is tried, so no missing network keeps
+ * anybody connected; and where Dropbox could not be told, the reader is told
+ * where they can do it themselves.
+ *
+ * @param {Account} account
+ */
+async function leave(account) {
+  const line = $("cloud-status");
+  const said = line?.textContent;
+  try {
+    if (await mayAlreadySend()) return await giveBack(account);
+  } catch {
+    // Said below: no network and a refusal are the same to the reader here.
+  }
+  // Only while the line still says what this belongs to.
+  if (line === null || line.textContent !== said) return;
+  say(`${said} ${t("options_cloud_dropbox_kept", [DROPBOX_APP.folder])} `, "error");
+  const { href, label } = dropboxAppsLink();
+  const link = document.createElement("a");
+  link.href = href;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = label;
+  line.append(link);
 }
 
 /** Disconnect stood down by any step away from it, never on a clock - the page's other armed button's rule. */
@@ -399,13 +617,29 @@ function disarm() {
 }
 
 /**
+ * The section's words in a package that can connect to Dropbox, in place of
+ * the ones the page comes with. Before the settings' search reads them.
+ */
+export function nameDropbox() {
+  if (!dropboxOffered()) return;
+  const intro = $("cloud-intro");
+  if (intro !== null) intro.textContent = t("options_cloud_intro_dropbox");
+  const section = intro?.closest("section");
+  if (section) section.dataset["keywords"] = "options_keywords_cloud_dropbox";
+}
+
+/**
  * The section, wired and drawn. Reads this device alone.
  *
  * @returns {Promise<void>}
  */
 export async function armCloudCopy() {
-  $("cloud-setup")?.addEventListener("click", openForm);
-  $("cloud-change")?.addEventListener("click", openForm);
+  $("cloud-setup")?.addEventListener("click", () => openForm());
+  $("cloud-change")?.addEventListener("click", () => openForm());
+  for (const one of KINDS) field(`cloud-kind-${one}`)?.addEventListener("change", () => choose(one));
+  // Every way a link can be opened: the press, the middle button, and the
+  // menu a long press or the right button brings up.
+  for (const way of ["click", "auxclick", "contextmenu"]) $("cloud-dropbox-link")?.addEventListener(way, keepSignIn);
   // Enter in a field submits the form by a click the browser makes on the
   // button: one no pointer made, with the focus still in the field.
   let pressed = false;
@@ -423,6 +657,7 @@ export async function armCloudCopy() {
   });
   $("cloud-cancel")?.addEventListener("click", () => {
     asking?.abort();
+    if (signedIn !== null) drop(signedIn.account);
     closeForm();
     say("");
     (button("cloud-setup")?.offsetParent ? button("cloud-setup") : button("cloud-change"))?.focus();
@@ -453,5 +688,8 @@ export async function armCloudCopy() {
   hideCode();
   paint();
   here = await connectionHere().catch(() => null);
-  paint();
+  const begun = dropboxOffered() ? rememberedSignIn() : null;
+  // Unless the reader was quicker and has pressed something here already.
+  if (begun !== null && !editing) openForm(begun);
+  else paint();
 }

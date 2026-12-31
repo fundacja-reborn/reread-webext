@@ -38,7 +38,7 @@ import {
 import { aside, localizePage, megabytes, plural, speedFactor, t, uiLocale } from "../lib/i18n.js";
 import { compileUserCss } from "../lib/user-css.js";
 import { privateNote } from "../lib/private-note.js";
-import { armCloudCopy } from "./cloud-copy.js";
+import { armCloudCopy, nameDropbox } from "./cloud-copy.js";
 import { armBackArrow } from "../lib/back-arrow.js";
 import { askReader, framedInReader } from "../lib/room-frame.js";
 import { languageName, pairLabel } from "../lib/language.js";
@@ -123,6 +123,9 @@ let running = null;
 // First, so every row and status below lands on a page already speaking the
 // catalogue's language.
 localizePage();
+// The copy in the reader's cloud says "Dropbox" only in a package that can
+// connect to it (D373), and before the search below reads the section.
+nameDropbox();
 // Then the private-browsing sentence, when this page runs in one: what an
 // empty list would otherwise say wrongly, said first and in the catalogue's
 // words (`private-note.js`).

@@ -10,9 +10,12 @@ import { StorageFault } from "./storage.js";
 
 /**
  * @param {import("./storage.js").StorageFaultCode} fault
+ * @param {import("./account.js").AccountKind} kind whose answer it was: at Dropbox there is no
+ *   address and no password to look at again
  * @returns {string}
  */
-export function faultSentence(fault) {
+export function faultSentence(fault, kind) {
+  if (kind === "dropbox") return dropboxSentence(fault);
   switch (fault) {
     case StorageFault.ADDRESS:
       return t("cloud_fault_address");
@@ -34,6 +37,33 @@ export function faultSentence(fault) {
       return t("cloud_fault_busy");
     default:
       return t("cloud_fault_unexpected");
+  }
+}
+
+/**
+ * The same at Dropbox (D373). It sends nobody to another address and takes
+ * files several times as large as the largest re/read sends: should it do
+ * either, that is an answer nobody foresaw.
+ *
+ * @param {import("./storage.js").StorageFaultCode} fault
+ * @returns {string}
+ */
+function dropboxSentence(fault) {
+  switch (fault) {
+    case StorageFault.UNREACHABLE:
+      return t("cloud_fault_dropbox_unreachable");
+    case StorageFault.DENIED:
+      return t("cloud_fault_dropbox_denied");
+    case StorageFault.FORBIDDEN:
+      return t("cloud_fault_dropbox_forbidden");
+    case StorageFault.MISSING:
+      return t("cloud_fault_dropbox_missing");
+    case StorageFault.FULL:
+      return t("cloud_fault_full");
+    case StorageFault.BUSY:
+      return t("cloud_fault_dropbox_busy");
+    default:
+      return t("cloud_fault_dropbox_unexpected");
   }
 }
 

@@ -1096,10 +1096,10 @@
     "message": "Rien de plus depuis."
   },
   "reader_cloud_hint": {
-    "message": "« Envoyer » enregistre sur votre serveur une copie chiffrée de toute la liste de lecture, avec les surlignages, les positions de lecture et les phrases enregistrées. « Télécharger » ajoute ici ce que vos autres appareils ont envoyé. Les documents qui sont déjà de l'autre côté ne sont pas transférés à nouveau. La copie est chiffrée sur cet appareil (chiffrement de bout en bout), et la clé n'est envoyée nulle part."
+    "message": "« Envoyer » enregistre dans votre cloud une copie chiffrée de toute la liste de lecture, avec les surlignages, les positions de lecture et les phrases enregistrées. « Télécharger » ajoute ici ce que vos autres appareils ont envoyé. Les documents qui sont déjà de l'autre côté ne sont pas transférés à nouveau. La copie est chiffrée sur cet appareil (chiffrement de bout en bout), et la clé n'est envoyée nulle part."
   },
   "reader_cloud_elsewhere": {
-    "message": "Vous pouvez aussi envoyer la liste de lecture sur votre propre serveur et la télécharger sur un autre appareil :"
+    "message": "Vous pouvez aussi envoyer la liste de lecture dans votre propre cloud et la télécharger sur un autre appareil :"
   },
   "reader_import_waits": {
     "message": "Pour importer un fichier, attendez la fin du téléchargement sur la page « Copie dans votre cloud »."
@@ -1120,10 +1120,10 @@
     "message": "Progression de l'envoi"
   },
   "reader_cloud_keep_open": {
-    "message": "Gardez cet onglet ouvert jusqu'à la fin de l'envoi. Vous pouvez y lire en attendant. Si vous interrompez l'envoi, ce qui a été envoyé reste sur le serveur et le prochain « Envoyer » reprend à partir de là."
+    "message": "Gardez cet onglet ouvert jusqu'à la fin de l'envoi. Vous pouvez y lire en attendant. Si vous interrompez l'envoi, ce qui a été envoyé reste dans votre cloud et le prochain « Envoyer » reprend à partir de là."
   },
   "reader_cloud_stage_folder": {
-    "message": "Connexion au serveur..."
+    "message": "Connexion..."
   },
   "reader_cloud_stage_state": {
     "message": "Phrases, surlignages et positions de lecture..."
@@ -1140,7 +1140,7 @@
     "message": "Suppression des fichiers devenus inutiles..."
   },
   "reader_cloud_done": {
-    "message": "Envoyé. Nouveaux fichiers sur le serveur : $COUNT$ ($SIZE$).",
+    "message": "Envoyé. Nouveaux fichiers dans votre cloud : $COUNT$ ($SIZE$).",
     "placeholders": {
       "count": { "content": "$1", "example": "12" },
       "size": { "content": "$2", "example": "4.2 MB" }
@@ -1150,7 +1150,7 @@
     "message": "Envoyé : phrases, surlignages et positions de lecture. Il n'y avait pas de nouveaux documents."
   },
   "reader_cloud_stopped": {
-    "message": "Interrompu. Ce qui a été envoyé reste sur le serveur ; le prochain « Envoyer » reprendra à partir de là."
+    "message": "Interrompu. Ce qui a été envoyé reste dans votre cloud ; le prochain « Envoyer » reprendra à partir de là."
   },
   "reader_cloud_cut_short": {
     "message": "Tout n'a pas été envoyé."
@@ -1159,7 +1159,7 @@
     "message": "Rien n'a été envoyé."
   },
   "reader_cloud_too_large": {
-    "message": "Le serveur a refusé ceux-ci à cause de leur taille : $TITLES$.",
+    "message": "Non envoyés, car leurs fichiers sont trop volumineux pour votre cloud : $TITLES$.",
     "placeholders": {
       "titles": { "content": "$1", "example": "War and Peace" }
     }
@@ -1171,7 +1171,7 @@
     }
   },
   "reader_cloud_no_connection": {
-    "message": "Cet appareil n'est plus connecté à votre serveur. Reconnectez-le dans les paramètres, sous Données et copies."
+    "message": "Cet appareil n'est plus connecté à votre cloud. Reconnectez-le dans les paramètres, sous Données et copies."
   },
   "reader_cloud_in_settings": {
     "message": "Rien n'a été envoyé. La connexion se trouve dans les paramètres, sous Données et copies : « Modifier la connexion »."
@@ -1220,7 +1220,7 @@
     }
   },
   "reader_cloud_offer_size": {
-    "message": "À télécharger depuis le serveur : $SIZE$",
+    "message": "À télécharger : $SIZE$",
     "placeholders": {
       "size": { "content": "$1", "example": "3.4 MB" }
     }
@@ -1232,7 +1232,7 @@
     "message": "Tout ce que contient la copie est déjà sur cet appareil."
   },
   "reader_cloud_receive_none": {
-    "message": "Il n'y a pas encore de copie d'un autre appareil sur le serveur. Appuyez sur « Envoyer » sur cet autre appareil."
+    "message": "Il n'y a pas encore de copie d'un autre appareil dans votre cloud. Appuyez sur « Envoyer » sur cet autre appareil."
   },
   "reader_cloud_receive_stopped": {
     "message": "Interrompu. Ce qui a été téléchargé reste ici ; le prochain « Télécharger » reprendra à partir de là."
@@ -1244,13 +1244,13 @@
     "message": "Rien n'a été téléchargé."
   },
   "reader_cloud_receive_missing": {
-    "message": "Ces documents ne sont pas encore en entier sur le serveur et n'ont donc pas été ajoutés : $TITLES$. Appuyez sur « Envoyer » sur l'appareil où ils se trouvent.",
+    "message": "Ces documents ne sont pas encore en entier dans votre cloud et n'ont donc pas été ajoutés : $TITLES$. Appuyez sur « Envoyer » sur l'appareil où ils se trouvent.",
     "placeholders": {
       "titles": { "content": "$1", "example": "The Title of the Article, Another Article" }
     }
   },
   "reader_cloud_receive_damaged": {
-    "message": "Ces documents n'ont pas pu être ouverts, car leurs fichiers sur le serveur sont endommagés : $TITLES$.",
+    "message": "Ces documents n'ont pas pu être ouverts, car leurs fichiers dans votre cloud sont endommagés : $TITLES$.",
     "placeholders": {
       "titles": { "content": "$1", "example": "The Title of the Article" }
     }
@@ -2887,7 +2887,7 @@
     "message": "Ce dossier n'existe pas sur le serveur. Vérifiez l'adresse."
   },
   "cloud_fault_full": {
-    "message": "Il n'y a plus de place sur le serveur."
+    "message": "Il n'y a plus de place dans votre cloud."
   },
   "cloud_fault_large": {
     "message": "Le serveur a refusé un fichier à cause de sa taille. Le plus gros fichier envoyé par re/read fait 32 Mo ; la limite est un réglage du serveur."
@@ -2897,6 +2897,24 @@
   },
   "cloud_fault_unexpected": {
     "message": "Le serveur a donné une réponse que re/read ne comprend pas. Vérifiez qu'il s'agit bien de l'adresse d'un dossier WebDAV."
+  },
+  "cloud_fault_dropbox_unreachable": {
+    "message": "Dropbox ne répond pas. Vérifiez la connexion à Internet et si le navigateur autorise re/read à accéder aux sites web."
+  },
+  "cloud_fault_dropbox_denied": {
+    "message": "Dropbox n'accepte plus cette connexion. Reconnectez-vous dans les paramètres, sous Données et copies : « Modifier la connexion »."
+  },
+  "cloud_fault_dropbox_forbidden": {
+    "message": "Dropbox n'autorise pas re/read à écrire dans ce dossier."
+  },
+  "cloud_fault_dropbox_missing": {
+    "message": "Le dossier de la copie, ou un fichier de ce dossier, n'est plus dans votre Dropbox. Réessayez."
+  },
+  "cloud_fault_dropbox_busy": {
+    "message": "Dropbox n'accepte pas de demandes pour le moment. Réessayez dans quelques minutes."
+  },
+  "cloud_fault_dropbox_unexpected": {
+    "message": "Dropbox a donné une réponse que re/read ne comprend pas. Réessayez plus tard et, si cela ne suffit pas, mettez re/read à jour."
   },
   "cloud_copy_wants_code": {
     "message": "Ce dossier contient déjà une copie. Saisissez son code : l'appareil qui l'a créée l'affiche dans ses paramètres, sous « Afficher le code »."
@@ -2946,14 +2964,44 @@
   "options_keywords_cloud": {
     "message": "cloud, serveur, WebDAV, Nextcloud, synchronisation, chiffrement"
   },
+  "options_keywords_cloud_dropbox": {
+    "message": "cloud, serveur, WebDAV, Nextcloud, Dropbox, synchronisation, chiffrement"
+  },
   "options_cloud_intro": {
     "message": "Facultatif. re/read peut garder une copie chiffrée de votre liste de lecture, de vos surlignages et de vos phrases enregistrées sur votre propre serveur (WebDAV, par exemple Nextcloud). Il ne se connecte qu'à ce serveur, et seulement quand vous appuyez sur un bouton. La copie est chiffrée sur cet appareil avant d'être envoyée (chiffrement de bout en bout). Sans la clé, personne ne peut la lire, même avec un accès au serveur. La clé est le code que vous saisissez sur vos appareils ; re/read ne l'envoie nulle part."
+  },
+  "options_cloud_intro_dropbox": {
+    "message": "Facultatif. re/read peut garder une copie chiffrée de votre liste de lecture, de vos surlignages et de vos phrases enregistrées dans votre Dropbox ou sur votre propre serveur (WebDAV, par exemple Nextcloud). Il ne se connecte qu'à ce que vous choisissez, et seulement quand vous appuyez sur un bouton. La copie est chiffrée sur cet appareil avant d'être envoyée (chiffrement de bout en bout). Sans la clé, personne ne peut la lire, même avec un accès à votre Dropbox ou à votre serveur. La clé est le code de la copie, que vous saisissez sur vos appareils ; re/read ne l'envoie nulle part."
   },
   "options_cloud_private": {
     "message": "La copie ne peut pas être configurée dans une fenêtre privée : le navigateur supprime tout ce que re/read y enregistre."
   },
   "options_cloud_setup": {
     "message": "Configurer"
+  },
+  "options_cloud_kind": {
+    "message": "Où garder la copie"
+  },
+  "options_cloud_kind_webdav": {
+    "message": "Votre propre serveur (WebDAV)"
+  },
+  "options_cloud_dropbox_access": {
+    "message": "Accès à Dropbox"
+  },
+  "options_cloud_dropbox_steps": {
+    "message": "Autorisez la connexion sur la page de Dropbox. re/read y reçoit son propre dossier et ne peut pas voir vos autres fichiers. Dropbox affiche ensuite un code : copiez-le et revenez ici. La page s'ouvre dans un nouvel onglet :"
+  },
+  "options_cloud_dropbox_code": {
+    "message": "Code d'accès de Dropbox"
+  },
+  "options_cloud_dropbox_code_hint": {
+    "message": "Dropbox l'affiche quand vous autorisez la connexion. Il ne fonctionne qu'une fois, et pendant peu de temps."
+  },
+  "options_cloud_dropbox_code_other": {
+    "message": "C'est le code de la copie. Ici, il faut le code d'accès que Dropbox affiche quand vous autorisez la connexion."
+  },
+  "options_cloud_dropbox_refused": {
+    "message": "Dropbox n'a pas accepté ce code. Chaque code ne fonctionne qu'une fois, et pendant peu de temps : ouvrez de nouveau la page de Dropbox et collez le nouveau code."
   },
   "options_cloud_address": {
     "message": "Adresse du dossier (WebDAV)"
@@ -2976,14 +3024,17 @@
   "options_cloud_code_hint": {
     "message": "14 groupes de quatre lettres et chiffres. L'appareil qui a créé la copie l'affiche ici, sous « Afficher le code »."
   },
+  "options_cloud_code_other": {
+    "message": "C'est le code d'accès de Dropbox. Ici, il faut le code de la copie : 14 groupes de quatre lettres et chiffres."
+  },
   "options_cloud_browser_asks": {
-    "message": "Firefox demandera votre accord pour la collecte de données : informations d'authentification, activité de navigation et contenu des sites web. re/read ne les envoie qu'au serveur dont vous donnez l'adresse ici. La copie est chiffrée sur cet appareil avant d'être envoyée."
+    "message": "Firefox demandera votre accord pour la collecte de données : informations d'authentification, activité de navigation et contenu des sites web. re/read ne les envoie qu'au cloud auquel vous vous connectez ici. La copie est chiffrée sur cet appareil avant d'être envoyée."
   },
   "options_cloud_connect": {
     "message": "Se connecter"
   },
   "options_cloud_connecting": {
-    "message": "Connexion au serveur..."
+    "message": "Connexion..."
   },
   "options_cloud_same_name": {
     "message": "Cette copie contient déjà un appareil nommé « $NAME$ ». S'il s'agit d'un autre appareil, changez le nom de celui-ci dans le champ « Nom de cet appareil », pour les distinguer.",
@@ -3007,6 +3058,12 @@
       "user": { "content": "$2", "example": "anna" }
     }
   },
+  "options_cloud_where_dropbox": {
+    "message": "Connecté à Dropbox. La copie se trouve dans le dossier $FOLDER$, à l'intérieur du dossier de Dropbox pour les applications (« Apps »).",
+    "placeholders": {
+      "folder": { "content": "$1", "example": "reread/reread-copy" }
+    }
+  },
   "options_cloud_where_to_send": {
     "message": "Pour envoyer la copie ou télécharger ce que vos autres appareils ont envoyé, ouvrez la liste de lecture et choisissez « Copie dans votre cloud » dans son menu."
   },
@@ -3017,7 +3074,7 @@
     "message": "Masquer le code"
   },
   "options_cloud_code_keep": {
-    "message": "Gardez ce code en lieu sûr, par exemple dans un gestionnaire de mots de passe. Il est nécessaire pour connecter un autre appareil. Sans lui, personne ne peut ouvrir la copie, pas même vous ; avec lui, toute personne ayant accès au serveur peut la lire."
+    "message": "Gardez ce code en lieu sûr, par exemple dans un gestionnaire de mots de passe. Il est nécessaire pour connecter un autre appareil. Sans lui, personne ne peut ouvrir la copie, pas même vous ; avec lui, toute personne ayant accès à ses fichiers peut la lire."
   },
   "options_cloud_device_hint": {
     "message": "Obligatoire. La copie de cet appareil porte ce nom sur vos autres appareils, par exemple mac, mobile ou boox. Le même nom figure dans le nom du fichier de sauvegarde."
@@ -3053,10 +3110,16 @@
     "message": "Déconnecter"
   },
   "options_cloud_disconnect_what": {
-    "message": "Cet appareil oubliera l'adresse, le mot de passe et le code. La copie reste sur le serveur ; il vous faudra le code pour vous reconnecter."
+    "message": "Cet appareil oubliera les données de cette connexion et le code de la copie. La copie reste dans votre cloud ; il vous faudra son code pour vous reconnecter."
   },
   "options_cloud_disconnected": {
-    "message": "Déconnecté. La copie sur le serveur n'a pas été modifiée."
+    "message": "Déconnecté. La copie dans votre cloud n'a pas été modifiée."
+  },
+  "options_cloud_dropbox_kept": {
+    "message": "Cependant, l'accès de re/read à Dropbox n'a pas pu être retiré. Vous pouvez le retirer sur la page de Dropbox, dans la liste des applications connectées (l'application s'appelle $APP$) :",
+    "placeholders": {
+      "app": { "content": "$1", "example": "reread" }
+    }
   },
 
   "options_keywords_sites": {

@@ -60,6 +60,8 @@ function usedKeys() {
     for (const match of source.matchAll(/\bplural\(\s*[^,]+,\s*"([a-z0-9_]+)"/g)) {
       pluralBases.add(String(match[1]));
     }
+    // A section whose keywords depend on the package (D373).
+    for (const match of source.matchAll(/dataset\["keywords"\] = "([a-z0-9_]+)"/g)) literal.add(String(match[1]));
   }
   for (const path of filesUnder(join(ROOT, "src"), [".html"])) {
     const source = readFileSync(path, "utf8");

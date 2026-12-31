@@ -1499,12 +1499,17 @@
          row is a setting, and none of this is one - it is not in the config,
          not in a backup, and on another device it is typed again. Four faces
          of one card, shown by `cloud-copy.js`: the offer, the form, the
-         connection, and the sentence a private window gets instead. -->
+         connection, and the sentence a private window gets instead.
+
+         A package that can connect to Dropbox (D373) puts one question in
+         front of the form, where to keep the copy, and shows the fields of
+         the answer. One that cannot has no such question and no word of
+         Dropbox on the page. -->
     <section aria-labelledby="cloud-copy" data-keywords="options_keywords_cloud">
     <header>
       <h3 id="cloud-copy" data-i18n="cloud_title">Copy in your cloud</h3>
 
-      <p class="explain" data-i18n="options_cloud_intro">
+      <p class="explain" id="cloud-intro" data-i18n="options_cloud_intro">
         Optional. re/read can keep an encrypted copy of your reading list, highlights and saved
         phrases on a server of your own (WebDAV, for example Nextcloud). It connects only to that
         server, and only when you press a button. The copy is encrypted on this device before it
@@ -1525,6 +1530,18 @@
       </div>
 
       <form id="cloud-form" class="cloud-part cloud-form" autocomplete="off" novalidate hidden>
+        <div class="row-choice cloud-kind" id="cloud-kind" role="radiogroup" aria-labelledby="cloud-kind-name" hidden>
+          <p class="row-name" id="cloud-kind-name" data-i18n="options_cloud_kind">Where to keep the copy</p>
+          <label class="choice">
+            <input type="radio" name="cloud-kind" id="cloud-kind-dropbox" value="dropbox" />
+            <span>Dropbox</span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="cloud-kind" id="cloud-kind-webdav" value="webdav" />
+            <span data-i18n="options_cloud_kind_webdav">Your own server (WebDAV)</span>
+          </label>
+        </div>
+        <div class="cloud-fields" id="cloud-webdav">
         <div class="cloud-field">
           <label class="row-name" for="cloud-address" data-i18n="options_cloud_address">Folder address (WebDAV)</label>
           <input id="cloud-address" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="cloud-address-note" />
@@ -1545,17 +1562,41 @@
             re/read: you can cancel it without changing your own password.
           </p>
         </div>
+        </div>
         <!-- The setting of the same name (the Data and copies group), asked
              for here because the reader's other devices show the copy under
              it: "from your other device" twice over tells nobody which is
              which (D365). -->
-        <div class="cloud-field">
+        <div class="cloud-field" id="cloud-device-row">
           <label class="row-name" for="cloud-device" data-i18n="options_device_name">Name of this device</label>
           <input id="cloud-device" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="cloud-device-note" />
           <p class="row-note" id="cloud-device-note" data-i18n="options_cloud_device_hint">
             Required. The copy from this device has this name on your other devices, for example mac,
             phone or boox. The same name is added to the backup file's name.
           </p>
+        </div>
+        <!-- Signing in at Dropbox: its own page in a tab of its own, and the
+             code it shows brought back by hand. The name comes first, so
+             that nothing is left to type once the code is here. Gone as soon
+             as Dropbox has taken the code, so the code of the copy is never
+             asked for beside it. The address is the link's own words, to be
+             read before it is pressed (D192). -->
+        <div class="cloud-fields" id="cloud-dropbox" hidden>
+          <div class="cloud-field">
+            <p class="row-name" data-i18n="options_cloud_dropbox_access">Access to Dropbox</p>
+            <p class="row-note">
+              <span data-i18n="options_cloud_dropbox_steps">Allow the connection on Dropbox's page. re/read gets a folder of its own there and cannot see your other files. Dropbox then shows a code: copy it and come back here. The page opens in a new tab:</span>
+              <a id="cloud-dropbox-link" target="_blank" rel="noopener noreferrer">-</a>
+            </p>
+          </div>
+          <div class="cloud-field">
+            <label class="row-name" for="cloud-dropbox-code" data-i18n="options_cloud_dropbox_code">Access code from Dropbox</label>
+            <input id="cloud-dropbox-code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="cloud-dropbox-code-note" />
+            <p class="row-note" id="cloud-dropbox-code-note" data-i18n="options_cloud_dropbox_code_hint">
+              Dropbox shows it when you allow the connection. It works only once, and only for a short
+              time.
+            </p>
+          </div>
         </div>
         <!-- Only when the folder holds a copy this device has no code for:
              asked for at the first Connect it would be a question a reader
@@ -1573,8 +1614,8 @@
              where the browser asks one. -->
         <p class="row-note" id="cloud-browser-asks" data-i18n="options_cloud_browser_asks" hidden>
           Firefox will request your consent to data collection: authentication information,
-          browsing activity and website content. re/read sends them only to the server whose
-          address you give here. The copy is encrypted on this device before it is sent.
+          browsing activity and website content. re/read sends them only to the cloud you connect
+          to here. The copy is encrypted on this device before it is sent.
         </p>
         <p class="inline">
           <button type="submit" id="cloud-connect" data-i18n="options_cloud_connect">Connect</button>
@@ -1612,7 +1653,7 @@
           <p class="row-note" data-i18n="options_cloud_code_keep">
             Keep this code in a safe place, for example in a password manager. You need it to
             connect another device. Without it nobody can open the copy, including you, and with
-            it anyone who has access to the server can read it.
+            it anyone who has access to its files can read it.
           </p>
         </div>
       </div>

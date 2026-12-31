@@ -1460,10 +1460,10 @@
                same errand by another road, and nothing of that page itself -
                no press that sends, no date, no progress. Shown by script
                (`cloud-copy.js`) with the menu's row, on a device connected
-               to a server in the settings; it says the same inside a
+               to a cloud in the settings; it says the same inside a
                selection. -->
           <p id="library-cloud" class="hint library-cloud" hidden>
-            <span data-i18n="reader_cloud_elsewhere">You can also send the reading list to your own server and download it on another device:</span>
+            <span data-i18n="reader_cloud_elsewhere">You can also send the reading list to your own cloud and download it on another device:</span>
             <button type="button" id="library-cloud-link" class="quiet-link" data-i18n="cloud_title">Copy in your cloud</button>
           </p>
         </section>
@@ -1623,7 +1623,7 @@
         inside whatever the list was doing; the copy is of the whole library
         and of the saved phrases, which are no list's. Its doors are the
         menu's row and a line at the end of Import and export, shown on a
-        device connected to a server in the settings. Download (D365) reads
+        device connected to a cloud in the settings. Download (D365) reads
         what the reader's other devices sent there and shows it in the
         import's own frame, which the script seats here, before anything
         changes on this device. The bar and the line are the export's; Stop
@@ -1633,13 +1633,13 @@
       <section id="cloud-copy" class="cloud-copy" aria-labelledby="cloud-copy-title" hidden>
         <h1 id="cloud-copy-title" tabindex="-1" data-i18n="cloud_title">Copy in your cloud</h1>
         <p class="hint" data-i18n="reader_cloud_hint">
-          "Send" writes an encrypted copy of the whole reading list to your server, with the highlights, the reading positions and the saved phrases. "Download" adds here what your other devices have sent. Documents that are already on the other side are not transferred again. The copy is encrypted on this device (end-to-end encryption), and the key is not sent anywhere.
+          "Send" writes an encrypted copy of the whole reading list to your cloud, with the highlights, the reading positions and the saved phrases. "Download" adds here what your other devices have sent. Documents that are already on the other side are not transferred again. The copy is encrypted on this device (end-to-end encryption), and the key is not sent anywhere.
         </p>
         <!-- Two reasons the buttons may be grey here with nothing else on
              the page to show for it: the connection was taken away in the
              settings, or a file is being written or read in the reading
              list. -->
-        <p class="hint" id="cloud-none" data-i18n="reader_cloud_no_connection" hidden>This device is no longer connected to your server. Connect it again in the settings, under Data and copies.</p>
+        <p class="hint" id="cloud-none" data-i18n="reader_cloud_no_connection" hidden>This device is no longer connected to your cloud. Connect it again in the settings, under Data and copies.</p>
         <p class="hint" id="cloud-waits" data-i18n="reader_cloud_waits" hidden>Wait until the export or import of a file in the reading list ends.</p>
         <p class="transfer">
           <button type="button" id="cloud-send" data-i18n="reader_cloud_send">Send</button>
@@ -1657,7 +1657,7 @@
             data-i18n-aria-label="reader_cloud_progress_label"
           ></progress>
           <p id="cloud-stage" class="export-stage"></p>
-          <p class="hint" id="cloud-keep-open" data-i18n="reader_cloud_keep_open">Keep this tab open until the sending ends. You can read in it in the meantime. If you stop the sending, what has been sent stays on the server and the next "Send" goes on from there.</p>
+          <p class="hint" id="cloud-keep-open" data-i18n="reader_cloud_keep_open">Keep this tab open until the sending ends. You can read in it in the meantime. If you stop the sending, what has been sent stays in your cloud and the next "Send" goes on from there.</p>
           <p class="transfer">
             <button type="button" id="cloud-stop" data-i18n="reader_cloud_stop">Stop</button>
           </p>

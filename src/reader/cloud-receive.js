@@ -38,6 +38,7 @@ import { REMOVED_KEPT_MS } from "../lib/store/removed.js";
  * @typedef {{
  *   at: number,
  *   count: number,
+ *   kind: import("../lib/cloud/account.js").AccountKind,
  *   storage: import("../lib/cloud/storage.js").Storage,
  *   key: import("../lib/cloud/key.js").Bytes,
  *   standing: Standing,
@@ -45,7 +46,7 @@ import { REMOVED_KEPT_MS } from "../lib/store/removed.js";
  *   waiting: () => void,
  *   working: () => void,
  *   show: (fraction: number, label: string) => void,
- * }} Turn `waiting` says the frame stands and the reader is asked, `working` that they said yes
+ * }} Turn `kind` is what the folder is in, for the sentences; `waiting` says the frame stands and the reader is asked, `working` that they said yes
  */
 
 /**
@@ -172,9 +173,10 @@ export function bringsAnything(news, progress) {
  *
  * @param {Pick<import("../lib/cloud/receive.js").ReceiveReport<Coming>, "written" | "missing" | "damaged" | "removed" | "stopped" | "fault" | "failed">} report
  * @param {string[]} sentences
+ * @param {Turn["kind"]} kind
  * @returns {Extract<Ending, { end: "written" }>}
  */
-export function receivingSaid({ written, missing, damaged, removed, stopped, fault, failed }, sentences) {
+export function receivingSaid({ written, missing, damaged, removed, stopped, fault, failed }, sentences, kind) {
   const some = written.length > 0 || sentences.length > 0;
   const cut = fault !== null || failed;
   /** @type {string[]} */
@@ -182,7 +184,7 @@ export function receivingSaid({ written, missing, damaged, removed, stopped, fau
   if (stopped) said.push(t("reader_cloud_receive_stopped"));
   else if (!some) said.push(t("reader_cloud_receive_failed"));
   else if (cut) said.push(t("reader_cloud_receive_cut_short"));
-  if (fault !== null) said.push(faultSentence(fault));
+  if (fault !== null) said.push(faultSentence(fault, kind));
   if (failed) said.push(t("reader_list_write_failed"));
   said.push(...sentences);
   /** @param {Coming[]} documents */
