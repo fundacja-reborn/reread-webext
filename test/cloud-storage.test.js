@@ -114,6 +114,13 @@ describe("the requests to a WebDAV server (D363)", () => {
       throw new TypeError("NetworkError: secret detail");
     });
     await assert.rejects(dead.list(), (error) => error instanceof StorageError && error.fault === "unreachable" && !error.message.includes("secret"));
+    // A list or a file that breaks off halfway is the same silence.
+    const cut = webdavStorage(ACCOUNT, async (_url, init) => {
+      const body = new ReadableStream({ start: (stream) => stream.error(new TypeError("cut")) });
+      return new Response(body, { status: init?.method === "PROPFIND" ? 207 : 200 });
+    });
+    await failsAs(cut.list(), "unreachable", "a list cut off");
+    await failsAs(cut.get("a"), "unreachable", "a file cut off");
   });
 
   it("read a folder's list whichever server wrote it", () => {
