@@ -11446,8 +11446,8 @@ async function runBackup() {
       await writeConfig(offered.settings);
       sentences.push(t("reader_backup_settings_done"));
     }
-    if (received === null) reportImport(sentences.join(" "));
-    else ending = receivingSaid({ ...received, missing: [...(fetched?.missing ?? []), ...received.missing] }, sentences);
+    if (cloud === undefined || received === null) reportImport(sentences.join(" "));
+    else ending = receivingSaid({ ...received, missing: [...(fetched?.missing ?? []), ...received.missing] }, sentences, cloud.turn.kind);
     await refreshLibrary();
     void refreshBackupLine();
   } catch {

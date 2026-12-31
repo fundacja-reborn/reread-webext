@@ -62,9 +62,10 @@ const titlesOf = (contents) => titlesSaid(contents.map((content) => content.row.
  * not take and why.
  *
  * @param {SendReport} report
+ * @param {import("../lib/cloud/account.js").AccountKind} kind
  * @returns {{ text: string, tone?: "error" }}
  */
-export function sendingSaid(report) {
+export function sendingSaid(report, kind) {
   if (report.foreign !== null) {
     return { text: `${copySentence(report.foreign === "other" ? "code" : report.foreign)} ${t("reader_cloud_in_settings")}`, tone: "error" };
   }
@@ -76,7 +77,7 @@ export function sendingSaid(report) {
     said.push(t("reader_cloud_stopped"));
   } else if (failed) {
     said.push(report.state ? t("reader_cloud_cut_short") : t("reader_cloud_failed"));
-    if (report.fault !== null) said.push(faultSentence(report.fault));
+    if (report.fault !== null) said.push(faultSentence(report.fault, kind));
   } else if (report.sent.length === 0) {
     said.push(t("reader_cloud_done_light"));
   } else {
@@ -288,7 +289,7 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer }) {
     });
     await counted;
     if (report.state) await changeCloudMark({ sentAt: now, left: report.left.length });
-    return sendingSaid(report);
+    return sendingSaid(report, connection.account.kind);
   };
 
   /**
@@ -306,7 +307,7 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer }) {
     } catch (error) {
       if (!(error instanceof StorageError)) throw error;
       if (stopped()) return { text: t("reader_cloud_receive_failed") };
-      return { text: `${t("reader_cloud_receive_failed")} ${faultSentence(error.fault)}`, tone: "error" };
+      return { text: `${t("reader_cloud_receive_failed")} ${faultSentence(error.fault, connection.account.kind)}`, tone: "error" };
     }
     if (stopped()) return { text: t("reader_cloud_receive_failed") };
     const { copies, faults, standing } = found;
@@ -326,6 +327,7 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer }) {
       const ending = await offer(copy, {
         at: index + 1,
         count: copies.length,
+        kind: connection.account.kind,
         storage,
         key: connection.key,
         standing,

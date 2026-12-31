@@ -1096,10 +1096,10 @@
     "message": "Nada más desde entonces."
   },
   "reader_cloud_hint": {
-    "message": "«Enviar» guarda en tu servidor una copia cifrada de toda la lista de lectura, con los resaltados, las posiciones de lectura y las frases guardadas. «Descargar» añade aquí lo que han enviado tus otros dispositivos. Los documentos que ya están al otro lado no se transfieren de nuevo. La copia se cifra en este dispositivo (cifrado de extremo a extremo) y la clave no se envía a ninguna parte."
+    "message": "«Enviar» guarda en tu nube una copia cifrada de toda la lista de lectura, con los resaltados, las posiciones de lectura y las frases guardadas. «Descargar» añade aquí lo que han enviado tus otros dispositivos. Los documentos que ya están al otro lado no se transfieren de nuevo. La copia se cifra en este dispositivo (cifrado de extremo a extremo) y la clave no se envía a ninguna parte."
   },
   "reader_cloud_elsewhere": {
-    "message": "También puedes enviar la lista de lectura a tu propio servidor y descargarla en otro dispositivo:"
+    "message": "También puedes enviar la lista de lectura a tu propia nube y descargarla en otro dispositivo:"
   },
   "reader_import_waits": {
     "message": "Para importar un archivo, espera a que termine la descarga en la página «Copia en tu nube»."
@@ -1120,10 +1120,10 @@
     "message": "Progreso del envío"
   },
   "reader_cloud_keep_open": {
-    "message": "Mantén esta pestaña abierta hasta que termine el envío. Mientras tanto puedes leer en ella. Si detienes el envío, lo que ya se ha enviado se queda en el servidor y el próximo «Enviar» sigue desde ahí."
+    "message": "Mantén esta pestaña abierta hasta que termine el envío. Mientras tanto puedes leer en ella. Si detienes el envío, lo que ya se ha enviado se queda en tu nube y el próximo «Enviar» sigue desde ahí."
   },
   "reader_cloud_stage_folder": {
-    "message": "Conectando con el servidor..."
+    "message": "Conectando..."
   },
   "reader_cloud_stage_state": {
     "message": "Frases, resaltados y posiciones de lectura..."
@@ -1140,7 +1140,7 @@
     "message": "Quitando los archivos que ya no hacen falta..."
   },
   "reader_cloud_done": {
-    "message": "Enviado. Archivos nuevos en el servidor: $COUNT$ ($SIZE$).",
+    "message": "Enviado. Archivos nuevos en tu nube: $COUNT$ ($SIZE$).",
     "placeholders": {
       "count": { "content": "$1", "example": "12" },
       "size": { "content": "$2", "example": "4.2 MB" }
@@ -1150,7 +1150,7 @@
     "message": "Enviado: frases, resaltados y posiciones de lectura. No había documentos nuevos."
   },
   "reader_cloud_stopped": {
-    "message": "Detenido. Lo que ya se ha enviado se queda en el servidor; el próximo «Enviar» seguirá desde ahí."
+    "message": "Detenido. Lo que ya se ha enviado se queda en tu nube; el próximo «Enviar» seguirá desde ahí."
   },
   "reader_cloud_cut_short": {
     "message": "No se ha enviado todo."
@@ -1159,7 +1159,7 @@
     "message": "No se ha enviado nada."
   },
   "reader_cloud_too_large": {
-    "message": "El servidor ha rechazado estos por su tamaño: $TITLES$.",
+    "message": "No se han enviado porque sus archivos son demasiado grandes para tu nube: $TITLES$.",
     "placeholders": {
       "titles": { "content": "$1", "example": "War and Peace" }
     }
@@ -1171,7 +1171,7 @@
     }
   },
   "reader_cloud_no_connection": {
-    "message": "Este dispositivo ya no está conectado a tu servidor. Vuelve a conectarlo en los ajustes, en Datos y copias."
+    "message": "Este dispositivo ya no está conectado a tu nube. Vuelve a conectarlo en los ajustes, en Datos y copias."
   },
   "reader_cloud_in_settings": {
     "message": "No se ha enviado nada. La conexión está en los ajustes, en Datos y copias: «Cambiar la conexión»."
@@ -1220,7 +1220,7 @@
     }
   },
   "reader_cloud_offer_size": {
-    "message": "Por descargar del servidor: $SIZE$",
+    "message": "Por descargar: $SIZE$",
     "placeholders": {
       "size": { "content": "$1", "example": "3.4 MB" }
     }
@@ -1232,7 +1232,7 @@
     "message": "Todo lo que hay en la copia ya está en este dispositivo."
   },
   "reader_cloud_receive_none": {
-    "message": "En el servidor todavía no hay una copia de otro dispositivo. Pulsa «Enviar» en ese dispositivo."
+    "message": "En tu nube todavía no hay una copia de otro dispositivo. Pulsa «Enviar» en ese dispositivo."
   },
   "reader_cloud_receive_stopped": {
     "message": "Detenido. Lo que ya se ha descargado se queda aquí; el próximo «Descargar» seguirá desde ahí."
@@ -1244,13 +1244,13 @@
     "message": "No se ha descargado nada."
   },
   "reader_cloud_receive_missing": {
-    "message": "Estos documentos todavía no están completos en el servidor, así que no se han añadido: $TITLES$. Pulsa «Enviar» en el dispositivo donde están.",
+    "message": "Estos documentos todavía no están completos en tu nube, así que no se han añadido: $TITLES$. Pulsa «Enviar» en el dispositivo donde están.",
     "placeholders": {
       "titles": { "content": "$1", "example": "The Title of the Article, Another Article" }
     }
   },
   "reader_cloud_receive_damaged": {
-    "message": "No se han podido abrir estos documentos, porque sus archivos en el servidor están dañados: $TITLES$.",
+    "message": "No se han podido abrir estos documentos, porque sus archivos en tu nube están dañados: $TITLES$.",
     "placeholders": {
       "titles": { "content": "$1", "example": "The Title of the Article" }
     }
@@ -2843,7 +2843,7 @@
     "message": "No existe esa carpeta en el servidor. Comprueba la dirección."
   },
   "cloud_fault_full": {
-    "message": "No queda espacio en el servidor."
+    "message": "No queda espacio en tu nube."
   },
   "cloud_fault_large": {
     "message": "El servidor ha rechazado un archivo por su tamaño. El archivo más grande que envía re/read ocupa 32 MB; el límite es un ajuste del servidor."
@@ -2853,6 +2853,24 @@
   },
   "cloud_fault_unexpected": {
     "message": "El servidor ha dado una respuesta que re/read no entiende. Comprueba que sea la dirección de una carpeta WebDAV."
+  },
+  "cloud_fault_dropbox_unreachable": {
+    "message": "Dropbox no responde. Comprueba la conexión a Internet y si el navegador permite que re/read acceda a los sitios web."
+  },
+  "cloud_fault_dropbox_denied": {
+    "message": "Dropbox ya no acepta esta conexión. Vuelve a conectarte en los ajustes, en Datos y copias: «Cambiar la conexión»."
+  },
+  "cloud_fault_dropbox_forbidden": {
+    "message": "Dropbox no permite que re/read escriba en esta carpeta."
+  },
+  "cloud_fault_dropbox_missing": {
+    "message": "La carpeta de la copia, o un archivo de esa carpeta, ya no está en tu Dropbox. Inténtalo de nuevo."
+  },
+  "cloud_fault_dropbox_busy": {
+    "message": "Dropbox no acepta solicitudes en este momento. Inténtalo de nuevo dentro de unos minutos."
+  },
+  "cloud_fault_dropbox_unexpected": {
+    "message": "Dropbox ha dado una respuesta que re/read no entiende. Inténtalo de nuevo más tarde y, si no sirve de nada, actualiza re/read."
   },
   "cloud_copy_wants_code": {
     "message": "En esta carpeta ya hay una copia. Escribe su código: el dispositivo que la creó lo muestra en sus ajustes, en «Mostrar código»."
@@ -2902,14 +2920,44 @@
   "options_keywords_cloud": {
     "message": "nube, servidor, WebDAV, Nextcloud, sincronización, cifrado"
   },
+  "options_keywords_cloud_dropbox": {
+    "message": "nube, servidor, WebDAV, Nextcloud, Dropbox, sincronización, cifrado"
+  },
   "options_cloud_intro": {
     "message": "Opcional. re/read puede guardar una copia cifrada de tu lista de lectura, tus resaltados y tus frases guardadas en tu propio servidor (WebDAV, por ejemplo Nextcloud). Se conecta solo a ese servidor, y solo cuando pulsas un botón. La copia se cifra en este dispositivo antes de enviarse (cifrado de extremo a extremo). Sin la clave nadie puede leerla, ni siquiera alguien con acceso al servidor. La clave es el código que introduces en tus dispositivos; re/read no lo envía a ninguna parte."
+  },
+  "options_cloud_intro_dropbox": {
+    "message": "Opcional. re/read puede guardar una copia cifrada de tu lista de lectura, tus resaltados y tus frases guardadas en tu Dropbox o en tu propio servidor (WebDAV, por ejemplo Nextcloud). Se conecta solo a lo que elijas, y solo cuando pulsas un botón. La copia se cifra en este dispositivo antes de enviarse (cifrado de extremo a extremo). Sin la clave nadie puede leerla, ni siquiera alguien con acceso a tu Dropbox o a tu servidor. La clave es el código de la copia, que introduces en tus dispositivos; re/read no lo envía a ninguna parte."
   },
   "options_cloud_private": {
     "message": "La copia no se puede configurar en una ventana privada: el navegador borra todo lo que re/read guarda en ella."
   },
   "options_cloud_setup": {
     "message": "Configurar"
+  },
+  "options_cloud_kind": {
+    "message": "Dónde guardar la copia"
+  },
+  "options_cloud_kind_webdav": {
+    "message": "Tu propio servidor (WebDAV)"
+  },
+  "options_cloud_dropbox_access": {
+    "message": "Acceso a Dropbox"
+  },
+  "options_cloud_dropbox_steps": {
+    "message": "Permite la conexión en la página de Dropbox. re/read recibe allí su propia carpeta y no puede ver tus otros archivos. Después Dropbox muestra un código: cópialo y vuelve aquí. La página se abre en una pestaña nueva:"
+  },
+  "options_cloud_dropbox_code": {
+    "message": "Código de acceso de Dropbox"
+  },
+  "options_cloud_dropbox_code_hint": {
+    "message": "Dropbox lo muestra cuando permites la conexión. Funciona una sola vez y durante poco tiempo."
+  },
+  "options_cloud_dropbox_code_other": {
+    "message": "Este es el código de la copia. Aquí hace falta el código de acceso que Dropbox muestra cuando permites la conexión."
+  },
+  "options_cloud_dropbox_refused": {
+    "message": "Dropbox no ha aceptado este código. Cada código funciona una sola vez y durante poco tiempo: abre otra vez la página de Dropbox y pega el código nuevo."
   },
   "options_cloud_address": {
     "message": "Dirección de la carpeta (WebDAV)"
@@ -2932,14 +2980,17 @@
   "options_cloud_code_hint": {
     "message": "14 grupos de cuatro letras y cifras. El dispositivo que creó la copia lo muestra aquí, en «Mostrar código»."
   },
+  "options_cloud_code_other": {
+    "message": "Este es el código de acceso de Dropbox. Aquí hace falta el código de la copia: 14 grupos de cuatro letras y cifras."
+  },
   "options_cloud_browser_asks": {
-    "message": "Firefox te pedirá tu consentimiento para la recopilación de datos: información de autenticación, actividad de navegación y contenido de los sitios web. re/read los envía solo al servidor cuya dirección indiques aquí. La copia se cifra en este dispositivo antes de enviarse."
+    "message": "Firefox te pedirá tu consentimiento para la recopilación de datos: información de autenticación, actividad de navegación y contenido de los sitios web. re/read los envía solo a la nube a la que te conectas aquí. La copia se cifra en este dispositivo antes de enviarse."
   },
   "options_cloud_connect": {
     "message": "Conectar"
   },
   "options_cloud_connecting": {
-    "message": "Conectando con el servidor..."
+    "message": "Conectando..."
   },
   "options_cloud_same_name": {
     "message": "En esta copia ya hay un dispositivo llamado «$NAME$». Si es otro dispositivo, cambia el nombre de este en el campo «Nombre de este dispositivo», para distinguirlos.",
@@ -2963,6 +3014,12 @@
       "user": { "content": "$2", "example": "anna" }
     }
   },
+  "options_cloud_where_dropbox": {
+    "message": "Conectado a Dropbox. La copia está en la carpeta $FOLDER$, dentro de la carpeta de Dropbox para aplicaciones («Apps»).",
+    "placeholders": {
+      "folder": { "content": "$1", "example": "reread/reread-copy" }
+    }
+  },
   "options_cloud_where_to_send": {
     "message": "Para enviar la copia o descargar lo que han enviado otros dispositivos, abre la lista de lectura y elige «Copia en tu nube» en su menú."
   },
@@ -2973,7 +3030,7 @@
     "message": "Ocultar código"
   },
   "options_cloud_code_keep": {
-    "message": "Guarda este código en un lugar seguro, por ejemplo en un gestor de contraseñas. Lo necesitas para conectar otro dispositivo. Sin él nadie puede abrir la copia, tampoco tú, y con él puede leerla cualquiera que tenga acceso al servidor."
+    "message": "Guarda este código en un lugar seguro, por ejemplo en un gestor de contraseñas. Lo necesitas para conectar otro dispositivo. Sin él nadie puede abrir la copia, tampoco tú, y con él puede leerla cualquiera que tenga acceso a sus archivos."
   },
   "options_cloud_device_hint": {
     "message": "Obligatorio. Con este nombre verás la copia de este dispositivo en los demás, por ejemplo mac, tablet o boox. El mismo nombre aparece en el nombre del archivo de copia."
@@ -3009,10 +3066,16 @@
     "message": "Desconectar"
   },
   "options_cloud_disconnect_what": {
-    "message": "Este dispositivo olvidará la dirección, la contraseña y el código. La copia se queda en el servidor; para volver a conectarte necesitarás el código."
+    "message": "Este dispositivo olvidará los datos de esta conexión y el código de la copia. La copia se queda en tu nube; para volver a conectarte necesitarás su código."
   },
   "options_cloud_disconnected": {
-    "message": "Desconectado. La copia del servidor no se ha tocado."
+    "message": "Desconectado. La copia de tu nube no se ha tocado."
+  },
+  "options_cloud_dropbox_kept": {
+    "message": "Sin embargo, no se ha podido retirar el acceso de re/read a Dropbox. Puedes retirarlo en la página de Dropbox, en la lista de aplicaciones conectadas (la aplicación se llama $APP$):",
+    "placeholders": {
+      "app": { "content": "$1", "example": "reread" }
+    }
   },
 
   "options_keywords_sites": {

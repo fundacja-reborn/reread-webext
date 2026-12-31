@@ -1379,11 +1379,11 @@
     "description": "After reader_last_backup when no part has grown since the last backup."
   },
   "reader_cloud_hint": {
-    "message": "\"Send\" writes an encrypted copy of the whole reading list to your server, with the highlights, the reading positions and the saved phrases. \"Download\" adds here what your other devices have sent. Documents that are already on the other side are not transferred again. The copy is encrypted on this device (end-to-end encryption), and the key is not sent anywhere.",
+    "message": "\"Send\" writes an encrypted copy of the whole reading list to your cloud, with the highlights, the reading positions and the saved phrases. \"Download\" adds here what your other devices have sent. Documents that are already on the other side are not transferred again. The copy is encrypted on this device (end-to-end encryption), and the key is not sent anywhere.",
     "description": "Under the heading of the page cloud_title in the reader, on a device connected to the reader's server."
   },
   "reader_cloud_elsewhere": {
-    "message": "You can also send the reading list to your own server and download it on another device:",
+    "message": "You can also send the reading list to your own cloud and download it on another device:",
     "description": "The last line of Import and export in the reading list, on a device connected to the reader's server (D370). cloud_title follows it as a link to that page."
   },
   "reader_import_waits": {
@@ -1408,11 +1408,11 @@
     "message": "Sending progress"
   },
   "reader_cloud_keep_open": {
-    "message": "Keep this tab open until the sending ends. You can read in it in the meantime. If you stop the sending, what has been sent stays on the server and the next \"Send\" goes on from there.",
+    "message": "Keep this tab open until the sending ends. You can read in it in the meantime. If you stop the sending, what has been sent stays in your cloud and the next \"Send\" goes on from there.",
     "description": "Under the bar while a copy is being sent; the word Send is reader_cloud_send."
   },
   "reader_cloud_stage_folder": {
-    "message": "Connecting to the server..."
+    "message": "Connecting..."
   },
   "reader_cloud_stage_state": {
     "message": "Phrases, highlights and reading positions..."
@@ -1430,7 +1430,7 @@
     "message": "Removing files that are no longer needed..."
   },
   "reader_cloud_done": {
-    "message": "Sent. New files on the server: $COUNT$ ($SIZE$).",
+    "message": "Sent. New files in your cloud: $COUNT$ ($SIZE$).",
     "description": "The report of a sending that ended. Each document's text is a file, and so are its pictures together.",
     "placeholders": {
       "count": { "content": "$1", "example": "12" },
@@ -1442,7 +1442,7 @@
     "description": "The report of a sending that had no document to send."
   },
   "reader_cloud_stopped": {
-    "message": "Stopped. What has been sent stays on the server; the next \"Send\" goes on from there."
+    "message": "Stopped. What has been sent stays in your cloud; the next \"Send\" goes on from there."
   },
   "reader_cloud_cut_short": {
     "message": "Not everything was sent.",
@@ -1453,7 +1453,7 @@
     "description": "The start of a report: nothing arrived. A sentence with the reason follows."
   },
   "reader_cloud_too_large": {
-    "message": "The server refused these because of their size: $TITLES$.",
+    "message": "Not sent, because their files are too large for your cloud: $TITLES$.",
     "placeholders": {
       "titles": { "content": "$1", "example": "War and Peace" }
     }
@@ -1466,7 +1466,7 @@
     }
   },
   "reader_cloud_no_connection": {
-    "message": "This device is no longer connected to your server. Connect it again in the settings, under Data and copies."
+    "message": "This device is no longer connected to your cloud. Connect it again in the settings, under Data and copies."
   },
   "reader_cloud_in_settings": {
     "message": "Nothing was sent. The connection is in the settings, under Data and copies: \"Change the connection\".",
@@ -1523,7 +1523,7 @@
     }
   },
   "reader_cloud_offer_size": {
-    "message": "To download from the server: $SIZE$",
+    "message": "To download: $SIZE$",
     "placeholders": {
       "size": { "content": "$1", "example": "3.4 MB" }
     }
@@ -1535,7 +1535,7 @@
     "message": "Everything in the copy is already on this device."
   },
   "reader_cloud_receive_none": {
-    "message": "There is no copy from another device on the server yet. Press \"Send\" on that device.",
+    "message": "There is no copy from another device in your cloud yet. Press \"Send\" on that device.",
     "description": "The word Send is reader_cloud_send."
   },
   "reader_cloud_receive_stopped": {
@@ -1548,14 +1548,14 @@
     "message": "Nothing was downloaded."
   },
   "reader_cloud_receive_missing": {
-    "message": "These documents are not on the server in full yet, so they were not added: $TITLES$. Press \"Send\" on the device that has them.",
+    "message": "These documents are not in your cloud in full yet, so they were not added: $TITLES$. Press \"Send\" on the device that has them.",
     "description": "Documents another device named, but whose files it has not sent yet.",
     "placeholders": {
       "titles": { "content": "$1", "example": "The Title of the Article, Another Article" }
     }
   },
   "reader_cloud_receive_damaged": {
-    "message": "These documents could not be opened, because their files on the server are damaged: $TITLES$.",
+    "message": "These documents could not be opened, because their files in your cloud are damaged: $TITLES$.",
     "placeholders": {
       "titles": { "content": "$1", "example": "The Title of the Article" }
     }
@@ -3469,7 +3469,7 @@
     "message": "There is no such folder on the server. Check the address."
   },
   "cloud_fault_full": {
-    "message": "There is no space left on the server."
+    "message": "There is no space left in your cloud."
   },
   "cloud_fault_large": {
     "message": "The server refused a file because of its size. The largest file re/read sends takes 32 MB; the limit is one of the server's settings.",
@@ -3481,6 +3481,27 @@
   },
   "cloud_fault_unexpected": {
     "message": "The server gave an answer re/read does not understand. Check that this is the address of a WebDAV folder."
+  },
+  "cloud_fault_dropbox_unreachable": {
+    "message": "Dropbox does not answer. Check the internet connection, and whether the browser lets re/read access websites.",
+    "description": "Said instead of cloud_fault_unreachable on a device connected to Dropbox, where there is no address to check."
+  },
+  "cloud_fault_dropbox_denied": {
+    "message": "Dropbox no longer accepts this connection. Connect again in the settings, under Data and copies: \"Change the connection\".",
+    "description": "The reader took the connection back in the settings of their Dropbox. Read on both pages, so it says where to connect again: options_section_data, options_cloud_change."
+  },
+  "cloud_fault_dropbox_forbidden": {
+    "message": "Dropbox does not let re/read write in this folder."
+  },
+  "cloud_fault_dropbox_missing": {
+    "message": "The folder of the copy, or a file in it, is no longer in your Dropbox. Try again.",
+    "description": "The folder, or a file of the copy, was deleted while re/read was using it. re/read makes the folder again at the next try."
+  },
+  "cloud_fault_dropbox_busy": {
+    "message": "Dropbox is not taking requests at the moment. Try again in a few minutes."
+  },
+  "cloud_fault_dropbox_unexpected": {
+    "message": "Dropbox gave an answer re/read does not understand. Try again later, and if that does not help, update re/read."
   },
   "cloud_copy_wants_code": {
     "message": "There is already a copy in this folder. Enter its code: the device that made it shows it in its settings, under \"Show code\".",
@@ -3535,15 +3556,52 @@
     "message": "cloud, server, WebDAV, Nextcloud, sync, encrypted",
     "description": "Words the settings search also finds this section by; never shown."
   },
+  "options_keywords_cloud_dropbox": {
+    "message": "cloud, server, WebDAV, Nextcloud, Dropbox, sync, encrypted",
+    "description": "options_keywords_cloud in a package that can connect to Dropbox; never shown."
+  },
   "options_cloud_intro": {
     "message": "Optional. re/read can keep an encrypted copy of your reading list, highlights and saved phrases on a server of your own (WebDAV, for example Nextcloud). It connects only to that server, and only when you press a button. The copy is encrypted on this device before it is sent (end-to-end encryption). Without the key nobody can read it, not even someone with access to the server. The key is the code you enter on your devices; re/read does not send it anywhere.",
     "description": "The first sentences of the section cloud_title in the settings (D364)."
+  },
+  "options_cloud_intro_dropbox": {
+    "message": "Optional. re/read can keep an encrypted copy of your reading list, highlights and saved phrases in your Dropbox or on a server of your own (WebDAV, for example Nextcloud). It connects only to the one you choose, and only when you press a button. The copy is encrypted on this device before it is sent (end-to-end encryption). Without the key nobody can read it, not even someone with access to your Dropbox or your server. The key is the code of the copy, which you enter on your devices; re/read does not send it anywhere.",
+    "description": "options_cloud_intro in a package that can connect to Dropbox (D373). \"The code of the copy\" is options_cloud_code, named in full because Dropbox gives a code of its own."
   },
   "options_cloud_private": {
     "message": "The copy cannot be set up in a private window: the browser deletes everything re/read stores in one."
   },
   "options_cloud_setup": {
     "message": "Set up"
+  },
+  "options_cloud_kind": {
+    "message": "Where to keep the copy",
+    "description": "The first question of the form (D373); the two answers are \"Dropbox\" and options_cloud_kind_webdav."
+  },
+  "options_cloud_kind_webdav": {
+    "message": "Your own server (WebDAV)"
+  },
+  "options_cloud_dropbox_access": {
+    "message": "Access to Dropbox",
+    "description": "The name over options_cloud_dropbox_steps, like the name of a field."
+  },
+  "options_cloud_dropbox_steps": {
+    "message": "Allow the connection on Dropbox's page. re/read gets a folder of its own there and cannot see your other files. Dropbox then shows a code: copy it and come back here. The page opens in a new tab:",
+    "description": "Followed by the address of Dropbox's page, as a link. re/read's folder there is one Dropbox makes for it."
+  },
+  "options_cloud_dropbox_code": {
+    "message": "Access code from Dropbox",
+    "description": "The code Dropbox shows. Named so that it is not taken for options_cloud_code, which the same form may ask for next."
+  },
+  "options_cloud_dropbox_code_hint": {
+    "message": "Dropbox shows it when you allow the connection. It works only once, and only for a short time."
+  },
+  "options_cloud_dropbox_code_other": {
+    "message": "This is the code of the copy. Here you need the access code, which Dropbox shows when you allow the connection.",
+    "description": "The code of the copy (options_cloud_code) was pasted into the field options_cloud_dropbox_code."
+  },
+  "options_cloud_dropbox_refused": {
+    "message": "Dropbox did not accept this code. Each code works only once, and only for a short time: open Dropbox's page again and paste the new code."
   },
   "options_cloud_address": {
     "message": "Folder address (WebDAV)"
@@ -3571,15 +3629,19 @@
     "message": "14 groups of four letters and digits. The device that made the copy shows it here, under \"Show code\".",
     "description": "The words in quotation marks are options_cloud_show_code."
   },
+  "options_cloud_code_other": {
+    "message": "This is the access code from Dropbox. Here you need the code of the copy: 14 groups of four letters and digits.",
+    "description": "The code from Dropbox (options_cloud_dropbox_code) was pasted into the field options_cloud_code."
+  },
   "options_cloud_browser_asks": {
-    "message": "Firefox will request your consent to data collection: authentication information, browsing activity and website content. re/read sends them only to the server whose address you give here. The copy is encrypted on this device before it is sent.",
+    "message": "Firefox will request your consent to data collection: authentication information, browsing activity and website content. re/read sends them only to the cloud you connect to here. The copy is encrypted on this device before it is sent.",
     "description": "Shown in Firefox alone, which puts a question of its own before the first connection. The three kinds of data are the ones it names there: authentication information, browsing activity, website content."
   },
   "options_cloud_connect": {
     "message": "Connect"
   },
   "options_cloud_connecting": {
-    "message": "Connecting to the server..."
+    "message": "Connecting..."
   },
   "options_cloud_same_name": {
     "message": "This copy already has a device named \"$NAME$\". If it is another device, change the name of this one in the \"Name of this device\" field, so that you can tell them apart.",
@@ -3606,6 +3668,13 @@
       "user": { "content": "$2", "example": "anna" }
     }
   },
+  "options_cloud_where_dropbox": {
+    "message": "Connected to Dropbox. The copy is in the folder $FOLDER$, inside Dropbox's folder for apps (\"Apps\").",
+    "description": "Which folder the copy is in. Dropbox keeps the folders of apps in one named \"Apps\", which it names in the account's language, so the words before it say what it is.",
+    "placeholders": {
+      "folder": { "content": "$1", "example": "reread/reread-copy" }
+    }
+  },
   "options_cloud_where_to_send": {
     "message": "To send the copy, or to download what your other devices sent, go to the reading list and choose \"Copy in your cloud\" from its menu.",
     "description": "On the connected card of the settings. The name in quotation marks is cloud_title, a row of the reading list's menu."
@@ -3617,7 +3686,7 @@
     "message": "Hide code"
   },
   "options_cloud_code_keep": {
-    "message": "Keep this code in a safe place, for example in a password manager. You need it to connect another device. Without it nobody can open the copy, including you, and with it anyone who has access to the server can read it."
+    "message": "Keep this code in a safe place, for example in a password manager. You need it to connect another device. Without it nobody can open the copy, including you, and with it anyone who has access to its files can read it."
   },
   "options_cloud_device_hint": {
     "message": "Required. The copy from this device has this name on your other devices, for example mac, phone or boox. The same name is added to the backup file's name.",
@@ -3657,11 +3726,18 @@
     "message": "Disconnect"
   },
   "options_cloud_disconnect_what": {
-    "message": "This device will forget the address, the password and the code. The copy stays on the server; to connect again you will need the code.",
+    "message": "This device will forget the details of this connection and the code of the copy. The copy stays in your cloud; to connect again you will need its code.",
     "description": "After the first press on options_cloud_disconnect, which now reads options_delete_confirm."
   },
   "options_cloud_disconnected": {
-    "message": "Disconnected. The copy on the server was not touched."
+    "message": "Disconnected. The copy in your cloud was not touched."
+  },
+  "options_cloud_dropbox_kept": {
+    "message": "However, re/read's access to Dropbox could not be withdrawn. You can withdraw it on Dropbox's page, in the list of connected apps (the app's name is $APP$):",
+    "description": "Said after options_cloud_disconnected when Dropbox could not be told, and followed by the address of its page, as a link.",
+    "placeholders": {
+      "app": { "content": "$1", "example": "reread" }
+    }
   },
 
   "options_keywords_sites": {

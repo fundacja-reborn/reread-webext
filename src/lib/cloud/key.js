@@ -137,6 +137,26 @@ export async function keyOfCode(typed) {
   return { ok: true, key };
 }
 
+/** Six groups of four in a row, whatever is between them: no accident in a text of another kind. */
+const GROUPED = /(?:[0-9a-z]{4}[\s\p{Pd}]+){6}/iu;
+
+/**
+ * Whether a text is the code of a copy, or one with a slip or a piece
+ * missing. For a field where another code belongs, whose content goes out
+ * (D373): the code is the key itself, and a wrong letter in it hides little.
+ *
+ * @param {string} typed
+ * @returns {Promise<boolean>}
+ */
+export async function looksLikeCode(typed) {
+  if (GROUPED.test(typed)) return true;
+  const code = await keyOfCode(typed);
+  if (code.ok || code.fault === "newer") return true;
+  // Typed in one go and wrong somewhere. Nobody types the letters of a code
+  // now large and now small, and a code drawn at random mixes them.
+  return code.fault === "check" && (typed === typed.toUpperCase() || typed === typed.toLowerCase());
+}
+
 /**
  * The keys derived from the reader's one, each for one use:
  *

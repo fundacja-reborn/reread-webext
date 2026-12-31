@@ -2064,7 +2064,8 @@ button.model-delete {
 /* The copy in the reader's cloud (D364): one card with four faces, one of
    them drawn at a time (`cloud-copy.js`). Its fields stand one under
    another - an address and a code are long, and each field carries a
-   sentence of its own. */
+   sentence of its own. The fields of one kind of cloud (D373) are a group
+   that comes and goes whole, with the form's own air inside it. */
 .cloud > .cloud-part {
   margin: 0;
   padding: var(--row-pad-y) var(--row-pad-x);
@@ -2077,9 +2078,30 @@ button.model-delete {
 }
 
 .cloud-form,
+.cloud-fields,
 #cloud-connected {
   display: grid;
   gap: 1rem;
+}
+
+.cloud-kind {
+  display: grid;
+}
+
+/* Brought into the window with the card's own edge under it (`bringLine`). */
+#cloud-status {
+  scroll-margin-bottom: 0.75rem;
+}
+
+/* The way to Dropbox's page is a step of the form and not a reference in
+   passing: a finger gets the height of a button, and the line it stands in
+   keeps its own - the rest is taken from the air around it. */
+@media (any-pointer: coarse) {
+  #cloud-dropbox-link {
+    display: inline-block;
+    padding-block: calc((var(--ui-control) - 1lh) / 2);
+    margin-block: calc((1lh - var(--ui-control)) / 2);
+  }
 }
 
 .cloud-form > p,

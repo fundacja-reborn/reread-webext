@@ -232,7 +232,7 @@ describe("what a refusal of Dropbox's is to the reader (D372)", () => {
   });
 
   it("has a sentence of its own when a server puts the request off", () => {
-    assert.equal(faultSentence("busy"), "The server is not taking requests at the moment. Try again in a few minutes.");
+    assert.equal(faultSentence("busy", "webdav"), "The server is not taking requests at the moment. Try again in a few minutes.");
   });
 });
 

@@ -194,7 +194,7 @@ export function webdavStorage(account, fetcher) {
         throw answer.ok ? new StorageError(StorageFault.UNEXPECTED, "PROPFIND 200") : failure(answer, "PROPFIND");
       }
       const now = Date.parse(answer.headers.get("Date") ?? "");
-      return { files: filesOf(await answer.text()), now: Number.isFinite(now) ? now : null };
+      return { files: filesOf(await wholeOf(answer.text(), "PROPFIND")), now: Number.isFinite(now) ? now : null };
     },
 
     async get(name, size = null) {

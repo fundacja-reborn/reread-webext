@@ -1,0 +1,622 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { beforeEach, describe, it } from "node:test";
+
+import { DROPBOX_APP } from "../src/lib/cloud/dropbox-app.js";
+import { codeOfKey, keysOf, looksLikeCode } from "../src/lib/cloud/key.js";
+import { newDevice, putState } from "../src/lib/cloud/layout.js";
+import { stateEntries } from "../src/lib/cloud/state.js";
+import { StorageFault } from "../src/lib/cloud/storage.js";
+import { faultSentence } from "../src/lib/cloud/words.js";
+import { packed } from "../src/reader/cloud-contents.js";
+import { EMPTY, at, click, empty, focused, freshPage, globals, heard, line, reading, reload, rows, settings, settle, stored, submit, type } from "./cloud-fake-page.js";
+import { NOW } from "./cloud-folder.js";
+import { ACCOUNT, dropboxServer, refusal, tagged, withAppKey } from "./dropbox-server.js";
+
+/**
+ * The form that connects a device to the reader's Dropbox (D373): what it
+ * asks and in what order, the two codes that must not be mixed up, the page
+ * of Dropbox's the reader goes to and comes back from, and what is left
+ * there when the connection ends. In a package with a key of a Dropbox app;
+ * one without it is in `cloud-press.test.js`.
+ */
+
+const KEY = new Uint8Array(32).fill(9);
+const SERVER = { "cloud-address": "https://dav.example.com/home", "cloud-user": "anna", "cloud-password": "secret", "cloud-device": "mac" };
+const PENDING = "reread:dropbox-sign-in";
+const DISCONNECTED = "Disconnected. The copy in your cloud was not touched.";
+const PARTS = ["cloud-kind", "cloud-webdav", "cloud-dropbox", "cloud-device-row", "cloud-code-row", "cloud-connect", "cloud-browser-asks"];
+const standing = () => PARTS.filter((id) => !at(id).hidden);
+
+withAppKey();
+beforeEach(async () => {
+  await freshPage();
+  // Every test begins with no connection and no form.
+  click("cloud-cancel");
+  sessionStorage.clear();
+  rows.clear();
+  delete stored["cloudCopy"];
+  delete stored["config"];
+  await reload();
+});
+
+/**
+ * A Dropbox the page's requests reach.
+ *
+ * @param {Parameters<typeof dropboxServer>[0]} [more]
+ */
+function dropbox(more = {}) {
+  const server = dropboxServer({ how: { made: false, now: NOW }, page: 100, ...more });
+  heard.given = true;
+  heard.server = (_method, url, init) => server.fetcher(url, init);
+  return Object.assign(server, {
+    routes: () => server.asked.map(({ route }) => route),
+    /** The kinds of tokens asked for, and what was sent for them. */
+    grants: () => server.asked.filter(({ route }) => route === "oauth2/token").map(({ init }) => Object.fromEntries(new URLSearchParams(String(init.body)))),
+    /** What the reader does on Dropbox's page: allows the connection, and is shown a code. */
+    allow(/** @type {string} */ code = "Code-from-Dropbox_1") {
+      const link = new URL(at("cloud-dropbox-link").attributes.get("href") ?? "");
+      server.tokens.codes.set(code, link.searchParams.get("code_challenge") ?? "");
+      return code;
+    },
+  });
+}
+
+/** @param {"dropbox" | "webdav"} kind */
+const choose = async (kind) => {
+  at(`cloud-kind-${kind}`).dispatchEvent(new Event("change"));
+  await settle();
+};
+/** The form on Dropbox, with the device's name in it. */
+const openForm = async () => {
+  click(at("cloud-connected").hidden ? "cloud-setup" : "cloud-change");
+  await settle();
+  await choose("dropbox");
+  type({ "cloud-device": "mac" });
+};
+/** @param {ReturnType<typeof dropbox>} server @param {string} [code] */
+const connect = async (server, code = server.allow()) => {
+  type({ "cloud-dropbox-code": code });
+  submit("press");
+  await settle();
+  await settle();
+};
+/** A device of the reader's that is there already, with the copy sealed by `KEY`. @param {ReturnType<typeof dropbox>} server */
+const withCopy = async (server) => {
+  const { storageOf } = await import("../src/lib/cloud/account.js");
+  const storage = storageOf({ kind: "dropbox", ...ACCOUNT });
+  await storage.prepare();
+  await putState(storage, await keysOf(KEY), newDevice(), await packed(stateEntries({ ...EMPTY, device: "boox" }, [])));
+  server.asked.length = 0;
+};
+const kept = () => rows.get("copy");
+/** Connected, with nothing asked yet. */
+const connected = async () => {
+  const server = dropbox();
+  await openForm();
+  await connect(server);
+  server.asked.length = 0;
+  heard.asked = 0;
+  return server;
+};
+const disconnect = async () => {
+  click("cloud-disconnect");
+  assert.equal(line(), "This device will forget the details of this connection and the code of the copy. The copy stays in your cloud; to connect again you will need its code.");
+  click("cloud-disconnect");
+  await settle();
+};
+
+describe("the first question of the form (D373)", () => {
+  it("is where to keep the copy, with nothing chosen for the reader", async () => {
+    const server = dropbox();
+    click("cloud-setup");
+    await settle();
+    assert.deepEqual(standing(), ["cloud-kind"]);
+    assert.deepEqual([at("cloud-kind-dropbox").checked, at("cloud-kind-webdav").checked, focused()], [false, false, "cloud-kind-dropbox"]);
+    submit("press");
+    await settle();
+    assert.deepEqual([heard.asked, line()], [0, ""]);
+    await choose("webdav");
+    assert.deepEqual(standing(), ["cloud-kind", "cloud-webdav", "cloud-device-row", "cloud-connect", "cloud-browser-asks"]);
+    await choose("dropbox");
+    assert.deepEqual(standing(), ["cloud-kind", "cloud-dropbox", "cloud-device-row", "cloud-connect", "cloud-browser-asks"]);
+    assert.deepEqual([at("cloud-kind-dropbox").checked, at("cloud-kind-webdav").checked], [true, false]);
+    assert.deepEqual([heard.asked, server.asked.length, sessionStorage.length], [0, 0, 0], "a choice alone asks somebody, or is written down");
+  });
+
+  it("stands on what is connected now when the connection is changed", async () => {
+    heard.given = true;
+    heard.server = empty();
+    click("cloud-setup");
+    await choose("webdav");
+    type(SERVER);
+    submit("press");
+    await settle();
+    await settle();
+    click("cloud-change");
+    await settle();
+    assert.deepEqual([at("cloud-kind-webdav").checked, focused(), at("cloud-address").value], [true, "cloud-kind-webdav", "https://dav.example.com/home/"]);
+    // What was typed for one waits while the reader looks at the other.
+    type({ "cloud-password": "typed" });
+    await choose("dropbox");
+    await choose("webdav");
+    assert.equal(at("cloud-password").value, "typed");
+    const server = dropbox();
+    await choose("dropbox");
+    await connect(server);
+    click("cloud-change");
+    await settle();
+    assert.deepEqual([at("cloud-kind-dropbox").checked, at("cloud-address").value, standing().includes("cloud-dropbox")], [true, "", true]);
+    assert.ok(at("cloud-dropbox-link").attributes.has("href"));
+  });
+});
+
+describe("a connection to Dropbox (D373)", () => {
+  it("shows the address it leads to, and asks nothing before Connect", async () => {
+    const server = dropbox();
+    await openForm();
+    const link = at("cloud-dropbox-link");
+    const href = link.attributes.get("href") ?? "";
+    assert.ok(href.startsWith("https://www.dropbox.com/oauth2/authorize?client_id=testappkey00001&"));
+    assert.equal(link.textContent, "www.dropbox.com/oauth2/authorize");
+    // The name first, then the code.
+    type({ "cloud-device": " " });
+    submit("press");
+    assert.deepEqual([focused(), line()], ["cloud-device", "Enter the name of this device."]);
+    type({ "cloud-device": "mac" });
+    submit("press");
+    assert.deepEqual([focused(), line()], ["cloud-dropbox-code", "Fill in all the fields."]);
+    assert.deepEqual([heard.asked, server.asked.length], [0, 0]);
+  });
+
+  it("is made with the pasted code, and says what it is and where the copy lies", async () => {
+    const server = dropbox();
+    await openForm();
+    click("cloud-dropbox-link");
+    await connect(server, ` ${server.allow()} `);
+    assert.equal(line(), "Connected. This is a new copy: write down its code.");
+    const { key, ...row } = kept();
+    assert.deepEqual([row, key.length], [{ id: "copy", kind: "dropbox", refreshToken: "refresh-2", accountId: ACCOUNT.accountId }, 32]);
+    assert.equal(at("cloud-where").textContent, 'Connected to Dropbox. The copy is in the folder reread/reread-copy, inside Dropbox\'s folder for apps ("Apps").');
+    assert.deepEqual([at("cloud-form").hidden, at("cloud-dropbox-code").value, at("cloud-dropbox-link").attributes.has("href")], [true, "", false]);
+    assert.equal(sessionStorage.length, 0, "what proves the sign-in outlives it");
+    assert.equal(/** @type {any} */ (stored["config"]).deviceName, "mac");
+    assert.deepEqual(server.grants().map(({ grant_type }) => grant_type), ["authorization_code", "refresh_token"]);
+    heard.requests = [];
+    click("cloud-check");
+    await settle();
+    assert.equal(line(), "The connection works. There is no copy in the folder yet.");
+    assert.ok(!heard.requests.some((method) => method !== "POST"));
+  });
+
+  it("uses a code up once, though the folder has a question of its own", async () => {
+    const server = dropbox();
+    await withCopy(server);
+    await openForm();
+    click("cloud-dropbox-link");
+    const code = server.allow();
+    await connect(server, code);
+    assert.equal(line(), 'There is already a copy in this folder. Enter its code: the device that made it shows it in its settings, under "Show code".');
+    // One code at a time: the one that is used up is out of sight.
+    assert.deepEqual([standing().includes("cloud-dropbox"), standing().includes("cloud-code-row"), focused(), kept()], [false, true, "cloud-code", undefined]);
+    assert.equal(sessionStorage.length, 0);
+    server.asked.length = 0;
+    // What is on the clipboard still.
+    type({ "cloud-code": ` ${code}` });
+    submit("press");
+    await settle();
+    assert.deepEqual([line(), at("cloud-status").dataset["tone"]], ["This is the access code from Dropbox. Here you need the code of the copy: 14 groups of four letters and digits.", "error"]);
+    type({ "cloud-code": "ABCD" });
+    submit("press");
+    await settle();
+    assert.equal(line(), "There is a mistake in the code. It has 14 groups of four letters and digits.");
+    assert.equal(server.asked.length, 0);
+    type({ "cloud-code": await codeOfKey(KEY) });
+    submit("press");
+    await settle();
+    await settle();
+    assert.deepEqual([line(), kept().refreshToken, server.grants().filter(({ grant_type }) => grant_type === "authorization_code").length], ["Connected.", "refresh-2", 0]);
+    assert.ok(server.tokens.refresh.has("refresh-2"), "the connection just made is given back");
+  });
+
+  it("gives back a permission the form was cancelled with", async () => {
+    const server = dropbox();
+    await withCopy(server);
+    await openForm();
+    await connect(server);
+    assert.equal(server.tokens.refresh.has("refresh-2"), true);
+    click("cloud-cancel");
+    await settle();
+    assert.deepEqual([server.routes().at(-1), line(), kept()], ["auth/token/revoke", "", undefined]);
+    // The next form begins anew, with a sign-in of its own.
+    click("cloud-setup");
+    await settle();
+    assert.deepEqual([standing(), at("cloud-dropbox-code").value], [["cloud-kind"], ""]);
+  });
+
+  it("does not keep a permission that came after Cancel", async () => {
+    /** @type {() => void} */
+    let come = () => {};
+    const server = dropbox();
+    const answer = heard.server;
+    heard.server = async (method, url, init) => {
+      const there = await answer(method, url, init);
+      if (server.asked.length === 1) await new Promise((resolve) => (come = () => resolve(undefined)));
+      return there;
+    };
+    await openForm();
+    await connect(server);
+    click("cloud-cancel");
+    assert.equal(heard.signals.at(-1)?.aborted, true, "Cancel waits for the exchange");
+    come();
+    await settle();
+    assert.deepEqual([server.routes().at(-1), line(), at("cloud-form").hidden, kept()], ["auth/token/revoke", "", true, undefined]);
+    await openForm();
+    assert.equal(standing().includes("cloud-dropbox"), true, "the next form is taken for signed in");
+  });
+
+  it("says that a code was turned down, and the same page gives another", async () => {
+    const server = dropbox();
+    await openForm();
+    const link = at("cloud-dropbox-link").attributes.get("href");
+    await connect(server, "Too-old");
+    assert.equal(line(), "Dropbox did not accept this code. Each code works only once, and only for a short time: open Dropbox's page again and paste the new code.");
+    assert.deepEqual([at("cloud-dropbox-code").value, focused(), at("cloud-status").dataset["tone"], at("cloud-form").hidden], ["", "cloud-dropbox-code", "error", false]);
+    assert.equal(at("cloud-dropbox-link").attributes.get("href"), link, "a code on its way from the page that stands open is worth nothing");
+    await connect(server);
+    assert.equal(kept().kind, "dropbox");
+  });
+
+  it("goes back to Dropbox's page when the permission is taken back before the folder is open", async () => {
+    const server = dropbox();
+    await withCopy(server);
+    await openForm();
+    const link = at("cloud-dropbox-link").attributes.get("href");
+    await connect(server);
+    server.tokens.refresh.clear();
+    type({ "cloud-code": await codeOfKey(KEY) });
+    submit("press");
+    await settle();
+    assert.match(line(), /^Dropbox did not accept this code\./);
+    assert.deepEqual([standing().includes("cloud-dropbox"), at("cloud-dropbox-link").attributes.get("href") === link], [true, false]);
+    await connect(server);
+    assert.equal(line(), "Connected.");
+  });
+
+  it("speaks of Dropbox and not of a server when something is wrong, and keeps the code that was not used", async () => {
+    const server = dropbox();
+    await openForm();
+    const answer = heard.server;
+    heard.server = () => {
+      throw new TypeError("no network");
+    };
+    const code = server.allow();
+    await connect(server, code);
+    assert.deepEqual([line(), at("cloud-dropbox-code").value], ["Dropbox does not answer. Check the internet connection, and whether the browser lets re/read access websites.", code]);
+    heard.server = answer;
+    submit("press");
+    await settle();
+    await settle();
+    assert.equal(kept().kind, "dropbox");
+    server.tokens.refresh.clear();
+    click("cloud-check");
+    await settle();
+    assert.equal(line(), 'Dropbox no longer accepts this connection. Connect again in the settings, under Data and copies: "Change the connection".');
+  });
+});
+
+describe("the answer to a press at the lower edge of a phone's window (D373)", () => {
+  it("is brought into the window, over the field it leads to, with what came between them on the page", async () => {
+    const server = dropbox();
+    await openForm();
+    heard.brought = [];
+    await connect(server, "Too-old");
+    assert.deepEqual(heard.brought, ["cloud-status|Connecting...|nearest", `cloud-status|${line()}|nearest`]);
+    assert.equal(focused(), "cloud-dropbox-code");
+  });
+
+  it("is brought while the browser's own question waits for an answer", async () => {
+    const server = dropbox();
+    await openForm();
+    heard.given = false;
+    heard.brought = [];
+    await connect(server);
+    assert.deepEqual(heard.brought, [`cloud-status|${line()}|nearest`]);
+    heard.answer(false);
+    await settle();
+    assert.deepEqual([heard.brought.length, heard.brought.at(-1)], [2, `cloud-status|${line()}|nearest`]);
+  });
+
+  it("is brought when nothing was asked of anybody, but not to a key pressed in a field", async () => {
+    await openForm();
+    heard.brought = [];
+    submit("enter");
+    await settle();
+    assert.deepEqual([heard.brought, focused()], [[], "cloud-dropbox-code"]);
+    submit("press");
+    await settle();
+    assert.deepEqual([heard.brought.length, line() !== "", focused()], [1, true, "cloud-dropbox-code"]);
+    await choose("webdav");
+    type({ ...SERVER, "cloud-address": "http://dav.example.com" });
+    submit("press");
+    await settle();
+    assert.deepEqual([heard.brought.at(-1), focused()], [`cloud-status|${line()}|nearest`, "cloud-address"]);
+  });
+
+  it("does not move the page for what is added to it later, or for nothing", async () => {
+    await connected();
+    heard.server = () => { throw new TypeError("no network"); };
+    heard.brought = [];
+    await disconnect();
+    assert.deepEqual([heard.brought, line().includes("connected_apps")], [[], true]);
+    await openForm();
+    heard.server = (_method, _url, { signal }) => new Promise((_resolve, reject) => signal?.addEventListener("abort", () => reject(signal.reason)));
+    heard.brought = [];
+    type({ "cloud-dropbox-code": "Code-from-Dropbox_1" });
+    submit("press");
+    await settle();
+    click("cloud-cancel");
+    await settle();
+    assert.deepEqual([heard.brought, line()], [["cloud-status|Connecting...|nearest"], ""]);
+  });
+
+  it("finds the way to Dropbox's page as tall as a button under a finger", () => {
+    const sheet = readFileSync(new URL("../src/options/options.css", import.meta.url), "utf8");
+    const rule = /@media \(any-pointer: coarse\) \{\s*#cloud-dropbox-link \{([^}]*)\}/.exec(sheet)?.[1] ?? "";
+    assert.match(rule, /display: inline-block;/);
+    assert.match(rule, /padding-block: calc\(\(var\(--ui-control\) - 1lh\) \/ 2\);/);
+    assert.match(rule, /margin-block: calc\(\(1lh - var\(--ui-control\)\) \/ 2\);/);
+  });
+});
+
+describe("the code of the copy in the field of the other (D373)", () => {
+  it("does not leave the device, whole or with a slip", async () => {
+    const server = dropbox();
+    await openForm();
+    const code = await codeOfKey(KEY);
+    const letters = code.replaceAll("-", "");
+    const slip = letters.slice(0, 20) + (letters[20] === "A" ? "B" : "A") + letters.slice(21);
+    const newer = `${code.slice(0, -4)}AAAA`;
+    for (const text of [code, ` ${code}\n`, code.toLowerCase(), code.replaceAll("-", " "), letters, letters.toLowerCase(), slip, slip.toLowerCase(), code.slice(0, -5), code.slice(5), newer]) {
+      await connect(server, text);
+      assert.equal(line(), "This is the code of the copy. Here you need the access code, which Dropbox shows when you allow the connection.", text);
+      assert.deepEqual([focused(), at("cloud-status").dataset["tone"], server.asked.length], ["cloud-dropbox-code", "error", 0], "the key of the copy is sent to Dropbox");
+    }
+    await connect(server);
+    assert.equal(kept().kind, "dropbox");
+  });
+
+  it("is not what a code of Dropbox's is taken for", async () => {
+    // Letters as Dropbox draws them, of every length a code of the copy has or is near to.
+    const letters = "HgdJKg2bXoAAAAAAAAAACqqVlHx9-0Zs_wB4tNfYpR3eTqMiWk7DvLc5Q1";
+    for (let length = 12; length <= letters.length; length += 1) assert.equal(await looksLikeCode(letters.slice(0, length)), false, String(length));
+    // As long as a code, and of no letter a code cannot have, but large and small.
+    assert.equal(await looksLikeCode("hgdJKg2bXoAAAAAAAAAACqqVHx90ZswB4tNfYpR3eTqMWk7DvLc5Q1xy"), false);
+    for (const text of ["", "secret", "abcd efgh ijkl mnop qrst", "550e8400-e29b-41d4-a716-446655440000"]) assert.equal(await looksLikeCode(text), false, text);
+  });
+});
+
+describe("a tab put away while the reader is on Dropbox's page (D373)", () => {
+  it("comes back to the form as it was left, and the code fits", async () => {
+    for (const way of ["click", "auxclick", "contextmenu"]) {
+      const server = dropbox();
+      await openForm();
+      type({ "cloud-device": "my boox" });
+      const link = at("cloud-dropbox-link");
+      const href = link.attributes.get("href");
+      assert.equal(sessionStorage.length, 0);
+      link.dispatchEvent(new Event(way));
+      assert.equal(sessionStorage.length, 1, way);
+      const code = server.allow();
+      await reload();
+      assert.deepEqual([at("cloud-form").hidden, at("cloud-kind-dropbox").checked, at("cloud-device").value, focused()], [false, true, "my boox", "cloud-dropbox-code"], way);
+      assert.equal(at("cloud-dropbox-link").attributes.get("href"), href);
+      assert.equal(server.asked.length, 0, "a page that opens asks somebody");
+      await connect(server, code);
+      assert.deepEqual([kept().kind, sessionStorage.length], ["dropbox", 0]);
+      await reload();
+      assert.equal(at("cloud-form").hidden, true);
+      rows.clear();
+      delete stored["cloudCopy"];
+      await reload();
+    }
+  });
+
+  it("comes back over a connection that was being changed, too", async () => {
+    const server = dropbox();
+    await openForm();
+    await connect(server);
+    await openForm();
+    click("cloud-dropbox-link");
+    await reload();
+    assert.deepEqual([at("cloud-form").hidden, at("cloud-connected").hidden], [false, true]);
+    click("cloud-cancel");
+    assert.deepEqual([at("cloud-form").hidden, at("cloud-connected").hidden, sessionStorage.length], [true, false, 0]);
+  });
+
+  it("does not, an hour later, after Cancel, or on what is not a sign-in", async () => {
+    dropbox();
+    await openForm();
+    click("cloud-dropbox-link");
+    const begun = JSON.parse(sessionStorage.getItem(PENDING) ?? "");
+    assert.deepEqual(Object.keys(begun).sort(), ["at", "device", "verifier"], "more is written down than the sign-in needs");
+    click("cloud-cancel");
+    assert.equal(sessionStorage.length, 0);
+    const now = Date.now();
+    /** @type {[unknown, boolean][]} */
+    const cases = [
+      [{ ...begun, at: now - 59 * 60 * 1000 }, true],
+      [{ ...begun, at: now - 61 * 60 * 1000 }, false],
+      [{ ...begun, at: now + 60 * 1000 }, false],
+      [{ ...begun, at: undefined }, false],
+      [{ ...begun, verifier: undefined }, false],
+      [{ ...begun, device: 5 }, false],
+      [null, false],
+      ["{", false],
+    ];
+    for (const [value, comes] of cases) {
+      sessionStorage.setItem(PENDING, typeof value === "string" ? value : JSON.stringify(value));
+      await reload();
+      assert.equal(!at("cloud-form").hidden, comes, JSON.stringify(value));
+    }
+    sessionStorage.setItem(PENDING, JSON.stringify({ ...begun, at: Date.now() }));
+    globals.browser.extension = { inIncognitoContext: true };
+    await reload();
+    const secret = at("cloud-form").hidden;
+    delete globals.browser.extension;
+    assert.equal(secret, true, "a private window, where nothing can be connected");
+  });
+});
+
+describe("what is left at Dropbox when a connection ends (D373)", () => {
+  it("is nothing of this device's, after Disconnect", async () => {
+    const server = await connected();
+    await disconnect();
+    assert.deepEqual([line(), at("cloud-status").children.length, rows.size, heard.asked], [DISCONNECTED, 0, 0, 0]);
+    assert.deepEqual([server.routes(), server.tokens.refresh.size], [["oauth2/token", "auth/token/revoke"], 0]);
+  });
+
+  it("is nothing in a browser that asks for no consent, either", async () => {
+    const server = await connected();
+    const { runtime, permissions } = globals.browser;
+    globals.browser.runtime = { ...runtime, getManifest: () => ({ version: "1" }) };
+    globals.browser.permissions = { ...permissions, contains: () => assert.fail("Chromium knows no such question") };
+    await disconnect();
+    Object.assign(globals.browser, { runtime, permissions });
+    assert.deepEqual([line(), server.tokens.refresh.size], [DISCONNECTED, 0]);
+  });
+
+  it("is said where to take back when Dropbox could not be told, and the device is disconnected all the same", async () => {
+    /** @type {[string, () => void][]} */
+    const ways = [
+      ["no network", () => void (heard.server = () => { throw new TypeError("no network"); })],
+      ["a refusal", () => void (heard.server = () => refusal(500, ""))],
+      ["no consent", () => void (heard.given = false)],
+    ];
+    for (const [way, fail] of ways) {
+      const server = await connected();
+      const answer = heard.server;
+      /** Whether the device had forgotten by the time Dropbox was asked. @type {number[]} */
+      const left = [];
+      fail();
+      const failing = heard.server;
+      heard.server = (...asked) => {
+        left.push(rows.size);
+        return failing(...asked);
+      };
+      heard.requests = [];
+      await disconnect();
+      // The one after a failure is asked again a second later.
+      if (way === "a refusal") await new Promise((resolve) => setTimeout(resolve, 1100));
+      await settle();
+      assert.ok(line().startsWith(`${DISCONNECTED} However, re/read's access to Dropbox could not be withdrawn. You can withdraw it on Dropbox's page, in the list of connected apps (the app's name is reread): www.dropbox.com/account/connected_apps`), `${way}: ${line()}`);
+      const [link] = at("cloud-status").children.slice(-1);
+      assert.deepEqual([link.href, link.target, link.rel], ["https://www.dropbox.com/account/connected_apps", "_blank", "noopener noreferrer"]);
+      assert.deepEqual([rows.size, heard.asked, left.every((size) => size === 0)], [0, 0, true], way);
+      assert.equal(heard.requests.length > 0, way !== "no consent", "Dropbox is asked without the reader's consent, or not at all");
+      heard.server = answer;
+      server.asked.length = 0;
+    }
+  });
+
+  it("is not said over what the reader has gone on to", async () => {
+    await connected();
+    /** @type {() => void} */
+    let fail = () => {};
+    heard.server = () => new Promise((_resolve, reject) => (fail = () => reject(new TypeError("no network"))));
+    await disconnect();
+    assert.equal(line(), DISCONNECTED);
+    click("cloud-setup");
+    fail();
+    await settle();
+    assert.equal(line(), "");
+  });
+
+  it("is given back when the copy moves to another place, and left alone when it is the same Dropbox again", async () => {
+    const server = await connected();
+    await openForm();
+    await connect(server);
+    assert.deepEqual([kept().refreshToken, server.routes().includes("auth/token/revoke")], ["refresh-3", false]);
+    // Signed in once more, and then a server after all.
+    const other = kept();
+    await withCopy(server);
+    await openForm();
+    await connect(server);
+    assert.equal(at("cloud-code-row").hidden, false);
+    await choose("webdav");
+    assert.equal(at("cloud-code-row").hidden, true);
+    type(SERVER);
+    const dav = empty();
+    heard.server = (method, url, init) => (url.startsWith("https://dav.example.com/") ? dav(method) : server.fetcher(url, init));
+    server.asked.length = 0;
+    submit("press");
+    await settle();
+    await settle();
+    assert.equal(kept().kind, "webdav");
+    const given = server.grants().map(({ refresh_token }) => refresh_token);
+    assert.deepEqual(given.sort(), [other.refreshToken, "refresh-4"].sort(), "a permission nobody will use stays at Dropbox");
+    server.asked.length = 0;
+    await disconnect();
+    assert.deepEqual([line(), server.asked.length], [DISCONNECTED, 0]);
+  });
+});
+
+describe("the words of a connection to Dropbox (D373)", () => {
+  it("are Dropbox's on the reader's page as well, for a sending and for a download", async () => {
+    const server = dropbox();
+    await openForm();
+    await connect(server);
+    const page = reading();
+    page.follow({ here: true, busy: false });
+    await page.refresh();
+    server.tokens.refresh.clear();
+    for (const [id, began] of [["cloud-send", "Nothing was sent."], ["cloud-receive", "Nothing was downloaded."]]) {
+      click(String(id));
+      for (let n = 0; n < 20 && !at("cloud-progress").hidden; n += 1) await settle();
+      await settle();
+      assert.equal(line(), `${began} ${faultSentence("denied", "dropbox")}`);
+    }
+  });
+
+  it("are in the settings only where the package can connect to it, and name no part of a server", async () => {
+    settings.nameDropbox();
+    assert.match(at("cloud-intro").textContent, /in your Dropbox or on a server of your own/);
+    assert.equal(at("cloud-intro").dataset["keywords"], "options_keywords_cloud_dropbox");
+    for (const fault of Object.values(StorageFault)) {
+      assert.doesNotMatch(faultSentence(fault, "dropbox"), /server|user|password|address/i, fault);
+      assert.match(faultSentence(fault, "dropbox"), fault === "full" ? /your cloud/ : /Dropbox/, fault);
+    }
+  });
+
+  it("say what is true of both kinds in one sentence, in every language", async () => {
+    /** Of a server alone: the fields it takes, and what goes wrong with them. */
+    const servers = /^(?:cloud_fault_(?!full|dropbox)\w+|options_(?:keywords_cloud|cloud_(?:intro|address|user|password|kind_webdav)))/;
+    const server = /server|serwer|serveur|servidor|сервер/i;
+    for (const locale of ["en", "pl", "de", "fr", "es", "uk"]) {
+      const catalog = JSON.parse(readFileSync(new URL(`../src/_locales/${locale}/messages.json`, import.meta.url), "utf8"));
+      for (const [key, { message }] of Object.entries(catalog)) {
+        if (/cloud/.test(key) && !servers.test(key)) assert.doesNotMatch(message, server, `${locale} ${key}`);
+        assert.equal(/dropbox|dropboks/i.test(message), /dropbox/.test(key) || (key === "options_cloud_code_other"), `${locale} ${key}: a package without Dropbox may show its name`);
+      }
+    }
+  });
+
+  it("stand in the page out of sight until the script brings them", () => {
+    const markup = readFileSync(new URL("../src/options/options.html", import.meta.url), "utf8");
+    assert.match(markup, /<div class="row-choice cloud-kind" id="cloud-kind" role="radiogroup" aria-labelledby="cloud-kind-name" hidden>/);
+    assert.match(markup, /<div class="cloud-fields" id="cloud-dropbox" hidden>/);
+    assert.match(markup, /<a id="cloud-dropbox-link" target="_blank" rel="noopener noreferrer">-<\/a>/);
+    // The name, then Dropbox's page and its code, then the code of the copy.
+    const order = ['id="cloud-webdav"', 'id="cloud-device"', 'id="cloud-dropbox"', 'id="cloud-dropbox-link"', 'id="cloud-dropbox-code"', 'id="cloud-code"'].map((one) => markup.indexOf(one));
+    assert.deepEqual([...order].sort((one, two) => one - two), order);
+    assert.ok(order[0] !== undefined && order[0] > 0);
+  });
+
+  it("does not show a refusal of the folder's as one of the code's", async () => {
+    const server = dropbox({ answer: (route) => (route === "create_folder_v2" || route === "list_folder" ? tagged("path/no_write_permission") : null) });
+    await openForm();
+    await connect(server);
+    assert.equal(line(), "Dropbox does not let re/read write in this folder.");
+    assert.equal(DROPBOX_APP.key, "testappkey00001");
+  });
+});

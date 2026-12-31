@@ -6,7 +6,7 @@
  */
 
 import { dropboxOffered } from "./dropbox-app.js";
-import { dropboxStorage } from "./dropbox.js";
+import { accountOfCode, dropboxStorage, revokeAccount } from "./dropbox.js";
 import { cloudNetwork, cloudPause } from "./network.js";
 import { webdavAddress, webdavStorage } from "./webdav.js";
 
@@ -14,6 +14,7 @@ import { webdavAddress, webdavStorage } from "./webdav.js";
  * @typedef {{ kind: "webdav" } & import("./webdav.js").WebdavAccount} ServerAccount
  * @typedef {{ kind: "dropbox" } & import("./dropbox.js").DropboxAccount} DropboxConnection
  * @typedef {ServerAccount | DropboxConnection} Account
+ * @typedef {Account["kind"]} AccountKind
  */
 
 /**
@@ -61,4 +62,29 @@ export function storageOf(account, stop) {
   return account.kind === "dropbox"
     ? dropboxStorage(account, network, cloudPause(stop))
     : webdavStorage(account, network);
+}
+
+/**
+ * The account at Dropbox that a pasted code stands for (D373). A code is
+ * good for one exchange, so what comes of it is the caller's to keep.
+ *
+ * @param {string} code
+ * @param {string} verifier
+ * @param {AbortSignal} stop
+ * @returns {Promise<Account>}
+ */
+export async function signInWith(code, verifier, stop) {
+  return { kind: "dropbox", ...(await accountOfCode(code, verifier, cloudNetwork(stop), cloudPause(stop))) };
+}
+
+/**
+ * Gives back what the reader allowed at Dropbox, for an account this device
+ * no longer uses. A server of the reader's own has nothing to take back: the
+ * password was typed here and is forgotten here.
+ *
+ * @param {Account} account
+ * @returns {Promise<void>}
+ */
+export async function giveBack(account) {
+  if (account.kind === "dropbox") await revokeAccount(account, cloudNetwork(), cloudPause());
 }

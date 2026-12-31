@@ -5,9 +5,9 @@
  * the browser, and to ask for the ones that are not needed to use it at the
  * moment they are. re/read declares none as required and three as optional,
  * for this one feature: the texts and pictures of saved pages, their
- * addresses, and the password for the reader's own server. An encrypted
- * file counts like any other - the rule makes no exception for it, and
- * neither does this module.
+ * addresses, and what the reader's own cloud is opened with, a password or a
+ * token. An encrypted file counts like any other - the rule makes no
+ * exception for it, and neither does this module.
  *
  * What is asked for is read from the manifest, so the question and the
  * declaration cannot drift apart; a package without the declaration - the
@@ -34,6 +34,23 @@ export function browserAsks() {
 }
 
 /**
+ * Whether the browser has the reader's agreement by now. Asks the browser
+ * and not the reader: for a request that is only worth making when it needs
+ * no question.
+ *
+ * @returns {Promise<boolean>}
+ */
+export async function mayAlreadySend() {
+  const permissions = webext().permissions;
+  if (permissions === undefined || !browserAsks()) return true;
+  try {
+    return await permissions.contains({ data_collection: declared() });
+  } catch {
+    return false;
+  }
+}
+
+/**
  * The reader's agreement, asked for by the browser itself the first time
  * and remembered by it; answered at once, with no question, after that. It
  * can be taken back in the browser's own settings at any time, so every
@@ -49,17 +66,13 @@ export function browserAsks() {
 export async function agreedToSend(waiting) {
   const permissions = webext().permissions;
   if (permissions === undefined || !browserAsks()) return true;
-  const kinds = { data_collection: declared() };
   let answered = false;
   try {
-    const answer = permissions.request(kinds);
+    const answer = permissions.request({ data_collection: declared() });
     // Asked second, and not waited for: whether there is a question at all.
-    const known = async () => permissions.contains(kinds);
-    void known()
-      .catch(() => false)
-      .then((given) => {
-        if (!given && !answered) waiting();
-      });
+    void mayAlreadySend().then((given) => {
+      if (!given && !answered) waiting();
+    });
     return await answer;
   } catch {
     return false;

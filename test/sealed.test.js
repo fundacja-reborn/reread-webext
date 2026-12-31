@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { codeOfKey, keyOfCode, keysOf, nameOf, newKey } from "../src/lib/cloud/key.js";
+import { codeOfKey, keyOfCode, keysOf, looksLikeCode, nameOf, newKey } from "../src/lib/cloud/key.js";
 import { seal, unseal } from "../src/lib/cloud/sealed.js";
 
 /**
@@ -95,7 +95,10 @@ describe("a code of a later version (D362)", () => {
     const digest = createHash("sha256").update("reread/code/1").update(Buffer.from([1])).update(KEY).digest();
     const bits = digest.readUIntBE(0, 3) >> 4;
     const check = [15, 10, 5, 0].map((shift) => "0123456789ABCDEFGHJKMNPQRSTVWXYZ"[(bits >> shift) & 31]).join("");
-    assert.deepEqual(await keyOfCode(`2${CODE.slice(1, -4)}${check}`), { ok: false, fault: "newer" });
+    const later = `2${CODE.slice(1, -4)}${check}`;
+    assert.deepEqual(await keyOfCode(later), { ok: false, fault: "newer" });
+    // A key all the same, however it is typed: not to be sent anywhere.
+    assert.equal(await looksLikeCode(later.replaceAll("-", "").replace("G", "g")), true);
   });
 });
 
