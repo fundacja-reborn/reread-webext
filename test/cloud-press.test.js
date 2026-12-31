@@ -125,7 +125,9 @@ const fakeIndexedDB = {
           /** @param {unknown} result */
           const done = (result) => {
             setTimeout(() => transaction.oncomplete?.(), 0);
-            return { result };
+            const asked = { result, onsuccess: () => {} };
+            queueMicrotask(() => asked.onsuccess());
+            return asked;
           };
           transaction.objectStore = () => ({
             get: (/** @type {string} */ id) => done(rows.get(id)),
@@ -657,6 +659,65 @@ describe("the page of the copy and its two doors (D370)", () => {
     decide({ end: "gone" });
     await settle();
     assert.equal(line(), "Added 2 articles.");
+  });
+
+  it("gives no number of files left over the bar that counts them, and the true one when it ends or is stopped (D371)", async () => {
+    await join([]);
+    const shown = reading();
+    shown.follow({ here: true, busy: false });
+    const { storage } = globals.browser;
+    const last = () => at("cloud-last-sent").textContent;
+    const urls = ["one", "two", "three"].map((name) => `https://example.org/${name}`);
+    const articles = urls.map((url, n) => ({ url, hostname: "example.org", title: `T${n}`, savedAt: 1, readAt: null, words: 1 }));
+    asks.gather = async () => /** @type {any} */ ({ ...EMPTY, articles });
+    for (const meta of articles) rows.set(meta.url, { ...meta, id: meta.url, content: "<p>text</p>", dir: null, lang: "en" });
+    const answer = heard.server;
+    /** @type {(() => void)[]} */
+    const held = [];
+    // The state goes at once; each text after it when the test says so.
+    let puts = 0;
+    heard.server = /** @type {any} */ (
+      (/** @type {string} */ method, /** @type {string} */ url) =>
+        method === "PUT" && puts++ > 0 ? new Promise((resolve) => held.push(() => resolve(answer(method, url)))) : answer(method, url)
+    );
+    const step = async () => {
+      for (let n = 0; n < 40 && held.length === 0; n += 1) await settle();
+    };
+    click("cloud-send");
+    await step();
+    assert.match(at("cloud-stage").textContent, /1 .*3.*T0/);
+    assert.equal(mark().left, 3, "a page closed now would not know what it has left");
+    assert.match(last(), /^Last sent from this device: /);
+    assert.doesNotMatch(last(), /still to send/, "a number stands over a bar that says another");
+    // Something else of the storage redraws the lines in the middle of it.
+    await storage.local.set({ cloudCopy: { ...mark() } });
+    await settle();
+    assert.doesNotMatch(last(), /still to send/);
+    held.shift()?.();
+    await step();
+    // The storage's own word of the change may come late: the line must not
+    // wait for it with the number the sending began with.
+    const { changed } = heard;
+    heard.changed = () => {};
+    click("cloud-stop");
+    held.shift()?.();
+    for (let n = 0; n < 40 && !at("cloud-progress").hidden; n += 1) await settle();
+    heard.changed = changed;
+    // The second had left already when Stop was pressed; the third had not.
+    assert.equal(mark().left, 1);
+    assert.match(last(), /Files still to send: 1\.$/);
+    // A download leaves the number alone: it sends nothing.
+    heard.server = /** @type {any} */ (
+      (/** @type {string} */ method, /** @type {string} */ url) => new Promise((resolve) => held.push(() => resolve(answer(method, url))))
+    );
+    click("cloud-receive");
+    await step();
+    assert.equal(at("cloud-progress").hidden, false);
+    assert.match(last(), /Files still to send: 1\.$/);
+    heard.server = answer;
+    held.shift()?.();
+    for (let n = 0; n < 40 && at("cloud-receive").disabled; n += 1) await settle();
+    for (const url of urls) rows.delete(url);
   });
 
   it("says nothing of the connection before this device has been asked", async () => {

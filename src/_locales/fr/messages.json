@@ -1101,6 +1101,9 @@
   "reader_cloud_elsewhere": {
     "message": "Vous pouvez aussi envoyer la liste de lecture sur votre propre serveur et la télécharger sur un autre appareil :"
   },
+  "reader_import_waits": {
+    "message": "Pour importer un fichier, attendez la fin du téléchargement sur la page « Copie dans votre cloud »."
+  },
   "reader_cloud_waits": {
     "message": "Attendez la fin de l'exportation ou de l'importation d'un fichier dans la liste de lecture."
   },
@@ -2049,13 +2052,27 @@
       "name": { "content": "$2", "example": "reread-articles.json" }
     }
   },
-  "reader_import_more_one": {
-    "message": "et $COUNT$ autre article",
-    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  "reader_import_show_all": {
+    "message": "Tout afficher ($COUNT$)",
+    "placeholders": { "count": { "content": "$1", "example": "300" } }
   },
-  "reader_import_more_other": {
-    "message": "et $COUNT$ autres articles",
-    "placeholders": { "count": { "content": "$1", "example": "297" } }
+  "reader_import_list_new": {
+    "message": "Nouveaux articles"
+  },
+  "reader_import_list_in_file": {
+    "message": "Articles du fichier"
+  },
+  "reader_import_list_removed": {
+    "message": "Documents qui seront supprimés ici"
+  },
+  "reader_import_list_kept": {
+    "message": "Documents qui restent ici"
+  },
+  "reader_import_list_removed_marks": {
+    "message": "Surlignages qui seront supprimés ici"
+  },
+  "reader_import_list_removed_phrases": {
+    "message": "Phrases enregistrées qui seront supprimées ici"
   },
   "reader_import_added_one": {
     "message": "$COUNT$ nouvel article ajouté.",

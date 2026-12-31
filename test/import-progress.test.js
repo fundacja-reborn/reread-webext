@@ -151,13 +151,47 @@ describe("the import's progress on the reading list page", () => {
       const running = bodyOf(script, name);
       assert.match(running, /importRun === null \|\| importBusy\) return;/, `${name} runs twice at once`);
       // Painted before the first write, released whatever happens.
-      const locked = running.indexOf("setImportBusy(true);");
+      const locked = running.search(/setImportBusy\(true(?:, cloud !== undefined)?\);/);
       const painted = running.indexOf("await nextPaint();");
       const written = running.indexOf("await importArticles(");
       assert.ok(locked !== -1 && locked < painted && painted < written, `${name} writes before the press is answered`);
       assert.match(running, /\} finally \{\s*setImportBusy\(false\);\s*\}/, `${name} can leave the frame locked`);
     }
     assert.match(bodyOf(script, "dispatchImport"), /^\{\s*if \(importBusy\) return;/, "a file is taken while an import writes");
+  });
+
+  it("can be read while it says it is importing: the button's grey is its own rule's to give (D371)", async () => {
+    const bare = (await source("reader/reader.css")).replace(/\/\*[\s\S]*?\*\//g, "");
+    assert.match(bare, /#library-import-run:disabled \{[^}]*color: var\(--page-disabled\);/);
+  });
+
+  it("says why Import is grey while a download writes, and only then (D371)", async () => {
+    const script = await source("reader/reader.js");
+    const markup = await source("reader/reader.html");
+    // Beside the button it is about, before anything else of the section.
+    assert.match(markup, /<button type="button" id="library-import" [\s\S]*?<\/p>\s*<!--(?:(?!-->)[\s\S])*-->\s*<p class="hint" id="library-import-waits" data-i18n="reader_import_waits" hidden>/);
+    assert.match(bodyOf(script, "runBackup"), /setImportBusy\(true, cloud !== undefined\);/);
+    assert.match(bodyOf(script, "runImport"), /setImportBusy\(true\);/);
+    const from = script.indexOf("function setImportBusy(");
+    const text = script.slice(from, script.indexOf("\n}\n", from) + 2);
+    const waits = { hidden: true };
+    const quiet = "importConfirm = null, importRun = null, importCancel = null, importSettings = null, importReadingProgress = null, importButton = null, importProgress = null";
+    const setBusy = new Function(
+      "importWaits",
+      `let importBusy; const ${quiet}, followCloudCopy = () => {}, paintImportProgress = () => {}, t = String; class HTMLButtonElement {} ${text} return setImportBusy;`,
+    )(waits);
+    /** @param {boolean[]} how */
+    const said = (...how) => {
+      setBusy(...how);
+      return !waits.hidden;
+    };
+    assert.deepEqual([said(true, true), said(false), said(true), said(true, false), said(false, true)], [true, false, false, false, false]);
+    for (const locale of ["en", "pl", "de", "fr", "es", "uk"]) {
+      const catalog = JSON.parse(await source(`_locales/${locale}/messages.json`));
+      assert.ok(catalog.reader_import_waits.message.includes(catalog.cloud_title.message), `${locale} does not name the page`);
+    }
+    const guide = await readFile(new URL("../docs/GUIDE.md", import.meta.url), "utf8");
+    assert.match(guide, /\*\*Import\*\* in the reading list waits while a download is being written here; a line beside the grey button says what it waits for\./);
   });
 
   it("counts the work before the first write and steps through every part", async () => {

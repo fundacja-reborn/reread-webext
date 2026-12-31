@@ -192,6 +192,8 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer }) {
 
   /** Null until this device has been asked. @type {boolean | null} */
   let connected = null;
+  /** What it has written down about the copy. @type {Awaited<ReturnType<typeof readCloudMark>>} */
+  let mark = null;
   let here = false;
   let busy = false;
   /**
@@ -215,6 +217,16 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer }) {
     const held = busy || round !== null || connected !== true;
     const moving = round?.moving === true;
     const receiving = round?.act === "receive";
+    if (last !== null) {
+      // How many files are left is written down as they begin to go, for a
+      // page closed in the middle. The bar under this line counts them from
+      // then on, so the number is said again when the sending has ended.
+      last.textContent = mark === null ? "" : sentSentence(moving && !receiving ? { ...mark, left: 0 } : mark);
+    }
+    if (lastReceived !== null) {
+      lastReceived.textContent = mark === null ? "" : receivedSentence(mark);
+      lastReceived.hidden = lastReceived.textContent.length === 0;
+    }
     if (send instanceof HTMLButtonElement) {
       send.disabled = held;
       send.textContent = moving && !receiving ? t("reader_cloud_sending") : t("reader_cloud_send");
@@ -243,13 +255,8 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer }) {
   };
 
   const refresh = async () => {
-    const mark = inPrivateContext() ? null : await readCloudMark().catch(() => null);
+    mark = inPrivateContext() ? null : await readCloudMark().catch(() => null);
     connected = mark?.connected === true;
-    if (last !== null) last.textContent = mark === null ? "" : sentSentence(mark);
-    if (lastReceived !== null) {
-      lastReceived.textContent = mark === null ? "" : receivedSentence(mark);
-      lastReceived.hidden = lastReceived.textContent.length === 0;
-    }
     paint();
   };
 
@@ -381,6 +388,8 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer }) {
       } catch {
         say(t("error_internal"), "error");
       } finally {
+        // Read first: the lines are about to say what this round has left.
+        await refresh();
         round = null;
         paint();
       }

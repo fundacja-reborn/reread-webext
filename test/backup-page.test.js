@@ -102,7 +102,7 @@ describe("the backup of everything on the reading list page", () => {
     const script = await source("reader/reader.js");
     const rendering = bodyOf(script, "renderBackupOffer");
     assert.match(rendering, /t\("reader_backup_summary", \[[\s\S]*?new Date\(offer\.manifest\.createdAt\)\.toLocaleDateString\(uiLocale\(\)\),\s*offer\.manifest\.app,/, "the offer does not say when and by which version the file was written");
-    assert.match(rendering, /plural\(offer\.articles\.length, "reader_backup_part_articles", \[offer\.newArticles\.toLocaleString\(\)\]\)/, "the offer does not say how many articles are new");
+    assert.match(rendering, /plural\(offer\.articles\.length, "reader_backup_part_articles", \[offer\.newArticles\.length\.toLocaleString\(\)\]\)/, "the offer does not say how many articles are new");
     assert.match(rendering, /plural\(offer\.phrases\.length, "reader_backup_part_phrases", \[pairs\.join\(", "\)\]\)/, "the offer does not name the pairs");
     assert.match(rendering, /importSettingsRow\.hidden = offer\.settings === null;/, "the settings' box stands for a file without settings");
     // Where the box starts (D310): ticked only over a device that holds

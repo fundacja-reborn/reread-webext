@@ -363,7 +363,7 @@ describe("a highlight's deletion (D360)", () => {
 
   it("is named in the frame by its words, and is counted once: not again when its document goes or stays out", async () => {
     const reader = await source("reader/reader.js");
-    assert.match(bodyOf(reader, "renderBackupOffer"), /if \(index === removingMarksAt\) \{\s*item\.append\(titlesList\(removingMarks\.map\(\(mark\) => firstWords\(mark\.title\)\), REMOVAL_TITLES\)\);/);
+    assert.match(bodyOf(reader, "renderBackupOffer"), /if \(index === removingMarksAt\) \{\s*const rows = removingMarks\.map\(\(\{ title, within \}\) => \(\{ title: firstWords\(title\), facts: \[within\] \}\)\);\s*item\.append\(\.\.\.offerList\(rows, t\("reader_import_list_removed_marks"\)\)\);/);
     const plan = bodyOf(reader, "removalsOf");
     assert.match(plan, /doc\.kind === "mark" && !going\.has\(doc\.docId\)/);
     assert.match(plan, /leftOutMarks: outMarks\.filter\(\(key\) => !plan\.leftOut\.has\(markDocs\.get\(key\) \?\? ""\)\)\.length,/);
@@ -439,7 +439,7 @@ describe("a saved phrase's deletion (D361)", () => {
     assert.match(plan, /born: lastBorn\(\{ created: row\.createdAt \?\? 0, changed: row\.changed \}\),/);
     assert.match(plan, /touched: Math\.max\(\s*phrase\.learnedAt \?\? 0,\s*lastTouched\(\{ created: phrase\.createdAt, changed: phrase\.changed \}\),\s*\),/);
     assert.match(bodyOf(reader, "removalsOf"), /removed\.filter\(\(row\) => row\.kind !== RemovedKind\.PHRASE\)/, "a phrase's deletion is written into the reading list's database");
-    assert.match(bodyOf(reader, "renderBackupOffer"), /item\.append\(titlesList\(removingPhrases\.map\(\(phrase\) => firstWords\(phrase\.title\)\), REMOVAL_TITLES\)\);/);
+    assert.match(bodyOf(reader, "renderBackupOffer"), /if \(index === removingPhrasesAt\) \{\s*const rows = byTitle\(removingPhrases\.map\(\(\{ title, meanings \}\) => \(\{ title: firstWords\(title\), facts: \[meanings\.join\("; "\)\] \}\)\)\);\s*item\.append\(\.\.\.offerList\(rows, t\("reader_import_list_removed_phrases"\)\)\);/);
     const running = bodyOf(reader, "runBackup");
     assert.match(running, /const leavingPhrases = \(phraseRemoval\?\.leaving \?\? \[\]\)\.filter\(\(one\) => namedPhrases\.has\(one\.key\)\);/);
     assert.match(running, /const phraseRemoval =\s*takesProgress && !cut \?/);
@@ -461,16 +461,13 @@ describe("the import that follows deletions (D359)", () => {
     const reader = await source("reader/reader.js");
     const rendering = bodyOf(reader, "renderBackupOffer");
     assert.match(rendering, /if \(removing\.length > 0\) lines\.push\(plural\(removing\.length, "reader_backup_part_removed"\)\);/);
-    assert.match(rendering, /if \(index === removingAt\) item\.append\(documentsList\(removing, REMOVAL_TITLES\)\);/);
+    assert.match(rendering, /if \(index === removingAt\) item\.append\(\.\.\.offerList\(documentRows\(removing\), t\("reader_import_list_removed"\)\)\);/);
     assert.match(rendering, /plural\(offer\.progress\.leftOut, "reader_backup_part_left_out"\)/);
-    // The sample of the file's articles stands under the line that counts
-    // them: after the whole list it read as more documents to be deleted.
-    assert.match(rendering, /if \(index === 0 && offer\.articles\.length > 0\) \{\s*item\.append\(titlesList\(offer\.sample \?\? offer\.articles\.map\(\(article\) => article\.title\), SAMPLE_TITLES\)\);/);
+    // The new articles stand under the line that counts them: after the
+    // whole list they read as more documents to be deleted.
+    assert.match(rendering, /if \(index === 0 && offer\.articles\.length > 0\) \{\s*item\.append\(\.\.\.offerList\(articleRows\(offer\.newArticles\), t\("reader_import_list_new"\)\)\);/);
     assert.match(rendering, /const lines = \[\];\s*if \(offer\.articles\.length > 0\) \{\s*lines\.push\(plural\(offer\.articles\.length, "reader_backup_part_articles"/, "the first line is not the articles'");
     assert.doesNotMatch(rendering, /importSample\.append/);
-    const listing = bodyOf(reader, "titlesList");
-    assert.match(listing, /item\.textContent = title;/);
-    assert.doesNotMatch(listing, /innerHTML/);
     const running = bodyOf(reader, "runBackup");
     // Named, and not opened since the press (`cloud-page.test.js` runs it).
     assert.match(running, /const leaving = removal\.documents\.filter\(\s*\(doc\) => named\.has\(doc\.docId\) && /);
@@ -496,8 +493,7 @@ describe("the import that follows deletions (D359)", () => {
 
   it("is promised in the user guide, the privacy note and the README", async () => {
     const guide = await readFile(new URL("../docs/GUIDE.md", import.meta.url), "utf8");
-    assert.match(guide, /A document you deleted on the other device is deleted here too, and the frame names it first: up to ten titles, and a count of the rest\./);
-    assert.match(await source("reader/reader.js"), /const REMOVAL_TITLES = 10;/);
+    assert.match(guide, /A document you deleted on the other device is deleted here too, and the frame names it first\./);
     assert.match(guide, /It stays here if you did anything in it here after that deletion/);
     assert.match(guide, /A document you deleted here is not brought back by the file, unless you saved or imported it on the other device again after that/);
     assert.match(guide, /Deletions are remembered for twelve months\./);

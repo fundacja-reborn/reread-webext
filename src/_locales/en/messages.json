@@ -1386,6 +1386,10 @@
     "message": "You can also send the reading list to your own server and download it on another device:",
     "description": "The last line of Import and export in the reading list, on a device connected to the reader's server (D370). cloud_title follows it as a link to that page."
   },
+  "reader_import_waits": {
+    "message": "Wait with the import until the download on the page \"Copy in your cloud\" ends.",
+    "description": "In the reading list, under the grey button action_import, while a download on the page cloud_title writes what it brought."
+  },
   "reader_cloud_waits": {
     "message": "Wait until the export or import of a file in the reading list ends.",
     "description": "On the page cloud_title, over the grey buttons reader_cloud_send and action_download, while the reading list writes or reads a file."
@@ -2625,14 +2629,34 @@
       "name": { "content": "$2", "example": "reread-articles.json" }
     }
   },
-  "reader_import_more_one": {
-    "message": "and $COUNT$ more article",
-    "description": "Plural family; the last line of the sample of titles the import confirmation shows, counting the titles it left out.",
-    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  "reader_import_show_all": {
+    "message": "Show all ($COUNT$)",
+    "description": "A button under the first five rows of a list in the frame of an import or a download; opens the whole list in a dialog. $COUNT$ is how many rows it has: articles, documents, highlights or saved phrases.",
+    "placeholders": { "count": { "content": "$1", "example": "300" } }
   },
-  "reader_import_more_other": {
-    "message": "and $COUNT$ more articles",
-    "placeholders": { "count": { "content": "$1", "example": "297" } }
+  "reader_import_list_new": {
+    "message": "New articles",
+    "description": "Heading of the dialog reader_import_show_all opens: the articles a backup or a download adds to the reading list."
+  },
+  "reader_import_list_in_file": {
+    "message": "Articles in the file",
+    "description": "The same heading for a file with articles alone, which lists every article it holds."
+  },
+  "reader_import_list_removed": {
+    "message": "Documents to be deleted here",
+    "description": "The same heading for the documents counted by reader_backup_part_removed: they will be deleted on this device."
+  },
+  "reader_import_list_kept": {
+    "message": "Documents that stay here",
+    "description": "The same heading for the documents counted by reader_backup_part_kept: deleted on the other device, but they stay on this one."
+  },
+  "reader_import_list_removed_marks": {
+    "message": "Highlights to be deleted here",
+    "description": "The same heading for the highlights counted by reader_backup_part_removed_marks."
+  },
+  "reader_import_list_removed_phrases": {
+    "message": "Saved phrases to be deleted here",
+    "description": "The same heading for the saved phrases counted by reader_backup_part_removed_phrases."
   },
   "reader_import_added_one": {
     "message": "Added $COUNT$ new article.",
@@ -3580,7 +3604,7 @@
   },
   "options_cloud_where_to_send": {
     "message": "To send the copy, or to download what your other devices sent, go to the reading list and choose \"Copy in your cloud\" from its menu.",
-    "description": "The word in quotation marks is reader_cloud_send; Import and export is transfer_heading."
+    "description": "On the connected card of the settings. The name in quotation marks is cloud_title, a row of the reading list's menu."
   },
   "options_cloud_show_code": {
     "message": "Show code"

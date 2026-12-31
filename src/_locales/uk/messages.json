@@ -1616,6 +1616,9 @@
   "reader_cloud_elsewhere": {
     "message": "Читальню можна також надіслати на свій сервер і завантажити на іншому пристрої:"
   },
+  "reader_import_waits": {
+    "message": "Зачекайте з імпортом, поки завершиться завантаження на сторінці «Копія у вашій хмарі»."
+  },
   "reader_cloud_waits": {
     "message": "Зачекайте, поки в читальні завершиться експорт або імпорт файлу."
   },
@@ -2895,21 +2898,27 @@
       "name": { "content": "$2", "example": "reread-articles.json" }
     }
   },
-  "reader_import_more_one": {
-    "message": "і ще $COUNT$ стаття",
-    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  "reader_import_show_all": {
+    "message": "Показати всі ($COUNT$)",
+    "placeholders": { "count": { "content": "$1", "example": "300" } }
   },
-  "reader_import_more_few": {
-    "message": "і ще $COUNT$ статті",
-    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  "reader_import_list_new": {
+    "message": "Нові статті"
   },
-  "reader_import_more_many": {
-    "message": "і ще $COUNT$ статей",
-    "placeholders": { "count": { "content": "$1", "example": "297" } }
+  "reader_import_list_in_file": {
+    "message": "Статті у файлі"
   },
-  "reader_import_more_other": {
-    "message": "і ще $COUNT$ статті",
-    "placeholders": { "count": { "content": "$1", "example": "297" } }
+  "reader_import_list_removed": {
+    "message": "Документи, які буде видалено тут"
+  },
+  "reader_import_list_kept": {
+    "message": "Документи, які залишаються тут"
+  },
+  "reader_import_list_removed_marks": {
+    "message": "Позначення, які буде видалено тут"
+  },
+  "reader_import_list_removed_phrases": {
+    "message": "Збережені фрази, які буде видалено тут"
   },
   "reader_import_added_one": {
     "message": "Додано $COUNT$ нову статтю.",
