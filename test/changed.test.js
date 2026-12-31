@@ -50,7 +50,8 @@ const articlesSource = await source("lib/store/articles.js");
 
 describe("the moments of a row (D356)", () => {
   it("names a document's title, its tags and its read mark", () => {
-    assert.deepEqual([...DOC_PARTS], ["title", "tags", "read"]);
+    // And the moment a deleted document was brought back (D359), which the reader does not edit.
+    assert.deepEqual([...DOC_PARTS], ["title", "tags", "read", "restored"]);
     assert.deepEqual([DocPart.TITLE, DocPart.TAGS, DocPart.READ], ["title", "tags", "read"]);
   });
 

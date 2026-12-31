@@ -11,7 +11,8 @@
  *
  * Versions, so far: 1 - `meta` + `content` (M3b); 2 - `positions` (D98);
  * 3 - `books` + `bookSegments` (EPUB import); 4 - `marks` (the highlighter);
- * 5 - `pictures` (an article's pictures, D145).
+ * 5 - `pictures` (an article's pictures, D145); 6 - `removed` (what the
+ * reader deleted, D359).
  * Every store is created behind a `contains()` guard, so the one upgrade
  * path serves a fresh install and every older version alike.
  *
@@ -21,7 +22,7 @@
  */
 
 const DB_NAME = "reread-articles";
-const DB_VERSION = 5;
+const DB_VERSION = 6;
 
 /** The list's half of an article: one light row per saved page. */
 export const META = "meta";
@@ -41,8 +42,15 @@ export const MARKS = "marks";
  * and size, so the list never touches a byte of them.
  */
 export const PICTURES = "pictures";
+/**
+ * What the reader deleted (D359, `removed.js`): one row per deleted
+ * document, keyed by the digest of what it was, with the moment. In this
+ * database because the row is written by the transaction that deletes the
+ * document, and taken away by the one that saves it again.
+ */
+export const REMOVED = "removed";
 
-const ALL_STORES = [META, CONTENT, POSITIONS, BOOKS, BOOK_SEGMENTS, MARKS, PICTURES];
+const ALL_STORES = [META, CONTENT, POSITIONS, BOOKS, BOOK_SEGMENTS, MARKS, PICTURES, REMOVED];
 
 /**
  * @template T
@@ -77,6 +85,7 @@ function open() {
       if (!db.objectStoreNames.contains(PICTURES)) {
         db.createObjectStore(PICTURES, { keyPath: ["url", "index"] });
       }
+      if (!db.objectStoreNames.contains(REMOVED)) db.createObjectStore(REMOVED, { keyPath: "key" });
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error ?? new Error("Cannot open the articles database"));
@@ -87,7 +96,7 @@ function open() {
 }
 
 /**
- * The seven stores of one open transaction, by name.
+ * The eight stores of one open transaction, by name.
  *
  * @typedef {{
  *   meta: IDBObjectStore,
@@ -97,6 +106,7 @@ function open() {
  *   bookSegments: IDBObjectStore,
  *   marks: IDBObjectStore,
  *   pictures: IDBObjectStore,
+ *   removed: IDBObjectStore,
  * }} LibraryStores
  */
 
@@ -125,6 +135,7 @@ export async function withLibrary(mode, work) {
       bookSegments: transaction.objectStore(BOOK_SEGMENTS),
       marks: transaction.objectStore(MARKS),
       pictures: transaction.objectStore(PICTURES),
+      removed: transaction.objectStore(REMOVED),
     };
     const result = await work(stores);
     await new Promise((resolve, reject) => {

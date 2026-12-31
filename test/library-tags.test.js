@@ -116,8 +116,11 @@ describe("tags in the store (D331)", () => {
     assert.match(body, /await copyArticle\(saved, replaced\);/);
   });
 
-  it("need no new version of the database: the field is one more on rows that exist", () => {
-    assert.match(file("src/lib/store/library-db.js"), /const DB_VERSION = 5;/);
+  it("need no store of their own: the field is one more on rows that exist", () => {
+    // The version has moved since, for the store of what was deleted (D359).
+    const db = file("src/lib/store/library-db.js");
+    assert.match(db, /const DB_VERSION = 6;/);
+    assert.doesNotMatch(db, /createObjectStore\("tags"/);
   });
 });
 

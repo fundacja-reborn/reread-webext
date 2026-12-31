@@ -348,6 +348,18 @@ import { newerPhrases } from "../lib/store/phrase.js";
 import { allPhrases, phraseTotal } from "../lib/store/vocab.js";
 import { fromVocabularyFile } from "../lib/store/vocabulary-file.js";
 import { MarkPart, withChange } from "../lib/store/changed.js";
+import {
+  RemovedKind,
+  articleIdentity,
+  bookIdentity,
+  fromRemovedFile,
+  keptRemovals,
+  lastBorn,
+  lastTouched,
+  removalKey,
+  removalPlan,
+} from "../lib/store/removed.js";
+import { listRemoved, recordRemoved } from "../lib/store/removed-rows.js";
 import { completeLibraryCopy, restoreLibrary } from "../lib/store/library-copy.js";
 import {
   allDocNotes,
@@ -1470,6 +1482,7 @@ let pendingImport = null;
  *   highlights: import("../lib/store/marks-copy.js").CopyDoc[],
  *   settings: import("../lib/config.js").ConfigPatch | null,
  *   settingsTicked: boolean,
+ *   removed: import("../lib/store/removed.js").Removal[],
  *   progress: {
  *     books: import("../lib/store/progress-file.js").BookProgress[],
  *     documents: number,
@@ -1480,6 +1493,8 @@ let pendingImport = null;
  *     meanings: number,
  *     marks: number,
  *     docNotes: number,
+ *     removing: { docId: string, title: string }[],
+ *     leftOut: number,
  *   } | null,
  *   books: {
  *     rows: import("../lib/store/books-file.js").FileBook[],
@@ -1498,6 +1513,14 @@ let pendingBackup = null;
  * in one line under the sample, so the sample never reads as the total.
  */
 const SAMPLE_TITLES = 3;
+
+/**
+ * How many titles the confirmation names of the documents an import would
+ * delete (D359) - more than the sample above, because these are not a file
+ * to recognise but documents about to go: up to this many are each named,
+ * and the rest counted.
+ */
+const REMOVAL_TITLES = 10;
 
 /**
  * The mark the notice's act would take out - the one the landing could not
@@ -8483,9 +8506,10 @@ async function deletePicked() {
   let gone = 0;
   try {
     for (const url of [...picked]) {
-      if (books.has(url)) await deleteBook(url);
+      // The reader's own deletion, remembered with its moment (D359).
+      if (books.has(url)) await deleteBook(url, Date.now());
       else {
-        await deleteArticle(url);
+        await deleteArticle(url, Date.now());
         // This tab may be the live page's own: Back onto it must not keep
         // it again (D124).
         setKeepDeclined(url, true);
@@ -9532,7 +9556,7 @@ async function exportList() {
       await exportSelection();
       return;
     }
-    const [articles, marks, positions, phrases, docs, config, shelf] = await Promise.all([
+    const [articles, marks, positions, phrases, docs, config, shelf, removed] = await Promise.all([
       allArticles(),
       allMarks(),
       allPositions(),
@@ -9540,6 +9564,7 @@ async function exportList() {
       marksDocs(() => true),
       readConfig(),
       listBooks(),
+      listRemoved(),
     ]);
     const withPictures = exportPictures !== null && !exportPicturesRow?.hidden && exportPictures.checked;
     // The books only when their box says so (D218): unticked, the backup
@@ -9561,6 +9586,8 @@ async function exportList() {
         // Every book, ticked into the file or not (D311): the archive says
         // where the reader stopped in each.
         shelf,
+        // What was deleted here within the last twelve months (D359).
+        removed: keptRemovals(removed, Date.now()),
       }),
     );
     // Named for the day it is written on, and for this device when the
@@ -10364,6 +10391,8 @@ async function offerBackup(file, bytes, entries) {
     const booksText = textOf(BACKUP_ENTRIES.books);
     // The books' progress (D311), in a backup of everything written since.
     const progressText = textOf(BACKUP_ENTRIES.progress);
+    // What was deleted on the device that wrote the file (D359).
+    const removedText = textOf(BACKUP_ENTRIES.removed);
     await offerParts(file.name, {
       manifest,
       articles,
@@ -10375,6 +10404,7 @@ async function offerBackup(file, bytes, entries) {
       settings: settingsText === null ? null : fromSettingsFile(settingsText),
       books: booksText === null ? null : { index: fromBooksIndex(booksText), bytes, entries },
       progress: progressText === null ? null : fromProgressFile(progressText),
+      removed: removedText === null ? null : fromRemovedFile(removedText),
     });
   } catch {
     closeImportOffer();
@@ -10401,6 +10431,7 @@ async function offerBackup(file, bytes, entries) {
  *     entries: import("./zip.js").ZipEntryInfo[],
  *   } | null,
  *   progress?: { books: import("../lib/store/progress-file.js").BookProgress[], invalid: number } | null,
+ *   removed?: { removed: import("../lib/store/removed.js").Removal[], invalid: number } | null,
  * }} parts
  */
 async function offerParts(name, parts) {
@@ -10441,11 +10472,18 @@ async function offerParts(name, parts) {
   // be taken would be offered again at every import. The press makes the
   // plan again.
   const bookProgress = parts.progress?.books ?? progressOfIndex(filed);
-  /** @type {{ books: typeof bookProgress, documents: number, tagged: number, titled: number, learned: number, relearned: number, meanings: number, marks: number, docNotes: number } | null} */
+  // The deletions (D359), each way: what the file deleted that still
+  // stands here, and what was deleted here that the file still holds. A
+  // backup of everything alone - a selection deletes nothing and brings
+  // back whatever it holds.
+  const removed = parts.manifest?.scope === "everything" ? (parts.removed?.removed ?? []) : [];
+  const removal =
+    parts.manifest?.scope === "everything" ? await removalsOf({ removed, articles, books: filed }) : null;
+  /** @type {{ books: typeof bookProgress, documents: number, tagged: number, titled: number, learned: number, relearned: number, meanings: number, marks: number, docNotes: number, removing: { docId: string, title: string }[], leftOut: number } | null} */
   let progress = null;
   if (
     parts.manifest?.scope === "everything" &&
-    (articles.length > 0 || bookProgress.length > 0 || phrases.length > 0 || highlights.length > 0)
+    (articles.length > 0 || bookProgress.length > 0 || phrases.length > 0 || highlights.length > 0 || removal !== null)
   ) {
     const plan = progressPlan(
       { articles, books: bookProgress },
@@ -10499,6 +10537,10 @@ async function offerParts(name, parts) {
       titled: plannedTitled(plan),
       ...newer,
       ...newerMarks,
+      // The documents here the file would delete, by title, and how many
+      // of the file's documents stay out because they were deleted here.
+      removing: removal === null ? [] : removal.toDelete.map(({ docId, title }) => ({ docId, title })),
+      leftOut: removal === null ? 0 : removal.leftOut.size,
     };
   }
   pendingImport = null;
@@ -10517,6 +10559,7 @@ async function offerParts(name, parts) {
     highlights,
     settings,
     settingsTicked,
+    removed,
     books,
     progress,
   };
@@ -10609,32 +10652,36 @@ function renderBackupOffer() {
     if (offer.progress !== null && offer.progress.docNotes > 0) {
       lines.push(plural(offer.progress.docNotes, "reader_backup_part_newer_doc_notes"));
     }
+    // What the import would delete here (D359), each document by its
+    // title under the line that counts them: nothing goes without having
+    // been named first.
+    const removing = offer.progress === null ? [] : offer.progress.removing;
+    const removingAt = removing.length > 0 ? lines.length : -1;
+    if (removing.length > 0) lines.push(plural(removing.length, "reader_backup_part_removed"));
+    if (offer.progress !== null && offer.progress.leftOut > 0) {
+      lines.push(plural(offer.progress.leftOut, "reader_backup_part_left_out"));
+    }
     if (offer.invalid > 0) lines.push(plural(offer.invalid, "reader_import_unreadable"));
     importParts.replaceChildren(
-      ...lines.map((line) => {
+      ...lines.map((line, index) => {
         const item = document.createElement("li");
         item.textContent = line;
+        // The sample of the file's titles stands under the line that counts
+        // the articles - the first, when there is one: below the whole list
+        // it read as more of the last line, and that line may now be about
+        // documents to be deleted (D359).
+        if (index === 0 && offer.articles.length > 0) {
+          item.append(titlesList(offer.articles.map((article) => article.title), SAMPLE_TITLES));
+        }
+        if (index === removingAt) item.append(titlesList(removing.map((doc) => doc.title), REMOVAL_TITLES));
         return item;
       }),
     );
     importParts.hidden = lines.length === 0;
   }
 
-  if (importSample !== null) {
-    importSample.replaceChildren();
-    for (const article of offer.articles.slice(0, SAMPLE_TITLES)) {
-      const item = document.createElement("li");
-      item.textContent = article.title;
-      importSample.append(item);
-    }
-    const rest = offer.articles.length - SAMPLE_TITLES;
-    if (rest > 0) {
-      const more = document.createElement("li");
-      more.className = "import-more";
-      more.textContent = plural(rest, "reader_import_more");
-      importSample.append(more);
-    }
-  }
+  // The list's own offer's sample; a backup's stands in its first line.
+  importSample?.replaceChildren();
 
   if (importSettingsRow !== null) importSettingsRow.hidden = offer.settings === null;
   if (importSettings !== null) importSettings.checked = offer.settingsTicked;
@@ -10659,7 +10706,9 @@ function renderBackupOffer() {
         offer.progress.relearned === 0 &&
         offer.progress.meanings === 0 &&
         offer.progress.marks === 0 &&
-        offer.progress.docNotes === 0);
+        offer.progress.docNotes === 0 &&
+        offer.progress.removing.length === 0 &&
+        offer.progress.leftOut === 0);
   }
   if (importReadingProgress !== null) importReadingProgress.checked = true;
 }
@@ -10684,8 +10733,32 @@ async function runBackup() {
     // The press is answered before the first write: the frame above is
     // painted, then the work is counted for the bar.
     await nextPaint();
-    const adding = importPlan((await listArticles()).map((meta) => meta.url), offered.articles).toAdd;
-    const shelved = offered.books === null ? [] : offered.books.plan.toAdd;
+    // Whether the progress made on the other device is taken (D311): the box
+    // as it stands at the press, and only while it is on the page.
+    const takesProgress =
+      offered.progress !== null &&
+      importReadingProgress !== null &&
+      importReadingProgressRow?.hidden === false &&
+      importReadingProgress.checked;
+    // The deletions go with the same box (D359): the plan made again
+    // against the library as it stands at the press. Ticked, a document
+    // deleted here stays out of what the file adds; unticked, the import
+    // adds everything the file holds, as it always did, and a document it
+    // brings back stops being a deleted one (`forgetRemoval`).
+    const removal = takesProgress
+      ? await removalsOf({ removed: offered.removed, articles: offered.articles, books: offered.books?.rows ?? [] })
+      : null;
+    /** @param {string} id an article's address or a book's id, as the file has it */
+    const staysOut = (id) => removal !== null && removal.leftOut.has(removal.filedKeys.get(id) ?? "");
+    const filedArticles = offered.articles.filter((article) => !staysOut(article.url));
+    const adding = importPlan((await listArticles()).map((meta) => meta.url), filedArticles).toAdd;
+    const shelved = (offered.books === null ? [] : offered.books.plan.toAdd).filter((book) => !staysOut(book.meta.id));
+    const leftOut =
+      offered.articles.length - filedArticles.length + ((offered.books?.plan.toAdd.length ?? 0) - shelved.length);
+    // The highlights of an article that stays out stay out with it: said
+    // once, by the sentence about the article, and not again as highlights
+    // whose document is missing.
+    const filedMarks = offered.highlights.filter((doc) => doc.kind !== "article" || !staysOut(doc.url));
     const units = importUnits({
       articles: adding.length,
       pictures:
@@ -10694,24 +10767,17 @@ async function runBackup() {
           : pictureCount(offered.pictures.refs, adding.map((article) => article.url)),
       books: shelved.map((book) => ({ parts: book.meta.segmentCount, pictures: (book.pictures ?? []).length })),
       phrases: offered.phrases.length,
-      highlights: offered.highlights.length,
+      highlights: filedMarks.length,
     });
     const meter = progressMeter(units.total, paintImportProgress);
     /** @type {string[]} */
     const sentences = [];
-    // Whether the progress made on the other device is taken (D311): the box
-    // as it stands at the press, and only while it is on the page.
-    const takesProgress =
-      offered.progress !== null &&
-      importReadingProgress !== null &&
-      importReadingProgressRow?.hidden === false &&
-      importReadingProgress.checked;
     if (offered.articles.length > 0) {
       // No stage for a file whose articles are all here already: "0 of 0"
       // says nothing, and the first line stands until the next part.
       const onArticle = adding.length > 0 ? articlesStage(meter, adding.length, units.articles) : undefined;
       await nextPaint();
-      const report = await importArticles(offered.articles, onArticle);
+      const report = await importArticles(filedArticles, onArticle);
       const pictured = await writePictures(offered.pictures, report.urls, meter);
       sentences.push(plural(report.added, "reader_import_added"));
       if (report.skipped > 0) sentences.push(plural(report.skipped, "reader_import_skipped"));
@@ -10721,9 +10787,7 @@ async function runBackup() {
     }
     if (offered.books !== null && offered.books.rows.length > 0) {
       const report =
-        offered.books.plan.toAdd.length > 0
-          ? await importBooks(offered.books.plan.toAdd, offered.books.bytes, meter)
-          : { added: 0, unreadable: 0 };
+        shelved.length > 0 ? await importBooks(shelved, offered.books.bytes, meter) : { added: 0, unreadable: 0 };
       sentences.push(plural(report.added, "reader_import_books_added"));
       if (offered.books.plan.skipped > 0) {
         sentences.push(plural(offered.books.plan.skipped, "reader_import_books_skipped"));
@@ -10758,7 +10822,7 @@ async function runBackup() {
         sentences.push(describeError(answer.code));
       }
     }
-    if (offered.highlights.length > 0) {
+    if (filedMarks.length > 0) {
       meter.stage(() => t("reader_import_progress_highlights"), units.highlights);
       await nextPaint();
       await restoreMarks();
@@ -10767,8 +10831,8 @@ async function runBackup() {
       // stood here before this import may be cut otherwise than the one
       // the file's anchors count on. A book this same import just wrote
       // came with the file's own parts, so its anchors fit as they are.
-      const written = new Set(offered.books === null ? [] : offered.books.plan.toAdd.map((book) => book.meta.id));
-      const laid = await layBookMarks(offered.highlights, books, written);
+      const written = new Set(shelved.map((book) => book.meta.id));
+      const laid = await layBookMarks(filedMarks, books, written);
       // With the box, a mark and a document's note that stand on both
       // devices follow the file where it changed them later (D358).
       const how = { newer: takesProgress, now: Date.now() };
@@ -10794,6 +10858,29 @@ async function runBackup() {
       if (report.titled > 0) sentences.push(plural(report.titled, "reader_backup_titles_done"));
       if (report.kept > 0) sentences.push(plural(report.kept, "reader_backup_progress_kept"));
     }
+    // The deletions the file brought (D359), after every part that adds or
+    // moves: the documents the frame named leave, and the deletions this
+    // device now knows of are kept, for the next device and against the
+    // next file. Deleted without a moment of its own - the row that
+    // remembers each is the file's, written below with the file's moment.
+    // Only what the frame named: a document that came under the plan after
+    // the offer was made stays, and its deletion is not kept either.
+    if (removal !== null) {
+      const named = new Set((offered.progress?.removing ?? []).map((doc) => doc.docId));
+      const leaving = removal.toDelete.filter((doc) => named.has(doc.docId));
+      const unnamed = new Set(removal.toDelete.filter((doc) => !named.has(doc.docId)).map((doc) => doc.key));
+      for (const doc of leaving) {
+        if (doc.kind === "book") await deleteBook(doc.docId);
+        else {
+          await deleteArticle(doc.docId);
+          // As for the reader's own deletion (D124).
+          setKeepDeclined(doc.docId, true);
+        }
+      }
+      await recordRemoved(removal.toRecord.filter((row) => !unnamed.has(row.key)));
+      if (leaving.length > 0) sentences.push(plural(leaving.length, "reader_backup_removed_done"));
+      if (leftOut > 0) sentences.push(plural(leftOut, "reader_backup_left_out_done"));
+    }
     if (offered.settings !== null && importSettings !== null && importSettings.checked) {
       await writeConfig(offered.settings);
       sentences.push(t("reader_backup_settings_done"));
@@ -10808,6 +10895,110 @@ async function runBackup() {
   } finally {
     setImportBusy(false);
   }
+}
+
+/**
+ * The file's deletions laid against this library, and this library's
+ * against the file's documents (D359, `removalPlan`) - or nothing when
+ * neither side has deleted anything, which is every file from before the
+ * deletions were remembered over a library that deleted nothing since.
+ *
+ * The digests are worked out here, where the stores are: every document
+ * of the file, so a deletion made here can hold against it and a deletion
+ * the file lists of a document it still holds can be told void; and every
+ * document here only when the file deletes anything at all. A document
+ * here is weighed by everything its rows date - the row itself, where the
+ * reader stopped, its highlights and its note.
+ *
+ * @param {{
+ *   removed: import("../lib/store/removed.js").Removal[],
+ *   articles: import("../lib/store/articles-file.js").FileArticle[],
+ *   books: import("../lib/store/books-file.js").FileBook[],
+ * }} file
+ * @returns {Promise<(import("../lib/store/removed.js").RemovalPlan & { filedKeys: Map<string, string> }) | null>}
+ *   the plan, and each of the file's documents' key by its address or id
+ */
+async function removalsOf(file) {
+  const mine = await listRemoved();
+  if (file.removed.length === 0 && mine.length === 0) return null;
+  /** @type {Map<string, string>} */
+  const filedKeys = new Map();
+  /** @type {import("../lib/store/removed.js").FiledDoc[]} */
+  const filed = [];
+  for (const article of file.articles) {
+    const key = await removalKey(RemovedKind.ARTICLE, articleIdentity(article.url));
+    filedKeys.set(article.url, key);
+    filed.push({ key, born: lastBorn({ created: article.savedAt, changed: article.changed }) });
+  }
+  for (const book of file.books) {
+    const key = await removalKey(RemovedKind.BOOK, bookIdentity(book.meta));
+    filedKeys.set(book.meta.id, key);
+    filed.push({ key, born: lastBorn({ created: book.meta.addedAt, changed: book.meta.changed }) });
+  }
+  /** @type {import("../lib/store/removed.js").HeldDoc[]} */
+  const held = [];
+  if (file.removed.length > 0) {
+    const named = new Set(file.removed.map((row) => row.key));
+    const [metas, shelf, positions, standing] = await Promise.all([
+      listArticles(),
+      listBooks(),
+      allPositions(),
+      allMarksRows(),
+    ]);
+    /**
+     * @param {string} docId
+     * @param {{ readAt: number | null, changed?: import("../lib/store/changed.js").Changed }} row
+     * @param {number} created
+     */
+    const touchedOf = (docId, row, created) =>
+      lastTouched({
+        created,
+        readAt: row.readAt,
+        changed: row.changed,
+        positionAt: positions.get(docId)?.updatedAt,
+        marks: standing.marks.get(docId),
+        noteAt: standing.noteMoments.get(docId),
+      });
+    for (const meta of metas) {
+      const key = await removalKey(RemovedKind.ARTICLE, articleIdentity(meta.url));
+      if (!named.has(key)) continue;
+      held.push({ key, docId: meta.url, kind: "article", title: meta.title, touched: touchedOf(meta.url, meta, meta.savedAt) });
+    }
+    for (const book of shelf) {
+      const key = await removalKey(RemovedKind.BOOK, bookIdentity(book));
+      if (!named.has(key)) continue;
+      held.push({ key, docId: book.id, kind: "book", title: book.title, touched: touchedOf(book.id, book, book.addedAt) });
+    }
+  }
+  const plan = removalPlan({ removed: file.removed, docs: filed }, { removed: mine, docs: held }, Date.now());
+  return { ...plan, filedKeys };
+}
+
+/**
+ * Some titles as a list inside an offer's line: up to `most` of them each
+ * on a line of its own, the rest counted. Titles came from somebody's
+ * page once, so they enter as text.
+ *
+ * @param {string[]} titles
+ * @param {number} most
+ * @returns {HTMLUListElement}
+ */
+function titlesList(titles, most) {
+  const list = document.createElement("ul");
+  list.className = "import-sample";
+  for (const title of titles.slice(0, most)) {
+    const item = document.createElement("li");
+    item.textContent = title;
+    list.append(item);
+  }
+  const rest = titles.length - most;
+  if (rest > 0) {
+    const more = document.createElement("li");
+    more.className = "import-more";
+    more.textContent = plural(rest, "reader_import_more");
+    list.append(more);
+  }
+  return list;
 }
 
 /**
@@ -11987,8 +12178,9 @@ async function onRemovePress(button) {
   if (button === navDelete) closePanels();
 
   try {
-    if (target.origin === "book") await deleteBook(target.url);
-    else await deleteArticle(target.url);
+    // The reader's own deletion, remembered with its moment (D359).
+    if (target.origin === "book") await deleteBook(target.url, Date.now());
+    else await deleteArticle(target.url, Date.now());
   } catch {
     showNotice(t("reader_list_write_failed"));
     return;

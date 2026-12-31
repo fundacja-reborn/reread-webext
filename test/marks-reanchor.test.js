@@ -26,12 +26,12 @@ describe("the highlights laid against their book at import (D223)", () => {
     const script = await source("reader/reader.js");
     const running = bodyOf(script, "runBackup");
     const written = running.indexOf("const written = new Set(");
-    const laid = running.indexOf("const laid = await layBookMarks(offered.highlights, books, written);");
+    const laid = running.indexOf("const laid = await layBookMarks(filedMarks, books, written);");
     const plan = running.indexOf("const plan = marksImportPlan(laid.documents, { articles, books, ...standing }, how);");
     const notes = running.indexOf("...unplacedNotes(laid.unplaced)");
     assert.ok(written !== -1 && laid !== -1 && plan !== -1 && notes !== -1, "a step is missing");
     assert.ok(written < laid && laid < plan && plan < notes, "the marks are not laid before the plan");
-    assert.match(running, /offered\.books\.plan\.toAdd\.map\(\(book\) => book\.meta\.id\)/, "the books this import wrote are not told apart");
+    assert.match(running, /const written = new Set\(shelved\.map\(\(book\) => book\.meta\.id\)\);/, "the books this import wrote are not told apart");
     const laying = bodyOf(script, "layBookMarks");
     assert.match(laying, /if \(doc\.kind !== "book"\) \{\s*laid\.push\(doc\);\s*continue;\s*\}/, "an article document is not passed through as it is");
     assert.match(laying, /const copies = booksOf\(doc, books\);/, "the copies are not found by the plan's own rule");

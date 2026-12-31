@@ -37,6 +37,8 @@ import {
 } from "./library-copy.js";
 import { promisify, withLibrary } from "./library-db.js";
 import { notePartOf, rebuildMarksBackup, restoreMarks } from "./marks.js";
+import { forgetRemoval, hasRemoved, keyIfRemoved, rememberRemoval, removalOf } from "./removed-rows.js";
+import { RemovedKind, articleIdentity, removalKey } from "./removed.js";
 import { asSavedMeta } from "./saved-article.js";
 import { asTags, sameTags } from "./tags.js";
 import { retitled } from "./title.js";
@@ -81,12 +83,16 @@ function pictureRange(url) {
  * that comes with tags of its own - one out of a file - wears those. The
  * moment the tags that stay were last changed (D356) stays with them.
  *
+ * An address the reader had deleted is saved again by this write, and the
+ * deletion is forgotten in the same transaction (D359, `removed-rows.js`).
+ *
  * @param {SavedArticle} article
  * @returns {Promise<void>}
  */
 export async function putArticle(article) {
   await restoreMarks();
   await restoreLibrary();
+  const removedKey = await keyIfRemoved(RemovedKind.ARTICLE, articleIdentity(article.url));
   let saved = article;
   const replaced = await withLibrary("readwrite", async (stores) => {
     const existing = await promisify(stores.meta.get(article.url));
@@ -95,6 +101,7 @@ export async function putArticle(article) {
     if (standing !== null && worn !== undefined) {
       saved = withChange({ ...article, tags: worn }, DocPart.TAGS, standing.changed?.[DocPart.TAGS]);
     }
+    saved = await forgetRemoval(stores, removedKey, saved, saved.savedAt, Date.now());
     const { content, dir, lang, ...meta } = saved;
     await promisify(stores.meta.put(meta));
     await promisify(stores.content.put({ url: article.url, content, dir, lang }));
@@ -120,11 +127,23 @@ export async function putArticle(article) {
  * position and the marks leave in the same transaction - a place in a
  * document that is gone is an orphan nothing would ever clean.
  *
+ * `removedAt` is when the reader deleted the article (D359): given, the
+ * deletion is remembered in the same transaction, so that a backup can take
+ * it to the reader's other devices and the article does not come back with
+ * their next file. Now for a press on Delete; the file's own moment for a
+ * deletion a backup brings. Not given, nothing is remembered. An address
+ * that was not here leaves no row: the deletion of nothing is nobody's
+ * decision.
+ *
  * @param {string} url
+ * @param {number} [removedAt]
  * @returns {Promise<void>}
  */
-export async function deleteArticle(url) {
+export async function deleteArticle(url, removedAt) {
+  const removal = await removalOf(RemovedKind.ARTICLE, articleIdentity(url), removedAt);
   await withLibrary("readwrite", async (stores) => {
+    const held = (await promisify(stores.meta.getKey(url))) !== undefined;
+    if (removal !== null && held) await rememberRemoval(stores, removal);
     await promisify(stores.meta.delete(url));
     await promisify(stores.content.delete(url));
     await promisify(stores.positions.delete(url));
@@ -480,13 +499,29 @@ export async function allArticles() {
  * is the slower half, and a bar that stood still through it would say the
  * import had stopped.
  *
+ * An article the reader had deleted here is brought back by this import -
+ * which articles a file may bring back is its caller's decision (D359,
+ * `removalPlan`) - and its deletion is forgotten in the same transaction.
+ * One that comes with the file's older dates is dated as brought back at
+ * `now`, so the deletion does not win again on the next device.
+ *
  * @param {import("./articles-file.js").FileArticle[]} articles
  * @param {() => void} [onStep]
+ * @param {number} [now]
  * @returns {Promise<{ added: number, skipped: number, urls: string[] }>}
  */
-export async function importArticles(articles, onStep) {
+export async function importArticles(articles, onStep, now = Date.now()) {
   await restoreMarks();
   await restoreLibrary();
+  // The keys before the transaction, and only where a deletion is
+  // remembered at all (`removed-rows.js`).
+  /** @type {Map<string, string>} */
+  const removedKeys = new Map();
+  if (await hasRemoved()) {
+    for (const article of articles) {
+      removedKeys.set(article.url, await removalKey(RemovedKind.ARTICLE, articleIdentity(article.url)));
+    }
+  }
   const { added, skipped, positions } = await withLibrary("readwrite", async (stores) => {
     const keys = /** @type {IDBValidKey[]} */ (await promisify(stores.meta.getAllKeys()));
     const plan = importPlan(keys.map(String), articles);
@@ -494,7 +529,8 @@ export async function importArticles(articles, onStep) {
     const added = [];
     /** @type {ReadingPosition[]} */
     const positions = [];
-    for (const article of plan.toAdd) {
+    for (const filed of plan.toAdd) {
+      const article = await forgetRemoval(stores, removedKeys.get(filed.url), filed, filed.savedAt, now);
       const { content, dir, lang, marks, position, ...meta } = article;
       await promisify(stores.meta.put(meta));
       await promisify(stores.content.put({ url: article.url, content, dir, lang }));

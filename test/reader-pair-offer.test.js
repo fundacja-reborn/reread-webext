@@ -401,9 +401,11 @@ describe("the answer a document keeps about the pair (D327)", () => {
     const setBook = bodyOf(books, "setBookPair");
     assert.match(setBook, /if \(row === null\) return null;/);
     assert.match(setBook, /if \(updated !== null\) await patchBookCopy\(updated\);/);
-    // No new store and no new version: the field rides on rows that are there.
+    // No store of its own: the field rides on rows that are there. (The
+    // version has moved since, for the store of what was deleted, D359.)
     const db = await readFile(new URL("../src/lib/store/library-db.js", import.meta.url), "utf8");
-    assert.match(db, /const DB_VERSION = 5;/);
+    assert.match(db, /const DB_VERSION = 6;/);
+    assert.doesNotMatch(db, /pair/i);
   });
 
   it("reads the answer as a text stands up, and waits for a live page's row before it says anything", async () => {

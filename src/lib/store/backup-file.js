@@ -6,7 +6,9 @@
  * the reading list with its pictures when asked and its reading positions
  * (`articles-archive.js`), and the settings (`settings-file.js`) - behind a
  * manifest that says what the file is, when and by which version it was
- * written, and what it holds.
+ * written, and what it holds. Since D359 also what the reader deleted
+ * (`removed.js`): digests and moments, by which another of their devices
+ * can follow a deletion.
  *
  * An archive because the reading list's backup with pictures already is
  * one, read one entry at a time (`src/reader/zip.js`); the plain
@@ -29,6 +31,7 @@ import { ARTICLES_ENTRY } from "./articles-archive.js";
 import { BOOKS_ENTRY } from "./books-file.js";
 import { toMarksCopy } from "./marks-copy.js";
 import { PROGRESS_ENTRY, toProgressFile } from "./progress-file.js";
+import { REMOVED_ENTRY, toRemovedFile } from "./removed.js";
 import { SETTINGS_ENTRY, toSettingsFile } from "./settings-file.js";
 import { VOCABULARY_ENTRY, toVocabularyFile } from "./vocabulary-file.js";
 
@@ -115,6 +118,8 @@ export const BACKUP_VERSION = 1;
  *   (D311): the backup of everything says where the reader stopped in each and whether they
  *   marked it read (`progress-file.js`), so that a book kept as its .epub on two devices can
  *   take its place from one to the other; none by default
+ * @property {import("./removed.js").Removal[]} [removed] what the reader deleted on this device
+ *   (D359), for the backup of everything alone; none by default
  * @property {boolean} [selection] whether the archive is a selection of documents to hand on
  *   (D218) rather than the backup of everything: the manifest says so, and the vocabulary's
  *   entry is left out rather than written empty
@@ -168,7 +173,10 @@ function textEntry(name, text) {
  * never held phrases: written empty it would read as phrases lost. The
  * books' progress (D311) is the backup of everything's alone for a reason
  * of its own: a selection is a file for somebody else, and where its
- * maker stopped in the books they did not hand on is theirs to keep.
+ * maker stopped in the books they did not hand on is theirs to keep. What
+ * the reader deleted (D359) is the backup of everything's alone for the
+ * same reason, and more: a selection handed to somebody else must not
+ * delete anything of theirs.
  *
  * @param {BackupInput} input
  * @returns {ArchiveEntry[]}
@@ -181,6 +189,7 @@ export function backupEntries(input) {
   entries.push(textEntry(HIGHLIGHTS_ENTRY, toMarksCopy(input.highlights)));
   if (input.settings !== null) entries.push(textEntry(SETTINGS_ENTRY, toSettingsFile(input.settings)));
   if (input.selection !== true) entries.push(textEntry(PROGRESS_ENTRY, toProgressFile(input.shelf ?? [], input.positions)));
+  if (input.selection !== true) entries.push(textEntry(REMOVED_ENTRY, toRemovedFile(input.removed ?? [])));
   return entries;
 }
 
@@ -252,4 +261,5 @@ export const BACKUP_ENTRIES = Object.freeze({
   articles: ARTICLES_ENTRY,
   books: BOOKS_ENTRY,
   progress: PROGRESS_ENTRY,
+  removed: REMOVED_ENTRY,
 });

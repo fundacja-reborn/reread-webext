@@ -338,7 +338,7 @@ describe("the selection's bar", () => {
     assert.match(arm, /plural\(picked\.size, "reader_pick_delete_confirm_aria"\)/);
 
     const gone = bodyOf(script, "deletePicked");
-    assert.match(gone, /if \(books\.has\(url\)\) await deleteBook\(url\);\s*else \{\s*await deleteArticle\(url\);[\s\S]*?setKeepDeclined\(url, true\);\s*\}/);
+    assert.match(gone, /if \(books\.has\(url\)\) await deleteBook\(url, Date\.now\(\)\);\s*else \{\s*await deleteArticle\(url, Date\.now\(\)\);[\s\S]*?setKeepDeclined\(url, true\);\s*\}/);
     assert.match(gone, /picked\.delete\(url\);/, "a deleted document stays ticked");
     assert.match(gone, /catch \{\s*showNotice\(t\("reader_list_write_failed"\)\);\s*\}/);
     assert.match(gone, /plural\(gone, "reader_pick_deleted"\)/);
