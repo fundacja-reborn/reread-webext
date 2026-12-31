@@ -38,6 +38,8 @@ import {
 } from "./library-copy.js";
 import { promisify, withLibrary } from "./library-db.js";
 import { rebuildMarksBackup, restoreMarks } from "./marks.js";
+import { forgetRemoval, keyIfRemoved, rememberRemoval, removalOf, sweepRemoved } from "./removed-rows.js";
+import { RemovedKind, bookIdentity } from "./removed.js";
 import { asTags, sameTags } from "./tags.js";
 import { retitled } from "./title.js";
 
@@ -192,14 +194,21 @@ export async function setBookPictures(id, pictures) {
  * restore; and the book goes into the reading list's copy after, whole,
  * read back from the segments the import wrote before this row.
  *
+ * A book the reader had deleted is here again by this write, and the
+ * deletion is forgotten in the same transaction (D359); a book out of a
+ * backup comes with the file's older date and is dated as brought back
+ * (`forgetRemoval`).
+ *
  * @param {BookMeta} book
  * @returns {Promise<void>}
  */
 export async function putBook(book) {
   await restoreMarks();
   await restoreLibrary();
+  const removedKey = await keyIfRemoved(RemovedKind.BOOK, bookIdentity(book));
   await withLibrary("readwrite", async (stores) => {
-    await promisify(stores.books.put(book));
+    const row = await forgetRemoval(stores, removedKey, book, book.addedAt, Date.now());
+    await promisify(stores.books.put(row));
   });
   await copyBook(book.id);
 }
@@ -375,11 +384,30 @@ export async function bookPictureSegments(book) {
  * only copy, and nothing of it may survive as an orphan. Quiet when the
  * book is already gone.
  *
+ * `removedAt` is when the reader deleted the book (D359), as for an
+ * article (`deleteArticle`): given, the deletion is remembered under the
+ * book's title and author. Not given - a failed import tidied away, the
+ * older copy a newer one replaced (D355) - nothing is remembered. Nor is
+ * anything while another copy of the same book stands in the list ("Keep
+ * both"): the row would name both, and the reader deleted one.
+ *
  * @param {string} id
+ * @param {number} [removedAt]
  * @returns {Promise<void>}
  */
-export async function deleteBook(id) {
+export async function deleteBook(id, removedAt) {
+  const leaving = removedAt === undefined ? null : await getBook(id);
+  const identity = leaving === null ? "" : bookIdentity(leaving);
+  const removal = leaving === null ? null : await removalOf(RemovedKind.BOOK, identity, removedAt);
   await withLibrary("readwrite", async (stores) => {
+    if (removal !== null) {
+      const shelf = /** @type {unknown[]} */ (await promisify(stores.books.getAll()));
+      const twin = shelf.some((value) => {
+        const other = asBookMeta(value);
+        return other !== null && other.id !== id && bookIdentity(other) === identity;
+      });
+      if (!twin) await rememberRemoval(stores, removal);
+    }
     await promisify(stores.books.delete(id));
     await promisify(stores.bookSegments.delete(segmentRange(id)));
     await promisify(stores.pictures.delete(pictureRange(id)));
@@ -624,5 +652,9 @@ export async function sweepOrphanSegments() {
       if (!bookIds.has(docId) && !articleUrls.has(docId)) unowned.add(docId);
     }
     for (const docId of unowned) await promisify(stores.pictures.delete(pictureRange(docId)));
+    // And what was deleted more than twelve months ago is forgotten (D359),
+    // here because this runs at every opening of the page: the promise of
+    // twelve months must not wait for the reader to import something.
+    await sweepRemoved(stores, Date.now());
   });
 }

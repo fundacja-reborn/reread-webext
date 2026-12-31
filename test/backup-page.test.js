@@ -73,7 +73,8 @@ describe("the backup of everything on the reading list page", () => {
   it("writes the parts in the order that keeps every promise, the settings only when the box says so", async () => {
     const script = await source("reader/reader.js");
     const running = bodyOf(script, "runBackup");
-    const articles = running.indexOf("await importArticles(offered.articles, onArticle)");
+    // The file's articles less those deleted here (D359, `staysOut`).
+    const articles = running.indexOf("await importArticles(filedArticles, onArticle)");
     const phrases = running.indexOf("kind: Message.RESTORE_VOCABULARY");
     const marks = running.indexOf("marksImportPlan(laid.documents");
     const settings = running.indexOf("await writeConfig(offered.settings)");

@@ -821,7 +821,7 @@
     "description": "The checkbox under a backup's offer, below reader_backup_settings_restore (D311): whether the place the reader stopped at and the read mark of documents already here follow the file where the file's are newer, and phrases learned in the file are marked learned here. Ticked by default."
   },
   "reader_transfer_progress": {
-    "message": "Quand « Reprendre aussi ce qui est plus récent dans le fichier » est coché, un document présent sur les deux appareils reprend du fichier l'endroit où vous vous êtes arrêté, s'il a été quitté plus tard que celui d'ici, ainsi que sa marque de lecture, ses étiquettes et son titre, si vous les avez modifiés là-bas plus tard qu'ici, et une phrase présente sur les deux appareils reprend ses sens et le fait d'être apprise ou non, si vous les avez modifiés là-bas plus tard qu'ici ; un surlignage et la note sur un document entier suivent la même règle. La case est affichée, déjà cochée, quand une sauvegarde complète contient quelque chose de plus récent pour ce qui est déjà présent ici ; décochez-la pour que tout reste ici tel quel.",
+    "message": "Quand « Reprendre aussi ce qui est plus récent dans le fichier » est coché, un document présent sur les deux appareils reprend du fichier l'endroit où vous vous êtes arrêté, s'il a été quitté plus tard que celui d'ici, ainsi que sa marque de lecture, ses étiquettes et son titre, si vous les avez modifiés là-bas plus tard qu'ici, et une phrase présente sur les deux appareils reprend ses sens et le fait d'être apprise ou non, si vous les avez modifiés là-bas plus tard qu'ici ; un surlignage et la note sur un document entier suivent la même règle. Un document supprimé sur l'autre appareil est supprimé ici aussi, sauf si vous y avez fait quelque chose ici après cela, et un document supprimé ici ne revient pas avec le fichier. La case est affichée, déjà cochée, quand une sauvegarde complète contient quelque chose de plus récent pour ce qui est déjà présent ici ; décochez-la pour que tout reste ici tel quel.",
     "description": "Third paragraph of the .zip entry in the File format notes: the progress box, named by its own label (reader_backup_progress_take)."
   },
   "reader_backup_part_progress_one": {
@@ -922,6 +922,38 @@
   },
   "reader_backup_newer_doc_notes_done_other": {
     "message": "Note modifiée pour $COUNT$ documents.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_removed_one": {
+    "message": "$COUNT$ document supprimé sur l'appareil d'où vient le fichier sera supprimé ici :",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_removed_other": {
+    "message": "$COUNT$ documents supprimés sur l'appareil d'où vient le fichier seront supprimés ici :",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_left_out_one": {
+    "message": "$COUNT$ document supprimé ici est laissé de côté ; décochez la case ci-dessous pour le récupérer",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_left_out_other": {
+    "message": "$COUNT$ documents supprimés ici sont laissés de côté ; décochez la case ci-dessous pour les récupérer",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_removed_done_one": {
+    "message": "$COUNT$ document supprimé.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_removed_done_other": {
+    "message": "$COUNT$ documents supprimés.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_left_out_done_one": {
+    "message": "$COUNT$ document supprimé ici laissé de côté.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_left_out_done_other": {
+    "message": "$COUNT$ documents supprimés ici laissés de côté.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_progress_done_one": {

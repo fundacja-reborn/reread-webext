@@ -821,7 +821,7 @@
     "description": "The checkbox under a backup's offer, below reader_backup_settings_restore (D311): whether the place the reader stopped at and the read mark of documents already here follow the file where the file's are newer, and phrases learned in the file are marked learned here. Ticked by default."
   },
   "reader_transfer_progress": {
-    "message": "Con «Tomar también lo que es más reciente en el archivo» marcado, un documento que está en los dos dispositivos toma del archivo el lugar donde dejaste de leer, si se dejó más tarde que el de aquí, y también su marca de leído, sus etiquetas y su título, si los cambiaste allí más tarde que aquí, y una frase que está en los dos dispositivos toma sus significados y si está aprendida o no, si los cambiaste allí más tarde que aquí; un resaltado y la nota sobre un documento entero siguen la misma regla. La casilla se muestra, ya marcada, cuando una copia de todo tiene algo más reciente para lo que ya está aquí; desmárcala para que todo quede aquí como está.",
+    "message": "Con «Tomar también lo que es más reciente en el archivo» marcado, un documento que está en los dos dispositivos toma del archivo el lugar donde dejaste de leer, si se dejó más tarde que el de aquí, y también su marca de leído, sus etiquetas y su título, si los cambiaste allí más tarde que aquí, y una frase que está en los dos dispositivos toma sus significados y si está aprendida o no, si los cambiaste allí más tarde que aquí; un resaltado y la nota sobre un documento entero siguen la misma regla. Un documento eliminado en el otro dispositivo se elimina también aquí, salvo que después hayas hecho algo en él aquí, y un documento eliminado aquí no vuelve con el archivo. La casilla se muestra, ya marcada, cuando una copia de todo tiene algo más reciente para lo que ya está aquí; desmárcala para que todo quede aquí como está.",
     "description": "Third paragraph of the .zip entry in the File format notes: the progress box, named by its own label (reader_backup_progress_take)."
   },
   "reader_backup_part_progress_one": {
@@ -922,6 +922,38 @@
   },
   "reader_backup_newer_doc_notes_done_other": {
     "message": "Nota cambiada en $COUNT$ documentos.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_removed_one": {
+    "message": "$COUNT$ documento eliminado en el dispositivo del que viene el archivo se eliminará aquí:",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_removed_other": {
+    "message": "$COUNT$ documentos eliminados en el dispositivo del que viene el archivo se eliminarán aquí:",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_part_left_out_one": {
+    "message": "$COUNT$ documento eliminado aquí se deja fuera; desmarca la casilla de abajo para recuperarlo",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_part_left_out_other": {
+    "message": "$COUNT$ documentos eliminados aquí se dejan fuera; desmarca la casilla de abajo para recuperarlos",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_removed_done_one": {
+    "message": "Se eliminó $COUNT$ documento.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_removed_done_other": {
+    "message": "Se eliminaron $COUNT$ documentos.",
+    "placeholders": { "count": { "content": "$1", "example": "3" } }
+  },
+  "reader_backup_left_out_done_one": {
+    "message": "Se dejó fuera $COUNT$ documento eliminado aquí.",
+    "placeholders": { "count": { "content": "$1", "example": "1" } }
+  },
+  "reader_backup_left_out_done_other": {
+    "message": "Se dejaron fuera $COUNT$ documentos eliminados aquí.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_progress_done_one": {

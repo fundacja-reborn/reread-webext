@@ -40,9 +40,9 @@ describe("the export with books", () => {
   it("reads the books and packs them as a stream after the light parts, and says how many went in", async () => {
     const script = await source("reader/reader.js");
     const exporting = bodyOf(script, "exportList");
-    assert.match(exporting, /readConfig\(\),\s*listBooks\(\),\s*\]\);/, "the books are not read with the other parts");
+    assert.match(exporting, /readConfig\(\),\s*listBooks\(\),\s*listRemoved\(\),\s*\]\);/, "the books are not read with the other parts");
     assert.match(exporting, /const withBooks = exportBooks !== null && !exportBooksRow\?\.hidden && exportBooks\.checked;/, "the box does not decide");
-    assert.match(exporting, /packArchive\(\s*backupStream\(\{[\s\S]*?settings: config,\s*books,[\s\S]*?shelf,\s*\}\),\s*\)/, "the archive is not packed from the stream with the books, and the whole shelf for its progress (D311)");
+    assert.match(exporting, /packArchive\(\s*backupStream\(\{[\s\S]*?settings: config,\s*books,[\s\S]*?shelf,[\s\S]*?removed: keptRemovals\(removed, Date\.now\(\)\),\s*\}\),\s*\)/, "the archive is not packed from the stream with the books, and the whole shelf for its progress (D311)");
     assert.match(exporting, /\.\.\.\(withBooks \? \[plural\(books\.length, "reader_backup_books"\)\] : \[\]\)/, "the report does not count the books only when they went in");
     // A generator: `bodyOf` looks for a plain function, so the body is cut
     // from the head to the first close at the margin.
@@ -75,8 +75,9 @@ describe("the import with books", () => {
   it("writes the books after the articles and before the highlights, each the way its own import does", async () => {
     const script = await source("reader/reader.js");
     const running = bodyOf(script, "runBackup");
-    const articles = running.indexOf("await importArticles(offered.articles, onArticle)");
-    const books = running.indexOf("await importBooks(offered.books.plan.toAdd, offered.books.bytes, meter)");
+    // The file's documents less those deleted here (D359, `staysOut`).
+    const articles = running.indexOf("await importArticles(filedArticles, onArticle)");
+    const books = running.indexOf("await importBooks(shelved, offered.books.bytes, meter)");
     const phrases = running.indexOf("kind: Message.RESTORE_VOCABULARY");
     const marks = running.indexOf("marksImportPlan(laid.documents");
     assert.ok(articles !== -1 && books !== -1 && phrases !== -1 && marks !== -1, "a part is not written");

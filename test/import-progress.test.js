@@ -163,8 +163,8 @@ describe("the import's progress on the reading list page", () => {
   it("counts the work before the first write and steps through every part", async () => {
     const script = await source("reader/reader.js");
     const running = bodyOf(script, "runBackup");
-    assert.match(running, /const adding = importPlan\(\(await listArticles\(\)\)\.map\(\(meta\) => meta\.url\), offered\.articles\)\.toAdd;/, "the articles to add are not counted from the list as it stands");
-    assert.match(running, /books: shelved\.map\(\(book\) => \(\{ parts: book\.meta\.segmentCount, pictures: \(book\.pictures \?\? \[\]\)\.length \}\)\),\s*phrases: offered\.phrases\.length,\s*highlights: offered\.highlights\.length,/, "a part is left out of the count");
+    assert.match(running, /const adding = importPlan\(\(await listArticles\(\)\)\.map\(\(meta\) => meta\.url\), filedArticles\)\.toAdd;/, "the articles to add are not counted from the list as it stands");
+    assert.match(running, /books: shelved\.map\(\(book\) => \(\{ parts: book\.meta\.segmentCount, pictures: \(book\.pictures \?\? \[\]\)\.length \}\)\),\s*phrases: offered\.phrases\.length,\s*highlights: filedMarks\.length,/, "a part is left out of the count");
     assert.match(running, /const meter = progressMeter\(units\.total, paintImportProgress\);/, "the meter does not paint the frame's bar");
     assert.match(running, /const onArticle = adding\.length > 0 \? articlesStage\(meter, adding\.length, units\.articles\) : undefined;/, "a file with no new article shows an empty count");
     assert.match(running, /await writePictures\(offered\.pictures, report\.urls, meter\)/, "the pictures are written without the meter");

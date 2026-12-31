@@ -33,15 +33,23 @@
 /**
  * The parts of a document's light row - an article's and a book's alike -
  * that carry a moment.
+ *
+ * `restored` is not a part the reader edits (D359): it is the moment they
+ * brought back a document they had deleted, by an import that was told to
+ * add everything. A document saved again says so by its own date; one out
+ * of an older file carries the file's dates, so without this moment the
+ * deletion it was brought back from would still read as the later of the
+ * two decisions on every other device (`removed.js`).
  */
 export const DocPart = Object.freeze({
   TITLE: "title",
   TAGS: "tags",
   READ: "read",
+  RESTORED: "restored",
 });
 
 /** Every part a document's row may name; anything else in the field is dropped. */
-export const DOC_PARTS = Object.freeze([DocPart.TITLE, DocPart.TAGS, DocPart.READ]);
+export const DOC_PARTS = Object.freeze([DocPart.TITLE, DocPart.TAGS, DocPart.READ, DocPart.RESTORED]);
 
 /**
  * The parts of a saved phrase that carry a moment (D357): what it means and

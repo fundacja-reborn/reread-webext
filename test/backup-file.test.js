@@ -165,8 +165,17 @@ describe("the backup of everything", () => {
       entries.map((entry) => entry.name),
       // The books' progress last of the light parts (D311) - written even with no
       // book to speak of, like every part of a backup of everything.
-      [BACKUP_ENTRIES.manifest, BACKUP_ENTRIES.vocabulary, BACKUP_ENTRIES.highlights, BACKUP_ENTRIES.settings, BACKUP_ENTRIES.progress],
+      // What the reader deleted after them (D359), the same way.
+      [
+        BACKUP_ENTRIES.manifest,
+        BACKUP_ENTRIES.vocabulary,
+        BACKUP_ENTRIES.highlights,
+        BACKUP_ENTRIES.settings,
+        BACKUP_ENTRIES.progress,
+        BACKUP_ENTRIES.removed,
+      ],
     );
+    assert.deepEqual(JSON.parse(byNameOf(entries, BACKUP_ENTRIES.removed)), { format: "reread-removed", version: 1, removed: [] });
     assert.deepEqual(JSON.parse(byNameOf(entries, BACKUP_ENTRIES.progress)), { format: "reread-progress", version: 1, books: [] });
     const byName = new Map(entries.map((entry) => [entry.name, text(entry.data)]));
     const manifest = fromManifest(byName.get(BACKUP_ENTRIES.manifest) ?? "");
