@@ -359,7 +359,7 @@ describe("the saved-phrases page's fold", () => {
     // The list of saved phrases stands under the panel (D5 of the rebuild):
     // here a long book keeps folding under "Show all", at the field's count.
     assert.doesNotMatch(script.slice(script.indexOf("mountLookupBox(")), /foldAt/, "the page's field stopped folding a long book, or cuts at a count of its own");
-    assert.match(bodyOf(script, "reload"), /addFold\.hidden = chosen === null/, "the fold stands with nowhere to file a phrase");
+    assert.match(bodyOf(script, "adoptConfig"), /addFold\.hidden = chosenPair\(fresh\) === null/, "the fold stands with nowhere to file a phrase");
   });
 
   it("brings the saved phrase's row into view on \"Show in list\": the filter set, the filter's state line scrolled to, no animation", async () => {
@@ -462,7 +462,7 @@ describe("the saved-phrases page's fold", () => {
     // filled: only a pair changed does (Michał's screenshot, 2026-09-11).
     assert.match(script, /void reload\(\)\.then\(arriveWithPhrase\)/, "the phrase is looked up before the list is in");
     assert.doesNotMatch(script, /^arriveWithPhrase\(\);/m, "the phrase is looked up before the list is in");
-    assert.match(bodyOf(script, "reload"), /if \(shownPair !== ""\) lookupBox\?\.reset\(\)/, "the first draw resets the field");
+    assert.match(bodyOf(script, "reload"), /if \(shownPair !== null\) lookupBox\?\.reset\(\)/, "the first draw resets the field");
   });
 });
 

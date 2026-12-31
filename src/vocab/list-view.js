@@ -8,6 +8,7 @@
  * wrong quietly, and so all three live here, under `node --test`.
  */
 
+import { chosenPair } from "../lib/config.js";
 import { countsOf, learnedOf, learningOf } from "../lib/store/phrase.js";
 import { matchesFilter, sortByLabel } from "../options/models-view.js";
 
@@ -294,4 +295,30 @@ export function pairChoicesFor(config, saved) {
     },
     ...rows,
   ];
+}
+
+/**
+ * The pair the page shows (D366): the chosen one whenever there is one. With
+ * none chosen, the pair that holds the most phrases, the first of the select
+ * between two that hold as many: a new device takes its phrases from a
+ * backup before any model or dictionary is on it, and "nothing is saved" over
+ * a vocabulary that has just arrived is not true.
+ *
+ * A pair already shown stays while it holds anything, whatever the others
+ * hold: a phrase deleted from it, or a sending from another device, must not
+ * put another list under the reader's hand.
+ *
+ * Only what the page shows. The pair to translate with is still the reader's
+ * alone to choose, and nothing here writes it.
+ *
+ * @param {{ sourceLang: string | null, targetLang: string | null }} config
+ * @param {ReturnType<typeof pairChoicesFor>} choices
+ * @param {{ from: string, to: string } | null} [shown] the pair on the screen now
+ * @returns {ReturnType<typeof pairChoicesFor>[number] | null} null with none chosen and nothing saved
+ */
+export function shownPairFor(config, choices, shown = null) {
+  const chosen = chosenPair(config) ?? shown;
+  const standing = choices.find((one) => one.from === chosen?.from && one.to === chosen.to);
+  if (standing !== undefined) return standing;
+  return choices.reduce((/** @type {typeof choices[number] | null} */ most, one) => (most === null || one.count > most.count ? one : most), null);
 }

@@ -407,7 +407,7 @@ describe("a saved phrase's deletion (D361)", () => {
   });
 
   it("is remembered for the reader's own press on the phrases page, and not for the step the touch chain takes back", async () => {
-    assert.match(bodyOf(await source("vocab/vocab.js"), "deleteOne"), /kind: Message\.DELETE_PHRASE, text: phrase\.phrase, remember: true \}/);
+    assert.match(bodyOf(await source("vocab/vocab.js"), "deleteOne"), /kind: Message\.DELETE_PHRASE, text: phrase\.phrase, remember: true, \.\.\.pairOf\(phrase\) \}/);
     assert.match(await source("content/reading.js"), /void ask\(\{ kind: Message\.DELETE_PHRASE, text: kept\.text \}\);/, "a word the reader never decided about would be deleted on their other device");
     assert.match(bodyOf(await source("background/vocabulary.js"), "deletePhrase"), /const at = request\.remember === true \? Date\.now\(\) : undefined;/);
     const store = await source("lib/store/vocab.js");

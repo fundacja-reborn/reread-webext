@@ -1,5 +1,5 @@
 /**
- * The saved-phrases page: everything kept for the pair being read, with the
+ * The saved-phrases page: everything kept for one language pair, with the
  * two acts the bubble offers - Learned and Edit - available in one place
  * instead of wherever the word last appeared, and, since D224, the shelf
  * Learned puts a phrase on: the learned phrases with their history kept,
@@ -15,9 +15,11 @@
  * where that rule is enforced.
  *
  * The pair select is the popup's control by another door: it writes the
- * settings, and this page follows them. The whole extension has one notion of
- * "the pair being read" - a pair private to this page would be a second one,
- * and the messages the buttons send would act on the wrong vocabulary.
+ * settings, and this page follows them. While no pair is chosen the page
+ * shows the one that holds the most phrases (D366, `shownPairFor`) and
+ * writes nothing: which pair to translate with is still the reader's to
+ * choose. Every act on a row names the pair shown, so that a press is about
+ * the row it stands on, whatever the settings say.
  *
  * Freshness rides on `storage.onChanged`: every vocabulary write ends in the
  * mirror, so the mirror doubles as the change signal, and a phrase learned in
@@ -75,6 +77,7 @@ import {
   ordered,
   pairChoicesFor,
   sentenceSegments,
+  shownPairFor,
   splitSegments,
 } from "./list-view.js";
 
@@ -167,8 +170,13 @@ let learnedPhrases = [];
 let segment = Segment.LEARNING;
 /** @type {ReturnType<typeof pairChoicesFor>} */
 let choices = [];
-/** Which pair the list on screen belongs to, so a change resets the page. */
-let shownPair = "";
+/**
+ * The pair the list on the screen belongs to (`shownPairFor`): what the
+ * select stands on, the files are made of and every act on a row names. Null
+ * before the first draw, and with no pair chosen and nothing saved.
+ * @type {ReturnType<typeof shownPairFor>}
+ */
+let shownPair = null;
 let query = "";
 let page = 1;
 /**
@@ -339,6 +347,9 @@ function adoptConfig(fresh) {
   // the rows' speakers follow on the next draw (the storage listener redraws
   // the list when the answer moved).
   setSpeechOff(fresh.ttsOff);
+  // The fold for a phrase added by hand (D197) stands wherever there is a
+  // pair to file it under - the same condition the popup's row keeps.
+  if (addFold !== null) addFold.hidden = chosenPair(fresh) === null;
   if (voiceSetting !== null) voiceSetting.hidden = !canSpeak();
   if (rateSetting !== null) rateSetting.hidden = !canSpeak();
   applyReading(document.documentElement, fresh.reader);
@@ -449,21 +460,6 @@ async function reload() {
   try {
     const fresh = await readConfig();
     adoptConfig(fresh);
-    const chosen = chosenPair(fresh);
-    const pair = chosen === null ? "" : `${chosen.from}${chosen.to}`;
-    // The fold for a phrase added by hand (D197) stands wherever there is a
-    // pair to file it under - the same condition the popup's row keeps.
-    if (addFold !== null) addFold.hidden = chosen === null;
-    // A different pair is a different list, and page 7 of the old one means
-    // nothing on it - and the look-up field's answer was in the old pair's
-    // language. Only a pair *changed*: the first draw has no old pair, and a
-    // reset there emptied the field the address had just filled (Michał's
-    // screenshot, 2026-09-11).
-    if (pair !== shownPair) {
-      if (shownPair !== "") lookupBox?.reset();
-      shownPair = pair;
-      page = 1;
-    }
 
     // A vocabulary the browser deleted comes back from its copy before the
     // list is read (`backup.js`) - this page reads the store directly, so it
@@ -480,16 +476,22 @@ async function reload() {
     // Quiet on failure: the list still shows, and the next start tries again.
     await migrateSemicolonsOnce().catch(() => undefined);
 
-    // With no pair chosen there is no current list to show - the page opens
-    // on its empty state, and the select below still offers every pair that
-    // holds phrases.
-    const [saved, list] = await Promise.all([
-      listPairs(),
-      chosen === null
-        ? Promise.resolve([])
-        : listPhrases({ langFrom: chosen.from, langTo: chosen.to }),
-    ]);
-    choices = pairChoicesFor(fresh, saved);
+    // Which pair to show is known only with the pairs that hold phrases
+    // (D366): with none chosen, that is what decides.
+    const offered = pairChoicesFor(fresh, await listPairs());
+    const pair = shownPairFor(fresh, offered, shownPair);
+    const list = pair === null ? [] : await listPhrases({ langFrom: pair.from, langTo: pair.to });
+    choices = offered;
+    // A different pair is a different list, and page 7 of the old one means
+    // nothing on it - and the look-up field's answer was in the old pair's
+    // language. Only a pair *changed*: the first draw has no old pair, and a
+    // reset there emptied the field the address had just filled (Michał's
+    // screenshot, 2026-09-11).
+    if (pair?.pair !== shownPair?.pair) {
+      if (shownPair !== null) lookupBox?.reset();
+      page = 1;
+    }
+    shownPair = pair;
     // The two shelves (D224): the store answers the pair whole, and the
     // learned rows are this page's alone - the mirror, the files and the
     // look-up field see the other shelf only.
@@ -565,7 +567,7 @@ function showSegment(which) {
 }
 
 function renderPair() {
-  if (pairSelect === null || config === null) return;
+  if (pairSelect === null) return;
   pairSelect.replaceChildren();
   for (const choice of choices) {
     const option = document.createElement("option");
@@ -575,7 +577,7 @@ function renderPair() {
     // drift apart in the eye. (The import offer's select keeps its counts -
     // there they say what a file would land next to.)
     option.textContent = pairLabel(choice.from, choice.to);
-    option.selected = choice.from === config.sourceLang && choice.to === config.targetLang;
+    option.selected = choice.pair === shownPair?.pair;
     pairSelect.append(option);
   }
 }
@@ -613,7 +615,7 @@ function renderList() {
   // The shelf on screen is what is ordered (D224): the learned one from the
   // most recently marked.
   const rows = shelf();
-  const view = listView(ordered(rows, order, config?.sourceLang ?? "", segment), { query, page });
+  const view = listView(ordered(rows, order, shownPair?.from ?? "", segment), { query, page });
   page = view.page;
   // The counter follows every repaint of the list, so a keystroke in the
   // filter and a phrase learned on another tab both keep it true - and so
@@ -1112,6 +1114,17 @@ function closeEditor() {
 }
 
 /**
+ * The pair an act on a row names (D366): the row's own, so that a press is
+ * about the phrase it stands on.
+ *
+ * @param {Phrase} phrase
+ * @returns {{ langFrom: string, langTo: string }}
+ */
+function pairOf({ langFrom, langTo }) {
+  return { langFrom, langTo };
+}
+
+/**
  * Moves the phrase to the learned shelf the moment the button is pressed -
  * no dialog, and no undo needed (D224): the row keeps everything, and
  * "Back to learning" on that shelf is the way back; so is selecting the
@@ -1121,7 +1134,7 @@ function closeEditor() {
  * @param {HTMLButtonElement} trigger the row's own Learned button
  */
 async function forget(phrase, trigger) {
-  await actOnRow({ kind: Message.FORGET_PHRASE, text: phrase.phrase }, trigger, "button.quiet-learned");
+  await actOnRow({ kind: Message.FORGET_PHRASE, text: phrase.phrase, ...pairOf(phrase) }, trigger, "button.quiet-learned");
 }
 
 /**
@@ -1132,7 +1145,7 @@ async function forget(phrase, trigger) {
  * @param {HTMLButtonElement} trigger the row's own button
  */
 async function returnToLearning(phrase, trigger) {
-  await actOnRow({ kind: Message.UNLEARN_PHRASE, text: phrase.phrase }, trigger, "button.quiet-unlearn");
+  await actOnRow({ kind: Message.UNLEARN_PHRASE, text: phrase.phrase, ...pairOf(phrase) }, trigger, "button.quiet-unlearn");
 }
 
 /**
@@ -1143,7 +1156,7 @@ async function returnToLearning(phrase, trigger) {
  * @param {HTMLButtonElement} trigger the row's own Delete button, armed
  */
 async function deleteOne(phrase, trigger) {
-  await actOnRow({ kind: Message.DELETE_PHRASE, text: phrase.phrase, remember: true }, trigger, "button.quiet-delete");
+  await actOnRow({ kind: Message.DELETE_PHRASE, text: phrase.phrase, remember: true, ...pairOf(phrase) }, trigger, "button.quiet-delete");
 }
 
 /**
@@ -1185,7 +1198,8 @@ async function actOnRow(request, trigger, kind) {
  * which stands whatever the shelf holds.
  */
 async function deleteAllLearned() {
-  const answer = await ask({ kind: Message.DELETE_LEARNED });
+  if (shownPair === null) return;
+  const answer = await ask({ kind: Message.DELETE_LEARNED, langFrom: shownPair.from, langTo: shownPair.to });
   if (!answer.ok) {
     disarmDelete();
     status(describeError(answer.code), "error");
@@ -1205,7 +1219,7 @@ async function saveEdit(phrase) {
   const translations = editedMeanings(phrase.translations, toMeanings(draft));
   if (translations.length === 0) return;
 
-  const answer = await ask({ kind: Message.SAVE_PHRASE, text: phrase.phrase, translations });
+  const answer = await ask({ kind: Message.SAVE_PHRASE, text: phrase.phrase, translations, ...pairOf(phrase) });
   if (!answer.ok) {
     // The editor stays open with the draft: an error must not eat the text.
     status(describeError(answer.code), "error");
@@ -1238,12 +1252,10 @@ async function saveEdit(phrase) {
  * @param {"plugin" | "anki"} shape which of the two files to write
  */
 async function exportPhrases(shape) {
-  if (config === null) return;
-  // The export is "the whole current pair as a file"; with no pair chosen
-  // the button has nothing to name - and the list above it is empty anyway.
-  const chosen = chosenPair(config);
-  if (chosen === null) return;
-  const pair = { langFrom: chosen.from, langTo: chosen.to };
+  // The export is "the whole pair on the screen as a file"; with no pair
+  // shown nothing is saved, and the button is not to be pressed anyway.
+  if (shownPair === null) return;
+  const pair = { langFrom: shownPair.from, langTo: shownPair.to };
   try {
     const list = learningOf(await listPhrases(pair));
     if (list.length === 0) return;
@@ -1330,7 +1342,7 @@ function renderImportOffer() {
  * yet is offered too: vocabulary may arrive before its model does.
  */
 function renderImportPair() {
-  if (importPairSelect === null || config === null || pending === null) return;
+  if (importPairSelect === null || pending === null) return;
 
   const named = pairFromFilename(pending.name);
   importChoices = [...choices];
@@ -1343,15 +1355,9 @@ function renderImportPair() {
     });
   }
 
-  // The file's own pair first; then the pair being read; with neither, the
-  // empty key matches nothing and the select opens on its first row.
-  const chosen = chosenPair(config);
-  const preferred =
-    named !== null
-      ? `${named.langFrom}${named.langTo}`
-      : chosen !== null
-        ? `${chosen.from}${chosen.to}`
-        : "";
+  // The file's own pair first; then the pair being shown; with neither, the
+  // select opens on its first row.
+  const preferred = named !== null ? `${named.langFrom}${named.langTo}` : shownPair?.pair;
 
   importPairSelect.replaceChildren();
   for (const choice of importChoices) {
@@ -1853,12 +1859,13 @@ onStorageChanged((changes, area) => {
   if (changes[CONFIG_KEY] === undefined) return;
   // The config carries the pair and the dress. A change that kept the pair
   // only dressed the page - the rows stand as they are, which on e-ink is
-  // the difference between nothing and a flash per stepper press.
+  // the difference between nothing and a flash per stepper press. With no
+  // pair chosen the settings say nothing about which pair is shown (D366).
   void readConfig().then((fresh) => {
-    const pair = `${fresh.sourceLang}${fresh.targetLang}`;
+    const chosen = chosenPair(fresh);
     const spoke = canSpeak();
     adoptConfig(fresh);
-    if (pair !== shownPair) void reload();
+    if (chosen !== null && `${chosen.from}${chosen.to}` !== shownPair?.pair) void reload();
     // The rows draw their speakers as they are made: the reading-aloud switch
     // moving (D148) is the one dress change worth a redraw.
     else if (spoke !== canSpeak()) renderList();

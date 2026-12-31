@@ -246,7 +246,7 @@ describe("where the migration runs", () => {
     assert.match(road.slice(0, road.indexOf("\n}\n")), /await started;/, "markPhrase waits for the start");
     for (const door of ["forgetPhrase", "unlearnPhrase", "deletePhrase"]) {
       const body = background.slice(background.indexOf(`export async function ${door}(`));
-      assert.match(body.slice(0, body.indexOf("\n}\n")), /return await markPhrase\(request\.text, /, `${door} does not take the shared road`);
+      assert.match(body.slice(0, body.indexOf("\n}\n")), /return await markPhrase\(request, /, `${door} does not take the shared road`);
     }
   });
 
@@ -255,7 +255,7 @@ describe("where the migration runs", () => {
     const reload = page.slice(page.indexOf("async function reload("), page.indexOf("async function reload(") + 2600);
     const restore = reload.indexOf("await restoreVocabulary()");
     const migrate = reload.indexOf("await migrateSemicolonsOnce().catch(() => undefined);");
-    const list = reload.indexOf("listPairs(),");
+    const list = reload.indexOf("await listPairs()");
     assert.ok(restore >= 0 && migrate > restore && list > migrate, "restore, then the migration, then the list");
   });
 

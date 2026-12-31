@@ -252,7 +252,7 @@ A sub-option under that switch, **Do not show the bubble when selecting text**, 
 
 ## The saved phrases page
 
-The saved phrases page opens from the toolbar popup, from the reader's menu and from the settings. It shows all your phrases for the chosen language pair on two lists, **To learn** and **Learned**, with filtering, pagination, editing and **Learned** per row.
+The saved phrases page opens from the toolbar popup, from the reader's menu and from the settings. It shows all your phrases for the chosen language pair on two lists, **To learn** and **Learned**, with filtering, pagination, editing and **Learned** per row. While no language pair is chosen, for example on a new device whose phrases came from a backup, it shows the pair with the most phrases. The other pairs are in the select at the top; picking one there makes it the pair re/read translates with.
 
 **Counts.** Beside a phrase are two counts, a magnifier and a book: how many times you checked it (opened its bubble), and how many times it occurred in the texts you finished in the reader (a book's text as you read on past it, an article you marked as read). The list can be ordered by either count, newest first, or alphabetically.
 
