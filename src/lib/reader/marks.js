@@ -406,7 +406,10 @@ export function noteBadgePlace(tail, lineHeight) {
   // the room it was measured for.
   const size = Math.floor(Math.min(16, Math.max(8, box * 0.5, gap - 2)));
   const capitals = tail.top + box * 0.2;
-  return { size, left: tail.right + 2, top: capitals - 1 - size };
+  // Four pixels off the box: the end pin of a selected mark is two pixels
+  // wide and drawn one pixel past the mark's edge (`reader.js`), and the
+  // sheet keeps a pixel of air from it.
+  return { size, left: tail.right + 4, top: capitals - 1 - size };
 }
 
 /**

@@ -72,8 +72,15 @@ function everywhere(check, leadings, sizes = SIZES) {
 }
 
 describe("the badge of a noted mark (D350)", () => {
-  it("begins two pixels after the box it stands by", () => {
-    everywhere((badge, where) => assert.equal(badge.left, badge.tail.right + 2, where), [TIGHT, NORMAL, LOOSE]);
+  it("begins four pixels after the box it stands by, clear of a selected mark's end pin", async () => {
+    everywhere((badge, where) => assert.equal(badge.left, badge.tail.right + 4, where), [TIGHT, NORMAL, LOOSE]);
+
+    // The pin the four pixels are counted from: two wide, one past the edge.
+    const reader = await read("../src/reader/reader.js");
+    assert.ok(reader.includes("markPinEnd.style.left = `${Math.round(last.right + window.scrollX + 1)}px`;"));
+    const sheet = await read("../src/reader/reader.css");
+    const pin = sheet.slice(sheet.indexOf(".mark-pin {"));
+    assert.match(pin.slice(0, pin.indexOf("}")), /width:\s*2px;/);
   });
 
   it("stays clear of the capitals of the word after the mark, at every size and leading", () => {
@@ -141,7 +148,7 @@ describe("the badge of a noted mark (D350)", () => {
     for (const lineHeight of [Number.NaN, 0]) {
       const place = noteBadgePlace(tail, lineHeight);
       assert.equal(place.size, 10);
-      assert.equal(place.left, 10);
+      assert.equal(place.left, 12);
       assert.equal(place.top, 10 + 4 - 1 - 10);
     }
   });
