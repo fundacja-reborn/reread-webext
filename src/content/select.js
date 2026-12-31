@@ -693,9 +693,20 @@ export const NOTE_MARK = "a[data-note], a[data-note-mark]";
  */
 function onNoteMark(word) {
   const token = word.geo.tokens[word.index];
-  if (token === undefined) return false;
-  const place = locate(word.geo.spans, token.start);
-  const node = place === null ? null : (word.geo.parts[place.piece]?.node ?? null);
+  return token !== undefined && inNoteMarkAt(word.geo, token.start);
+}
+
+/**
+ * Whether the character at an offset of a block's text is a footnote mark's
+ * own - its digits, or the brackets it is written in.
+ *
+ * @param {Geometry} geo
+ * @param {number} at
+ * @returns {boolean}
+ */
+function inNoteMarkAt(geo, at) {
+  const place = locate(geo.spans, at);
+  const node = place === null ? null : (geo.parts[place.piece]?.node ?? null);
   return (node?.parentElement?.closest(NOTE_MARK) ?? null) !== null;
 }
 
@@ -740,7 +751,9 @@ function offNoteMark(word, way) {
  * steps back to the word the mark is glued to, the start steps on to the
  * word after it, and a stroke of the mark alone becomes the word before it.
  * A mark in the middle of a stroke stays inside it - the wash runs over it
- * as it runs over a comma.
+ * as it runs over a comma. And the punctuation glued to an edge word is
+ * followed only as far as it is the text's own (D353): a mark written in
+ * brackets opens with punctuation, and "Abbey.[8]" ended "Abbey.[".
  *
  * @param {Word} a
  * @param {Word} b
@@ -763,8 +776,14 @@ function inkRange(a, b) {
   const tailToken = tail.geo.tokens[tail.index];
   if (headToken === undefined || tailToken === undefined) return null;
 
-  const from = locate(head.geo.spans, gluedStart(head.geo.text, headToken.start));
-  const to = locate(tail.geo.spans, gluedEnd(tail.geo.text, tailToken.end) - 1);
+  const from = locate(
+    head.geo.spans,
+    gluedStart(head.geo.text, headToken.start, (at) => inNoteMarkAt(head.geo, at)),
+  );
+  const to = locate(
+    tail.geo.spans,
+    gluedEnd(tail.geo.text, tailToken.end, (at) => inNoteMarkAt(tail.geo, at)) - 1,
+  );
   const fromNode = from === null ? null : (head.geo.parts[from.piece]?.node ?? null);
   const toNode = to === null ? null : (tail.geo.parts[to.piece]?.node ?? null);
   if (from === null || to === null || fromNode === null || toNode === null) return null;

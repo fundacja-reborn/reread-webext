@@ -170,6 +170,30 @@ describe("the punctuation glued to a mark's edges (D107)", () => {
     assert.equal(text.slice(gluedStart(text, from.start), from.end), `${dash}from`);
   });
 
+  it("stops before what is barred: the brackets of a footnote's mark are not the text's (D353)", () => {
+    // Wikipedia, as the reader has it: "Abbey." and two references hard
+    // against the full stop. The mark's characters start at the bracket.
+    const text = "burial in Westminster Abbey.[8][9] Darwin";
+    const abbey = tokenize(text)[3];
+    assert.ok(abbey !== undefined && text.slice(abbey.start, abbey.end) === "Abbey");
+    const markFrom = text.indexOf("[8]");
+    const markTo = text.indexOf("]", text.indexOf("[9]")) + 1;
+    const inMark = (/** @type {number} */ at) => at >= markFrom && at < markTo;
+    // What it was: the full stop and the bracket after it.
+    assert.equal(text.slice(abbey.start, gluedEnd(text, abbey.end)), "Abbey.[");
+    assert.equal(text.slice(abbey.start, gluedEnd(text, abbey.end, inMark)), "Abbey.");
+
+    // The other way: a quotation opening right after a mark keeps its
+    // quote mark and leaves the mark's closing bracket.
+    const after = 'said so.[12]"Quite," he';
+    const quite = tokenize(after)[3];
+    assert.ok(quite !== undefined && after.slice(quite.start, quite.end) === "Quite");
+    const closing = after.indexOf("]");
+    const barred = (/** @type {number} */ at) => at >= after.indexOf("[") && at <= closing;
+    assert.equal(after.slice(gluedStart(after, quite.start), quite.end), ']"Quite');
+    assert.equal(after.slice(gluedStart(after, quite.start, barred), quite.end), '"Quite');
+  });
+
   it("holds the ends of the text", () => {
     const text = '"quoted."';
     const quoted = tokenize(text)[0];

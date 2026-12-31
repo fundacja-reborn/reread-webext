@@ -81,7 +81,8 @@ describe("footnote marks in the reader (D349)", () => {
       "select.js no longer knows both kinds of footnote mark",
     );
     assert.ok(!select.includes('from "../lib/book/notes.js"'), "select.js now imports the book's note rules");
-    assert.ok(bodyOf(select, "onNoteMark").includes("closest(NOTE_MARK)"));
+    assert.ok(bodyOf(select, "onNoteMark").includes("inNoteMarkAt(word.geo, token.start)"));
+    assert.ok(bodyOf(select, "inNoteMarkAt").includes("closest(NOTE_MARK)"));
 
     const stroke = bodyOf(select, "inkRange");
     // The end steps back to the word the mark is glued to, the start steps
@@ -93,6 +94,22 @@ describe("footnote marks in the reader (D349)", () => {
     // turned inside out.
     assert.ok(stroke.includes("earlier.geo === later.geo && earlier.index === later.index ? tail"));
     assert.ok(stroke.includes("stepped.index > tail.index ? tail : stepped"));
+  });
+
+  it("does not follow the glued punctuation into a mark written in brackets (D353)", async () => {
+    // "Abbey.[8]": the full stop is the sentence's, the bracket is the
+    // mark's. The rule itself is held in `words.test.js`; this is where the
+    // highlighter hands it the question.
+    const select = await read("../src/content/select.js");
+    const stroke = bodyOf(select, "inkRange");
+    assert.ok(
+      stroke.includes("gluedEnd(tail.geo.text, tailToken.end, (at) => inNoteMarkAt(tail.geo, at))"),
+      "the end of a stroke takes the punctuation of a mark again",
+    );
+    assert.ok(
+      stroke.includes("gluedStart(head.geo.text, headToken.start, (at) => inNoteMarkAt(head.geo, at))"),
+      "the start of a stroke takes the punctuation of a mark again",
+    );
   });
 
   it("is promised in the user guide", async () => {
