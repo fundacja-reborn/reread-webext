@@ -22,13 +22,6 @@ import { rowFacts } from "./row-facts.js";
 export const FRAME_ROWS = 5;
 
 /**
- * How many rows the dialog lays out in one frame of the screen. The first
- * lot is more than any window shows; the rest follow one lot a frame, so
- * that a list of thousands opens as fast as a short one.
- */
-const PORTION = 100;
-
-/**
  * One row: what it is called and, under it, what tells it from another of
  * that name - a page's site, a book's author, a highlight's document, a
  * phrase's meanings.
@@ -107,22 +100,6 @@ export function armOfferLists({ dialog, heading, rows, cross }) {
   let opener = null;
   /** Where the page stood then. */
   let stood = 0;
-  let next = 0;
-
-  /** @param {readonly OfferRow[]} list */
-  const fill = (list) => {
-    cancelAnimationFrame(next);
-    rows?.replaceChildren(...list.slice(0, PORTION).map(offerRow));
-    /** @param {number} from */
-    const follow = (from) => {
-      if (from >= list.length) return;
-      next = requestAnimationFrame(() => {
-        rows?.append(...list.slice(from, from + PORTION).map(offerRow));
-        follow(from + PORTION);
-      });
-    };
-    follow(PORTION);
-  };
 
   /**
    * @param {readonly OfferRow[]} list
@@ -134,7 +111,10 @@ export function armOfferLists({ dialog, heading, rows, cross }) {
     opener = button;
     stood = scrollY;
     if (heading !== null) heading.textContent = name;
-    fill(list);
+    // Every row at once, however many: the stylesheet has the engine lay out
+    // only the ones in sight (`.import-rows li`), and adding them a lot at a
+    // time had it weigh the whole page again after each.
+    rows.replaceChildren(...list.map(offerRow));
     dialog.showModal();
     rows.scrollTop = 0;
     // On the list and not on the cross, where the engine puts it: the arrows
@@ -145,7 +125,6 @@ export function armOfferLists({ dialog, heading, rows, cross }) {
   // Every close arrives here: the cross, the page around the dialog, Escape
   // and the frame going away.
   dialog?.addEventListener("close", () => {
-    cancelAnimationFrame(next);
     rows?.replaceChildren();
     const button = opener;
     opener = null;

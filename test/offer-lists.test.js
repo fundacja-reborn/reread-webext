@@ -6,8 +6,8 @@ import { bodyOf } from "./openings.js";
 
 /**
  * The lists in the import's frame and the dialog that shows a long one whole
- * (D371): what `offer-lists.js` asks of a page fits in a few elements, one
- * dialog and a screen that is told when to draw.
+ * (D371): what `offer-lists.js` asks of a page fits in a few elements and
+ * one dialog.
  */
 
 const ROOT = new URL("../", import.meta.url);
@@ -70,31 +70,16 @@ class FakeDialog extends FakeElement {
 const page = {
   /** @type {[FakeElement, boolean][]} */
   focused: [],
-  /** @type {Map<number, () => void>} */
-  frames: new Map(),
   /** @type {unknown[]} */
   scrolled: [],
 };
 const globals = /** @type {any} */ (globalThis);
 globals.document = { createElement: (/** @type {string} */ tag) => new FakeElement(tag) };
-let given = 0;
-globals.requestAnimationFrame = (/** @type {() => void} */ draw) => {
-  given += 1;
-  page.frames.set(given, draw);
-  return given;
-};
-globals.cancelAnimationFrame = (/** @type {number} */ which) => void page.frames.delete(which);
 globals.scrollTo = (/** @type {unknown} */ where) => void page.scrolled.push(where);
 globals.scrollY = 0;
 
 const { FRAME_ROWS, armOfferLists, byPlace, byTitle } = await import("../src/reader/offer-lists.js");
 
-/** Draws what the screen was asked for, once. */
-const draw = () => {
-  const due = [...page.frames.values()];
-  page.frames.clear();
-  for (const one of due) one();
-};
 const closed = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 const arm = () => {
@@ -111,7 +96,6 @@ const buttonOf = (items) => /** @type {FakeElement} */ (/** @type {FakeElement[]
 
 beforeEach(() => {
   page.focused = [];
-  page.frames.clear();
   page.scrolled = [];
   globals.scrollY = 0;
 });
@@ -181,21 +165,15 @@ describe("the dialog with the whole of a list (D371)", () => {
   };
 
   it("says what the list is, holds every row in its order, and is moved by the keys at once", () => {
-    const { dialog, heading, rows } = opened(6);
+    const { dialog, heading, rows } = opened(1200);
     assert.deepEqual([dialog.open, heading.textContent, rows.scrollTop], [true, "New articles", 0]);
-    assert.deepEqual(rows.children.map(said), many(6).map(({ title, facts }) => [title, facts[0]]));
+    assert.deepEqual(rows.children.map(said), many(1200).map(({ title, facts }) => [title, facts[0]]));
     assert.deepEqual(page.focused, [[rows, true]]);
-    assert.equal(page.frames.size, 0);
   });
 
-  it("lays out a long list a hundred rows a frame, to the last one and once each", () => {
-    const { rows } = opened(250);
-    assert.equal(rows.children.length, 100, "thousands of rows are laid out before the dialog is seen");
-    draw();
-    assert.equal(rows.children.length, 200);
-    draw();
-    assert.deepEqual(rows.children.map((row) => said(row)[0]), many(250).map(({ title }) => title));
-    assert.equal(page.frames.size, 0, "it goes on drawing nothing");
+  it("has the engine lay out only the rows in sight, so that thousands open at once", async () => {
+    const bare = (await source("src/reader/reader.css")).replace(/\/\*[\s\S]*?\*\//g, "");
+    assert.match(bare, /\.import-rows li \{[^}]*content-visibility: auto;\s*contain-intrinsic-block-size: auto 3\.1rem;/);
   });
 
   it("closes with the cross, with Escape and with a press around it, and leaves the reader where they were", async () => {
@@ -215,7 +193,7 @@ describe("the dialog with the whole of a list (D371)", () => {
       assert.equal(parts.dialog.open, false);
       assert.deepEqual(page.focused.at(-1), [parts.button, true], "the keyboard is not back at the button");
       assert.deepEqual(page.scrolled, [{ top: 640, behavior: "instant" }]);
-      assert.deepEqual([parts.rows.children.length, page.frames.size], [0, 0], "rows are laid out into a closed dialog");
+      assert.equal(parts.rows.children.length, 0, "thousands of rows stay in a closed dialog");
     }
   });
 
@@ -242,7 +220,6 @@ describe("the dialog with the whole of a list (D371)", () => {
     cross.dispatchEvent(new Event("click"));
     await closed();
     buttonOf(lists.items(many(7), "Highlights to be deleted here")).dispatchEvent(new Event("click"));
-    draw();
     assert.deepEqual([dialog.open, heading.textContent, rows.children.length], [true, "Highlights to be deleted here", 7]);
   });
 });
