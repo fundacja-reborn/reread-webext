@@ -1360,19 +1360,19 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_removed_marks_one": {
-    "message": "$COUNT$ zakreślenie usunięte albo zmienione na długość na urządzeniu, z którego jest plik, zostanie usunięte tutaj:",
+    "message": "$COUNT$ zakreślenie usunięte, skrócone albo wydłużone na urządzeniu, z którego jest plik, zostanie usunięte tutaj:",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_part_removed_marks_few": {
-    "message": "$COUNT$ zakreślenia usunięte albo zmienione na długość na urządzeniu, z którego jest plik, zostaną usunięte tutaj:",
+    "message": "$COUNT$ zakreślenia usunięte, skrócone albo wydłużone na urządzeniu, z którego jest plik, zostaną usunięte tutaj:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_removed_marks_many": {
-    "message": "$COUNT$ zakreśleń usuniętych albo zmienionych na długość na urządzeniu, z którego jest plik, zostanie usuniętych tutaj:",
+    "message": "$COUNT$ zakreśleń usuniętych, skróconych albo wydłużonych na urządzeniu, z którego jest plik, zostanie usuniętych tutaj:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_removed_marks_other": {
-    "message": "$COUNT$ zakreślenia usuniętego albo zmienionego na długość na urządzeniu, z którego jest plik, zostanie usunięte tutaj:",
+    "message": "$COUNT$ zakreślenia usuniętego, skróconego albo wydłużonego na urządzeniu, z którego jest plik, zostanie usunięte tutaj:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_left_out_marks_one": {
@@ -1593,6 +1593,78 @@
   },
   "reader_last_backup_nothing": {
     "message": "Od tamtej pory nic nie przybyło."
+  },
+  "reader_cloud_hint": {
+    "message": "Wysyła na twój serwer zaszyfrowaną kopię całej czytelni, z zakreśleniami, miejscami czytania i zapisanymi frazami. Dokumenty, które już tam są, nie są wysyłane ponownie."
+  },
+  "reader_cloud_send": {
+    "message": "Wyślij"
+  },
+  "reader_cloud_sending": {
+    "message": "Wysyłanie..."
+  },
+  "reader_cloud_stop": {
+    "message": "Przerwij"
+  },
+  "reader_cloud_progress_label": {
+    "message": "Postęp wysyłania"
+  },
+  "reader_cloud_keep_open": {
+    "message": "Nie zamykaj tej strony do końca wysyłania. Jeśli je przerwiesz, to, co już wysłano, zostanie na serwerze, a następne „Wyślij” zacznie od tego miejsca."
+  },
+  "reader_cloud_stage_folder": {
+    "message": "Łączenie z serwerem..."
+  },
+  "reader_cloud_stage_state": {
+    "message": "Frazy, zakreślenia i miejsca czytania..."
+  },
+  "reader_cloud_stage_content": {
+    "message": "Plik $AT$ z $COUNT$: $TITLE$",
+    "placeholders": {
+      "at": { "content": "$1", "example": "3" },
+      "count": { "content": "$2", "example": "12" },
+      "title": { "content": "$3", "example": "The Title of the Article" }
+    }
+  },
+  "reader_cloud_stage_clearing": {
+    "message": "Usuwanie plików, które nie są już potrzebne..."
+  },
+  "reader_cloud_done": {
+    "message": "Wysłano. Nowe pliki na serwerze: $COUNT$ ($SIZE$).",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" },
+      "size": { "content": "$2", "example": "4.2 MB" }
+    }
+  },
+  "reader_cloud_done_light": {
+    "message": "Wysłano frazy, zakreślenia i miejsca czytania. Nowych dokumentów nie było."
+  },
+  "reader_cloud_stopped": {
+    "message": "Przerwano. To, co już wysłano, zostaje na serwerze; następne „Wyślij” zacznie od tego miejsca."
+  },
+  "reader_cloud_cut_short": {
+    "message": "Nie wszystko zostało wysłane."
+  },
+  "reader_cloud_failed": {
+    "message": "Nic nie zostało wysłane."
+  },
+  "reader_cloud_too_large": {
+    "message": "Serwer odrzucił z powodu rozmiaru: $TITLES$.",
+    "placeholders": {
+      "titles": { "content": "$1", "example": "War and Peace" }
+    }
+  },
+  "reader_cloud_lost": {
+    "message": "Nie wysłano, bo to urządzenie nie ma ich w całości: $TITLES$.",
+    "placeholders": {
+      "titles": { "content": "$1", "example": "The Title of the Article" }
+    }
+  },
+  "reader_cloud_no_connection": {
+    "message": "To urządzenie nie jest już połączone z twoim serwerem. Połącz je ponownie w ustawieniach, w części Dane i kopie."
+  },
+  "reader_cloud_in_settings": {
+    "message": "Nic nie wysłano. Połączenie jest w ustawieniach, w części Dane i kopie: „Zmień połączenie”."
   },
   "reader_last_backup_never": {
     "message": "Nie ma jeszcze kopii w pliku."
@@ -2860,7 +2932,7 @@
   "options_heading_named": { "message": "Ustawienia re/read" },
   "back_to_reading": {"message": "Wróć do czytania"},
   "options_local_intro": {
-    "message": "Wszystko, co robi re/read, dzieje się na tym urządzeniu (offline): tłumaczenie, słownik, czytelnia, zapisane frazy. Nic z tego, co czytasz ani zaznaczasz, nigdzie nie jest wysyłane. Połączenie internetowe jest potrzebne tylko do pobrania nowego modelu tłumaczenia albo słownika – i tylko z dwóch adresów podanych w sekcjach"
+    "message": "Wszystko, co robi re/read, dzieje się na tym urządzeniu (offline): tłumaczenie, słownik, czytelnia, zapisane frazy. To, co czytasz i zaznaczasz, opuszcza je tylko wtedy, gdy skonfigurujesz kopię w swojej chmurze i naciśniesz „Wyślij”. Poza tym połączenie internetowe jest potrzebne tylko do pobrania nowego modelu tłumaczenia albo słownika – i tylko z dwóch adresów podanych w sekcjach"
   },
 
   "options_local_intro_and": {
@@ -2874,7 +2946,7 @@
   },
 
   "options_intro_short": {
-    "message": "Wszystko działa na tym urządzeniu; internet jest potrzebny tylko do pobrania modelu tłumaczenia albo słownika.",
+    "message": "Wszystko działa na tym urządzeniu; internet jest potrzebny tylko do pobrania modelu tłumaczenia albo słownika i do kopii w twojej chmurze, jeśli ją skonfigurujesz.",
     "description": "The one-line thesis under the settings title; the whole of it stands in the About section at the foot of the page."
   },
 
@@ -3508,6 +3580,157 @@
   "options_keywords_copy": {
     "message": "backup, kopia zapasowa, przywracanie",
     "description": "Words the settings search also finds this row by; never shown."
+  },
+  "cloud_title": {
+    "message": "Kopia w twojej chmurze"
+  },
+  "cloud_fault_address": {
+    "message": "To nie jest adres folderu: musi zaczynać się od https://."
+  },
+  "cloud_fault_unreachable": {
+    "message": "Serwer nie odpowiada. Sprawdź adres, połączenie z internetem i to, czy przeglądarka pozwala re/read na dostęp do stron."
+  },
+  "cloud_fault_denied": {
+    "message": "Serwer nie przyjął tej nazwy użytkownika albo hasła."
+  },
+  "cloud_fault_forbidden": {
+    "message": "Serwer nie pozwala temu użytkownikowi zapisywać w tym folderze."
+  },
+  "cloud_fault_moved": {
+    "message": "Serwer przekierowuje ten adres na inny. re/read tam nie przechodzi, żeby nie wysłać hasła w inne miejsce: wpisz docelowy adres."
+  },
+  "cloud_fault_missing": {
+    "message": "Na serwerze nie ma takiego folderu. Sprawdź adres."
+  },
+  "cloud_fault_full": {
+    "message": "Na serwerze nie ma już miejsca."
+  },
+  "cloud_fault_large": {
+    "message": "Serwer odrzucił plik z powodu jego rozmiaru. Największy plik, jaki wysyła re/read, ma 32 MB; limit jest jednym z ustawień serwera."
+  },
+  "cloud_fault_unexpected": {
+    "message": "Serwer odpowiedział w sposób, którego re/read nie rozumie. Sprawdź, czy to adres folderu WebDAV."
+  },
+  "cloud_copy_wants_code": {
+    "message": "W tym folderze jest już kopia. Wpisz jej kod: urządzenie, na którym powstała, pokazuje go w ustawieniach pod „Pokaż kod”."
+  },
+  "cloud_copy_other_code": {
+    "message": "Ten kod nie otwiera kopii w tym folderze. Należy do innej kopii."
+  },
+  "cloud_copy_newer": {
+    "message": "Kopia w tym folderze powstała w nowszej wersji re/read. Zaktualizuj re/read na tym urządzeniu."
+  },
+  "cloud_copy_damaged": {
+    "message": "Kopia w tym folderze nie daje się otworzyć: jej pliki są uszkodzone."
+  },
+  "cloud_code_slip": {
+    "message": "W kodzie jest błąd. Kod ma 14 grup po cztery litery i cyfry."
+  },
+  "cloud_no_consent": {
+    "message": "Nic nie wysłano, bo przeglądarka nie dostała twojej zgody."
+  },
+  "cloud_never_sent": {
+    "message": "Z tego urządzenia jeszcze nic nie wysłano."
+  },
+  "cloud_last_sent": {
+    "message": "Ostatnio wysłano z tego urządzenia: $WHEN$.",
+    "placeholders": {
+      "when": { "content": "$1", "example": "31 Dec 2026, 14:05" }
+    }
+  },
+  "cloud_left": {
+    "message": "Pliki, które zostały do wysłania: $COUNT$.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "options_keywords_cloud": {
+    "message": "chmura, serwer, WebDAV, Nextcloud, synchronizacja, szyfrowanie"
+  },
+  "options_cloud_intro": {
+    "message": "Opcjonalnie. re/read może trzymać zaszyfrowaną kopię twojej czytelni, zakreśleń i zapisanych fraz na twoim własnym serwerze (WebDAV, na przykład Nextcloud). Łączy się tylko z tym serwerem i tylko wtedy, gdy naciśniesz przycisk."
+  },
+  "options_cloud_private": {
+    "message": "Kopii nie można skonfigurować w oknie prywatnym: przeglądarka usuwa wszystko, co re/read w nim zapisze."
+  },
+  "options_cloud_setup": {
+    "message": "Skonfiguruj"
+  },
+  "options_cloud_address": {
+    "message": "Adres folderu (WebDAV)"
+  },
+  "options_cloud_address_hint": {
+    "message": "Zaczyna się od https://. W Nextcloud znajdziesz go w Plikach, w ustawieniach plików, pod nazwą WebDAV. re/read tworzy tam folder reread-copy i nie używa niczego poza nim."
+  },
+  "options_cloud_user": {
+    "message": "Użytkownik"
+  },
+  "options_cloud_password": {
+    "message": "Hasło"
+  },
+  "options_cloud_password_hint": {
+    "message": "Jest zapisywane tylko na tym urządzeniu. Jeśli twój serwer ma hasła aplikacji, utwórz osobne dla re/read: możesz je unieważnić bez zmiany własnego hasła."
+  },
+  "options_cloud_code": {
+    "message": "Kod kopii"
+  },
+  "options_cloud_code_hint": {
+    "message": "14 grup po cztery litery i cyfry. Urządzenie, na którym powstała kopia, pokazuje go w tym miejscu, pod „Pokaż kod”."
+  },
+  "options_cloud_browser_asks": {
+    "message": "Firefox zapyta o zgodę na zbieranie danych: danych logowania, aktywności przeglądania i treści stron. re/read wysyła je tylko na serwer, którego adres tu podasz. Kopia jest zaszyfrowana."
+  },
+  "options_cloud_connect": {
+    "message": "Połącz"
+  },
+  "options_cloud_connecting": {
+    "message": "Łączenie z serwerem..."
+  },
+  "options_cloud_connected_new": {
+    "message": "Połączono. To nowa kopia: zapisz jej kod."
+  },
+  "options_cloud_connected": {
+    "message": "Połączono."
+  },
+  "options_cloud_where": {
+    "message": "Połączono z $ADDRESS$ jako $USER$.",
+    "placeholders": {
+      "address": { "content": "$1", "example": "https://cloud.example.com/remote.php/dav/files/anna/" },
+      "user": { "content": "$2", "example": "anna" }
+    }
+  },
+  "options_cloud_where_to_send": {
+    "message": "Żeby wysłać kopię, naciśnij „Wyślij” na dole czytelni, w części Import i eksport."
+  },
+  "options_cloud_show_code": {
+    "message": "Pokaż kod"
+  },
+  "options_cloud_hide_code": {
+    "message": "Ukryj kod"
+  },
+  "options_cloud_code_keep": {
+    "message": "Zapisz ten kod i trzymaj go poza swoimi urządzeniami. Jest potrzebny do podłączenia kolejnego urządzenia, a bez niego nikt nie otworzy kopii: ani Ty, ani serwer, ani autorzy re/read."
+  },
+  "options_cloud_check": {
+    "message": "Sprawdź połączenie"
+  },
+  "options_cloud_check_empty": {
+    "message": "Połączenie działa. W folderze nie ma jeszcze kopii."
+  },
+  "options_cloud_check_good": {
+    "message": "Połączenie działa, a kod tego urządzenia otwiera kopię."
+  },
+  "options_cloud_change": {
+    "message": "Zmień połączenie"
+  },
+  "options_cloud_disconnect": {
+    "message": "Rozłącz"
+  },
+  "options_cloud_disconnect_what": {
+    "message": "To urządzenie zapomni adres, hasło i kod. Kopia zostanie na serwerze; do ponownego połączenia będzie potrzebny kod."
+  },
+  "options_cloud_disconnected": {
+    "message": "Rozłączono. Kopia na serwerze została nietknięta."
   },
 
   "options_keywords_sites": {

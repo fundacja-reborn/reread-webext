@@ -9,7 +9,8 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
 /**
  * Every place the extension's own code may reach the network, and how many
  * times it does so there (D171). The README promises exactly two servers plus
- * the pictures a reader asks for, and the promise used to live in the
+ * what a reader asks for - an article's pictures, a dictionary from a link,
+ * the copy on their own server - and the promise used to live in the
  * discipline of whoever wrote the next module. Now it lives here: a new
  * `fetch` anywhere else, or a second one in a file that has one, turns the
  * gate red until the README and this list say why.
@@ -30,6 +31,8 @@ const NETWORK_SINKS = new Map([
   ["src/lib/dict/live.js", 1],
   // An article's pictures, from the addresses its text names, on the press.
   ["src/reader/pictures.js", 1],
+  // The copy in the reader's own cloud (D364): their server, on their press.
+  ["src/lib/cloud/network.js", 1],
   // The engine's glue, out of the package by `importScripts` - no network
   // at all. Its binary is read by the page that owns the worker (below).
   ["src/background/engine.worker.js", 1],
@@ -106,6 +109,12 @@ describe("the places the extension reaches the network", () => {
       const source = readFileSync(join(ROOT, file), "utf8");
       assert.match(source, /credentials:\s*"omit"/, `${file} should fetch with credentials: "omit"`);
       if (file === "src/reader/pictures.js") continue;
+      if (file === "src/lib/cloud/network.js") {
+        // Stricter than holding the answer to a host: these requests carry a
+        // password, so a redirect is not followed at all.
+        assert.match(source, /redirect:\s*"manual"/, `${file} should follow no redirect`);
+        continue;
+      }
       assert.match(source, /answeredByHost\(/, `${file} should hold the answer to the host it asked`);
     }
   });

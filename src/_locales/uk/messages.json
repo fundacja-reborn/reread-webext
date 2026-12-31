@@ -1594,6 +1594,78 @@
   "reader_last_backup_nothing": {
     "message": "Відтоді нічого не додалося."
   },
+  "reader_cloud_hint": {
+    "message": "Надсилає на ваш сервер зашифровану копію всієї читальні з виділеннями, місцями читання та збереженими фразами. Документи, які вже там є, повторно не надсилаються."
+  },
+  "reader_cloud_send": {
+    "message": "Надіслати"
+  },
+  "reader_cloud_sending": {
+    "message": "Надсилання..."
+  },
+  "reader_cloud_stop": {
+    "message": "Зупинити"
+  },
+  "reader_cloud_progress_label": {
+    "message": "Перебіг надсилання"
+  },
+  "reader_cloud_keep_open": {
+    "message": "Не закривайте цю сторінку до кінця надсилання. Якщо його зупинити, усе надіслане залишиться на сервері, а наступне «Надіслати» продовжить із цього місця."
+  },
+  "reader_cloud_stage_folder": {
+    "message": "З'єднання із сервером..."
+  },
+  "reader_cloud_stage_state": {
+    "message": "Фрази, виділення та місця читання..."
+  },
+  "reader_cloud_stage_content": {
+    "message": "Файл $AT$ з $COUNT$: $TITLE$",
+    "placeholders": {
+      "at": { "content": "$1", "example": "3" },
+      "count": { "content": "$2", "example": "12" },
+      "title": { "content": "$3", "example": "The Title of the Article" }
+    }
+  },
+  "reader_cloud_stage_clearing": {
+    "message": "Видалення файлів, які більше не потрібні..."
+  },
+  "reader_cloud_done": {
+    "message": "Надіслано. Нові файли на сервері: $COUNT$ ($SIZE$).",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" },
+      "size": { "content": "$2", "example": "4.2 MB" }
+    }
+  },
+  "reader_cloud_done_light": {
+    "message": "Надіслано фрази, виділення та місця читання. Нових документів не було."
+  },
+  "reader_cloud_stopped": {
+    "message": "Зупинено. Усе надіслане залишається на сервері; наступне «Надіслати» продовжить із цього місця."
+  },
+  "reader_cloud_cut_short": {
+    "message": "Надіслано не все."
+  },
+  "reader_cloud_failed": {
+    "message": "Нічого не надіслано."
+  },
+  "reader_cloud_too_large": {
+    "message": "Сервер відхилив через розмір: $TITLES$.",
+    "placeholders": {
+      "titles": { "content": "$1", "example": "War and Peace" }
+    }
+  },
+  "reader_cloud_lost": {
+    "message": "Не надіслано, бо на цьому пристрої вони неповні: $TITLES$.",
+    "placeholders": {
+      "titles": { "content": "$1", "example": "The Title of the Article" }
+    }
+  },
+  "reader_cloud_no_connection": {
+    "message": "Цей пристрій більше не з'єднано з вашим сервером. З'єднайте його знову в налаштуваннях, у частині Дані та копії."
+  },
+  "reader_cloud_in_settings": {
+    "message": "Нічого не надіслано. З'єднання є в налаштуваннях, у частині Дані та копії: «Змінити з'єднання»."
+  },
   "reader_last_backup_never": {
     "message": "Файлу копії ще немає."
   },
@@ -2860,7 +2932,7 @@
   "options_heading_named": { "message": "Налаштування re/read" },
   "back_to_reading": {"message": "Повернутися до читання"},
   "options_local_intro": {
-    "message": "Усе, що робить re/read, відбувається на цьому пристрої (офлайн): переклад, словник, читальня, збережені фрази. Нічого з того, що ви читаєте чи виділяєте, нікуди не надсилається. Інтернет-з'єднання потрібне лише для завантаження нової моделі перекладу чи словника - і лише з двох адрес, наведених у розділах"
+    "message": "Усе, що робить re/read, відбувається на цьому пристрої (офлайн): переклад, словник, читальня, збережені фрази. Те, що ви читаєте чи виділяєте, залишає його лише тоді, коли ви налаштуєте копію у своїй хмарі й самі натиснете «Надіслати». Крім цього, інтернет-з'єднання потрібне лише для завантаження нової моделі перекладу чи словника - і лише з двох адрес, наведених у розділах"
   },
 
   "options_local_intro_and": {
@@ -2874,7 +2946,7 @@
   },
 
   "options_intro_short": {
-    "message": "Усе працює на цьому пристрої; інтернет потрібен лише для завантаження моделі перекладу або словника.",
+    "message": "Усе працює на цьому пристрої; інтернет потрібен лише для завантаження моделі перекладу або словника та для копії у вашій хмарі, якщо ви її налаштуєте.",
     "description": "The one-line thesis under the settings title; the whole of it stands in the About section at the foot of the page."
   },
 
@@ -3508,6 +3580,157 @@
   "options_keywords_copy": {
     "message": "резервна копія, бекап, відновлення",
     "description": "Words the settings search also finds this row by; never shown."
+  },
+  "cloud_title": {
+    "message": "Копія у вашій хмарі"
+  },
+  "cloud_fault_address": {
+    "message": "Це не адреса папки: вона має починатися з https://."
+  },
+  "cloud_fault_unreachable": {
+    "message": "Сервер не відповідає. Перевірте адресу, з'єднання з інтернетом і чи дозволяє браузер re/read доступ до вебсайтів."
+  },
+  "cloud_fault_denied": {
+    "message": "Сервер не прийняв це ім'я користувача або пароль."
+  },
+  "cloud_fault_forbidden": {
+    "message": "Сервер не дозволяє цьому користувачеві записувати в цю папку."
+  },
+  "cloud_fault_moved": {
+    "message": "Сервер переспрямовує цю адресу на іншу. re/read туди не переходить, щоб не надіслати ваш пароль в інше місце: введіть кінцеву адресу."
+  },
+  "cloud_fault_missing": {
+    "message": "На сервері немає такої папки. Перевірте адресу."
+  },
+  "cloud_fault_full": {
+    "message": "На сервері більше немає місця."
+  },
+  "cloud_fault_large": {
+    "message": "Сервер відхилив файл через його розмір. Найбільший файл, який надсилає re/read, має 32 МБ; обмеження є одним із налаштувань сервера."
+  },
+  "cloud_fault_unexpected": {
+    "message": "Сервер дав відповідь, якої re/read не розуміє. Перевірте, чи це адреса папки WebDAV."
+  },
+  "cloud_copy_wants_code": {
+    "message": "У цій папці вже є копія. Введіть її код: пристрій, на якому її створено, показує його в налаштуваннях, під «Показати код»."
+  },
+  "cloud_copy_other_code": {
+    "message": "Цей код не відкриває копію в цій папці. Він належить до іншої копії."
+  },
+  "cloud_copy_newer": {
+    "message": "Копію в цій папці створено новішою версією re/read. Оновіть re/read на цьому пристрої."
+  },
+  "cloud_copy_damaged": {
+    "message": "Копія в цій папці не відкривається: її файли пошкоджено."
+  },
+  "cloud_code_slip": {
+    "message": "У коді є помилка. Він має 14 груп по чотири літери й цифри."
+  },
+  "cloud_no_consent": {
+    "message": "Нічого не надіслано, бо браузер не отримав вашої згоди."
+  },
+  "cloud_never_sent": {
+    "message": "З цього пристрою ще нічого не надіслано."
+  },
+  "cloud_last_sent": {
+    "message": "Востаннє надіслано з цього пристрою: $WHEN$.",
+    "placeholders": {
+      "when": { "content": "$1", "example": "31 Dec 2026, 14:05" }
+    }
+  },
+  "cloud_left": {
+    "message": "Залишилося надіслати файлів: $COUNT$.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "options_keywords_cloud": {
+    "message": "хмара, сервер, WebDAV, Nextcloud, синхронізація, шифрування"
+  },
+  "options_cloud_intro": {
+    "message": "Необов'язково. re/read може зберігати зашифровану копію вашої читальні, виділень і збережених фраз на вашому власному сервері (WebDAV, наприклад Nextcloud). Він з'єднується лише з цим сервером і лише тоді, коли ви натискаєте кнопку."
+  },
+  "options_cloud_private": {
+    "message": "Копію не можна налаштувати в приватному вікні: браузер видаляє все, що re/read у ньому зберігає."
+  },
+  "options_cloud_setup": {
+    "message": "Налаштувати"
+  },
+  "options_cloud_address": {
+    "message": "Адреса папки (WebDAV)"
+  },
+  "options_cloud_address_hint": {
+    "message": "Починається з https://. У Nextcloud вона є у Файлах, у налаштуваннях файлів, під назвою WebDAV. re/read створює там папку reread-copy і не використовує нічого поза нею."
+  },
+  "options_cloud_user": {
+    "message": "Користувач"
+  },
+  "options_cloud_password": {
+    "message": "Пароль"
+  },
+  "options_cloud_password_hint": {
+    "message": "Він зберігається лише на цьому пристрої. Якщо ваш сервер має паролі застосунків, створіть окремий для re/read: його можна скасувати, не змінюючи власного пароля."
+  },
+  "options_cloud_code": {
+    "message": "Код копії"
+  },
+  "options_cloud_code_hint": {
+    "message": "14 груп по чотири літери й цифри. Пристрій, на якому створено копію, показує його тут, під «Показати код»."
+  },
+  "options_cloud_browser_asks": {
+    "message": "Firefox попросить вашої згоди на збирання даних: інформації для автентифікації, активності перегляду та вмісту вебсайтів. re/read надсилає їх лише на сервер, адресу якого ви тут укажете. Копію зашифровано."
+  },
+  "options_cloud_connect": {
+    "message": "З'єднати"
+  },
+  "options_cloud_connecting": {
+    "message": "З'єднання із сервером..."
+  },
+  "options_cloud_connected_new": {
+    "message": "З'єднано. Це нова копія: запишіть її код."
+  },
+  "options_cloud_connected": {
+    "message": "З'єднано."
+  },
+  "options_cloud_where": {
+    "message": "З'єднано з $ADDRESS$ як $USER$.",
+    "placeholders": {
+      "address": { "content": "$1", "example": "https://cloud.example.com/remote.php/dav/files/anna/" },
+      "user": { "content": "$2", "example": "anna" }
+    }
+  },
+  "options_cloud_where_to_send": {
+    "message": "Щоб надіслати копію, натисніть «Надіслати» внизу читальні, у частині «Імпорт та експорт»."
+  },
+  "options_cloud_show_code": {
+    "message": "Показати код"
+  },
+  "options_cloud_hide_code": {
+    "message": "Приховати код"
+  },
+  "options_cloud_code_keep": {
+    "message": "Запишіть цей код і зберігайте його окремо від своїх пристроїв. Він потрібен, щоб під'єднати інший пристрій, і без нього ніхто не відкриє копію: ні ви, ні сервер, ні автори re/read."
+  },
+  "options_cloud_check": {
+    "message": "Перевірити з'єднання"
+  },
+  "options_cloud_check_empty": {
+    "message": "З'єднання працює. У папці ще немає копії."
+  },
+  "options_cloud_check_good": {
+    "message": "З'єднання працює, і код цього пристрою відкриває копію."
+  },
+  "options_cloud_change": {
+    "message": "Змінити з'єднання"
+  },
+  "options_cloud_disconnect": {
+    "message": "Від'єднати"
+  },
+  "options_cloud_disconnect_what": {
+    "message": "Цей пристрій забуде адресу, пароль і код. Копія залишиться на сервері; щоб під'єднатися знову, потрібен буде код."
+  },
+  "options_cloud_disconnected": {
+    "message": "Від'єднано. Копію на сервері не змінено."
   },
 
   "options_keywords_sites": {

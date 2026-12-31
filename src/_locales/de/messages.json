@@ -1056,6 +1056,78 @@
   "reader_last_backup_nothing": {
     "message": "Seitdem ist nichts dazugekommen."
   },
+  "reader_cloud_hint": {
+    "message": "Sendet eine verschlüsselte Kopie der ganzen Leseliste mit den Markierungen, den Lesepositionen und dem gespeicherten Wortschatz an Ihren Server. Dokumente, die schon dort sind, werden nicht noch einmal gesendet."
+  },
+  "reader_cloud_send": {
+    "message": "Senden"
+  },
+  "reader_cloud_sending": {
+    "message": "Wird gesendet..."
+  },
+  "reader_cloud_stop": {
+    "message": "Abbrechen"
+  },
+  "reader_cloud_progress_label": {
+    "message": "Fortschritt des Sendens"
+  },
+  "reader_cloud_keep_open": {
+    "message": "Lassen Sie diese Seite geöffnet, bis alles gesendet ist. Wenn Sie abbrechen, bleibt das Gesendete auf dem Server, und das nächste „Senden“ macht dort weiter."
+  },
+  "reader_cloud_stage_folder": {
+    "message": "Verbindung zum Server..."
+  },
+  "reader_cloud_stage_state": {
+    "message": "Wortschatz, Markierungen und Lesepositionen..."
+  },
+  "reader_cloud_stage_content": {
+    "message": "Datei $AT$ von $COUNT$: $TITLE$",
+    "placeholders": {
+      "at": { "content": "$1", "example": "3" },
+      "count": { "content": "$2", "example": "12" },
+      "title": { "content": "$3", "example": "The Title of the Article" }
+    }
+  },
+  "reader_cloud_stage_clearing": {
+    "message": "Nicht mehr benötigte Dateien werden entfernt..."
+  },
+  "reader_cloud_done": {
+    "message": "Gesendet. Neue Dateien auf dem Server: $COUNT$ ($SIZE$).",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" },
+      "size": { "content": "$2", "example": "4.2 MB" }
+    }
+  },
+  "reader_cloud_done_light": {
+    "message": "Gesendet: Wortschatz, Markierungen und Lesepositionen. Neue Dokumente gab es nicht."
+  },
+  "reader_cloud_stopped": {
+    "message": "Abgebrochen. Das Gesendete bleibt auf dem Server; das nächste „Senden“ macht dort weiter."
+  },
+  "reader_cloud_cut_short": {
+    "message": "Es wurde nicht alles gesendet."
+  },
+  "reader_cloud_failed": {
+    "message": "Es wurde nichts gesendet."
+  },
+  "reader_cloud_too_large": {
+    "message": "Der Server hat diese wegen ihrer Größe abgelehnt: $TITLES$.",
+    "placeholders": {
+      "titles": { "content": "$1", "example": "War and Peace" }
+    }
+  },
+  "reader_cloud_lost": {
+    "message": "Nicht gesendet, weil dieses Gerät sie nicht vollständig hat: $TITLES$.",
+    "placeholders": {
+      "titles": { "content": "$1", "example": "The Title of the Article" }
+    }
+  },
+  "reader_cloud_no_connection": {
+    "message": "Dieses Gerät ist nicht mehr mit Ihrem Server verbunden. Verbinden Sie es in den Einstellungen unter Daten und Kopien erneut."
+  },
+  "reader_cloud_in_settings": {
+    "message": "Es wurde nichts gesendet. Die Verbindung steht in den Einstellungen unter Daten und Kopien: „Verbindung ändern“."
+  },
   "reader_last_backup_never": {
     "message": "Noch keine Sicherungsdatei."
   },
@@ -1938,7 +2010,7 @@
   "options_heading_named": { "message": "re/read-Einstellungen" },
   "back_to_reading": {"message": "Zurück zum Lesen"},
   "options_local_intro": {
-    "message": "Alles, was re/read tut, geschieht auf diesem Gerät (offline): das Übersetzen, das Wörterbuch, die Leseliste, der gespeicherte Wortschatz. Nichts von dem, was Sie lesen oder auswählen, wird irgendwohin gesendet. Eine Internetverbindung ist nur zum Herunterladen eines neuen Übersetzungsmodells oder Wörterbuchs nötig - und nur von den zwei Adressen, die in den Abschnitten"
+    "message": "Alles, was re/read tut, geschieht auf diesem Gerät (offline): das Übersetzen, das Wörterbuch, die Leseliste, der gespeicherte Wortschatz. Was Sie lesen oder auswählen, verlässt es nur, wenn Sie eine Kopie in Ihrer Cloud einrichten und selbst „Senden“ drücken. Sonst ist eine Internetverbindung nur zum Herunterladen eines neuen Übersetzungsmodells oder Wörterbuchs nötig - und nur von den zwei Adressen, die in den Abschnitten"
   },
 
   "options_local_intro_and": {
@@ -1952,7 +2024,7 @@
   },
 
   "options_intro_short": {
-    "message": "Alles läuft auf diesem Gerät; das Internet wird nur zum Herunterladen eines Übersetzungsmodells oder eines Wörterbuchs gebraucht.",
+    "message": "Alles läuft auf diesem Gerät; das Internet wird nur zum Herunterladen eines Übersetzungsmodells oder eines Wörterbuchs gebraucht und für eine Kopie in Ihrer Cloud, falls Sie eine einrichten.",
     "description": "The one-line thesis under the settings title; the whole of it stands in the About section at the foot of the page."
   },
 
@@ -2490,6 +2562,157 @@
   "options_keywords_copy": {
     "message": "Backup, Sicherung, Kopie",
     "description": "Words the settings search also finds this row by; never shown."
+  },
+  "cloud_title": {
+    "message": "Kopie in Ihrer Cloud"
+  },
+  "cloud_fault_address": {
+    "message": "Das ist keine Ordneradresse: Sie muss mit https:// beginnen."
+  },
+  "cloud_fault_unreachable": {
+    "message": "Der Server antwortet nicht. Prüfen Sie die Adresse, die Internetverbindung und ob der Browser re/read den Zugriff auf Websites erlaubt."
+  },
+  "cloud_fault_denied": {
+    "message": "Der Server hat diesen Benutzernamen oder dieses Passwort nicht angenommen."
+  },
+  "cloud_fault_forbidden": {
+    "message": "Der Server erlaubt diesem Benutzer nicht, in diesen Ordner zu schreiben."
+  },
+  "cloud_fault_moved": {
+    "message": "Der Server leitet diese Adresse auf eine andere um. re/read folgt ihr nicht, um Ihr Passwort nicht an eine andere Stelle zu senden: Geben Sie die endgültige Adresse ein."
+  },
+  "cloud_fault_missing": {
+    "message": "Auf dem Server gibt es diesen Ordner nicht. Prüfen Sie die Adresse."
+  },
+  "cloud_fault_full": {
+    "message": "Auf dem Server ist kein Speicherplatz mehr frei."
+  },
+  "cloud_fault_large": {
+    "message": "Der Server hat eine Datei wegen ihrer Größe abgelehnt. Die größte Datei, die re/read sendet, hat 32 MB; die Grenze ist eine Einstellung des Servers."
+  },
+  "cloud_fault_unexpected": {
+    "message": "Der Server hat eine Antwort gegeben, die re/read nicht versteht. Prüfen Sie, ob das die Adresse eines WebDAV-Ordners ist."
+  },
+  "cloud_copy_wants_code": {
+    "message": "In diesem Ordner liegt bereits eine Kopie. Geben Sie ihren Code ein: Das Gerät, das sie angelegt hat, zeigt ihn in den Einstellungen unter „Code anzeigen“."
+  },
+  "cloud_copy_other_code": {
+    "message": "Dieser Code öffnet die Kopie in diesem Ordner nicht. Er gehört zu einer anderen Kopie."
+  },
+  "cloud_copy_newer": {
+    "message": "Die Kopie in diesem Ordner stammt von einer neueren Version von re/read. Aktualisieren Sie re/read auf diesem Gerät."
+  },
+  "cloud_copy_damaged": {
+    "message": "Die Kopie in diesem Ordner lässt sich nicht öffnen: Ihre Dateien sind beschädigt."
+  },
+  "cloud_code_slip": {
+    "message": "Der Code enthält einen Fehler. Er besteht aus 14 Gruppen von je vier Buchstaben und Ziffern."
+  },
+  "cloud_no_consent": {
+    "message": "Es wurde nichts gesendet, weil der Browser Ihre Zustimmung nicht erhalten hat."
+  },
+  "cloud_never_sent": {
+    "message": "Von diesem Gerät wurde noch nichts gesendet."
+  },
+  "cloud_last_sent": {
+    "message": "Zuletzt von diesem Gerät gesendet: $WHEN$.",
+    "placeholders": {
+      "when": { "content": "$1", "example": "31 Dec 2026, 14:05" }
+    }
+  },
+  "cloud_left": {
+    "message": "Noch zu sendende Dateien: $COUNT$.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "options_keywords_cloud": {
+    "message": "Cloud, Server, WebDAV, Nextcloud, Synchronisierung, Verschlüsselung"
+  },
+  "options_cloud_intro": {
+    "message": "Optional. re/read kann eine verschlüsselte Kopie Ihrer Leseliste, Ihrer Markierungen und Ihres gespeicherten Wortschatzes auf Ihrem eigenen Server ablegen (WebDAV, zum Beispiel Nextcloud). Es verbindet sich nur mit diesem Server und nur, wenn Sie eine Schaltfläche drücken."
+  },
+  "options_cloud_private": {
+    "message": "In einem privaten Fenster lässt sich die Kopie nicht einrichten: Der Browser löscht alles, was re/read darin speichert."
+  },
+  "options_cloud_setup": {
+    "message": "Einrichten"
+  },
+  "options_cloud_address": {
+    "message": "Ordneradresse (WebDAV)"
+  },
+  "options_cloud_address_hint": {
+    "message": "Beginnt mit https://. In Nextcloud steht sie unter Dateien, in den Dateien-Einstellungen, als WebDAV. re/read legt dort einen Ordner namens reread-copy an und verwendet nichts außerhalb davon."
+  },
+  "options_cloud_user": {
+    "message": "Benutzer"
+  },
+  "options_cloud_password": {
+    "message": "Passwort"
+  },
+  "options_cloud_password_hint": {
+    "message": "Es wird nur auf diesem Gerät gespeichert. Wenn Ihr Server App-Passwörter kennt, legen Sie eines für re/read an: Sie können es widerrufen, ohne Ihr eigenes Passwort zu ändern."
+  },
+  "options_cloud_code": {
+    "message": "Code der Kopie"
+  },
+  "options_cloud_code_hint": {
+    "message": "14 Gruppen von je vier Buchstaben und Ziffern. Das Gerät, das die Kopie angelegt hat, zeigt ihn an dieser Stelle unter „Code anzeigen“."
+  },
+  "options_cloud_browser_asks": {
+    "message": "Firefox fragt nach Ihrer Zustimmung zur Datenerfassung: Authentifizierungs-Informationen, Surfaktivität und Website-Inhalt. re/read sendet sie nur an den Server, dessen Adresse Sie hier angeben. Die Kopie ist verschlüsselt."
+  },
+  "options_cloud_connect": {
+    "message": "Verbinden"
+  },
+  "options_cloud_connecting": {
+    "message": "Verbindung zum Server..."
+  },
+  "options_cloud_connected_new": {
+    "message": "Verbunden. Das ist eine neue Kopie: Notieren Sie ihren Code."
+  },
+  "options_cloud_connected": {
+    "message": "Verbunden."
+  },
+  "options_cloud_where": {
+    "message": "Verbunden mit $ADDRESS$ als $USER$.",
+    "placeholders": {
+      "address": { "content": "$1", "example": "https://cloud.example.com/remote.php/dav/files/anna/" },
+      "user": { "content": "$2", "example": "anna" }
+    }
+  },
+  "options_cloud_where_to_send": {
+    "message": "Um die Kopie zu senden, drücken Sie „Senden“ unten in der Leseliste, unter „Import und Export“."
+  },
+  "options_cloud_show_code": {
+    "message": "Code anzeigen"
+  },
+  "options_cloud_hide_code": {
+    "message": "Code ausblenden"
+  },
+  "options_cloud_code_keep": {
+    "message": "Notieren Sie diesen Code und bewahren Sie ihn getrennt von Ihren Geräten auf. Sie brauchen ihn, um ein weiteres Gerät zu verbinden, und ohne ihn kann niemand die Kopie öffnen: weder Sie noch der Server noch die Autoren von re/read."
+  },
+  "options_cloud_check": {
+    "message": "Verbindung prüfen"
+  },
+  "options_cloud_check_empty": {
+    "message": "Die Verbindung funktioniert. Im Ordner liegt noch keine Kopie."
+  },
+  "options_cloud_check_good": {
+    "message": "Die Verbindung funktioniert, und der Code dieses Geräts öffnet die Kopie."
+  },
+  "options_cloud_change": {
+    "message": "Verbindung ändern"
+  },
+  "options_cloud_disconnect": {
+    "message": "Trennen"
+  },
+  "options_cloud_disconnect_what": {
+    "message": "Dieses Gerät vergisst die Adresse, das Passwort und den Code. Die Kopie bleibt auf dem Server; für eine neue Verbindung brauchen Sie den Code."
+  },
+  "options_cloud_disconnected": {
+    "message": "Getrennt. Die Kopie auf dem Server wurde nicht verändert."
   },
 
   "options_keywords_sites": {

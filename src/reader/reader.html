@@ -1432,6 +1432,41 @@
             accept=".json,application/json,.zip,application/zip,.epub,application/epub+zip,.md,.markdown,text/markdown"
             hidden
           />
+          <!-- The copy in the reader's cloud (D364, `cloud-copy.js`): shown
+               only on a device connected to a server in the settings, and
+               not inside a selection. Under the files, because it is the
+               same errand by another road - and a section of its own,
+               because nothing of it is a file: the Export above writes one,
+               this sends to the reader's server. The bar and the line are
+               the export's; Stop stands with them, because here stopping
+               loses nothing - what was sent stays, and the next press goes
+               on from there. -->
+          <section id="cloud-copy" class="cloud-copy" aria-labelledby="cloud-copy-title" hidden>
+            <h3 id="cloud-copy-title" data-i18n="cloud_title">Copy in your cloud</h3>
+            <p class="hint" data-i18n="reader_cloud_hint">
+              Sends an encrypted copy of everything in the reading list, with the highlights, the reading positions and the saved phrases, to your server. Documents already there are not sent again.
+            </p>
+            <p class="transfer">
+              <button type="button" id="cloud-send" data-i18n="reader_cloud_send">Send</button>
+            </p>
+            <p class="hint" id="cloud-last-sent"></p>
+            <div id="cloud-progress" class="export-progress" hidden>
+              <progress
+                id="cloud-progress-bar"
+                class="export-progress-bar"
+                max="1"
+                value="0"
+                aria-label="Sending progress"
+                data-i18n-aria-label="reader_cloud_progress_label"
+              ></progress>
+              <p id="cloud-stage" class="export-stage"></p>
+              <p class="hint" data-i18n="reader_cloud_keep_open">Keep this page open until the sending ends. If you stop it, what has been sent stays on the server and the next "Send" goes on from there.</p>
+              <p class="transfer">
+                <button type="button" id="cloud-stop" data-i18n="reader_cloud_stop">Stop</button>
+              </p>
+            </div>
+            <p id="cloud-status" class="status report" role="status"></p>
+          </section>
         </section>
       </section>
 

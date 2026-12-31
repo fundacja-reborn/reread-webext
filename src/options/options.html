@@ -242,7 +242,7 @@
     <p class="explain">
       <span data-i18n="options_intro_short"
         >Everything works on this device; the internet is needed only to download a translation
-        model or a dictionary.</span
+        model or a dictionary, and for a copy in your own cloud if you set one up.</span
       >
       <a href="#about" data-i18n="options_intro_more">More about privacy</a>
     </p>
@@ -1489,6 +1489,108 @@
     </p>
     </div>
     </section>
+
+    <!-- The copy in the reader's own cloud (D364): off until the reader sets
+         it up, and until then one sentence and one button. The section
+         connects - the address, the user, the password, the code - and the
+         reading list sends (`#cloud-copy` in reader.html). No rows here: a
+         row is a setting, and none of this is one - it is not in the config,
+         not in a backup, and on another device it is typed again. Four faces
+         of one card, shown by `cloud-copy.js`: the offer, the form, the
+         connection, and the sentence a private window gets instead. -->
+    <section aria-labelledby="cloud-copy" data-keywords="options_keywords_cloud">
+    <header>
+      <h3 id="cloud-copy" data-i18n="cloud_title">Copy in your cloud</h3>
+
+      <p class="explain" data-i18n="options_cloud_intro">
+        Optional. re/read can keep an encrypted copy of your reading list, highlights and saved
+        phrases on a server of your own (WebDAV, for example Nextcloud). It connects only to that
+        server, and only when you press a button.
+      </p>
+    </header>
+
+    <div class="card cloud">
+      <p id="cloud-private" class="cloud-part row-note" data-i18n="options_cloud_private" hidden>
+        The copy cannot be set up in a private window: the browser deletes everything re/read
+        stores in one.
+      </p>
+
+      <div id="cloud-offer" class="cloud-part inline" hidden>
+        <button type="button" id="cloud-setup" data-i18n="options_cloud_setup">Set up</button>
+      </div>
+
+      <form id="cloud-form" class="cloud-part cloud-form" autocomplete="off" novalidate hidden>
+        <div class="cloud-field">
+          <label class="row-name" for="cloud-address" data-i18n="options_cloud_address">Folder address (WebDAV)</label>
+          <input id="cloud-address" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="cloud-address-note" />
+          <p class="row-note" id="cloud-address-note" data-i18n="options_cloud_address_hint">
+            Begins with https://. In Nextcloud it is in Files, under Files settings, as WebDAV.
+            re/read makes a folder named reread-copy there and uses nothing outside it.
+          </p>
+        </div>
+        <div class="cloud-field">
+          <label class="row-name" for="cloud-user" data-i18n="options_cloud_user">User</label>
+          <input id="cloud-user" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        </div>
+        <div class="cloud-field">
+          <label class="row-name" for="cloud-password" data-i18n="options_cloud_password">Password</label>
+          <input id="cloud-password" type="password" autocomplete="off" aria-describedby="cloud-password-note" />
+          <p class="row-note" id="cloud-password-note" data-i18n="options_cloud_password_hint">
+            It is stored on this device only. If your server has app passwords, make one for
+            re/read: you can cancel it without changing your own password.
+          </p>
+        </div>
+        <!-- Only when the folder holds a copy this device has no code for:
+             asked for at the first Connect it would be a question a reader
+             with one device cannot answer. -->
+        <div class="cloud-field" id="cloud-code-row" hidden>
+          <label class="row-name" for="cloud-code" data-i18n="options_cloud_code">Code of the copy</label>
+          <input id="cloud-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="cloud-code-note" />
+          <p class="row-note" id="cloud-code-note" data-i18n="options_cloud_code_hint">
+            14 groups of four letters and digits. The device that made the copy shows it here, under
+            "Show code".
+          </p>
+        </div>
+        <!-- What Firefox's own question is about, said before it comes up:
+             the kinds of data it will name, and where they go. Shown only
+             where the browser asks one. -->
+        <p class="row-note" id="cloud-browser-asks" data-i18n="options_cloud_browser_asks" hidden>
+          Firefox will request your consent to data collection: authentication information, browsing
+          activity and website content. re/read sends them only to the server whose address you give
+          here. The copy is encrypted.
+        </p>
+        <p class="inline">
+          <button type="submit" id="cloud-connect" data-i18n="options_cloud_connect">Connect</button>
+          <button type="button" id="cloud-cancel" data-i18n="action_cancel">Cancel</button>
+        </p>
+      </form>
+
+      <div id="cloud-connected" class="cloud-part" hidden>
+        <p id="cloud-where" class="cloud-where"></p>
+        <p id="cloud-sent" class="row-note"></p>
+        <p class="row-note" data-i18n="options_cloud_where_to_send">
+          To send the copy, press "Send" at the bottom of the reading list, under Import and
+          export.
+        </p>
+        <p class="inline">
+          <button type="button" id="cloud-code-toggle" aria-expanded="false" aria-controls="cloud-code-shown" data-i18n="options_cloud_show_code">Show code</button>
+          <button type="button" id="cloud-check" data-i18n="options_cloud_check">Check the connection</button>
+          <button type="button" id="cloud-change" data-i18n="options_cloud_change">Change the connection</button>
+          <button type="button" id="cloud-disconnect" class="cloud-disconnect" data-i18n="options_cloud_disconnect">Disconnect</button>
+        </p>
+        <div id="cloud-code-shown" class="cloud-code" hidden>
+          <code id="cloud-code-text"></code>
+          <p class="row-note" data-i18n="options_cloud_code_keep">
+            Write this code down and keep it away from your devices. You need it to connect another
+            device, and without it nobody can open the copy: not you, not the server, not the
+            authors of re/read.
+          </p>
+        </div>
+      </div>
+
+      <p id="cloud-status" class="status cloud-part" role="status"></p>
+    </div>
+    </section>
     </section>
 
     <!-- Where re/read is switched off altogether (D257): on a site in this
@@ -1704,9 +1806,10 @@
       <p class="row-block">
         <span data-i18n="options_local_intro"
           >Everything re/read does happens on this device (offline): translating, the dictionary, the
-          reading list, your saved phrases. Nothing you read or select is ever sent anywhere. An
-          internet connection is needed only to download a new translation model or a dictionary -
-          and only from the two addresses given in the</span
+          reading list, your saved phrases. What you read or select leaves it only if you set up a
+          copy in your own cloud and press Send yourself. Otherwise an internet connection is needed
+          only to download a new translation model or a dictionary - and only from the two addresses
+          given in the</span
         >
         <a href="#translation-models" data-i18n="options_models_heading">Translation models</a>
         <span data-i18n="options_local_intro_and">and</span>

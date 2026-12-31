@@ -163,10 +163,12 @@ export function fileOrder(articles) {
 }
 
 /**
+ * Where the reader stopped, without the id: the row beside it carries that.
+ *
  * @param {ReadingPosition} position
  * @returns {FilePosition}
  */
-function filePosition({ segmentIndex, blockIndex, updatedAt, percent, offset }) {
+export function filePosition({ segmentIndex, blockIndex, updatedAt, percent, offset }) {
   return {
     segmentIndex,
     blockIndex,

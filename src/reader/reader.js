@@ -407,6 +407,7 @@ import {
   watchSpeech,
 } from "../lib/tts.js";
 import { readNoteParts, standsInNote } from "./book-notes.js";
+import { armCloudCopy } from "./cloud-copy.js";
 import {
   closeDocSearch,
   configureDocSearch,
@@ -757,6 +758,9 @@ const exportBar = /** @type {HTMLProgressElement | null} */ (
   document.getElementById("library-export-bar")
 );
 const exportStage = document.getElementById("library-export-stage");
+// Send, under the files, on a device connected to the reader's own server
+// (D364) - its elements and its presses are the module's own.
+const cloudCopy = armCloudCopy({ gather: cloudLibrary, nextPaint });
 // The highlights page (D108): the reading list's furniture repeated - a
 // filter, an empty state, the rows, a pager - plus the scoped page's title
 // line, its own export, and the template a row's copy button is cloned from.
@@ -1896,6 +1900,7 @@ function setImportBusy(busy) {
   if (importReadingProgress !== null) importReadingProgress.disabled = busy;
   if (importButton instanceof HTMLButtonElement) importButton.disabled = busy;
   if (importProgress !== null) importProgress.hidden = !busy;
+  followCloudCopy();
   // The first line, until a part begins: the file is laid against the
   // library before anything is written, and that takes its own while.
   if (busy) paintImportProgress(0, t("reader_import_progress_preparing"));
@@ -7889,6 +7894,7 @@ async function showLibrary(visit) {
   await refreshLibrary();
   void refreshBackupLine();
   if (place > 0) scrollTo(0, place);
+  void cloudCopy.refresh();
 }
 
 /**
@@ -8632,6 +8638,48 @@ function renderExportControls() {
   if (exportBooksLabel !== null) {
     exportBooksLabel.textContent = plural(shelf.count, "reader_export_books", [megabytes(shelf.bytes)]);
   }
+  followCloudCopy();
+}
+
+/**
+ * The copy in the reader's cloud (D364), told what the list is doing: the
+ * section leaves a selection, whose buttons are about what is ticked, and
+ * Send waits while a file is written or read here.
+ */
+function followCloudCopy() {
+  cloudCopy.follow({ picking, busy: exportBusy !== null || importBusy });
+}
+
+/**
+ * Everything a sending says about this device (D364), read at the press:
+ * the backup's own reads without the articles' texts and without the
+ * settings.
+ *
+ * @returns {Promise<import("../lib/cloud/state.js").Library>}
+ */
+async function cloudLibrary() {
+  const [articles, books, positions, phrases, docs, config, removed, removedPhrases] = await Promise.all([
+    listArticles(),
+    listBooks(),
+    allPositions(),
+    allPhrases(),
+    marksDocs(() => true),
+    readConfig(),
+    listRemoved(),
+    listRemovedPhrases(),
+  ]);
+  const now = Date.now();
+  return {
+    app: webext().runtime.getManifest().version,
+    now,
+    device: config.deviceName,
+    articles,
+    books,
+    positions,
+    phrases,
+    highlights: docs.map(copyDocOf),
+    removed: keptRemovals([...removed, ...removedPhrases], now),
+  };
 }
 
 /**

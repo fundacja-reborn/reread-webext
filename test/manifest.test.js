@@ -62,8 +62,11 @@ describe("the manifest that gets signed", () => {
     // AMO requires this key from every new submission, and "none" is the whole
     // claim the project makes. Dropping it would fail validation; changing it
     // would be a different project.
+    // The optional ones are asked for by the browser on the press that sends
+    // a copy to the reader's own server (D364), and by nothing else.
     assert.deepEqual(browser_specific_settings.gecko.data_collection_permissions, {
       required: ["none"],
+      optional: ["authenticationInfo", "browsingActivity", "websiteContent"],
     });
   });
 

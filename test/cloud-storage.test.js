@@ -140,7 +140,7 @@ describe("the requests to a WebDAV server (D363)", () => {
 
   it("say what is wrong in words a page can use", async () => {
     /** @type {[number, string][]} */
-    const statuses = [[401, "denied"], [403, "forbidden"], [404, "missing"], [409, "missing"], [413, "full"], [507, "full"], [500, "unexpected"], [418, "unexpected"], [301, "moved"], [307, "moved"]];
+    const statuses = [[401, "denied"], [403, "forbidden"], [404, "missing"], [409, "missing"], [413, "large"], [507, "full"], [500, "unexpected"], [418, "unexpected"], [301, "moved"], [307, "moved"]];
     for (const [status, fault] of statuses) {
       const { storage } = server({ answer: () => new Response(null, { status }) });
       for (const work of [() => storage.prepare(), () => storage.list(), () => storage.get("a"), () => storage.put("a", bytes("x"))]) {
@@ -262,8 +262,8 @@ describe("the files of a copy (D363)", () => {
 });
 
 describe("the modules of the reader's server (D363)", () => {
-  it("are reached by nothing yet, and make no request by themselves", () => {
-    for (const file of ["storage", "webdav", "layout"]) {
+  it("make no request by themselves", () => {
+    for (const file of ["storage", "webdav", "layout", "join", "send", "state", "connection", "network", "consent"]) {
       const text = readFileSync(new URL(`../src/lib/cloud/${file}.js`, import.meta.url), "utf8");
       assert.doesNotMatch(text, /setInterval|setTimeout|alarms|onStartup|addEventListener/, file);
     }

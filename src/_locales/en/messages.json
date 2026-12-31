@@ -1369,6 +1369,88 @@
     "message": "Nothing more since then.",
     "description": "After reader_last_backup when no part has grown since the last backup."
   },
+  "reader_cloud_hint": {
+    "message": "Sends an encrypted copy of everything in the reading list, with the highlights, the reading positions and the saved phrases, to your server. Documents already there are not sent again.",
+    "description": "Under the heading cloud_title in the reading list, on a device connected to the reader's server."
+  },
+  "reader_cloud_send": {
+    "message": "Send"
+  },
+  "reader_cloud_sending": {
+    "message": "Sending..."
+  },
+  "reader_cloud_stop": {
+    "message": "Stop",
+    "description": "Stops a sending. What was sent stays on the server."
+  },
+  "reader_cloud_progress_label": {
+    "message": "Sending progress"
+  },
+  "reader_cloud_keep_open": {
+    "message": "Keep this page open until the sending ends. If you stop it, what has been sent stays on the server and the next \"Send\" goes on from there.",
+    "description": "Under the bar while a copy is being sent; the word Send is reader_cloud_send."
+  },
+  "reader_cloud_stage_folder": {
+    "message": "Connecting to the server..."
+  },
+  "reader_cloud_stage_state": {
+    "message": "Phrases, highlights and reading positions..."
+  },
+  "reader_cloud_stage_content": {
+    "message": "File $AT$ of $COUNT$: $TITLE$",
+    "description": "The line under the bar while a document's text or its pictures are being sent; each of the two is a file.",
+    "placeholders": {
+      "at": { "content": "$1", "example": "3" },
+      "count": { "content": "$2", "example": "12" },
+      "title": { "content": "$3", "example": "The Title of the Article" }
+    }
+  },
+  "reader_cloud_stage_clearing": {
+    "message": "Removing files that are no longer needed..."
+  },
+  "reader_cloud_done": {
+    "message": "Sent. New files on the server: $COUNT$ ($SIZE$).",
+    "description": "The report of a sending that ended. Each document's text is a file, and so are its pictures together.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" },
+      "size": { "content": "$2", "example": "4.2 MB" }
+    }
+  },
+  "reader_cloud_done_light": {
+    "message": "Sent: phrases, highlights and reading positions. There were no new documents.",
+    "description": "The report of a sending that had no document to send."
+  },
+  "reader_cloud_stopped": {
+    "message": "Stopped. What has been sent stays on the server; the next \"Send\" goes on from there."
+  },
+  "reader_cloud_cut_short": {
+    "message": "Not everything was sent.",
+    "description": "The start of a report: the sending ended before everything was sent. A sentence with the reason follows."
+  },
+  "reader_cloud_failed": {
+    "message": "Nothing was sent.",
+    "description": "The start of a report: nothing arrived. A sentence with the reason follows."
+  },
+  "reader_cloud_too_large": {
+    "message": "The server refused these because of their size: $TITLES$.",
+    "placeholders": {
+      "titles": { "content": "$1", "example": "War and Peace" }
+    }
+  },
+  "reader_cloud_lost": {
+    "message": "Not sent, because this device does not have them in full: $TITLES$.",
+    "description": "A document whose text or pictures are missing from this device's own database.",
+    "placeholders": {
+      "titles": { "content": "$1", "example": "The Title of the Article" }
+    }
+  },
+  "reader_cloud_no_connection": {
+    "message": "This device is no longer connected to your server. Connect it again in the settings, under Data and copies."
+  },
+  "reader_cloud_in_settings": {
+    "message": "Nothing was sent. The connection is in the settings, under Data and copies: \"Change the connection\".",
+    "description": "Follows cloud_copy_wants_code, cloud_copy_newer or cloud_copy_damaged in the reading list. The words in quotation marks are options_cloud_change."
+  },
   "reader_last_backup_never": {
     "message": "No backup file yet.",
     "description": "Under Export in the reading list (D288) while no backup of everything was ever written and something is here to lose; reader_last_backup_here follows it in the same line. Not shown over an empty list."
@@ -2544,7 +2626,7 @@
   "options_heading_named": { "message": "re/read settings" },
   "back_to_reading": {"message": "Back to reading"},
   "options_local_intro": {
-    "message": "Everything re/read does happens on this device (offline): translating, the dictionary, the reading list, your saved phrases. Nothing you read or select is ever sent anywhere. An internet connection is needed only to download a new translation model or a dictionary - and only from the two addresses given in the"
+    "message": "Everything re/read does happens on this device (offline): translating, the dictionary, the reading list, your saved phrases. What you read or select leaves it only if you set up a copy in your own cloud and press Send yourself. Otherwise an internet connection is needed only to download a new translation model or a dictionary - and only from the two addresses given in the"
   },
 
   "options_local_intro_and": {
@@ -2558,7 +2640,7 @@
   },
 
   "options_intro_short": {
-    "message": "Everything works on this device; the internet is needed only to download a translation model or a dictionary.",
+    "message": "Everything works on this device; the internet is needed only to download a translation model or a dictionary, and for a copy in your own cloud if you set one up.",
     "description": "The one-line thesis under the settings title; the whole of it stands in the About section at the foot of the page."
   },
 
@@ -3146,6 +3228,176 @@
   "options_keywords_copy": {
     "message": "backup, copy, restore",
     "description": "Words the settings search also finds this row by; never shown."
+  },
+  "cloud_title": {
+    "message": "Copy in your cloud",
+    "description": "Heading of the encrypted copy in the reader's own cloud (D364): in the settings, and under Import and export in the reading list."
+  },
+  "cloud_fault_address": {
+    "message": "This is not a folder address: it has to begin with https://."
+  },
+  "cloud_fault_unreachable": {
+    "message": "The server does not answer. Check the address, the internet connection, and whether the browser lets re/read access websites.",
+    "description": "The server did not answer: no network, no such host, a certificate the browser refuses, or the reader has taken away the extension's access to websites."
+  },
+  "cloud_fault_denied": {
+    "message": "The server did not accept this user name or password."
+  },
+  "cloud_fault_forbidden": {
+    "message": "The server does not let this user write in this folder."
+  },
+  "cloud_fault_moved": {
+    "message": "The server redirects this address to another one. re/read does not go there, so as not to send your password to another place: enter the final address.",
+    "description": "The server answers with a redirect. re/read does not follow it, because the password would travel with it."
+  },
+  "cloud_fault_missing": {
+    "message": "There is no such folder on the server. Check the address."
+  },
+  "cloud_fault_full": {
+    "message": "There is no space left on the server."
+  },
+  "cloud_fault_large": {
+    "message": "The server refused a file because of its size. The largest file re/read sends takes 32 MB; the limit is one of the server's settings.",
+    "description": "The server refused a file for its size."
+  },
+  "cloud_fault_unexpected": {
+    "message": "The server gave an answer re/read does not understand. Check that this is the address of a WebDAV folder."
+  },
+  "cloud_copy_wants_code": {
+    "message": "There is already a copy in this folder. Enter its code: the device that made it shows it in its settings, under \"Show code\".",
+    "description": "The folder already holds a copy made on another device, and this device has no code for it. The words in quotation marks are options_cloud_show_code."
+  },
+  "cloud_copy_other_code": {
+    "message": "This code does not open the copy in this folder. It belongs to another copy."
+  },
+  "cloud_copy_newer": {
+    "message": "The copy in this folder was made by a newer version of re/read. Update re/read on this device."
+  },
+  "cloud_copy_damaged": {
+    "message": "The copy in this folder does not open: its files are damaged."
+  },
+  "cloud_code_slip": {
+    "message": "There is a mistake in the code. It has 14 groups of four letters and digits."
+  },
+  "cloud_no_consent": {
+    "message": "Nothing was sent, because the browser did not get your consent.",
+    "description": "The reader answered No to the browser's own question about sharing data."
+  },
+  "cloud_never_sent": {
+    "message": "Nothing has been sent from this device yet."
+  },
+  "cloud_last_sent": {
+    "message": "Last sent from this device: $WHEN$.",
+    "placeholders": {
+      "when": { "content": "$1", "example": "31 Dec 2026, 14:05" }
+    }
+  },
+  "cloud_left": {
+    "message": "Files still to send: $COUNT$.",
+    "description": "After cloud_last_sent, when the last sending ended before every file was on the server.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "options_keywords_cloud": {
+    "message": "cloud, server, WebDAV, Nextcloud, sync, encrypted",
+    "description": "Words the settings search also finds this section by; never shown."
+  },
+  "options_cloud_intro": {
+    "message": "Optional. re/read can keep an encrypted copy of your reading list, highlights and saved phrases on a server of your own (WebDAV, for example Nextcloud). It connects only to that server, and only when you press a button.",
+    "description": "The first sentences of the section cloud_title in the settings (D364)."
+  },
+  "options_cloud_private": {
+    "message": "The copy cannot be set up in a private window: the browser deletes everything re/read stores in one."
+  },
+  "options_cloud_setup": {
+    "message": "Set up"
+  },
+  "options_cloud_address": {
+    "message": "Folder address (WebDAV)"
+  },
+  "options_cloud_address_hint": {
+    "message": "Begins with https://. In Nextcloud it is in Files, under Files settings, as WebDAV. re/read makes a folder named reread-copy there and uses nothing outside it.",
+    "description": "Files and Files settings are names in Nextcloud's own interface."
+  },
+  "options_cloud_user": {
+    "message": "User",
+    "description": "The label of the field for the name the reader signs in to their server with."
+  },
+  "options_cloud_password": {
+    "message": "Password"
+  },
+  "options_cloud_password_hint": {
+    "message": "It is stored on this device only. If your server has app passwords, make one for re/read: you can cancel it without changing your own password.",
+    "description": "App passwords is the name such passwords have in Nextcloud and in many other services."
+  },
+  "options_cloud_code": {
+    "message": "Code of the copy",
+    "description": "The label of the field for the code the copy is opened with, on a second device."
+  },
+  "options_cloud_code_hint": {
+    "message": "14 groups of four letters and digits. The device that made the copy shows it here, under \"Show code\".",
+    "description": "The words in quotation marks are options_cloud_show_code."
+  },
+  "options_cloud_browser_asks": {
+    "message": "Firefox will request your consent to data collection: authentication information, browsing activity and website content. re/read sends them only to the server whose address you give here. The copy is encrypted.",
+    "description": "Shown in Firefox alone, which puts a question of its own before the first connection. The three kinds of data are the ones it names there: authentication information, browsing activity, website content."
+  },
+  "options_cloud_connect": {
+    "message": "Connect"
+  },
+  "options_cloud_connecting": {
+    "message": "Connecting to the server..."
+  },
+  "options_cloud_connected_new": {
+    "message": "Connected. This is a new copy: write down its code.",
+    "description": "After the first device connected to an empty folder; the code stands under this section."
+  },
+  "options_cloud_connected": {
+    "message": "Connected."
+  },
+  "options_cloud_where": {
+    "message": "Connected to $ADDRESS$ as $USER$.",
+    "description": "Which server this device is connected to.",
+    "placeholders": {
+      "address": { "content": "$1", "example": "https://cloud.example.com/remote.php/dav/files/anna/" },
+      "user": { "content": "$2", "example": "anna" }
+    }
+  },
+  "options_cloud_where_to_send": {
+    "message": "To send the copy, press \"Send\" at the bottom of the reading list, under Import and export.",
+    "description": "The word in quotation marks is reader_cloud_send; Import and export is transfer_heading."
+  },
+  "options_cloud_show_code": {
+    "message": "Show code"
+  },
+  "options_cloud_hide_code": {
+    "message": "Hide code"
+  },
+  "options_cloud_code_keep": {
+    "message": "Write this code down and keep it away from your devices. You need it to connect another device, and without it nobody can open the copy: not you, not the server, not the authors of re/read."
+  },
+  "options_cloud_check": {
+    "message": "Check the connection"
+  },
+  "options_cloud_check_empty": {
+    "message": "The connection works. There is no copy in the folder yet."
+  },
+  "options_cloud_check_good": {
+    "message": "The connection works, and this device's code opens the copy."
+  },
+  "options_cloud_change": {
+    "message": "Change the connection"
+  },
+  "options_cloud_disconnect": {
+    "message": "Disconnect"
+  },
+  "options_cloud_disconnect_what": {
+    "message": "This device will forget the address, the password and the code. The copy stays on the server; to connect again you will need the code.",
+    "description": "After the first press on options_cloud_disconnect, which now reads options_delete_confirm."
+  },
+  "options_cloud_disconnected": {
+    "message": "Disconnected. The copy on the server was not touched."
   },
 
   "options_keywords_sites": {

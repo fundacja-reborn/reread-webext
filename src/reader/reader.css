@@ -4230,6 +4230,22 @@ a.quiet-link[href]:focus-visible {
   font-size: 1.05rem;
 }
 
+/* The copy in the reader's cloud (D364): another errand under the same
+   heading, a step further from the files than they stand from each other. */
+.cloud-copy {
+  margin-top: 1.75rem;
+}
+
+.cloud-copy h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+.cloud-copy > .hint,
+.cloud-copy .export-progress > .hint {
+  margin: 0.5rem 0 0;
+}
+
 /* On a phone the backup pair shares the line edge to edge, like every paired
    row of buttons here; the media query below gives them their own width. */
 .transfer-section > .transfer button {

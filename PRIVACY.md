@@ -5,11 +5,12 @@ every change to it is a commit anyone can read: [`PRIVACY.md`](https://github.co
 
 ## The short version
 
-re/read collects nothing. There is no account, no server, no telemetry, no analytics,
+re/read collects nothing. There is no account, no server of ours, no telemetry, no analytics,
 no advertising and no profiling. Nothing you read, select, save or search for leaves
-your device.
+your device, unless you set up the optional copy on your own server and press **Send**
+(see *A copy in your cloud*). That copy is encrypted on your device before it is sent.
 
-The extension does not use any online service. There is no server it connects to, and the
+We run no server for re/read, and the
 publisher receives no data from it of any kind - not even a count of installations
 beyond what the add-on stores themselves report to us.
 
@@ -19,7 +20,8 @@ Everything the extension keeps is stored in your browser's local extension stora
 your device: four IndexedDB databases (`reread-vocab`, `reread-articles`, `reread-dicts`,
 `reread-models`) and the extension's `storage.local`, which holds the settings, the
 safety copies of the vocabulary, the highlights and the reading list, and the date of your
-last backup export with the counts it held. None of it is synced
+last backup export with the counts it held. A fifth database, `reread-cloud`, is made only when you
+set up a copy in your cloud. None of it is synced
 to any account, and none of it can be read by the pages you visit (what a page can see of
 the extension's work on it is described under *Page content*); you can look at all of it in
 the browser's developer tools, under the extension's own origin.
@@ -42,7 +44,10 @@ kept with a phrase (below), which a private window adds to like any other.
 | Tags you put on articles and books in the reading list | To find a document by them in the list |
 | For an article, a book, a highlight or a saved phrase you deleted, for twelve months: a one-way code (SHA-256) of its address, or of the book's title and author (for a highlight, of its document's address or title, the moment it was drawn and its words; for a saved phrase, of its language pair and its words), and the date of the deletion | So that a backup can take the deletion to your other device, and what you deleted does not come back with that device's next backup |
 | For a saved article or a book that asked about the language pair in the reader: the pair you switched to over it, or the pair whose offer you closed | To open the document under its own pair, and not to offer the same pair over it again |
+| Only when you set up a copy in your cloud: the address of the folder on your server, the user name, the password and the key the copy is encrypted with (in `reread-cloud`); a random number that names this device in that folder, the time of the last sending and how many files were still to send (in `storage.local`) | To send the copy without typing the password every time; to show you the code of the copy again; to tell you when it was last sent |
 | Settings, including the list of sites you switched re/read off on | To keep your choices between sessions |
+
+The password and the key are stored as they are, like everything else in the extension's storage: someone who can use your browser profile can read them, and can read the reading list next to them as well. Web pages cannot. They are in no backup, no export and no safety copy. **Disconnect** in Settings deletes the address, the user name, the password and the key from this device.
 
 Uninstalling the extension deletes all of it, because the browser deletes an
 extension's storage together with the extension. You can also remove any part of it
@@ -79,13 +84,13 @@ anywhere. They are not encrypted either: a backup is an ordinary `.zip` file, an
 can open it can read what it holds. Where a file goes after the browser has saved it is your
 decision, and re/read has no part in it. The backup's file name carries the date it was written on and, if you typed one
 in the settings, your name for the device; that name is kept in the settings on this device,
-is used for nothing else, and is the one setting a backup does not carry. Importing a backup writes only what is missing here and changes nothing already
+is also written into the encrypted copy in your cloud, if you set one up, is used for nothing else, and is the one setting a backup does not carry. Importing a backup writes only what is missing here and changes nothing already
 saved, with two exceptions that are yours to choose: the settings in it replace yours only when
 you tick the box, and the place you stopped at, the read mark, the tags and the title of a document already here, the meanings and the learned mark of a phrase already here, and the colour and the note of a highlight and the note on a whole document already here, follow the file only while the box for that is ticked (it is offered ticked for a backup of everything, and one press unticks it). With the same box, a document, a highlight or a saved phrase you deleted on the other device is deleted here, after the import frame has named it, unless you did something in it here after that deletion. To tell the later version from the earlier one, re/read keeps the date on which you last changed a document's title, its tags and its read mark, a phrase's meanings and its learned mark, a highlight's colour and note, and the note on a whole document, on your device and in the backup file.
 
 ## What leaves your device
 
-Requests go to exactly two servers, both with addresses built into the extension, and
+The extension has the addresses of exactly two servers built in, and connects to them
 only after you click a button: on the Settings page, or **Download** in the reader's bubble,
 which downloads the translation model and the dictionary for the text you are reading:
 
@@ -101,8 +106,8 @@ the pages you read. Opening the Settings page makes no request at all - the list
 shown there come from a copy included in the extension until you press **Update the list**,
 and each list shows the date it was last fetched.
 
-Two more requests happen only when you ask for them, and they are the only ones to
-addresses that are not built into the extension.
+Three more kinds of request happen only when you ask for them, and they are the only ones to
+addresses that are not built into the extension. The third, the copy in your cloud, has a section of its own below.
 
 The first is **Add a dictionary from a link** on the Settings page: it downloads a
 dictionary archive from the address you paste there - once, without cookies or referrer,
@@ -131,7 +136,7 @@ are stored with the book at that moment; no request is made for them, ever. A Ma
 text you import keeps its pictures only as the addresses written in the file; nothing is
 fetched for them either.
 
-There is no third server of the extension's own. No fonts, scripts or images are loaded
+There is no third server built into the extension. No fonts, scripts or images are loaded
 from outside the extension, there is no crash reporting, no A/B testing and no update
 check of the extension's own (updates are handled by the browser and the add-on store you
 installed from, under their policies). A download from one of the two built-in addresses
@@ -153,6 +158,22 @@ You do not have to take our word for it: watch the network panel in the browser'
 developer tools, read the source code (the extension is published unminified, exactly as it
 is in the repository), or simply turn the network off - translation, dictionaries, the
 reading list and everything else keep working.
+
+## A copy in your cloud
+
+This is optional and off until you set it up. In Settings, under **Data and copies**, you can enter the address of a folder on a server that speaks WebDAV (for example your Nextcloud), a user name and a password. re/read then keeps an encrypted copy of your library in a folder named `reread-copy` there. The server is yours, or one you chose: re/read suggests none, and we neither run it nor receive anything from it.
+
+**When it connects.** Only when you press **Connect** or **Check the connection** in Settings, or **Send** at the foot of the reading list. Nothing is sent on a schedule, in the background or when a page opens. The Firefox version requests your consent to sending data before the first connection, because Firefox requires it; without the consent nothing is sent.
+
+**What is sent.** The articles and books of the reading list with their addresses, titles, tags, pictures, reading positions and read marks; highlights and notes; saved phrases with their meanings, counts and, if you save them, sentences; the one-way codes of what you deleted, described above; and your name for the device, if you typed one. The other settings, models and dictionaries are not sent.
+
+**How it is protected.** Every file is encrypted on your device (AES-256-GCM) with a key made on your device. The key is never sent. It is shown to you as a code, which you enter on your other devices; without the code nobody can open the copy, and we cannot recover it. The format is described in [`docs/SEALED-FORMAT.md`](https://github.com/fundacja-reborn/reread-webext/blob/main/docs/SEALED-FORMAT.md).
+
+**What the server sees.** What any server sees when you connect to it: your IP address and your browser's user agent, and the user name and password you gave for it. In the folder it sees how many files there are, how large each one is, when it was written, and how many devices write there. The names of the files are random numbers and codes made with your key: no title, no address and no text can be read from them. What your server does with this is governed by its operator's policy, not by this one.
+
+Only `https` addresses are accepted, no cookies are sent, and when the server redirects to another address re/read stops instead of sending your password there.
+
+**Ending it.** **Disconnect** makes this device forget the address, the user name, the password and the key. The copy stays on your server until you delete the `reread-copy` folder there. A document you delete in re/read disappears from the copy later: a later sending removes its file once none of your devices has the document and the file is at least a day old.
 
 ## Reading aloud
 
@@ -266,8 +287,8 @@ sentence with the phrase** in Settings - it is off until you do: the sentence ar
 phrase when you saved it from the bubble. It is the sentence as the page shows it, at most one
 sentence and at most 600 characters, without its translation; it records no page, no title
 and no address. It is shown under the phrase on the saved phrases page and written into the
-third column of the file that **Export for Anki** makes; nothing else reads it, and it never
-leaves your device. Only the first sentence is kept - saving the same phrase again changes its
+third column of the file that **Export for Anki** makes. It goes into your backup files and, if you
+set one up, into the encrypted copy in your cloud; otherwise it never leaves your device. Only the first sentence is kept - saving the same phrase again changes its
 meanings, not the sentence. A phrase you save from the **Add a phrase** field has no sentence.
 A phrase imported from a file has the sentence from the file's third column, if any, whatever
 the setting says - the file is your own; for a phrase already saved, the file's sentence is
@@ -299,9 +320,9 @@ see is busy.
 
 | Permission | Why it is needed |
 |---|---|
-| `storage` | Your vocabulary and settings, in the browser's local extension storage. Never synced. |
+| `storage` | Your vocabulary and settings, in the browser's local extension storage. Never synced by the browser. |
 | `unlimitedStorage` | Translation models are tens of megabytes and dictionaries can be larger; the browser's default quota is not enough for them. |
-| `<all_urls>` (access to all websites) | Saved phrases are underlined on every page where they appear, so the content script has to be able to run everywhere. This is a broad permission: it means the extension can read the pages you visit. It reads them locally to find your saved phrases, and sends nothing. There is no narrower permission for "every page you might read". |
+| `<all_urls>` (access to all websites) | Saved phrases are underlined on every page where they appear, so the content script has to be able to run everywhere. This is a broad permission: it means the extension can read the pages you visit. It reads them locally to find your saved phrases, and sends nothing. There is no narrower permission for "every page you might read". The same permission lets Settings and the reading list connect to your own server, if you set up a copy in your cloud. |
 | `contextMenus` (the right-click menu) | The **re/read** entries in the right-click menu on any web page - **Read this page in the reader** and **Offline reading list** - for whoever never pinned the toolbar button. It adds two rows to the browser's menu and reads nothing from the page; the browser shows no consent prompt for it. |
 | `offscreen` (Chrome/Chromium package only) | Chromium runs the extension's background part as a service worker, which cannot start the worker thread the translation engine runs in. A single hidden document (offscreen document) runs that worker instead. It grants no access to any page or to any data. |
 
@@ -310,7 +331,7 @@ There is deliberately nothing else: no `tabs`, no `webRequest`, no `cookies`, no
 
 ## Data sharing
 
-re/read does not collect user data, so there is nothing to share. No data is sold,
+re/read does not collect user data, so there is nothing to share. The optional copy in your cloud goes from your device to your own server, and we have no access to it. No data is sold,
 rented, transferred to third parties, used for advertising, used to build profiles,
 or used for creditworthiness or lending purposes. No data is used for any purpose
 unrelated to the extension's single purpose, which is translating and saving phrases
@@ -332,7 +353,7 @@ re/read is made by **Fundacja Reborn**, a non-profit foundation registered in Po
 (KRS 0000708416, NIP PL7343554397), ul. Lwowska 35/5, 33-300 Nowy Sącz. In the
 language of the GDPR the foundation would be the data controller - but in this case there
 is no data to control, because the extension sends it nothing and it operates no service
-the extension connects to.
+the extension connects to. That includes the optional copy in your cloud, which goes to a server you chose.
 
 The foundation's [general privacy policy](https://reapps.eu/privacy/) covers re/notes
 and re/task, which do have accounts and a server. re/read has neither, and this

@@ -45,9 +45,9 @@ export const PART_BYTES = 32 * 1024 * 1024;
 
 /**
  * How long a content nobody refers to is left alone, by the server's own
- * clock. A device sends its contents before the state that refers to them,
- * so for that long they look like nobody's - and another device sending at
- * the same moment would clear them away.
+ * clock. A device writes its state first and the contents it names after
+ * it (`send.js`), but another device may have read the states a moment
+ * before that: for so long, what just arrived looks to it like nobody's.
  */
 export const UNCLAIMED_KEPT_MS = 24 * 60 * 60 * 1000;
 
@@ -73,7 +73,8 @@ export function stateName(device) {
  *
  * @param {CloudKeys} keys
  * @param {"article" | "article-pictures" | "book" | "book-pictures"} kind
- * @param {string} document an article's address or a book's id
+ * @param {string} document what the document is on each of the reader's devices
+ *   (`articleIdentity`, `bookIdentity`) - never a book's id, which every import mints anew
  * @param {(string | number)[]} saving what changes when the content does
  * @returns {Promise<string>}
  */
@@ -230,9 +231,10 @@ export async function putState(storage, keys, device, state) {
  * @param {Storage} storage
  * @param {CloudKeys} keys
  * @param {string} device
+ * @param {number | null} [size] as the list gave it
  * @returns {Promise<{ ok: true, content: Bytes } | { ok: false, fault: import("./sealed.js").SealFault }>}
  */
-export async function getState(storage, keys, device) {
+export async function getState(storage, keys, device, size = null) {
   const name = stateName(device);
-  return unseal(keys, name, await storage.get(name));
+  return unseal(keys, name, await storage.get(name, size));
 }

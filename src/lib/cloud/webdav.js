@@ -26,8 +26,25 @@ import { StorageError, StorageFault } from "./storage.js";
 /** The folder everything is kept in, made inside the one the reader named. */
 export const FOLDER = "reread-copy";
 
-/** How long a server may say nothing before it counts as unreachable. */
+/** How long a server may take over a request that carries nothing. */
 const PATIENCE_MS = 60_000;
+/** The slowest line a file is still waited for on: 32 KB a second. */
+const SLOWEST_PER_MS = 32;
+/** What a file is taken for when the list did not say how large it is: one full part. */
+const UNSAID_BYTES = 32 * 1024 * 1024;
+
+/**
+ * How long one request may take. The clock runs over the whole of it, the
+ * file included, and a full part on a home line's way up takes minutes: a
+ * minute for everything would end the same sending at the same place every
+ * time.
+ *
+ * @param {number} bytes what travels with it, either way
+ * @returns {number} milliseconds
+ */
+export function patienceFor(bytes) {
+  return PATIENCE_MS + Math.ceil(bytes / SLOWEST_PER_MS);
+}
 
 /**
  * The address as the requests use it, or null for one a copy cannot be sent
@@ -69,7 +86,8 @@ function faultOf(status) {
   if (status === 401) return StorageFault.DENIED;
   if (status === 403) return StorageFault.FORBIDDEN;
   if (status === 404 || status === 409 || status === 410) return StorageFault.MISSING;
-  if (status === 413 || status === 507) return StorageFault.FULL;
+  if (status === 413) return StorageFault.LARGE;
+  if (status === 507) return StorageFault.FULL;
   return StorageFault.UNEXPECTED;
 }
 
@@ -158,7 +176,8 @@ export function webdavStorage(account, fetcher) {
   /**
    * @param {string} method
    * @param {string} url
-   * @param {{ headers?: Record<string, string>, body?: BodyInit }} [more]
+   * @param {{ headers?: Record<string, string>, body?: BodyInit, bytes?: number }} [more]
+   *   `bytes` is how much travels with the request, for `patienceFor`
    * @returns {Promise<Response>} an answer of any status but a redirect
    */
   async function ask(method, url, more = {}) {
@@ -174,7 +193,7 @@ export function webdavStorage(account, fetcher) {
         credentials: "omit",
         cache: "no-store",
         referrerPolicy: "no-referrer",
-        signal: AbortSignal.timeout(PATIENCE_MS),
+        signal: AbortSignal.timeout(patienceFor(more.bytes ?? 0)),
       });
     } catch (error) {
       throw new StorageError(StorageFault.UNREACHABLE, error instanceof Error ? error.name : "");
@@ -215,8 +234,8 @@ export function webdavStorage(account, fetcher) {
       return { files: filesOf(await answer.text()), now: Number.isFinite(now) ? now : null };
     },
 
-    async get(name) {
-      const answer = await ask("GET", at(name));
+    async get(name, size = null) {
+      const answer = await ask("GET", at(name), { bytes: size ?? UNSAID_BYTES });
       if (answer.status !== 200) throw failure(answer, "GET");
       try {
         return new Uint8Array(await answer.arrayBuffer());
@@ -229,6 +248,7 @@ export function webdavStorage(account, fetcher) {
       const answer = await ask("PUT", at(name), {
         headers: { "Content-Type": "application/octet-stream" },
         body: content,
+        bytes: content.length,
       });
       if (!answer.ok) throw failure(answer, "PUT");
     },
