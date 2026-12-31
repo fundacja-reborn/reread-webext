@@ -101,6 +101,17 @@ function say(text, tone = "idle") {
   line.dataset["tone"] = tone;
 }
 
+/**
+ * The line, brought into the window where it was said under its edge: on a
+ * phone the form ends where the window does, and the answer to Connect came
+ * below it, unseen (D373). Not for what is added to an answer later: the
+ * reader may have moved on by then, and the page is not to move under them.
+ */
+function bringLine() {
+  const line = $("cloud-status");
+  if (line !== null && line.textContent !== "") line.scrollIntoView({ block: "nearest" });
+}
+
 /** The connection as last read; what every part of the section is drawn from. */
 let here = /** @type {Here} */ (null);
 /** Whether the form stands open - over a connection too, when it is being changed. */
@@ -351,7 +362,9 @@ async function ask(busy, cloud, visit) {
   // only as the answer to a press.
   const stop = new AbortController();
   const agreed = agreedToSend(() => {
-    if (!stop.signal.aborted) say(t("cloud_waiting_consent"), "busy");
+    if (stop.signal.aborted) return;
+    say(t("cloud_waiting_consent"), "busy");
+    bringLine();
   });
   asking = stop;
   paint();
@@ -362,6 +375,7 @@ async function ask(busy, cloud, visit) {
     if (stop.signal.aborted) return;
     if (!consent) return say(t("cloud_no_consent"), "error");
     say(busy, "busy");
+    bringLine();
     await visit(stop.signal);
   } catch (error) {
     if (stop.signal.aborted) say("");
@@ -369,6 +383,7 @@ async function ask(busy, cloud, visit) {
   } finally {
     asking = null;
     paint();
+    bringLine();
   }
 }
 
@@ -456,7 +471,10 @@ async function connect(pressed) {
   if (asking !== null || chosen === null) return;
   const lacks = lacking(chosen);
   if (lacks !== null) {
-    if (pressed) say(lacks.text, "error");
+    if (pressed) {
+      say(lacks.text, "error");
+      bringLine();
+    }
     lacks.field.focus();
     return;
   }
@@ -466,6 +484,7 @@ async function connect(pressed) {
     const address = webdavAddress(field("cloud-address")?.value ?? "");
     if (address === null) {
       say(faultSentence(StorageFault.ADDRESS, chosen), "error");
+      bringLine();
       field("cloud-address")?.focus();
       return;
     }

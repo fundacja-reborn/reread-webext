@@ -2088,6 +2088,22 @@ button.model-delete {
   display: grid;
 }
 
+/* Brought into the window with the card's own edge under it (`bringLine`). */
+#cloud-status {
+  scroll-margin-bottom: 0.75rem;
+}
+
+/* The way to Dropbox's page is a step of the form and not a reference in
+   passing: a finger gets the height of a button, and the line it stands in
+   keeps its own - the rest is taken from the air around it. */
+@media (any-pointer: coarse) {
+  #cloud-dropbox-link {
+    display: inline-block;
+    padding-block: calc((var(--ui-control) - 1lh) / 2);
+    margin-block: calc((1lh - var(--ui-control)) / 2);
+  }
+}
+
 .cloud-form > p,
 .cloud-field > p,
 #cloud-connected p {

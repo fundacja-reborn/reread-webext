@@ -90,6 +90,21 @@ const withCopy = async (server) => {
   server.asked.length = 0;
 };
 const kept = () => rows.get("copy");
+/** Connected, with nothing asked yet. */
+const connected = async () => {
+  const server = dropbox();
+  await openForm();
+  await connect(server);
+  server.asked.length = 0;
+  heard.asked = 0;
+  return server;
+};
+const disconnect = async () => {
+  click("cloud-disconnect");
+  assert.equal(line(), "This device will forget the details of this connection and the code of the copy. The copy stays in your cloud; to connect again you will need its code.");
+  click("cloud-disconnect");
+  await settle();
+};
 
 describe("the first question of the form (D373)", () => {
   it("is where to keep the copy, with nothing chosen for the reader", async () => {
@@ -290,6 +305,70 @@ describe("a connection to Dropbox (D373)", () => {
   });
 });
 
+describe("the answer to a press at the lower edge of a phone's window (D373)", () => {
+  it("is brought into the window, over the field it leads to, with what came between them on the page", async () => {
+    const server = dropbox();
+    await openForm();
+    heard.brought = [];
+    await connect(server, "Too-old");
+    assert.deepEqual(heard.brought, ["cloud-status|Connecting...|nearest", `cloud-status|${line()}|nearest`]);
+    assert.equal(focused(), "cloud-dropbox-code");
+  });
+
+  it("is brought while the browser's own question waits for an answer", async () => {
+    const server = dropbox();
+    await openForm();
+    heard.given = false;
+    heard.brought = [];
+    await connect(server);
+    assert.deepEqual(heard.brought, [`cloud-status|${line()}|nearest`]);
+    heard.answer(false);
+    await settle();
+    assert.deepEqual([heard.brought.length, heard.brought.at(-1)], [2, `cloud-status|${line()}|nearest`]);
+  });
+
+  it("is brought when nothing was asked of anybody, but not to a key pressed in a field", async () => {
+    await openForm();
+    heard.brought = [];
+    submit("enter");
+    await settle();
+    assert.deepEqual([heard.brought, focused()], [[], "cloud-dropbox-code"]);
+    submit("press");
+    await settle();
+    assert.deepEqual([heard.brought.length, line() !== "", focused()], [1, true, "cloud-dropbox-code"]);
+    await choose("webdav");
+    type({ ...SERVER, "cloud-address": "http://dav.example.com" });
+    submit("press");
+    await settle();
+    assert.deepEqual([heard.brought.at(-1), focused()], [`cloud-status|${line()}|nearest`, "cloud-address"]);
+  });
+
+  it("does not move the page for what is added to it later, or for nothing", async () => {
+    await connected();
+    heard.server = () => { throw new TypeError("no network"); };
+    heard.brought = [];
+    await disconnect();
+    assert.deepEqual([heard.brought, line().includes("connected_apps")], [[], true]);
+    await openForm();
+    heard.server = (_method, _url, { signal }) => new Promise((_resolve, reject) => signal?.addEventListener("abort", () => reject(signal.reason)));
+    heard.brought = [];
+    type({ "cloud-dropbox-code": "Code-from-Dropbox_1" });
+    submit("press");
+    await settle();
+    click("cloud-cancel");
+    await settle();
+    assert.deepEqual([heard.brought, line()], [["cloud-status|Connecting...|nearest"], ""]);
+  });
+
+  it("finds the way to Dropbox's page as tall as a button under a finger", () => {
+    const sheet = readFileSync(new URL("../src/options/options.css", import.meta.url), "utf8");
+    const rule = /@media \(any-pointer: coarse\) \{\s*#cloud-dropbox-link \{([^}]*)\}/.exec(sheet)?.[1] ?? "";
+    assert.match(rule, /display: inline-block;/);
+    assert.match(rule, /padding-block: calc\(\(var\(--ui-control\) - 1lh\) \/ 2\);/);
+    assert.match(rule, /margin-block: calc\(\(1lh - var\(--ui-control\)\) \/ 2\);/);
+  });
+});
+
 describe("the code of the copy in the field of the other (D373)", () => {
   it("does not leave the device, whole or with a slip", async () => {
     const server = dropbox();
@@ -390,22 +469,6 @@ describe("a tab put away while the reader is on Dropbox's page (D373)", () => {
 });
 
 describe("what is left at Dropbox when a connection ends (D373)", () => {
-  /** Connected, with nothing asked yet. */
-  const connected = async () => {
-    const server = dropbox();
-    await openForm();
-    await connect(server);
-    server.asked.length = 0;
-    heard.asked = 0;
-    return server;
-  };
-  const disconnect = async () => {
-    click("cloud-disconnect");
-    assert.equal(line(), "This device will forget the details of this connection and the code of the copy. The copy stays in your cloud; to connect again you will need its code.");
-    click("cloud-disconnect");
-    await settle();
-  };
-
   it("is nothing of this device's, after Disconnect", async () => {
     const server = await connected();
     await disconnect();

@@ -60,6 +60,10 @@ class FakeElement extends EventTarget {
   focus() {
     page.activeElement = this;
   }
+  /** @param {{ block?: string }} how */
+  scrollIntoView(how) {
+    heard.brought.push([this.id, this.textContent, how.block ?? ""].join("|"));
+  }
 }
 class FakeInput extends FakeElement {}
 class FakeButton extends FakeElement {}
@@ -118,6 +122,8 @@ export const heard = {
   server: () => new Response(null, { status: 401 }),
   /** The page's one listener of the storage. @type {(changes: object, area: string) => void} */
   changed: () => {},
+  /** What the page moved for: the element, what it said by then, and how far. @type {string[]} */
+  brought: [],
   clipboard: { copied: /** @type {string[]} */ ([]), refuses: false, selected: 0 },
 };
 
