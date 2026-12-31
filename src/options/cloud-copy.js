@@ -1,13 +1,14 @@
 /**
  * The settings of the copy in the reader's cloud (D364): a server of the
  * reader's own, connected with one press, the code the copy opens with, and
- * the way out. Sending itself is a button of the reading list, where the
- * documents are (`reader/cloud-copy.js`).
+ * the way out. Sending and downloading are buttons of the reading list,
+ * where the documents are (`reader/cloud-copy.js`).
  *
  * This section talks to a server on exactly two presses - Connect and Check
  * the connection - and each begins with the browser's own question where the
  * browser has one (`agreedToSend`). Opening the settings, typing an address
- * and showing the code ask nothing of anybody.
+ * and showing the code ask nothing of anybody - and neither does Connect
+ * while a field it needs is empty (D365).
  */
 
 import { inPrivateContext } from "../lib/browser.js";
@@ -18,10 +19,18 @@ import { codeOfKey, keyOfCode } from "../lib/cloud/key.js";
 import { cloudNetwork } from "../lib/cloud/network.js";
 import { StorageError, StorageFault } from "../lib/cloud/storage.js";
 import { webdavAddress, webdavStorage } from "../lib/cloud/webdav.js";
-import { copySentence, faultSentence, sentSentence } from "../lib/cloud/words.js";
+import { copySentence, faultSentence, receivedSentence, sentSentence } from "../lib/cloud/words.js";
+import { cleanDeviceName, readConfig, writeConfig } from "../lib/config.js";
 import { t } from "../lib/i18n.js";
 
 /** @typedef {Awaited<ReturnType<typeof connectionHere>>} Here */
+
+/** Every field of the form, and the ones Connect cannot do without, in the order they stand in. */
+const FIELDS = ["cloud-address", "cloud-user", "cloud-password", "cloud-device", "cloud-code"];
+const NEEDED = ["cloud-address", "cloud-user", "cloud-password", "cloud-device"];
+
+/** How far a pointer moves over the code before it is selecting it and not pressing it. */
+const DRAGGED_PX = 6;
 
 const $ = (/** @type {string} */ id) => document.getElementById(id);
 
@@ -85,12 +94,15 @@ function paint() {
     if (where !== null) where.textContent = t("options_cloud_where", [here.account.address, here.account.user]);
     const sent = $("cloud-sent");
     if (sent !== null) sent.textContent = sentSentence(here.mark);
+    const received = $("cloud-received");
+    if (received !== null) received.textContent = receivedSentence(here.mark);
+    show("cloud-received", here.mark.receivedAt !== null);
   }
   for (const id of ["cloud-connect", "cloud-check", "cloud-change", "cloud-disconnect", "cloud-code-toggle"]) {
     const one = button(id);
     if (one !== null) one.disabled = asking !== null;
   }
-  for (const id of ["cloud-address", "cloud-user", "cloud-password", "cloud-code"]) {
+  for (const id of FIELDS) {
     const one = field(id);
     if (one !== null) one.disabled = asking !== null;
   }
@@ -124,16 +136,56 @@ async function showCode() {
   toggle.textContent = t("options_cloud_hide_code");
 }
 
-/** The form opened: on the address and the user of the connection being changed, never its password. */
+/** The code onto the clipboard; where the browser refuses, selected, for the reader to copy. */
+async function copyCode() {
+  const text = $("cloud-code-text");
+  const code = text?.textContent ?? "";
+  if (text === null || code.length === 0) return;
+  try {
+    await navigator.clipboard.writeText(code);
+    say(t("options_cloud_code_copied"));
+  } catch {
+    getSelection()?.selectAllChildren(text);
+    say(t("options_cloud_code_not_copied"), "error");
+  }
+}
+
+/** Where the pointer went down on the code. */
+let pressedAt = /** @type {{ x: number, y: number } | null} */ (null);
+
+/**
+ * A press on the code itself. A pointer that has moved over it was
+ * selecting, and what is selected is the reader's to copy.
+ *
+ * @param {MouseEvent} event
+ */
+function pressCode(event) {
+  const from = pressedAt;
+  pressedAt = null;
+  if (from !== null && Math.hypot(event.clientX - from.x, event.clientY - from.y) > DRAGGED_PX) return;
+  void copyCode();
+}
+
+/**
+ * The form opened: on the address and the user of the connection being
+ * changed, never its password, and on the name this device has in the
+ * settings.
+ */
 function openForm() {
   editing = true;
   hideCode();
   say("");
-  const [address, user, password, code] = ["cloud-address", "cloud-user", "cloud-password", "cloud-code"].map(field);
+  const [address, user, password, device, code] = FIELDS.map(field);
   if (address) address.value = here?.account.address ?? "";
   if (user) user.value = here?.account.user ?? "";
   if (password) password.value = "";
+  if (device) device.value = "";
   if (code) code.value = "";
+  void readConfig()
+    .then(({ deviceName }) => {
+      if (device && editing && device.value === "") device.value = deviceName;
+    })
+    .catch(() => undefined);
   show("cloud-code-row", false);
   paint();
   address?.focus();
@@ -142,7 +194,7 @@ function openForm() {
 /** The form closed, and nothing typed left behind in it. */
 function closeForm() {
   editing = false;
-  for (const id of ["cloud-address", "cloud-user", "cloud-password", "cloud-code"]) {
+  for (const id of FIELDS) {
     const one = field(id);
     if (one !== null) one.value = "";
   }
@@ -160,14 +212,20 @@ function closeForm() {
 async function ask(busy, visit) {
   // First, and before anything is awaited: the browser's question comes up
   // only as the answer to a press.
-  const agreed = agreedToSend();
   const stop = new AbortController();
+  const agreed = agreedToSend(() => {
+    if (!stop.signal.aborted) say(t("cloud_waiting_consent"), "busy");
+  });
   asking = stop;
   paint();
-  say(busy, "busy");
+  say("");
   try {
-    if (await agreed) await visit(cloudNetwork(stop.signal));
-    else say(t("cloud_no_consent"), "error");
+    const consent = await agreed;
+    // Cancelled while the browser's window stood open: the form is gone, and so is its line.
+    if (stop.signal.aborted) return;
+    if (!consent) return say(t("cloud_no_consent"), "error");
+    say(busy, "busy");
+    await visit(cloudNetwork(stop.signal));
   } catch (error) {
     if (stop.signal.aborted) say("");
     else say(error instanceof StorageError ? faultSentence(error.fault) : t("error_internal"), "error");
@@ -177,9 +235,41 @@ async function ask(busy, visit) {
   }
 }
 
-/** Connect: what is typed, tried against the server and kept only when it holds. */
-async function connect() {
+/**
+ * What the form lacks, as the first empty field and the sentence about it.
+ * An address alone sent to the server comes back as "wrong user or
+ * password", which is a verdict on what was never typed.
+ *
+ * @returns {{ field: HTMLInputElement, text: string } | null}
+ */
+function lacking() {
+  /** @param {string} id */
+  const empty = (id) => {
+    const typed = field(id)?.value ?? "";
+    // A password may be anything, spaces included; the other three are nothing without a letter.
+    return (id === "cloud-password" ? typed : id === "cloud-device" ? cleanDeviceName(typed) : typed.trim()).length === 0;
+  };
+  const lacks = NEEDED.filter(empty);
+  const first = field(lacks[0] ?? "");
+  if (first === null) return null;
+  return { field: first, text: first.id === "cloud-device" ? t("options_cloud_device_wanted") : t("options_cloud_fill_all") };
+}
+
+/**
+ * Connect: what is typed, tried against the server and kept only when it
+ * holds.
+ *
+ * @param {boolean} pressed whether the button itself was pressed; Enter in a field of a form that
+ *   is not filled in yet is the way to the next one, and nothing to be told off for
+ */
+async function connect(pressed) {
   if (asking !== null) return;
+  const lacks = lacking();
+  if (lacks !== null) {
+    if (pressed) say(lacks.text, "error");
+    lacks.field.focus();
+    return;
+  }
   const address = webdavAddress(field("cloud-address")?.value ?? "");
   if (address === null) {
     say(faultSentence(StorageFault.ADDRESS), "error");
@@ -187,6 +277,7 @@ async function connect() {
     return;
   }
   const account = { address, user: field("cloud-user")?.value.trim() ?? "", password: field("cloud-password")?.value ?? "" };
+  const deviceName = cleanDeviceName(field("cloud-device")?.value ?? "");
   const typed = field("cloud-code")?.value ?? "";
   await ask(t("options_cloud_connecting"), async (network) => {
     const code = await keyOfCode(typed);
@@ -207,6 +298,7 @@ async function connect() {
       setTimeout(() => field("cloud-code")?.focus(), 0);
       return;
     }
+    await writeConfig({ deviceName });
     await keepConnection({ account, key: joined.key });
     here = await connectionHere();
     closeForm();
@@ -260,9 +352,20 @@ function disarm() {
 export async function armCloudCopy() {
   $("cloud-setup")?.addEventListener("click", openForm);
   $("cloud-change")?.addEventListener("click", openForm);
+  // Enter in a field submits the form by a click the browser makes on the
+  // button: one no pointer made, with the focus still in the field.
+  let pressed = false;
+  $("cloud-connect")?.addEventListener("click", (event) => {
+    pressed = event.detail > 0 || document.activeElement === event.currentTarget;
+  });
   $("cloud-form")?.addEventListener("submit", (event) => {
     event.preventDefault();
-    void connect();
+    void connect(pressed);
+    pressed = false;
+  });
+  // What was wrong was said about what stood there before.
+  $("cloud-form")?.addEventListener("input", () => {
+    if ($("cloud-status")?.dataset["tone"] === "error") say("");
   });
   $("cloud-cancel")?.addEventListener("click", () => {
     asking?.abort();
@@ -275,6 +378,12 @@ export async function armCloudCopy() {
     if ($("cloud-code-shown")?.hidden === false) hideCode();
     else void showCode();
   });
+  $("cloud-code-copy")?.addEventListener("click", () => void copyCode());
+  const code = $("cloud-code-text");
+  code?.addEventListener("pointerdown", ({ clientX, clientY }) => {
+    pressedAt = { x: clientX, y: clientY };
+  });
+  code?.addEventListener("click", pressCode);
   const leave = $("cloud-disconnect");
   leave?.addEventListener("click", () => void disconnect());
   leave?.addEventListener("blur", disarm);

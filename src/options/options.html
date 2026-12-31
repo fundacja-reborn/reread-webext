@@ -1453,11 +1453,13 @@
         </p>
         <p class="row-note">
           <span data-i18n="options_device_name_hint"
-            >Optional. A short name for this device or browser profile, for example mac. It is
-            added to the backup file's name, so that you can tell apart files written on different
-            devices. The file's name keeps only the letters a-z, digits, the hyphen and the underscore.
-            Letters such as ó or ł are written as o and l, and any other character as a hyphen. The
-            name is not part of a backup's settings, so it stays on this device.</span
+            >Optional, required only for the copy in your cloud. A short name for this device or
+            browser profile, for example mac. It is added to the backup file's name, so that you can
+            tell apart files written on different devices. The file's name keeps only the letters
+            a-z, digits, the hyphen and the underscore. Letters such as ó or ł are written as o and
+            l, and any other character as a hyphen. The name is not part of the settings in a backup
+            file. If you use the copy in your cloud, the name is written there in encrypted form, so
+            that your other devices can show it.</span
           >
           <span id="device-name-file"></span>
         </p>
@@ -1505,7 +1507,9 @@
       <p class="explain" data-i18n="options_cloud_intro">
         Optional. re/read can keep an encrypted copy of your reading list, highlights and saved
         phrases on a server of your own (WebDAV, for example Nextcloud). It connects only to that
-        server, and only when you press a button.
+        server, and only when you press a button. The copy is encrypted on this device before it
+        is sent (end-to-end encryption), and the key is not sent anywhere. Neither the server nor
+        the authors of re/read can read it.
       </p>
     </header>
 
@@ -1540,6 +1544,18 @@
             re/read: you can cancel it without changing your own password.
           </p>
         </div>
+        <!-- The setting of the same name (the Data and copies group), asked
+             for here because the reader's other devices show the copy under
+             it: "from your other device" twice over tells nobody which is
+             which (D365). -->
+        <div class="cloud-field">
+          <label class="row-name" for="cloud-device" data-i18n="options_device_name">Name of this device</label>
+          <input id="cloud-device" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="cloud-device-note" />
+          <p class="row-note" id="cloud-device-note" data-i18n="options_cloud_device_hint">
+            Required. The copy from this device has this name on your other devices, for example mac,
+            phone or boox. The same name is added to the backup file's name.
+          </p>
+        </div>
         <!-- Only when the folder holds a copy this device has no code for:
              asked for at the first Connect it would be a question a reader
              with one device cannot answer. -->
@@ -1555,9 +1571,9 @@
              the kinds of data it will name, and where they go. Shown only
              where the browser asks one. -->
         <p class="row-note" id="cloud-browser-asks" data-i18n="options_cloud_browser_asks" hidden>
-          Firefox will request your consent to data collection: authentication information, browsing
-          activity and website content. re/read sends them only to the server whose address you give
-          here. The copy is encrypted.
+          Firefox will request your consent to data collection: authentication information,
+          browsing activity and website content. re/read sends them only to the server whose
+          address you give here. The copy is encrypted on this device before it is sent.
         </p>
         <p class="inline">
           <button type="submit" id="cloud-connect" data-i18n="options_cloud_connect">Connect</button>
@@ -1568,9 +1584,10 @@
       <div id="cloud-connected" class="cloud-part" hidden>
         <p id="cloud-where" class="cloud-where"></p>
         <p id="cloud-sent" class="row-note"></p>
+        <p id="cloud-received" class="row-note" hidden></p>
         <p class="row-note" data-i18n="options_cloud_where_to_send">
-          To send the copy, press "Send" at the bottom of the reading list, under Import and
-          export.
+          To send the copy, or to download what your other devices sent, press "Send" or "Download"
+          at the bottom of the reading list, under Import and export.
         </p>
         <p class="inline">
           <button type="button" id="cloud-code-toggle" aria-expanded="false" aria-controls="cloud-code-shown" data-i18n="options_cloud_show_code">Show code</button>
@@ -1579,7 +1596,18 @@
           <button type="button" id="cloud-disconnect" class="cloud-disconnect" data-i18n="options_cloud_disconnect">Disconnect</button>
         </p>
         <div id="cloud-code-shown" class="cloud-code" hidden>
-          <code id="cloud-code-text"></code>
+          <!-- A press on the code copies it too; the button is the way that
+               has a name and takes the keyboard. The picture is the reading
+               view's own copy icon. -->
+          <div class="cloud-code-line">
+            <code id="cloud-code-text"></code>
+            <button type="button" id="cloud-code-copy" class="cloud-code-copy" aria-label="Copy the code" data-i18n-aria-label="options_cloud_code_copy" title="Copy the code" data-i18n-title="options_cloud_code_copy">
+              <svg class="page-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <rect x="5.2" y="5.2" width="8" height="8" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3" />
+                <path d="M10.8 3.2H4.5a1.3 1.3 0 0 0-1.3 1.3v6.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
           <p class="row-note" data-i18n="options_cloud_code_keep">
             Write this code down and keep it away from your devices. You need it to connect another
             device, and without it nobody can open the copy: not you, not the server, not the

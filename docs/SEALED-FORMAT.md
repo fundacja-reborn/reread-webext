@@ -71,6 +71,8 @@ Some programs that open ZIP archives warn about the two extra bytes at the begin
 
 The state is written before the contents it names, so a name in a state is not yet a promise that the file is there. The first part of a content is written last: when it is there, the content is whole.
 
+A device that downloads reads the states of the others and never its own. It fetches a content only for a document it does not have, and leaves out a document whose contents are not all there or do not open.
+
 ## What this does not protect against
 
 - The server sees how many files there are, how big each one is, and when it was written; and from the `state-` files, how many devices write there.

@@ -86,15 +86,18 @@ describe("the import with books", () => {
     const importing = bodyOf(script, "importBooks");
     const text = importing.indexOf("fromBookText(new TextDecoder().decode(text), id)");
     const count = importing.indexOf("segments.length !== book.meta.segmentCount");
-    const segment = importing.indexOf("await putBookSegment({ bookId: id, index, ...segment })");
-    const picture = importing.indexOf("await putBookPicture(row)");
-    const row = importing.indexOf("await putBook(");
-    const position = importing.indexOf("await putPosition(book.position)");
-    assert.ok(text !== -1 && count !== -1 && segment !== -1 && picture !== -1 && row !== -1 && position !== -1, "a step of a book's write is missing");
-    assert.ok(text < count && count < segment && segment < picture && picture < row && row < position, "a book is not written segments, pictures, row, position");
+    const written = importing.indexOf("await writeBook(book, segments, rowsOf, step)");
+    // The write itself, shared with a book off the reader's server (D365).
+    const writing = bodyOf(script, "writeBook");
+    const segment = writing.indexOf("await putBookSegment({ bookId: id, index, ...segment })");
+    const picture = writing.indexOf("await putBookPicture(row)");
+    const row = writing.indexOf("await putBook(");
+    const position = writing.indexOf("await putPosition(book.position)");
+    assert.ok(text !== -1 && count !== -1 && written !== -1 && segment !== -1 && picture !== -1 && row !== -1 && position !== -1, "a step of a book's write is missing");
+    assert.ok(text < count && count < written && segment < picture && picture < row && row < position, "a book is not written segments, pictures, row, position");
     assert.match(importing, /bookPictureRows\(id, book\.pictures \?\? \[\], \(name\) => read\(name, MAX_DOWNLOAD_BYTES\)\)/, "the pictures are not read under the indexes the segments name");
     assert.match(importing, /read\(book\.text, MAX_BOOK_TEXT_BYTES\)/, "a book's text is inflated without a cap");
-    assert.match(importing, /await deleteBook\(id\)\.catch\(\(\) => undefined\);/, "a failed write leaves the book's parts behind");
+    assert.match(writing, /await deleteBook\(id\)\.catch\(\(\) => undefined\);/, "a failed write leaves the book's parts behind");
   });
 });
 

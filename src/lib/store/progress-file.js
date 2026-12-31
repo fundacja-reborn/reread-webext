@@ -13,7 +13,8 @@
  * - the place: the file's, when it was left later than the one here - and
  *   only where the place means the same paragraph, which is an article with
  *   the same text (the page checks it; `progressPlan` hands it the text to
- *   compare) and a book cut the same way (its cut's version, its parts and
+ *   compare - or the same saving, in a copy whose texts are files of their
+ *   own, D365) and a book cut the same way (its cut's version, its parts and
  *   its length);
  * - the read mark (D356): the file's, when it was put on or taken off later
  *   than the one here was last touched. A mark is a moment itself; taking
@@ -48,7 +49,7 @@
  */
 
 import { asPosition } from "../reader/position.js";
-import { DOC_PARTS, DocPart, asChanged, changedAt, heldToNow, readChangedAt, renameMoment, titleChangedAt } from "./changed.js";
+import { DOC_PARTS, DocPart, asChanged, changedAt, heldToNow, laterChanges, readChangedAt, renameMoment, titleChangedAt } from "./changed.js";
 import { addedTags, allTags, asTags, sameTags, spelledAs } from "./tags.js";
 import { cleanTitle, identityTitle, retitled } from "./title.js";
 
@@ -292,10 +293,12 @@ export function progressOfIndex(books) {
  *   originalTitle?: string,
  *   readAt: number | null,
  *   content: string,
+ *   savedAt?: number,
  *   position?: ReadingPosition,
  *   tags?: readonly string[],
  *   changed?: Changed,
- * }[]} articles the file's articles, as `articles-file.js` reads them
+ * }[]} articles the file's articles, as `articles-file.js` reads them; an empty `content` says the
+ *   text is not in the copy (`lib/cloud/state.js`), which no article in a file can
  * @property {BookProgress[]} books
  */
 
@@ -307,6 +310,7 @@ export function progressOfIndex(books) {
  *   url: string,
  *   title: string,
  *   originalTitle?: string,
+ *   savedAt?: number,
  *   readAt: number | null,
  *   tags?: readonly string[],
  *   changed?: Changed,
@@ -322,7 +326,8 @@ export function progressOfIndex(books) {
  * @property {{ url: string, position: ReadingPosition, content: string }[]} articlePlaces
  *   later places for articles already here - each still owed the comparison
  *   of the file's text (`content`) with the one stored here, which the page
- *   makes as it reads the article
+ *   makes as it reads the article; an empty one is owed nothing, being the
+ *   place of the same saving
  * @property {ReadingPosition[]} bookPlaces later places for books cut the same way, under this
  *   device's own id for the book
  * @property {{ url: string, readAt: number | null, at: number }[]} articlesRead read marks put
@@ -331,7 +336,7 @@ export function progressOfIndex(books) {
  * @property {{ id: string, readAt: number | null, at: number }[]} booksRead the same for books,
  *   under this device's own id
  * @property {number} recut books whose later place stays in the file, because the book is cut
- *   otherwise here
+ *   otherwise here - and articles of another saving, where the copy has no text to compare
  * @property {{ url: string, tags: readonly string[], at?: number }[]} articleTags articles already
  *   here whose tags the file changes - each with its whole set as it will stand: the file's set
  *   and its moment where the file's is the later one (D356), the two sets together and no
@@ -354,6 +359,28 @@ export function progressOfIndex(books) {
  */
 function nameOf(book) {
   return `${book.title}\n${book.author ?? ""}`;
+}
+
+/**
+ * The book here a file's book is: by its id - the file came from this
+ * library, or the book came here from that one - or else by its name, when
+ * exactly one book here answers to it.
+ *
+ * @param {BookMeta[]} books this device's
+ * @returns {(book: { id: string, title: string, author: string | null }) => BookMeta | undefined}
+ */
+function finderOf(books) {
+  const byId = new Map(books.map((book) => [book.id, book]));
+  /** @type {Map<string, BookMeta[]>} */
+  const byName = new Map();
+  for (const book of books) {
+    const name = nameOf({ title: identityTitle(book), author: book.author });
+    byName.set(name, [...(byName.get(name) ?? []), book]);
+  }
+  return (book) => {
+    const named = byName.get(nameOf(book)) ?? [];
+    return byId.get(book.id) ?? (named.length === 1 ? named[0] : undefined);
+  };
 }
 
 /**
@@ -470,7 +497,8 @@ export function progressPlan(file, library, now) {
     if (mine === undefined || spoken.has(article.url)) continue;
     spoken.add(article.url);
     if (article.position !== undefined && isLater(article.position, library.positions.get(article.url))) {
-      plan.articlePlaces.push({ url: article.url, position: article.position, content: article.content });
+      if (article.content === "" && article.savedAt !== mine.savedAt) plan.recut += 1;
+      else plan.articlePlaces.push({ url: article.url, position: article.position, content: article.content });
     }
     const read = laterRead(article, mine, now);
     if (read !== null) plan.articlesRead.push({ url: article.url, ...read });
@@ -481,17 +509,10 @@ export function progressPlan(file, library, now) {
     if (title !== null) plan.articleTitles.push({ url: article.url, ...title });
   }
 
-  const byId = new Map(library.books.map((book) => [book.id, book]));
-  /** @type {Map<string, BookMeta[]>} */
-  const byName = new Map();
-  for (const book of library.books) {
-    const name = nameOf({ title: identityTitle(book), author: book.author });
-    byName.set(name, [...(byName.get(name) ?? []), book]);
-  }
   const taken = new Set();
+  const bookHere = finderOf(library.books);
   for (const book of file.books) {
-    const named = byName.get(nameOf(book)) ?? [];
-    const mine = byId.get(book.id) ?? (named.length === 1 ? named[0] : undefined);
+    const mine = bookHere(book);
     if (mine === undefined || taken.has(mine.id)) continue;
     taken.add(mine.id);
     if (book.position !== undefined && isLater(book.position, library.positions.get(mine.id))) {
@@ -508,6 +529,63 @@ export function progressPlan(file, library, now) {
     if (title !== null) plan.bookTitles.push({ id: mine.id, ...title });
   }
   return plan;
+}
+
+/**
+ * The later of a copy's moments for what is the same on both devices
+ * (D365): a title, a set of tags or a read mark that both have come to, and
+ * a document brought back after a deletion. The values are here already;
+ * the date is what tells a third device's older change from this one, and
+ * without it that change would win here one round of sending longer. A file
+ * is carried between two devices and does without.
+ *
+ * Asked after the progress has been taken: whatever differs then is this
+ * device's own later word, and keeps its own date.
+ *
+ * @param {FileProgress} file
+ * @param {Pick<ProgressLibrary, "articles" | "books">} library
+ * @param {number} now
+ * @returns {{ articles: { url: string, changed: Changed }[], books: { id: string, changed: Changed }[] }}
+ *   the documents whose dates move, each with the parts that do
+ */
+export function momentsAlone(file, library, now) {
+  /**
+   * @param {{ title: string, renamed: boolean, readAt: number | null, tags?: readonly string[], changed?: Changed }} theirs
+   * @param {{ title: string, originalTitle?: string, readAt: number | null, tags?: readonly string[], changed?: Changed }} mine
+   * @returns {Changed | undefined}
+   */
+  const later = (theirs, mine) => {
+    /** @type {Record<string, number>} */
+    const parts = {};
+    /** @param {string} part @param {number} at @param {number} mineAt */
+    const take = (part, at, mineAt) => {
+      if (heldToNow(at, now) > mineAt) parts[part] = heldToNow(at, now);
+    };
+    if (theirs.renamed === (mine.originalTitle !== undefined) && (!theirs.renamed || theirs.title === mine.title)) {
+      take(DocPart.TITLE, changedAt(theirs, DocPart.TITLE), changedAt(mine, DocPart.TITLE));
+    }
+    if (sameTags(asTags(theirs.tags), asTags(mine.tags))) {
+      take(DocPart.TAGS, changedAt(theirs, DocPart.TAGS), changedAt(mine, DocPart.TAGS));
+    }
+    if ((theirs.readAt === null) === (mine.readAt === null)) take(DocPart.READ, readChangedAt(theirs), readChangedAt(mine));
+    take(DocPart.RESTORED, changedAt(theirs, DocPart.RESTORED), changedAt(mine, DocPart.RESTORED));
+    return Object.keys(parts).length === 0 ? undefined : laterChanges(mine.changed, parts);
+  };
+  /** @type {ReturnType<typeof momentsAlone>} */
+  const moved = { articles: [], books: [] };
+  const here = new Map(library.articles.map((article) => [article.url, article]));
+  for (const article of file.articles) {
+    const mine = here.get(article.url);
+    const changed = mine && later({ ...article, renamed: article.originalTitle !== undefined }, mine);
+    if (changed !== undefined) moved.articles.push({ url: article.url, changed });
+  }
+  const bookHere = finderOf(library.books);
+  for (const book of file.books) {
+    const mine = bookHere(book);
+    const changed = mine && later({ ...book, title: book.renamed ?? book.title, renamed: book.renamed !== undefined }, mine);
+    if (mine !== undefined && changed !== undefined) moved.books.push({ id: mine.id, changed });
+  }
+  return moved;
 }
 
 /**

@@ -263,7 +263,7 @@ describe("where the deletions are written and read (D359)", () => {
     assert.equal([...reader.matchAll(/deleteBook\([^)]*, Date\.now\(\)\)/g)].length, 2);
     assert.equal([...reader.matchAll(/deleteArticle\([^)]*, Date\.now\(\)\)/g)].length, 2);
     // A failed import tidied away and the older copy replaced (D355) are not the reader deleting a book.
-    assert.match(bodyOf(reader, "importBooks"), /await deleteBook\(id\)\.catch/);
+    assert.match(bodyOf(reader, "writeBook"), /await deleteBook\(id\)\.catch/);
     assert.match(bodyOf(reader, "runReplace"), /await deleteBook\(older\.id\);/);
     for (const file of ["reader/import-book.js", "reader/import-markdown.js"]) assert.match(await source(file), /await deleteBook\(bookId\)\.catch/);
   });
@@ -355,7 +355,7 @@ describe("a highlight's deletion (D360)", () => {
     const deleting = running.indexOf("await deleteMarksHere(leavingMarks);");
     const planning = running.indexOf("const plan = marksImportPlan(");
     assert.ok(deleting !== -1 && deleting < planning);
-    assert.match(running, /const leavingMarks = \(removal\?\.marks \?\? \[\]\)\.filter\(\(mark\) => namedMarks\.has\(/, "a highlight the frame did not name is deleted");
+    assert.match(running, /const leavingMarks = cut\s*\? \[\]\s*: \(removal\?\.marks \?\? \[\]\)\.filter\(\(mark\) => namedMarks\.has\(/, "a highlight the frame did not name is deleted");
     // The ones deleted here stay out of both entries that hold them.
     assert.match(running, /marks: comingMarks\(article\.marks\) \}\)\);/);
     assert.match(running, /\.map\(\(doc\) => \(\{ \.\.\.doc, marks: comingMarks\(doc\.marks\) \}\)\);/);
@@ -442,7 +442,7 @@ describe("a saved phrase's deletion (D361)", () => {
     assert.match(bodyOf(reader, "renderBackupOffer"), /item\.append\(titlesList\(removingPhrases\.map\(\(phrase\) => firstWords\(phrase\.title\)\), REMOVAL_TITLES\)\);/);
     const running = bodyOf(reader, "runBackup");
     assert.match(running, /const leavingPhrases = \(phraseRemoval\?\.leaving \?\? \[\]\)\.filter\(\(one\) => namedPhrases\.has\(one\.key\)\);/);
-    assert.match(running, /const phraseRemoval = takesProgress\s*\?/);
+    assert.match(running, /const phraseRemoval =\s*takesProgress && !cut \?/);
     assert.match(running, /if \(comingPhrases\.length > 0 \|\| leavingPhrases\.length > 0 \|\| phraseDeletions\.length > 0\) \{/, "a file with no phrase left cannot delete one");
     const restoring = bodyOf(await source("background/vocabulary.js"), "restoreFromBackup");
     assert.match(restoring, /await followRemovals\(leaving, deletions\);/);
@@ -465,7 +465,7 @@ describe("the import that follows deletions (D359)", () => {
     assert.match(rendering, /plural\(offer\.progress\.leftOut, "reader_backup_part_left_out"\)/);
     // The sample of the file's articles stands under the line that counts
     // them: after the whole list it read as more documents to be deleted.
-    assert.match(rendering, /if \(index === 0 && offer\.articles\.length > 0\) \{\s*item\.append\(titlesList\(offer\.articles\.map\(\(article\) => article\.title\), SAMPLE_TITLES\)\);/);
+    assert.match(rendering, /if \(index === 0 && offer\.articles\.length > 0\) \{\s*item\.append\(titlesList\(offer\.sample \?\? offer\.articles\.map\(\(article\) => article\.title\), SAMPLE_TITLES\)\);/);
     assert.match(rendering, /const lines = \[\];\s*if \(offer\.articles\.length > 0\) \{\s*lines\.push\(plural\(offer\.articles\.length, "reader_backup_part_articles"/, "the first line is not the articles'");
     assert.doesNotMatch(rendering, /importSample\.append/);
     const listing = bodyOf(reader, "titlesList");

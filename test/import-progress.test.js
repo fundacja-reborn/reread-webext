@@ -164,8 +164,8 @@ describe("the import's progress on the reading list page", () => {
     const script = await source("reader/reader.js");
     const running = bodyOf(script, "runBackup");
     assert.match(running, /const adding = importPlan\(\(await listArticles\(\)\)\.map\(\(meta\) => meta\.url\), filedArticles\)\.toAdd;/, "the articles to add are not counted from the list as it stands");
-    assert.match(running, /books: shelved\.map\(\(book\) => \(\{ parts: book\.meta\.segmentCount, pictures: \(book\.pictures \?\? \[\]\)\.length \}\)\),\s*phrases: offered\.phrases\.length,\s*highlights: filedMarks\.length,/, "a part is left out of the count");
-    assert.match(running, /const meter = progressMeter\(units\.total, paintImportProgress\);/, "the meter does not paint the frame's bar");
+    assert.match(running, /\? shelved\.map\(\(book\) => \(\{ parts: book\.meta\.segmentCount, pictures: \(book\.pictures \?\? \[\]\)\.length \}\)\)\s*: \[\],\s*phrases: cloud === undefined \? offered\.phrases\.length : [^\n]*,\s*highlights: filedMarks\.length,/, "a part is left out of the count");
+    assert.match(running, /const meter = progressMeter\(\s*units\.total \+ [^\n]*comingUnits\(document\), 0\),\s*cloud === undefined \? paintImportProgress : cloud\.turn\.show,\s*\);/, "the meter does not paint the frame's bar, or a download's own");
     assert.match(running, /const onArticle = adding\.length > 0 \? articlesStage\(meter, adding\.length, units\.articles\) : undefined;/, "a file with no new article shows an empty count");
     assert.match(running, /await writePictures\(offered\.pictures, report\.urls, meter\)/, "the pictures are written without the meter");
     assert.match(running, /meter\.stage\(\(\) => t\("reader_import_progress_phrases", \[comingPhrases\.length\.toLocaleString\(\)\]\), units\.phrases\);/, "the vocabulary's wait has no line");
@@ -185,8 +185,9 @@ describe("the import's progress on the reading list page", () => {
 
     const books = bodyOf(script, "importBooks");
     assert.match(books, /at \+= 1;\s*meter\.refresh\(\);\s*await nextPaint\(\);/, "the line does not name the book before its text is read");
-    assert.match(books, /await putBookSegment\(\{ bookId: id, index, \.\.\.segment \}\);\s*step\(\);/, "a written part is not a step");
-    assert.match(books, /await putBookPicture\(row\);\s*step\(\);/, "a kept picture is not a step");
+    const writing = bodyOf(script, "writeBook");
+    assert.match(writing, /await putBookSegment\(\{ bookId: id, index, \.\.\.segment \}\);\s*step\(\);/, "a written part is not a step");
+    assert.match(writing, /await putBookPicture\(row\);\s*step\(\);/, "a kept picture is not a step");
     assert.match(books, /unreadable \+= 1;\s*meter\.step\(planned\);\s*continue;/, "a book left out keeps its share of the bar");
     assert.match(books, /meter\.step\(Math\.max\(0, planned - spent\)\);/, "a book does not end on its share of the bar");
   });
@@ -216,7 +217,7 @@ describe("the import's progress on the reading list page", () => {
     const script = await source("reader/reader.js");
     assert.match(bodyOf(script, "reportImport"), /transferStatus\(text\);\s*closeImportOffer\(\);\s*transferLine\?\.scrollIntoView\(\{ block: "nearest" \}\);/, "the report may end up above the screen");
     for (const name of ["runBackup", "runImport"]) {
-      assert.match(bodyOf(script, name), /reportImport\(sentences\.join\(" "\)\);\s*await refreshLibrary\(\);/, `${name} does not report through the one door`);
+      assert.match(bodyOf(script, name), /reportImport\(sentences\.join\(" "\)\);\s*(?:else ending = receivingSaid\([^\n]*\);\s*)?await refreshLibrary\(\);/, `${name} does not report through the one door`);
     }
   });
 

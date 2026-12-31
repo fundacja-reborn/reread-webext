@@ -1,0 +1,491 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { describe, it } from "node:test";
+
+import { whyNone } from "../src/lib/cloud/join.js";
+import { keysOf, newKey } from "../src/lib/cloud/key.js";
+import { getContent, newDevice, putContent, putState, stateName } from "../src/lib/cloud/layout.js";
+import { isWhole, otherCopies, receiveDocuments, sizeOf } from "../src/lib/cloud/receive.js";
+import { contentsOf, fromDocuments, stateEntries } from "../src/lib/cloud/state.js";
+import { StorageError, StorageFault } from "../src/lib/cloud/storage.js";
+import { momentSaid, receivedSentence } from "../src/lib/cloud/words.js";
+import { buildPhrase, phrasesToTake } from "../src/lib/store/phrase.js";
+import { momentsAlone, progressPlan } from "../src/lib/store/progress-file.js";
+import { REMOVED_KEPT_MS } from "../src/lib/store/removed.js";
+import { articleEntries, articlePictureEntries, articleOf, bookEntries, bookOf, openState, packed } from "../src/reader/cloud-contents.js";
+import { endingsSaid, noCopySaid } from "../src/reader/cloud-copy.js";
+import { bringsAnything, comingDocuments, isOldCopy, receivingSaid } from "../src/reader/cloud-receive.js";
+import { NOW, folder } from "./cloud-folder.js";
+import { bodyOf } from "./openings.js";
+
+/**
+ * One download (D365): what another device's copy says, what of it is news
+ * here, and the documents brought one at a time.
+ */
+
+const fflate = await import(new URL("../vendor/fflate/browser.js", import.meta.url).href);
+const KEY = new Uint8Array(32).fill(9);
+const KEYS = await keysOf(KEY);
+const PNG = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3]);
+/** @param {string} text */
+const bytes = (text) => new Uint8Array(new TextEncoder().encode(text));
+/** @param {string} path */
+const source = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
+
+/** @param {string} url @param {object} [more] */
+const article = (url, more = {}) => /** @type {any} */ ({ url, title: `On ${url}`, hostname: "a.example", savedAt: 5, readAt: null, words: 100, ...more });
+/** @param {string} id @param {object} [more] */
+const book = (id, more = {}) => /** @type {any} */ ({ id, title: "A Book", author: "Somebody", lang: "en", addedAt: 7, readAt: null, segmentCount: 2, totalChars: 900, cut: 2, toc: [], ...more });
+
+/** @param {Partial<import("../src/lib/cloud/state.js").Library>} [held] @returns {import("../src/lib/cloud/state.js").Library} */
+const library = (held = {}) => ({ app: "0.6", now: NOW, device: "mac", articles: [], books: [], positions: new Map(), phrases: [], highlights: [], removed: [], ...held });
+
+/** @param {import("../src/lib/cloud/state.js").Library} held */
+const stateOf = async (held) => packed(stateEntries(held, await contentsOf(KEYS, held)), fflate);
+
+/** @param {import("../src/lib/cloud/state.js").Library} held */
+const opened = async (held) => {
+  const read = await openState(await stateOf(held), fflate);
+  assert.ok(read.ok);
+  return read.copy;
+};
+
+/** @param {Partial<import("../src/reader/cloud-receive.js").Coming>} more */
+const coming = (more) => /** @type {import("../src/reader/cloud-receive.js").Coming} */ ({ id: "x", title: "X", text: null, pictures: null, pictured: false, bytes: 0, ...more });
+
+describe("another device's list of documents (D365)", () => {
+  const url = "https://a.example/one";
+  const place = { docId: url, segmentIndex: 0, blockIndex: 4, percent: 40, updatedAt: 9 };
+
+  it("comes back as it was sent: the rows, the places and the names of the contents", async () => {
+    const held = library({
+      articles: [article(url, { tags: ["work"], changed: { tags: 8 }, pictures: { count: 1, bytes: 11 } }), article("https://a.example/two")],
+      books: [book("one")],
+      positions: new Map([[url, /** @type {any} */ (place)]]),
+    });
+    const names = (await contentsOf(KEYS, held)).map((content) => [content.kind, content.name]);
+    const copy = await opened(held);
+    assert.deepEqual([copy.device, copy.sentAt, copy.manifest.scope], ["mac", NOW, "everything"]);
+    const [first, second] = copy.articles.articles;
+    assert.deepEqual([first?.url, first?.tags, first?.changed, first?.savedAt], [url, ["work"], { tags: 8 }, 5]);
+    assert.equal(first?.content, "", "a text that is not in the copy is not told by an empty one");
+    assert.deepEqual([first?.position?.docId, first?.position?.updatedAt, second?.position], [url, 9, undefined]);
+    assert.equal(copy.books.books[0]?.meta.title, "A Book");
+    const nameOf = (/** @type {string} */ kind, /** @type {number} */ at) => names.filter(([one]) => one === kind)[at]?.[1];
+    assert.deepEqual(copy.named.get(url), { text: nameOf("article", 0), pictures: nameOf("article-pictures", 0), pictured: true });
+    assert.deepEqual(copy.named.get("https://a.example/two"), { text: nameOf("article", 1), pictures: null, pictured: false });
+    assert.deepEqual(copy.named.get("one"), { text: nameOf("book", 0), pictures: null, pictured: false });
+    assert.deepEqual([copy.vocabulary?.rows, copy.highlights?.documents, copy.removed?.removed], [[], [], []]);
+  });
+
+  it("leaves out what is no document, and names of files that are none", () => {
+    const good = { format: "reread-documents", version: 1, device: "mac", articles: [], books: [] };
+    const rows = fromDocuments(
+      JSON.stringify({
+        ...good,
+        articles: [null, 5, { url: "javascript:alert(1)", title: "x", savedAt: 1 }, { ...article(url), hostname: "bank.example", text: "../etc", pictures: { count: 1, bytes: 1, content: 5 }, position: { blockIndex: "x" } }],
+        books: [{ ...book("../up"), text: null }, { title: "no id" }],
+      }),
+    );
+    assert.ok(rows.ok);
+    assert.equal(rows.invalid, 5);
+    assert.deepEqual(rows.articles.map(({ row, text, pictures, position }) => [row.hostname, text, pictures, position]), [["a.example", null, null, null]], "the site's name is believed, or a file's");
+    for (const broken of ["", "[]", "null", JSON.stringify({ ...good, format: "x" }), JSON.stringify({ ...good, articles: {} }), JSON.stringify({ ...good, version: "1" })]) {
+      assert.deepEqual(fromDocuments(broken), { ok: false, fault: "damaged" }, broken);
+    }
+    assert.deepEqual(fromDocuments(JSON.stringify({ ...good, version: 2 })), { ok: false, fault: "newer" });
+  });
+
+  it("is refused when it is not one, or a later re/read wrote it", async () => {
+    assert.deepEqual(await openState(bytes("not an archive"), fflate), { ok: false, fault: "damaged" });
+    assert.deepEqual(await openState(await packed([{ name: "x", data: bytes("y"), deflate: true }], fflate), fflate), { ok: false, fault: "damaged" });
+    const manifest = { format: "reread-backup", version: 99, createdAt: NOW, app: "9", scope: "everything", holds: {} };
+    const later = await packed([{ name: "manifest.json", data: bytes(JSON.stringify(manifest)), deflate: true }], fflate);
+    assert.deepEqual(await openState(later, fflate), { ok: false, fault: "newer" }, "a copy from a later version is called damaged");
+  });
+});
+
+describe("the copies in the folder (D365)", () => {
+  /** @param {ReturnType<typeof folder>} at @param {string} device */
+  const others = (at, device) =>
+    otherCopies({ storage: at.storage, key: KEY, device, open: async (state) => openState(state, fflate) });
+
+  it("are the other devices', the latest first, and the folder is not made for it", async () => {
+    const at = folder();
+    const [mine, phone, boox] = [newDevice(), newDevice(), newDevice()];
+    at.how.now = NOW - 1000;
+    await putState(at.storage, KEYS, phone, await stateOf(library({ device: "phone" })));
+    at.how.now = NOW;
+    await putState(at.storage, KEYS, boox, await stateOf(library({ device: "boox" })));
+    await putState(at.storage, KEYS, mine, await stateOf(library()));
+    at.asked.length = 0;
+    const found = await others(at, mine);
+    assert.deepEqual(found.copies.map((copy) => copy.device), ["boox", "phone"]);
+    assert.deepEqual([found.faults, at.asked], [[], ["list", `get ${stateName(boox)}`, `get ${stateName(phone)}`]], "this device's own state is read, or something is written");
+    const empty = folder();
+    empty.how.made = false;
+    const none = await others(empty, mine);
+    assert.deepEqual([none.copies, none.faults, empty.asked], [[], [], ["list"]], "a download makes the folder");
+  });
+
+  it("say why one of them did not open, and a server that fails is no empty folder", async () => {
+    const at = folder();
+    await putState(at.storage, await keysOf(newKey()), newDevice(), bytes("x"));
+    await putState(at.storage, KEYS, newDevice(), bytes("not an archive"));
+    assert.deepEqual((await others(at, newDevice())).faults.sort(), ["damaged", "sealed"]);
+    assert.deepEqual([whyNone(["damaged", "sealed", "newer"]), whyNone(["damaged", "newer"]), whyNone(["damaged"])], ["other", "newer", "damaged"]);
+    at.how.before = () => {
+      throw new StorageError(StorageFault.DENIED);
+    };
+    await assert.rejects(others(at, newDevice()), (error) => error instanceof StorageError && error.fault === "denied");
+  });
+});
+
+describe("a document out of its files (D365)", () => {
+  const url = "https://a.example/one";
+  const name = `content-${"a".repeat(64)}`;
+
+  /**
+   * What the folder gives back of some entries: sealed, cut and read again.
+   *
+   * @param {import("../src/reader/zip.js").ArchiveEntry[]} entries
+   */
+  const through = async (entries) => {
+    const at = folder();
+    await putContent(at.storage, KEYS, name, await packed(entries, fflate));
+    const back = await getContent(at.storage, KEYS, name);
+    assert.ok(back !== null);
+    return back;
+  };
+
+  it("is the article another device saved, whatever its text file says of itself", async () => {
+    const copy = await opened(library({ articles: [article(url, { title: "Mine", originalTitle: "Theirs", tags: ["work"], readAt: 9 })] }));
+    const [row] = copy.articles.articles;
+    assert.ok(row !== undefined);
+    const text = await through(articleEntries({ content: "<p>x</p>", dir: null, lang: "en" }));
+    const whole = await articleOf(row, text, null, fflate);
+    assert.deepEqual(
+      [whole?.article.url, whole?.article.content, whole?.article.lang, whole?.article.title, whole?.article.originalTitle, whole?.article.tags, whole?.article.readAt, whole?.article.savedAt, whole?.pictures],
+      [url, "<p>x</p>", "en", "Mine", "Theirs", ["work"], 9, 5, []],
+    );
+    for (const broken of [bytes("rubbish"), await through([{ name: "article.json", data: bytes("{"), deflate: true }]), await through([{ name: "article.json", data: bytes('{"content":5}'), deflate: true }]), await through([{ name: "book.json", data: bytes("{}"), deflate: true }])]) {
+      assert.equal(await articleOf(row, broken, null, fflate), null);
+    }
+  });
+
+  it("is a book only with every part it promises", async () => {
+    const copy = await opened(library({ books: [book("one")] }));
+    const [row] = copy.books.books;
+    assert.ok(row !== undefined);
+    const part = { blocks: ["<p>x</p>"], charCount: 1 };
+    const whole = await bookOf(row, await through(bookEntries([part, part])), null, fflate);
+    assert.equal(whole?.segments.length, 2);
+    assert.equal(await bookOf(row, await through(bookEntries([part])), null, fflate), null, "a book short of a part is taken for whole");
+    assert.equal(await bookOf(row, await through(articleEntries({ content: "x", dir: null, lang: null })), null, fflate), null);
+  });
+
+  it("is damaged when a picture is missing", async () => {
+    const copy = await opened(library({ articles: [article(url, { pictures: { count: 1, bytes: PNG.length } })] }));
+    const [row] = copy.articles.articles;
+    assert.ok(row !== undefined);
+    const text = await through(articleEntries({ content: "<p>x</p>", dir: null, lang: null }));
+    const [account, ...pictures] = articlePictureEntries([{ url, index: 0, src: "https://a.example/a.png", mime: "image/png", width: 5, height: 5, data: PNG.buffer }]);
+    assert.ok(account !== undefined && pictures.length === 1);
+    assert.equal((await articleOf(row, text, await through([account, ...pictures]), fflate))?.pictures.length, 1);
+    assert.equal(await articleOf(row, text, await through([account]), fflate), null, "half the pictures would stand here as all of them");
+    assert.equal(await articleOf(row, text, bytes("rubbish"), fflate), null);
+  });
+});
+
+describe("the documents of a download, one after another (D365)", () => {
+  const names = ["a", "b", "c"].map((letter) => `content-${letter.repeat(64)}`);
+  const documents = names.map((text, at) => ({ title: `Document ${at + 1}`, text, pictures: /** @type {string | null} */ (null), pictured: false }));
+  /** @typedef {(typeof documents)[number]} Doc */
+
+  /**
+   * @param {Partial<Parameters<typeof receiveDocuments<Doc, Doc>>[0]>} [more]
+   * @param {(at: ReturnType<typeof folder>) => void | Promise<void>} [prepare]
+   */
+  const receive = async (more = {}, prepare = () => {}) => {
+    const at = folder();
+    for (const name of names) await putContent(at.storage, KEYS, name, bytes(name));
+    await prepare(at);
+    at.asked.length = 0;
+    /** @type {string[]} */
+    const log = [];
+    const report = await receiveDocuments({
+      storage: at.storage,
+      key: KEY,
+      documents,
+      open: async (document, text) => (new TextDecoder().decode(text) === document.text ? document : null),
+      write: async (_, document) => log.push(`write ${document.title}`) > 0,
+      onStep: (n, document) => void log.push(`step ${n} ${document.title}`),
+      ...more,
+    });
+    const said = (/** @type {Doc[]} */ docs) => docs.map((document) => Number(document.title.slice(-1)));
+    return { ...report, written: said(report.written), missing: said(report.missing), damaged: said(report.damaged), log, asked: at.asked };
+  };
+  const clean = { missing: [], damaged: [], stopped: false, fault: null, failed: false };
+
+  it("are each written before the next is asked for", async () => {
+    const { log, asked, ...report } = await receive();
+    assert.deepEqual(report, { ...clean, written: [1, 2, 3] });
+    assert.deepEqual(log, ["step 1 Document 1", "write Document 1", "step 2 Document 2", "write Document 2", "step 3 Document 3", "write Document 3"]);
+    assert.equal(asked.length, 3);
+  });
+
+  it("are passed over when they are gone or do not open, and nothing of them is written", async () => {
+    const { log, asked, ...report } = await receive({}, async (at) => {
+      at.files.delete(names[0] ?? "");
+      at.files.set(names[1] ?? "", { content: bytes("rubbish"), modified: NOW });
+    });
+    assert.deepEqual(report, { ...clean, written: [3], missing: [1], damaged: [2] });
+    assert.deepEqual(log.filter((line) => line.startsWith("write")), ["write Document 3"]);
+    assert.equal(asked.length, 3);
+    // Its pictures do not open: not a document without any.
+    const drawn = await receive({ documents: [{ ...documents[0], title: "Document 1", text: names[0] ?? "", pictures: names[1] ?? "", pictured: true }] }, (at) => {
+      at.files.set(names[1] ?? "", { content: bytes("rubbish"), modified: NOW });
+    });
+    assert.deepEqual([drawn.damaged, drawn.written], [[1], []]);
+    // A document whose pictures nobody has a name for has not been sent whole.
+    const bare = await receive({ documents: documents.map((document) => ({ ...document, pictured: true })) });
+    assert.deepEqual([bare.missing, bare.written, bare.asked], [[1, 2, 3], [], []]);
+  });
+
+  it("stop between two of them, and a request cut by the Stop is no failure of the server", async () => {
+    let written = 0;
+    const stopped = await receive({ stopped: () => written >= 1, write: async () => (written += 1) > 0 });
+    assert.deepEqual([stopped.written, stopped.stopped, stopped.fault, stopped.asked.length], [[1], true, null, 1]);
+    let pressed = false;
+    const cut = await receive({ stopped: () => pressed }, (at) => {
+      at.how.before = (act) => {
+        if (act !== "get") return;
+        pressed = true;
+        throw new StorageError(StorageFault.UNREACHABLE);
+      };
+    });
+    assert.deepEqual([cut.written, cut.stopped, cut.fault], [[], true, null]);
+    // Stopped while the last bytes were on their way: whole, and not written.
+    let fetched = false;
+    const late = await receive({
+      stopped: () => fetched,
+      open: async (document) => {
+        fetched = true;
+        return document;
+      },
+    });
+    assert.deepEqual([late.written, late.stopped, late.log.filter((line) => line.startsWith("write"))], [[], true, []]);
+  });
+
+  it("end where the server or this device fails, and a fault of ours is not hidden", async () => {
+    const fault = await receive({}, (at) => {
+      at.how.before = (act, name) => {
+        if (act === "get" && name === names[1]) throw new StorageError(StorageFault.DENIED);
+      };
+    });
+    assert.deepEqual([fault.written, fault.fault, fault.asked.length], [[1], "denied", 2]);
+    const failed = await receive({ write: async () => false });
+    assert.deepEqual([failed.written, failed.failed, failed.asked.length], [[], true, 1]);
+    await assert.rejects(receive({ open: async () => Promise.reject(new TypeError("ours")) }), TypeError);
+  });
+
+  it("are asked for only when the server has all of them, and weighed by its own list", () => {
+    const [text = "", pictures = "", half = ""] = names;
+    const file = (/** @type {number | null} */ size) => ({ name: "x", size, modified: NOW });
+    const standing = /** @type {any} */ ({
+      states: [],
+      contents: new Map([
+        [text, { whole: true, files: [file(1000), file(24)] }],
+        [pictures, { whole: true, files: [file(5000)] }],
+        [half, { whole: false, files: [file(7)] }],
+      ]),
+    });
+    /** @param {string | null} one @param {string | null} [other] @param {boolean} [pictured] */
+    const named = (one, other = null, pictured = false) => ({ text: one, pictures: other, pictured });
+    assert.equal(isWhole(standing, named(text)), true);
+    assert.equal(isWhole(standing, named(text, pictures, true)), true);
+    for (const short of [named(null), named(half), named(text, null, true), named(text, half, true)]) assert.equal(isWhole(standing, short), false);
+    assert.equal(sizeOf(standing, named(text, pictures, true)), 6024);
+    assert.equal(sizeOf(standing, named(text)), 1024);
+    const laid = comingDocuments(
+      new Map([["https://a.example/", named(text)], ["one", named(half)]]),
+      standing,
+      [article("https://a.example/"), article("https://b.example/")],
+      [{ meta: book("one"), text: "" }],
+    );
+    assert.deepEqual([laid.whole.map((one) => [one.id, one.bytes]), laid.missing.map((one) => one.title)], [[["https://a.example/", 1024]], ["On https://b.example/", "A Book"]]);
+  });
+});
+
+describe("what of a copy is news (D365)", () => {
+  /** @param {string} text @param {object} [more] @returns {any} */
+  const saved = (text, more = {}) => {
+    const built = buildPhrase({ id: text, text, translations: ["x"], langFrom: "en", langTo: "pl", now: 5 });
+    assert.ok(built.ok);
+    return { ...built.value, ...more };
+  };
+  /** @param {string} text @param {object} [more] @returns {any} */
+  const row = (text, more = {}) => ({ text, translations: ["x"], langFrom: "en", langTo: "pl", createdAt: 5, ...more });
+
+  it("is the phrases not here and those that would change one, by the write's own rule", () => {
+    const here = [saved("bank"), saved("river"), saved("tree")];
+    const rows = [row("Bank"), row("river", { recallCount: 3, lastRecallAt: 9 }), row("tree", { learnedAt: 50 }), row("new"), row("NEW"), row("")];
+    const taken = phrasesToTake(rows, here, true, NOW);
+    assert.deepEqual([taken.added.map((one) => one.text), taken.raised.map((one) => one.text), taken.counted], [["new"], ["river", "tree"], 1]);
+    const kept = phrasesToTake(rows, here, false, NOW);
+    assert.deepEqual([kept.added.length, kept.raised.map((one) => one.text), kept.counted], [1, ["river"], 1], "what is newer is taken without the box");
+    // Written twice in one copy, the second changes nothing any more.
+    assert.equal(phrasesToTake([row("river", { recallCount: 3 }), row("River", { recallCount: 2 })], here, true, NOW).raised.length, 1);
+    // A phrase of another pair is another phrase.
+    assert.equal(phrasesToTake([row("bank", { langTo: "de" })], here, true, NOW).added.length, 1);
+  });
+
+  it("is no news when everything is here, was deleted here or is not whole on the server", () => {
+    const none = { coming: [], missing: [], phrases: [], counted: 0, highlights: 0, docNotes: 0, updated: 0, renoted: 0, bytes: { ticked: 0, all: 0 } };
+    const still = { documents: 0, tagged: 0, titled: 0, learned: 0, relearned: 0, meanings: 0, marks: 0, docNotes: 0, removing: [], leftOut: 4, removingMarks: [], leftOutMarks: 1, removingPhrases: [], leftOutPhrases: 2 };
+    assert.equal(bringsAnything({ ...none, missing: [coming({})], bytes: { ticked: 0, all: 5 } }, still), false);
+    assert.equal(bringsAnything(none, null), false);
+    for (const news of [{ coming: [coming({})] }, { phrases: [{ langFrom: "en", langTo: "pl" }] }, { counted: 1 }, { highlights: 1 }, { docNotes: 1 }]) {
+      assert.equal(bringsAnything({ ...none, ...news }, null), true, Object.keys(news).join());
+    }
+    for (const part of ["documents", "tagged", "titled", "learned", "relearned", "meanings", "marks", "docNotes"]) {
+      assert.equal(bringsAnything(none, { ...still, [part]: 1 }), true, part);
+    }
+    for (const part of ["removing", "removingMarks", "removingPhrases"]) assert.equal(bringsAnything(none, { ...still, [part]: [{}] }), true, part);
+  });
+
+  it("takes a place in an article only for the same saving", () => {
+    const url = "https://a.example/";
+    const position = /** @type {any} */ ({ docId: url, updatedAt: 9, blockIndex: 4 });
+    const plan = (/** @type {number} */ savedAt) =>
+      progressPlan(
+        { articles: [article(url, { content: "", savedAt, position })], books: [] },
+        { articles: [article(url)], books: [], positions: new Map([[url, /** @type {any} */ ({ ...position, updatedAt: 1 })]]) },
+        NOW,
+      );
+    assert.deepEqual([plan(5).articlePlaces.length, plan(5).recut], [1, 0]);
+    assert.deepEqual([plan(6).articlePlaces.length, plan(6).recut], [0, 1], "a place counts the paragraphs of another text");
+  });
+
+  it("keeps the later date of what both devices have come to, and never one ahead of this clock", () => {
+    const url = "https://a.example/";
+    const moved = (/** @type {object} */ theirs, /** @type {object} */ mine) =>
+      momentsAlone({ articles: [article(url, { content: "", ...theirs })], books: [] }, { articles: [article(url, mine)], books: [] }, NOW).articles[0]?.changed;
+    assert.deepEqual(moved({ tags: ["b", "a"], changed: { tags: 20 } }, { tags: ["a", "b"], changed: { tags: 10, title: 3 } }), { tags: 20, title: 3 });
+    assert.equal(moved({ tags: ["a"], changed: { tags: 20 } }, { tags: ["b"], changed: { tags: 10 } }), undefined, "a date of another set of tags is taken");
+    assert.equal(moved({ tags: ["a"], changed: { tags: 5 } }, { tags: ["a"], changed: { tags: 10 } }), undefined);
+    assert.deepEqual(moved({ title: "T", originalTitle: "O", changed: { title: 20 } }, { title: "T", originalTitle: "O", changed: { title: 10 } }), { title: 20 });
+    assert.equal(moved({ title: "T", originalTitle: "O", changed: { title: 20 } }, { title: "U", originalTitle: "O", changed: { title: 10 } }), undefined);
+    assert.equal(moved({ title: "T", originalTitle: "O", changed: { title: 20 } }, { title: "T" }), undefined, "the page's own title is taken for the reader's");
+    assert.deepEqual(moved({ changed: { read: 20 } }, { changed: { read: 10 } }), { read: 20 });
+    assert.equal(moved({ readAt: 20, changed: { read: 20 } }, { changed: { read: 10 } }), undefined);
+    assert.deepEqual(moved({ changed: { restored: 20 } }, {}), { restored: 20 });
+    assert.deepEqual(moved({ changed: { read: NOW + 5 } }, {}), { read: NOW });
+    const books = momentsAlone(
+      { articles: [], books: [/** @type {any} */ ({ id: "theirs", title: "A Book", author: "Somebody", readAt: null, changed: { tags: 9 } })] },
+      { articles: [], books: [book("mine")] },
+      NOW,
+    ).books;
+    assert.deepEqual(books, [{ id: "mine", changed: { tags: 9 } }], "a book is not found by its name");
+  });
+
+  it("is an old copy past the twelve months the deletions are kept", () => {
+    assert.deepEqual([isOldCopy(NOW - REMOVED_KEPT_MS, NOW), isOldCopy(NOW - REMOVED_KEPT_MS - 1, NOW)], [false, true]);
+  });
+});
+
+describe("what a download says (D365)", () => {
+  const done = { written: [], missing: [], damaged: [], stopped: false, fault: null, failed: false };
+
+  it("begins with how it ended, then what it brought and what it could not", () => {
+    const one = coming({ title: "One" });
+    const said = receivingSaid({ ...done, written: [one] }, ["Added 1 new article."]);
+    assert.deepEqual(said, { end: "written", text: "Added 1 new article.", whole: true, last: false });
+    const stopped = receivingSaid({ ...done, written: [one], stopped: true }, ["Added 1 new article."]);
+    assert.match(stopped.text, /^Stopped\. What has been downloaded stays here;.* Added 1 new article\.$/);
+    assert.deepEqual([stopped.tone, stopped.whole, stopped.last], [undefined, false, true]);
+    const cut = receivingSaid({ ...done, written: [one], fault: "unreachable" }, ["Added 1 new article."]);
+    assert.match(cut.text, /^Not everything was downloaded\. The server does not answer\./);
+    assert.deepEqual([cut.tone, cut.whole, cut.last], ["error", false, true]);
+    assert.match(receivingSaid({ ...done, fault: "denied" }, []).text, /^Nothing was downloaded\. The server did not accept/);
+    const failed = receivingSaid({ ...done, failed: true }, []);
+    assert.deepEqual([failed.tone, failed.last], ["error", true]);
+    const short = receivingSaid({ ...done, missing: [one], damaged: [coming({ title: "Two" })] }, []);
+    assert.match(short.text, /^Nothing was downloaded\. These documents are not on the server in full yet, so they were not added: One\..*damaged: Two\.$/);
+    assert.deepEqual([short.tone, short.whole, short.last], ["error", false, false]);
+    assert.equal(receivingSaid({ ...done, written: [one], missing: [one] }, ["x"]).tone, undefined);
+    const many = Array.from({ length: 7 }, (_, at) => coming({ title: `T${at}` }));
+    assert.match(receivingSaid({ ...done, missing: many }, []).text, /T0, T1, T2, T3, T4\.\.\./);
+  });
+
+  it("is a paragraph for each device, and 'everything is here' only when all of it is", () => {
+    /** @typedef {import("../src/reader/cloud-receive.js").Ending} Ending */
+    const nothing = /** @type {Ending} */ ({ end: "nothing", missing: [] });
+    const written = /** @type {Extract<Ending, { end: "written" }>} */ ({ end: "written", text: "Added.", whole: true, last: false });
+    assert.deepEqual(endingsSaid([nothing, nothing], []), { text: "Everything in the copy is already on this device." });
+    assert.deepEqual(endingsSaid([written, nothing, { ...written, text: "Also." }], []), { text: "Added.\nAlso." });
+    assert.deepEqual(endingsSaid([nothing, { end: "cancelled" }], []), { text: "" }, "a copy put aside is said to be here");
+    assert.match(endingsSaid([{ end: "nothing", missing: ["One"] }], []).text, /^These documents are not on the server in full yet.*One/);
+    const some = endingsSaid([written], ["newer", "damaged"]);
+    assert.match(some.text, /^Added\.\nCopies from other devices that could not be opened: 2\. .*newer version of re\/read/);
+    assert.equal(some.tone, "error");
+    assert.equal(endingsSaid([{ ...written, tone: "error" }], []).tone, "error");
+  });
+
+  it("tells a folder with no other device from one this code does not open", () => {
+    assert.deepEqual(noCopySaid([]), { text: 'There is no copy from another device on the server yet. Press "Send" on that device.' });
+    assert.match(noCopySaid(["sealed", "newer"]).text, /Nothing was downloaded\. The connection is in the settings/);
+    assert.match(noCopySaid(["newer"]).text, /^Nothing was downloaded\. The copy in this folder was made by a newer version/);
+    assert.equal(noCopySaid(["damaged"]).tone, "error");
+  });
+
+  it("has the day of the last one, and none before the first", () => {
+    const mark = { device: "x", connected: true, sentAt: null, left: 0, receivedAt: null };
+    assert.equal(receivedSentence(mark), "");
+    assert.equal(receivedSentence({ ...mark, receivedAt: NOW }), `Last downloaded to this device: ${momentSaid(NOW)}.`);
+  });
+});
+
+describe("a download on the reading list page (D365)", () => {
+  it("writes nothing before the press in the frame, and settles each turn whatever ends it", async () => {
+    const script = await source("src/reader/reader.js");
+    assert.match(bodyOf(script, "offerCloudCopy"), /settings: null,/, "a download offers the settings");
+    for (const name of ["offerCloudCopy", "offerParts", "cloudNews", "renderBackupOffer", "newsAlone"]) {
+      assert.doesNotMatch(bodyOf(script, name), /\b(?:importArticles|put\w+|set[A-Z]\w*(?:At|Tags|Title|Moments)|delete\w+|recordRemoved|sendMessage|writeConfig|receiveDocuments)\(/, `${name} writes`);
+    }
+    const parts = bodyOf(script, "offerParts");
+    assert.match(parts, /if \(cloud\.turn\.stopped\(\)\) return cloud\.settle\(\{ end: "cancelled" \}\);\s*if \(pendingImport !== null \|\| pendingBackup !== null \|\| importBusy\) return cloud\.settle\(\{ end: "gone" \}\);\s*if \(!bringsAnything\(news, progress\)\) \{\s*return cloud\.settle\(\{ end: "nothing"/);
+    assert.match(parts, /pendingBackup\?\.cloud\?\.settle\(\{ end: "gone" \}\);\s*pendingImport = null;/, "a file's frame leaves the download waiting for ever");
+    assert.match(bodyOf(script, "closeImportOffer"), /pendingBackup\?\.cloud\?\.settle\(\{ end: "gone" \}\);\s*pendingImport = null;\s*pendingBackup = null;/);
+    assert.match(script, /importCancel\?\.addEventListener\("click", \(\) => \{[^}]*?pendingBackup\?\.cloud\?\.settle\(\{ end: "cancelled" \}\);\s*closeImportOffer\(\);/);
+    assert.match(bodyOf(script, "runBackup"), /\} finally \{\s*setImportBusy\(false\);\s*\}\s*if \(ending !== null\) cloud\?\.settle\(ending\);/, "a download that failed leaves the section locked");
+  });
+
+  it("brings the documents before their highlights, and takes the rest only when it was not cut short", async () => {
+    const running = bodyOf(await source("src/reader/reader.js"), "runBackup");
+    const at = (/** @type {string} */ words) => {
+      const found = running.indexOf(words);
+      assert.ok(found !== -1, words);
+      return found;
+    };
+    assert.ok(at("await receiveHere(cloud, fetched.whole, meter, sentences)") < at("kind: Message.RESTORE_VOCABULARY"));
+    assert.ok(at("kind: Message.RESTORE_VOCABULARY") < at("marksImportPlan(laid.documents"));
+    assert.ok(at("await takeProgress(") < at("await takeMoments("));
+    assert.match(running, /const cut = received !== null && \(received\.stopped \|\| received\.failed\);/);
+    assert.match(running, /const comingPhrases = cloud === undefined \? filedPhrases : cut \? \[\] : await phrasesNewHere\(filedPhrases, takesProgress\);/);
+    assert.match(running, /if \(takesProgress && !cut && offered\.progress !== null\) \{/);
+    assert.match(running, /if \(removal !== null && !cut\) \{/, "a stopped download deletes");
+  });
+});
+
+describe("the public texts about a download (D365)", () => {
+  it("promise the frame before any change, and name what the server still sees beside the encryption", async () => {
+    const [guide = "", readme = "", privacy = "", format = ""] = await Promise.all(["docs/GUIDE.md", "README.md", "PRIVACY.md", "docs/SEALED-FORMAT.md"].map(source));
+    assert.ok(guide.includes("Nothing changes on this device until you press **Download** in the frame."));
+    assert.ok(guide.includes("End-to-end encryption hides what is in the files, not that they are there. The server sees how many files there are, how large they are, when they were written and how many devices write there."));
+    assert.doesNotMatch(guide, /it does not read it back/);
+    assert.ok(readme.includes("The server sees the number, the sizes and the times of the files and how many devices write there, not what is in them"));
+    assert.ok(privacy.includes("Nothing is written until you confirm it in the frame that shows what is new."));
+    assert.ok(format.includes("A device that downloads reads the states of the others and never its own."));
+  });
+});

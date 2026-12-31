@@ -4246,6 +4246,17 @@ a.quiet-link[href]:focus-visible {
   margin: 0.5rem 0 0;
 }
 
+/* Several devices' copies taken one after another (D365): each has a
+   paragraph of its own in the one report. */
+.cloud-report {
+  white-space: pre-line;
+}
+
+/* What a download comes to, on a line of its own under what it brings. */
+.import-size {
+  margin: 0.5rem 0 0;
+}
+
 /* On a phone the backup pair shares the line edge to edge, like every paired
    row of buttons here; the media query below gives them their own width. */
 .transfer-section > .transfer button {

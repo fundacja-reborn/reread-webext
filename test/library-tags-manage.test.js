@@ -300,6 +300,6 @@ describe("renaming, deleting and carrying tags in the user guide (D333)", () => 
   });
 
   it("is promised in the user guide: a document that is on both devices takes the tags a backup has for it when they were changed there later", () => {
-    assert.match(guide, /While the box \*\*Take what is newer in the file too\*\* is ticked, such a document takes the tags it has in a backup of everything when you changed them there later than here/);
+    assert.match(guide, /While the box \*\*Take what is newer in the copy too\*\* is ticked, such a document takes the tags it has in a backup of everything when you changed them there later than here/);
   });
 });

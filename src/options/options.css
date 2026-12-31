@@ -2112,15 +2112,35 @@ button.model-delete {
 
 /* The code: read off the screen onto paper, so in a face that tells its
    letters apart, larger than the text around it, broken only between its
-   groups - and taken whole by one press, for a password manager. */
-.cloud-code > code {
-  display: block;
+   groups - and taken whole by one press, for a password manager. The press
+   copies it as well (D365), and so does the button beside it. */
+.cloud-code-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
   margin-bottom: 0.5rem;
+}
+
+.cloud-code-line > code {
+  min-width: 0;
   color: var(--page-fg);
   font-size: 1.15em;
   line-height: 1.7;
+  cursor: copy;
   user-select: all;
   -webkit-user-select: all;
+}
+
+/* 44px on every side, the pages' floor for a press; the first line of the
+   code runs through the middle of the picture. */
+.cloud-code-copy {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-top: calc((1.15em * 1.7 - 44px) / 2);
+  padding: 0;
 }
 
 /* Disconnect asks with a second press, in the manner of the lists' Delete. */

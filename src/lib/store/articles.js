@@ -24,7 +24,7 @@
 import { asPictureRow } from "../reader/pictures.js";
 import { asPosition } from "../reader/position.js";
 import { importPlan } from "./articles-file.js";
-import { DocPart, withChange } from "./changed.js";
+import { DocPart, laterChanges, withChange } from "./changed.js";
 import {
   copyArticle,
   copyPicture,
@@ -598,6 +598,28 @@ export async function setReadAt(url, readAt, at) {
   });
   if (updated !== null) await patchArticleCopy(updated);
   return updated;
+}
+
+/**
+ * An article's row dated later than it was, and nothing else about it moved
+ * (D365, `momentsAlone`): another device of the reader's came to the same
+ * title, tags or read mark at a later moment. A part already dated later
+ * here keeps its date. A no-op when the article is gone.
+ *
+ * @param {string} url
+ * @param {import("./changed.js").Changed} moments
+ * @returns {Promise<void>}
+ */
+export async function setArticleMoments(url, moments) {
+  const updated = await withLibrary("readwrite", async (stores) => {
+    const row = asSavedMeta(await promisify(stores.meta.get(url)));
+    const changed = laterChanges(row?.changed, moments);
+    if (row === null || changed === undefined) return null;
+    const updated = { ...row, changed };
+    await promisify(stores.meta.put(updated));
+    return updated;
+  });
+  if (updated !== null) await patchArticleCopy(updated);
 }
 
 /**

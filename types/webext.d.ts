@@ -73,6 +73,7 @@ interface WebExtBrowser {
   // a site: this extension has no optional ones.
   permissions?: {
     request(permissions: { data_collection: string[] }): Promise<boolean>;
+    contains(permissions: { data_collection: string[] }): Promise<boolean>;
   };
   storage: {
     local: {

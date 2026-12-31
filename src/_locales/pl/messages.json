@@ -1092,11 +1092,11 @@
     "message": "Ustawienia przywrócone."
   },
   "reader_backup_progress_take": {
-    "message": "Przenieś też to, co w pliku jest nowsze",
+    "message": "Przenieś też to, co w kopii jest nowsze",
     "description": "The checkbox under a backup's offer, below reader_backup_settings_restore (D311): whether the place the reader stopped at and the read mark of documents already here follow the file where the file's are newer, and phrases learned in the file are marked learned here. Ticked by default."
   },
   "reader_transfer_progress": {
-    "message": "Gdy pole „Przenieś też to, co w pliku jest nowsze” jest zaznaczone, dokument, który jest na obu urządzeniach, bierze z pliku miejsce, w którym skończono czytać, jeśli jest ono późniejsze niż tutaj, oraz oznaczenie „Przeczytane”, tagi i tytuł, jeśli zmieniono je tam później niż tutaj; a fraza, która jest na obu urządzeniach, bierze z pliku znaczenia i to, czy jest nauczona, jeśli zmieniono je tam później niż tutaj; zakreślenie i notatka do całego dokumentu podlegają tej samej regule. Dokument usunięty na drugim urządzeniu jest usuwany także tutaj, chyba że później coś w nim tutaj zrobiono, a dokument usunięty tutaj nie wraca z pliku. Tak samo jest z pojedynczym zakreśleniem i z zapisaną frazą. Pole jest widoczne i od razu zaznaczone, gdy kopia wszystkiego ma coś nowszego dla tego, co już tu jest; odznacz je, żeby wszystko tutaj zostało bez zmian.",
+    "message": "Gdy pole „Przenieś też to, co w kopii jest nowsze” jest zaznaczone, dokument, który jest na obu urządzeniach, bierze z pliku miejsce, w którym skończono czytać, jeśli jest ono późniejsze niż tutaj, oraz oznaczenie „Przeczytane”, tagi i tytuł, jeśli zmieniono je tam później niż tutaj; a fraza, która jest na obu urządzeniach, bierze z pliku znaczenia i to, czy jest nauczona, jeśli zmieniono je tam później niż tutaj; zakreślenie i notatka do całego dokumentu podlegają tej samej regule. Dokument usunięty na drugim urządzeniu jest usuwany także tutaj, chyba że później coś w nim tutaj zrobiono, a dokument usunięty tutaj nie wraca z pliku. Tak samo jest z pojedynczym zakreśleniem i z zapisaną frazą. Pole jest widoczne i od razu zaznaczone, gdy kopia wszystkiego ma coś nowszego dla tego, co już tu jest; odznacz je, żeby wszystko tutaj zostało bez zmian.",
     "description": "Third paragraph of the .zip entry in the File format notes: the progress box, named by its own label (reader_backup_progress_take)."
   },
   "reader_backup_part_progress_one": {
@@ -1134,20 +1134,20 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_learned_one": {
-    "message": "$COUNT$ fraza nauczona w pliku, a tutaj jeszcze nie",
+    "message": "$COUNT$ fraza nauczona na drugim urządzeniu, a tutaj jeszcze nie",
     "description": "One line of the backup offer's list of parts (D311): how many saved phrases the file holds as learned while this device is still learning them. Shown with the box reader_backup_progress_take.",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_part_learned_few": {
-    "message": "$COUNT$ frazy nauczone w pliku, a tutaj jeszcze nie",
+    "message": "$COUNT$ frazy nauczone na drugim urządzeniu, a tutaj jeszcze nie",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_learned_many": {
-    "message": "$COUNT$ fraz nauczonych w pliku, a tutaj jeszcze nie",
+    "message": "$COUNT$ fraz nauczonych na drugim urządzeniu, a tutaj jeszcze nie",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_learned_other": {
-    "message": "$COUNT$ frazy nauczonej w pliku, a tutaj jeszcze nie",
+    "message": "$COUNT$ frazy nauczonej na drugim urządzeniu, a tutaj jeszcze nie",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_learned_done_one": {
@@ -1168,19 +1168,19 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_relearned_one": {
-    "message": "$COUNT$ fraza nauczona tutaj, a w pliku przywrócona do nauki",
+    "message": "$COUNT$ fraza nauczona tutaj, a na drugim urządzeniu przywrócona do nauki",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_part_relearned_few": {
-    "message": "$COUNT$ frazy nauczone tutaj, a w pliku przywrócone do nauki",
+    "message": "$COUNT$ frazy nauczone tutaj, a na drugim urządzeniu przywrócone do nauki",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_relearned_many": {
-    "message": "$COUNT$ fraz nauczonych tutaj, a w pliku przywróconych do nauki",
+    "message": "$COUNT$ fraz nauczonych tutaj, a na drugim urządzeniu przywróconych do nauki",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_relearned_other": {
-    "message": "$COUNT$ frazy nauczonej tutaj, a w pliku przywróconej do nauki",
+    "message": "$COUNT$ frazy nauczonej tutaj, a na drugim urządzeniu przywróconej do nauki",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_meanings_one": {
@@ -1296,19 +1296,19 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_removed_one": {
-    "message": "$COUNT$ dokument usunięty na urządzeniu, z którego jest plik, zostanie usunięty tutaj:",
+    "message": "$COUNT$ dokument usunięty na urządzeniu, z którego jest ta kopia, zostanie usunięty tutaj:",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_part_removed_few": {
-    "message": "$COUNT$ dokumenty usunięte na urządzeniu, z którego jest plik, zostaną usunięte tutaj:",
+    "message": "$COUNT$ dokumenty usunięte na urządzeniu, z którego jest ta kopia, zostaną usunięte tutaj:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_removed_many": {
-    "message": "$COUNT$ dokumentów usuniętych na urządzeniu, z którego jest plik, zostanie usuniętych tutaj:",
+    "message": "$COUNT$ dokumentów usuniętych na urządzeniu, z którego jest ta kopia, zostanie usuniętych tutaj:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_removed_other": {
-    "message": "$COUNT$ dokumentu usuniętego na urządzeniu, z którego jest plik, zostanie usunięte tutaj:",
+    "message": "$COUNT$ dokumentu usuniętego na urządzeniu, z którego jest ta kopia, zostanie usunięte tutaj:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_left_out_one": {
@@ -1360,19 +1360,19 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_removed_marks_one": {
-    "message": "$COUNT$ zakreślenie usunięte, skrócone albo wydłużone na urządzeniu, z którego jest plik, zostanie usunięte tutaj:",
+    "message": "$COUNT$ zakreślenie usunięte, skrócone albo wydłużone na urządzeniu, z którego jest ta kopia, zostanie usunięte tutaj:",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_part_removed_marks_few": {
-    "message": "$COUNT$ zakreślenia usunięte, skrócone albo wydłużone na urządzeniu, z którego jest plik, zostaną usunięte tutaj:",
+    "message": "$COUNT$ zakreślenia usunięte, skrócone albo wydłużone na urządzeniu, z którego jest ta kopia, zostaną usunięte tutaj:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_removed_marks_many": {
-    "message": "$COUNT$ zakreśleń usuniętych, skróconych albo wydłużonych na urządzeniu, z którego jest plik, zostanie usuniętych tutaj:",
+    "message": "$COUNT$ zakreśleń usuniętych, skróconych albo wydłużonych na urządzeniu, z którego jest ta kopia, zostanie usuniętych tutaj:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_removed_marks_other": {
-    "message": "$COUNT$ zakreślenia usuniętego, skróconego albo wydłużonego na urządzeniu, z którego jest plik, zostanie usunięte tutaj:",
+    "message": "$COUNT$ zakreślenia usuniętego, skróconego albo wydłużonego na urządzeniu, z którego jest ta kopia, zostanie usunięte tutaj:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_left_out_marks_one": {
@@ -1424,19 +1424,19 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_removed_phrases_one": {
-    "message": "$COUNT$ zapisana fraza usunięta na urządzeniu, z którego jest plik, zostanie usunięta tutaj:",
+    "message": "$COUNT$ zapisana fraza usunięta na urządzeniu, z którego jest ta kopia, zostanie usunięta tutaj:",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_part_removed_phrases_few": {
-    "message": "$COUNT$ zapisane frazy usunięte na urządzeniu, z którego jest plik, zostaną usunięte tutaj:",
+    "message": "$COUNT$ zapisane frazy usunięte na urządzeniu, z którego jest ta kopia, zostaną usunięte tutaj:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_removed_phrases_many": {
-    "message": "$COUNT$ zapisanych fraz usuniętych na urządzeniu, z którego jest plik, zostanie usuniętych tutaj:",
+    "message": "$COUNT$ zapisanych fraz usuniętych na urządzeniu, z którego jest ta kopia, zostanie usuniętych tutaj:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_removed_phrases_other": {
-    "message": "$COUNT$ zapisanej frazy usuniętej na urządzeniu, z którego jest plik, zostanie usunięte tutaj:",
+    "message": "$COUNT$ zapisanej frazy usuniętej na urządzeniu, z którego jest ta kopia, zostanie usunięte tutaj:",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_part_left_out_phrases_one": {
@@ -1554,20 +1554,20 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_progress_kept_one": {
-    "message": "$COUNT$ dokument zachował swoje miejsce: jego tekst tutaj jest inny niż w pliku.",
+    "message": "$COUNT$ dokument zachował swoje miejsce: jego tekst tutaj jest inny niż w kopii.",
     "description": "After reader_backup_progress_done: documents whose place was not taken because the stored text differs from the file's (an article saved separately on each device, a book cut differently).",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_progress_kept_few": {
-    "message": "$COUNT$ dokumenty zachowały swoje miejsce: ich tekst tutaj jest inny niż w pliku.",
+    "message": "$COUNT$ dokumenty zachowały swoje miejsce: ich tekst tutaj jest inny niż w kopii.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_progress_kept_many": {
-    "message": "$COUNT$ dokumentów zachowało swoje miejsce: ich tekst tutaj jest inny niż w pliku.",
+    "message": "$COUNT$ dokumentów zachowało swoje miejsce: ich tekst tutaj jest inny niż w kopii.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_progress_kept_other": {
-    "message": "$COUNT$ dokumentu zachowało swoje miejsce: ich tekst tutaj jest inny niż w pliku.",
+    "message": "$COUNT$ dokumentu zachowało swoje miejsce: ich tekst tutaj jest inny niż w kopii.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_newer": {
@@ -1595,7 +1595,7 @@
     "message": "Od tamtej pory nic nie przybyło."
   },
   "reader_cloud_hint": {
-    "message": "Wysyła na twój serwer zaszyfrowaną kopię całej czytelni, z zakreśleniami, miejscami czytania i zapisanymi frazami. Dokumenty, które już tam są, nie są wysyłane ponownie."
+    "message": "„Wyślij” zapisuje na twoim serwerze zaszyfrowaną kopię całej czytelni, z zakreśleniami, miejscami czytania i zapisanymi frazami. „Pobierz” dodaje tutaj to, co wysłały twoje inne urządzenia. Dokumenty, które już są po drugiej stronie, nie są przesyłane ponownie. Kopia jest szyfrowana na tym urządzeniu (szyfrowanie end-to-end), a klucz nie jest nigdzie wysyłany."
   },
   "reader_cloud_send": {
     "message": "Wyślij"
@@ -1665,6 +1665,170 @@
   },
   "reader_cloud_in_settings": {
     "message": "Nic nie wysłano. Połączenie jest w ustawieniach, w części Dane i kopie: „Zmień połączenie”."
+  },
+  "reader_cloud_receiving": {
+    "message": "Pobieranie..."
+  },
+  "reader_cloud_receive_anyway": {
+    "message": "Pobierz mimo to"
+  },
+  "reader_cloud_receive_progress_label": {
+    "message": "Postęp pobierania"
+  },
+  "reader_cloud_receive_keep_open": {
+    "message": "Nie zamykaj tej strony do końca pobierania. Jeśli je przerwiesz, to, co już pobrano, zostanie tutaj, a następne „Pobierz” zacznie od tego miejsca."
+  },
+  "reader_cloud_stage_reading": {
+    "message": "Odczytywanie kopii..."
+  },
+  "reader_cloud_stage_document": {
+    "message": "Dokument $AT$ z $COUNT$: $TITLE$",
+    "placeholders": {
+      "at": { "content": "$1", "example": "3" },
+      "count": { "content": "$2", "example": "12" },
+      "title": { "content": "$3", "example": "The Title of the Article" }
+    }
+  },
+  "reader_cloud_offer": {
+    "message": "Kopia z urządzenia $NAME$, wysłana $WHEN$:",
+    "placeholders": {
+      "name": { "content": "$1", "example": "mac" },
+      "when": { "content": "$2", "example": "Dec 31, 2026, 6:09 PM" }
+    }
+  },
+  "reader_cloud_offer_unnamed": {
+    "message": "Kopia z twojego innego urządzenia, wysłana $WHEN$:",
+    "placeholders": {
+      "when": { "content": "$1", "example": "Dec 31, 2026, 6:09 PM" }
+    }
+  },
+  "reader_cloud_offer_which": {
+    "message": "Urządzenie $AT$ z $COUNT$.",
+    "placeholders": {
+      "at": { "content": "$1", "example": "1" },
+      "count": { "content": "$2", "example": "2" }
+    }
+  },
+  "reader_cloud_offer_size": {
+    "message": "Do pobrania z serwera: $SIZE$",
+    "placeholders": {
+      "size": { "content": "$1", "example": "3.4 MB" }
+    }
+  },
+  "reader_cloud_offer_old": {
+    "message": "Ta kopia ma ponad rok. re/read pamięta usunięcia przez 12 miesięcy, więc dokumenty i frazy usunięte dawniej mogą wrócić."
+  },
+  "reader_cloud_receive_nothing": {
+    "message": "Wszystko z kopii jest już na tym urządzeniu."
+  },
+  "reader_cloud_receive_none": {
+    "message": "Na serwerze nie ma jeszcze kopii z innego urządzenia. Naciśnij „Wyślij” na tamtym urządzeniu."
+  },
+  "reader_cloud_receive_stopped": {
+    "message": "Przerwano. To, co już pobrano, zostaje tutaj; następne „Pobierz” zacznie od tego miejsca."
+  },
+  "reader_cloud_receive_cut_short": {
+    "message": "Nie wszystko zostało pobrane."
+  },
+  "reader_cloud_receive_failed": {
+    "message": "Nic nie zostało pobrane."
+  },
+  "reader_cloud_receive_missing": {
+    "message": "Tych dokumentów nie ma jeszcze na serwerze w całości, więc nie zostały dodane: $TITLES$. Naciśnij „Wyślij” na urządzeniu, na którym są.",
+    "placeholders": {
+      "titles": { "content": "$1", "example": "The Title of the Article, Another Article" }
+    }
+  },
+  "reader_cloud_receive_damaged": {
+    "message": "Tych dokumentów nie udało się otworzyć, bo ich pliki na serwerze są uszkodzone: $TITLES$.",
+    "placeholders": {
+      "titles": { "content": "$1", "example": "The Title of the Article" }
+    }
+  },
+  "reader_cloud_receive_unopened": {
+    "message": "Kopie z innych urządzeń, których nie udało się otworzyć: $COUNT$.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "1" }
+    }
+  },
+  "reader_cloud_receive_in_settings": {
+    "message": "Nic nie pobrano. Połączenie jest w ustawieniach, w części Dane i kopie: „Zmień połączenie”."
+  },
+  "reader_cloud_part_phrases_one": {
+    "message": "$COUNT$ nowa fraza ($PAIRS$)",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" },
+      "pairs": { "content": "$2", "example": "English → Polish" }
+    }
+  },
+  "reader_cloud_part_phrases_few": {
+    "message": "$COUNT$ nowe frazy ($PAIRS$)",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" },
+      "pairs": { "content": "$2", "example": "English → Polish" }
+    }
+  },
+  "reader_cloud_part_phrases_many": {
+    "message": "$COUNT$ nowych fraz ($PAIRS$)",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" },
+      "pairs": { "content": "$2", "example": "English → Polish" }
+    }
+  },
+  "reader_cloud_part_phrases_other": {
+    "message": "$COUNT$ nowej frazy ($PAIRS$)",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" },
+      "pairs": { "content": "$2", "example": "English → Polish" }
+    }
+  },
+  "reader_cloud_part_highlights_one": {
+    "message": "$COUNT$ nowe zakreślenie",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_part_highlights_few": {
+    "message": "$COUNT$ nowe zakreślenia",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_part_highlights_many": {
+    "message": "$COUNT$ nowych zakreśleń",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_part_highlights_other": {
+    "message": "$COUNT$ nowego zakreślenia",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_part_doc_notes_one": {
+    "message": "$COUNT$ nowa notatka do dokumentu",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_part_doc_notes_few": {
+    "message": "$COUNT$ nowe notatki do dokumentów",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_part_doc_notes_many": {
+    "message": "$COUNT$ nowych notatek do dokumentów",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_part_doc_notes_other": {
+    "message": "$COUNT$ nowej notatki do dokumentów",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
   },
   "reader_last_backup_never": {
     "message": "Nie ma jeszcze kopii w pliku."
@@ -1867,25 +2031,73 @@
     "placeholders": { "count": { "content": "$1", "example": "1,5" } }
   },
   "reader_backup_phrases_counted_one": {
-    "message": "$COUNT$ zapisana fraza dostała wyższe liczniki z pliku.",
+    "message": "$COUNT$ zapisana fraza dostała wyższe liczniki z kopii.",
     "placeholders": {
       "count": { "content": "$1", "example": "12" }
     }
   },
   "reader_backup_phrases_counted_few": {
-    "message": "$COUNT$ zapisane frazy dostały wyższe liczniki z pliku.",
+    "message": "$COUNT$ zapisane frazy dostały wyższe liczniki z kopii.",
     "placeholders": {
       "count": { "content": "$1", "example": "12" }
     }
   },
   "reader_backup_phrases_counted_many": {
-    "message": "$COUNT$ zapisanych fraz dostało wyższe liczniki z pliku.",
+    "message": "$COUNT$ zapisanych fraz dostało wyższe liczniki z kopii.",
     "placeholders": {
       "count": { "content": "$1", "example": "12" }
     }
   },
   "reader_backup_phrases_counted_other": {
-    "message": "$COUNT$ zapisanej frazy dostało wyższe liczniki z pliku.",
+    "message": "$COUNT$ zapisanej frazy dostało wyższe liczniki z kopii.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_backup_part_counted_one": {
+    "message": "Wyższe liczniki albo brakujące zdanie dla $COUNT$ frazy, która już tu jest",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_backup_part_counted_few": {
+    "message": "Wyższe liczniki albo brakujące zdanie dla $COUNT$ fraz, które już tu są",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_backup_part_counted_many": {
+    "message": "Wyższe liczniki albo brakujące zdanie dla $COUNT$ fraz, które już tu są",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_backup_part_counted_other": {
+    "message": "Wyższe liczniki albo brakujące zdanie dla $COUNT$ frazy, która już tu jest",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_backup_phrases_sentenced_one": {
+    "message": "Zdanie z kopii uzupełniło $COUNT$ zapisaną już frazę.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_backup_phrases_sentenced_few": {
+    "message": "Zdanie z kopii uzupełniło $COUNT$ zapisane już frazy.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_backup_phrases_sentenced_many": {
+    "message": "Zdanie z kopii uzupełniło $COUNT$ zapisanych już fraz.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_backup_phrases_sentenced_other": {
+    "message": "Zdanie z kopii uzupełniło $COUNT$ zapisanej już frazy.",
     "placeholders": {
       "count": { "content": "$1", "example": "12" }
     }
@@ -3307,7 +3519,7 @@
     "description": "Settings, Backups: the label of the field where the reader may name this device or browser profile (D310)."
   },
   "options_device_name_hint": {
-    "message": "Pole opcjonalne. Krótka nazwa tego urządzenia albo profilu przeglądarki, na przykład mac. Jest dodawana do nazwy pliku kopii, żeby dało się odróżnić pliki zapisane na różnych urządzeniach. W nazwie pliku zostają tylko litery a-z, cyfry, dywiz i podkreślenie. Litery takie jak ó albo ł są zapisywane jako o i l, a każdy inny znak jako dywiz. Nazwa nie wchodzi do ustawień w kopii, więc zostaje na tym urządzeniu.",
+    "message": "Pole opcjonalne, wymagane tylko przy kopii w twojej chmurze. Krótka nazwa tego urządzenia albo profilu przeglądarki, na przykład mac. Jest dodawana do nazwy pliku kopii, żeby dało się odróżnić pliki zapisane na różnych urządzeniach. W nazwie pliku zostają tylko litery a-z, cyfry, dywiz i podkreślenie. Litery takie jak ó albo ł są zapisywane jako o i l, a każdy inny znak jako dywiz. Nazwa nie wchodzi do ustawień w pliku kopii. Jeśli korzystasz z kopii w twojej chmurze, jest w niej zapisana w postaci zaszyfrowanej, żeby pozostałe urządzenia mogły ją pokazać.",
     "description": "Under the device name field. 'mac' is an example of a name and stays as it is."
   },
   "options_device_name_file": {
@@ -3626,6 +3838,9 @@
   "cloud_code_slip": {
     "message": "W kodzie jest błąd. Kod ma 14 grup po cztery litery i cyfry."
   },
+  "cloud_waiting_consent": {
+    "message": "Czekanie na twoją zgodę w oknie przeglądarki..."
+  },
   "cloud_no_consent": {
     "message": "Nic nie wysłano, bo przeglądarka nie dostała twojej zgody."
   },
@@ -3644,11 +3859,20 @@
       "count": { "content": "$1", "example": "12" }
     }
   },
+  "cloud_no_consent_receive": {
+    "message": "Nic nie pobrano, bo przeglądarka nie dostała twojej zgody."
+  },
+  "cloud_last_received": {
+    "message": "Ostatnio pobrano na to urządzenie: $WHEN$.",
+    "placeholders": {
+      "when": { "content": "$1", "example": "Dec 31, 2026, 6:09 PM" }
+    }
+  },
   "options_keywords_cloud": {
     "message": "chmura, serwer, WebDAV, Nextcloud, synchronizacja, szyfrowanie"
   },
   "options_cloud_intro": {
-    "message": "Opcjonalnie. re/read może trzymać zaszyfrowaną kopię twojej czytelni, zakreśleń i zapisanych fraz na twoim własnym serwerze (WebDAV, na przykład Nextcloud). Łączy się tylko z tym serwerem i tylko wtedy, gdy naciśniesz przycisk."
+    "message": "Opcjonalnie. re/read może trzymać zaszyfrowaną kopię twojej czytelni, zakreśleń i zapisanych fraz na twoim własnym serwerze (WebDAV, na przykład Nextcloud). Łączy się tylko z tym serwerem i tylko wtedy, gdy naciśniesz przycisk. Kopia jest szyfrowana na tym urządzeniu, zanim zostanie wysłana (szyfrowanie end-to-end), a klucz nie jest nigdzie wysyłany. Nie może jej odczytać ani serwer, ani autorzy re/read."
   },
   "options_cloud_private": {
     "message": "Kopii nie można skonfigurować w oknie prywatnym: przeglądarka usuwa wszystko, co re/read w nim zapisze."
@@ -3678,7 +3902,7 @@
     "message": "14 grup po cztery litery i cyfry. Urządzenie, na którym powstała kopia, pokazuje go w tym miejscu, pod „Pokaż kod”."
   },
   "options_cloud_browser_asks": {
-    "message": "Firefox zapyta o zgodę na zbieranie danych: danych logowania, aktywności przeglądania i treści stron. re/read wysyła je tylko na serwer, którego adres tu podasz. Kopia jest zaszyfrowana."
+    "message": "Firefox zapyta o zgodę na zbieranie danych: informacje o uwierzytelnieniu, działania użytkownika w Internecie i treści witryn. re/read wysyła je tylko na serwer, którego adres tu podasz. Kopia jest szyfrowana na tym urządzeniu, zanim zostanie wysłana."
   },
   "options_cloud_connect": {
     "message": "Połącz"
@@ -3700,7 +3924,7 @@
     }
   },
   "options_cloud_where_to_send": {
-    "message": "Żeby wysłać kopię, naciśnij „Wyślij” na dole czytelni, w części Import i eksport."
+    "message": "Żeby wysłać kopię albo pobrać to, co wysłały inne urządzenia, naciśnij „Wyślij” albo „Pobierz” na dole czytelni, w części Import i eksport."
   },
   "options_cloud_show_code": {
     "message": "Pokaż kod"
@@ -3710,6 +3934,24 @@
   },
   "options_cloud_code_keep": {
     "message": "Zapisz ten kod i trzymaj go poza swoimi urządzeniami. Jest potrzebny do podłączenia kolejnego urządzenia, a bez niego nikt nie otworzy kopii: ani Ty, ani serwer, ani autorzy re/read."
+  },
+  "options_cloud_device_hint": {
+    "message": "Wymagana. Pod tą nazwą zobaczysz kopię z tego urządzenia na pozostałych, na przykład mac, telefon albo boox. Ta sama nazwa jest dodawana do nazwy pliku kopii."
+  },
+  "options_cloud_device_wanted": {
+    "message": "Wpisz nazwę tego urządzenia."
+  },
+  "options_cloud_fill_all": {
+    "message": "Wypełnij wszystkie pola."
+  },
+  "options_cloud_code_copy": {
+    "message": "Kopiuj kod"
+  },
+  "options_cloud_code_copied": {
+    "message": "Skopiowano kod."
+  },
+  "options_cloud_code_not_copied": {
+    "message": "Nie udało się skopiować kodu. Jest teraz zaznaczony, więc możesz go skopiować ręcznie."
   },
   "options_cloud_check": {
     "message": "Sprawdź połączenie"

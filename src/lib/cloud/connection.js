@@ -95,8 +95,9 @@ export async function connectionHere() {
 }
 
 /**
- * Keeps the connection. The day of the last sending is this folder's: under
- * another address, or with another key, nothing has been sent yet.
+ * Keeps the connection. The days of the last sending and the last download
+ * are this folder's: under another address, or with another key, there has
+ * been neither yet.
  *
  * @param {Connection} connection
  * @returns {Promise<void>}
@@ -106,7 +107,7 @@ export async function keepConnection({ account, key }) {
   const same =
     before !== null && before.account.address === account.address && before.key.every((byte, at) => byte === key[at]);
   await withStore("readwrite", (store) => store.put({ id: ROW, ...account, key }));
-  await changeCloudMark({ connected: true, ...(same ? {} : { sentAt: null, left: 0 }) });
+  await changeCloudMark({ connected: true, ...(same ? {} : { sentAt: null, left: 0, receivedAt: null }) });
 }
 
 /**
@@ -118,5 +119,5 @@ export async function keepConnection({ account, key }) {
  */
 export async function forgetConnection() {
   await withStore("readwrite", (store) => store.clear());
-  await changeCloudMark({ connected: false, sentAt: null, left: 0 });
+  await changeCloudMark({ connected: false, sentAt: null, left: 0, receivedAt: null });
 }

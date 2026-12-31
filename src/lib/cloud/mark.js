@@ -1,7 +1,7 @@
 /**
  * What `storage.local` knows about the copy in the reader's cloud (D364):
- * this device's id in the folder, whether a connection stands, and when the
- * last sending ended. Nothing secret - a content script can read this
+ * this device's id in the folder, whether a connection stands, when the last
+ * sending ended and when the last download did (D365). Nothing secret - a content script can read this
  * storage, so the password and the key are not in it (`connection.js`).
  *
  * The id outlives a connection: a reader who disconnects and connects again
@@ -25,8 +25,10 @@ export const CLOUD_MARK_KEY = "cloudCopy";
  *   connected: boolean,
  *   sentAt: number | null,
  *   left: number,
+ *   receivedAt: number | null,
  * }} CloudMark `sentAt` is when this device's state was last sent, `left` how many documents'
- *   texts or pictures were not when that sending ended
+ *   texts or pictures were not when that sending ended; `receivedAt` is when what another device
+ *   sent was last taken here whole, or found to be here already
  * @typedef {{ read: () => Promise<unknown>, write: (mark: CloudMark) => Promise<void> }} MarkDeps
  */
 
@@ -40,11 +42,17 @@ function defaults() {
 
 /**
  * @param {unknown} value
+ * @returns {number | null}
+ */
+const asMoment = (value) => (typeof value === "number" && Number.isFinite(value) && value > 0 ? value : null);
+
+/**
+ * @param {unknown} value
  * @returns {CloudMark | null}
  */
 export function asCloudMark(value) {
   if (typeof value !== "object" || value === null) return null;
-  const { device, connected, sentAt, left } = /** @type {Record<string, unknown>} */ (value);
+  const { device, connected, sentAt, left, receivedAt } = /** @type {Record<string, unknown>} */ (value);
   if (typeof device !== "string") return null;
   try {
     stateName(device);
@@ -54,8 +62,9 @@ export function asCloudMark(value) {
   return {
     device,
     connected: connected === true,
-    sentAt: typeof sentAt === "number" && Number.isFinite(sentAt) && sentAt > 0 ? sentAt : null,
+    sentAt: asMoment(sentAt),
     left: typeof left === "number" && Number.isInteger(left) && left > 0 ? left : 0,
+    receivedAt: asMoment(receivedAt),
   };
 }
 
@@ -76,7 +85,7 @@ export async function readCloudMark(deps = defaults()) {
  */
 export async function changeCloudMark(change, deps = defaults()) {
   const mark = {
-    ...((await readCloudMark(deps)) ?? { device: newDevice(), connected: false, sentAt: null, left: 0 }),
+    ...((await readCloudMark(deps)) ?? { device: newDevice(), connected: false, sentAt: null, left: 0, receivedAt: null }),
     ...change,
   };
   await deps.write(mark);
