@@ -357,7 +357,7 @@ describe("what is written about the copy", async () => {
 
   it("is promised in the user guide, the README and the privacy policy", async () => {
     const guide = await read("docs/GUIDE.md");
-    assert.ok(guide.includes("It connects only to that server, and only when you press a button: nothing is sent or downloaded on its own."));
+    assert.ok(guide.includes("It connects only to the one you choose, and only when you press a button: nothing is sent or downloaded on its own."));
     assert.ok(guide.includes(`the largest file re/read sends takes ${PART_BYTES / 1024 / 1024} MB`));
     assert.ok((await read("README.md")).includes("only when you press **Connect**, **Check the connection**, **Send** or **Download**, never on its own"));
     const privacy = await read("PRIVACY.md");

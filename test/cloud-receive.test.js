@@ -642,7 +642,7 @@ describe("the public texts about a download (D365)", () => {
     assert.ok(guide.includes("Nothing changes on this device until you press **Download** in the frame."));
     assert.ok(guide.includes("End-to-end encryption hides what is in the files, not that they are there. The server sees how many files there are, how large they are, when they were written and how many devices write there."));
     assert.doesNotMatch(guide, /it does not read it back/);
-    assert.ok(readme.includes("The server sees the number, the sizes and the times of the files and how many devices write there, not what is in them"));
+    assert.ok(readme.includes("Dropbox or your server sees the number, the sizes and the times of the files and how many devices write there, not what is in them"));
     assert.ok(privacy.includes("Nothing is written until you confirm it in the frame that shows what is new."));
     assert.ok(format.includes("A device that downloads reads the states of the others and never its own."));
     // What a download deletes on the reader's server is theirs to know (D367).
