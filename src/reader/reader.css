@@ -4389,6 +4389,11 @@ a.quiet-link[href]:focus-visible {
   white-space: pre-line;
 }
 
+/* Air under what the script brings into the window (`bring`). */
+.cloud-copy > :is(.export-progress, .cloud-report) {
+  scroll-margin-bottom: 0.75rem;
+}
+
 /* What a download comes to, on a line of its own under what it brings. */
 .import-size {
   margin: 0.5rem 0 0;

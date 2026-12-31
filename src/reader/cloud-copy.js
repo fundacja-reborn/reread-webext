@@ -248,6 +248,23 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer }) {
     else line.dataset["tone"] = tone;
   };
 
+  /**
+   * What answers a press, brought into the window: on a phone this page ends
+   * below the window's edge, and Stop and a long answer ended there with it
+   * (D373). Only on the page that is on screen - the reader may be at the
+   * list or in a document by then, and finds it on the way back.
+   *
+   * @param {HTMLElement | null} part
+   */
+  const bring = (part) => {
+    if (here) part?.scrollIntoView({ block: "nearest" });
+  };
+
+  /** The line, when it says anything. Not for what is said beside a frame, which brings itself. */
+  const bringLine = () => {
+    if (line?.textContent !== "") bring(line);
+  };
+
   /** @param {number} fraction @param {string} label */
   const show = (fraction, label) => {
     if (bar instanceof HTMLProgressElement) bar.value = fraction;
@@ -333,7 +350,11 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer }) {
         standing,
         stopped,
         waiting: () => move(false),
-        working: () => move(true),
+        // The frame's own Download was pressed, and the bar is its answer.
+        working: () => {
+          move(true);
+          bring(progress);
+        },
         show,
       });
       endings.push(ending);
@@ -363,7 +384,10 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer }) {
     if (round !== null || busy) return;
     // First, and before anything is awaited: the browser's question comes up
     // only as the answer to a press.
-    const agreed = agreedToSend(() => say(t("cloud_waiting_consent")));
+    const agreed = agreedToSend(() => {
+      say(t("cloud_waiting_consent"));
+      bringLine();
+    });
     // Nothing moves until the browser has its answer: no bar, and no word of the server.
     const mine = { act, stop: new AbortController(), moving: false };
     round = mine;
@@ -377,6 +401,9 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer }) {
           show(0, act === "send" ? t("reader_cloud_stage_folder") : t("reader_cloud_stage_reading"));
           mine.moving = true;
           paint();
+          // Once: the reader who scrolls on from here is not pulled back by
+          // the next file's name.
+          bring(progress);
           await nextPaint();
           const connection = await connectionHere();
           const { text, tone } =
@@ -394,6 +421,8 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer }) {
         await refresh();
         round = null;
         paint();
+        // Last: the bar above the line is gone by now, and the days are said.
+        bringLine();
       }
     })();
   };
