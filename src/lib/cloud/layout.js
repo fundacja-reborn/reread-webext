@@ -25,6 +25,7 @@
 
 import { nameOf } from "./key.js";
 import { seal, unseal } from "./sealed.js";
+import { StorageError } from "./storage.js";
 
 /**
  * @typedef {import("./key.js").Bytes} Bytes
@@ -137,11 +138,44 @@ export function unclaimed(standing, claimed, { now, readAll }) {
   for (const [name, { files }] of standing.contents) {
     if (claimed.has(name)) continue;
     if (files.some((file) => file.modified === null || file.modified > now - UNCLAIMED_KEPT_MS)) continue;
-    // The first part first: without it the rest is a content that is not
-    // whole, which is what a deletion cut short should leave.
-    for (const file of [...files].sort((a, b) => a.name.length - b.name.length)) names.push(file.name);
+    for (const file of firstPartFirst(files)) names.push(file.name);
   }
   return names;
+}
+
+/**
+ * A content's files in the order they are deleted. Without its first part
+ * the rest is a content that is not whole, which is what a deletion cut
+ * short should leave.
+ *
+ * @param {StoredFile[]} files
+ * @returns {StoredFile[]}
+ */
+function firstPartFirst(files) {
+  return [...files].sort((a, b) => a.name.length - b.name.length);
+}
+
+/**
+ * A content taken off the server, so that the next sending of a device that
+ * has the document finds it missing and writes it again. A server that does
+ * not let it is left as it is.
+ *
+ * @param {Storage} storage
+ * @param {StoredFile[]} files the content's, as the folder's list has them
+ * @returns {Promise<boolean>} whether the first part is gone, which is what makes a sending write
+ *   all of them
+ */
+export async function removeContent(storage, files) {
+  let gone = false;
+  try {
+    for (const file of firstPartFirst(files)) {
+      await storage.remove(file.name);
+      gone = true;
+    }
+  } catch (error) {
+    if (!(error instanceof StorageError)) throw error;
+  }
+  return gone;
 }
 
 /**
@@ -183,24 +217,58 @@ export async function putContent(storage, keys, name, content) {
 }
 
 /**
- * A document's content read back, or null when a part of it does not open:
- * damaged on the way, or not what this device's key seals. A server that
+ * Why a content does not open (D367). `damaged` is said only of a file that
+ * can be nothing else as it stands on the server: cut short, changed, or
+ * another file under this one's name. No device will ever open it, and a
+ * sending passes it by, because its name is there. `unsure` is the rest: a
+ * later version of re/read wrote it, or what arrived is not as long as the
+ * server's own list says the file is, and then it may be the answer that is
+ * wrong - a page of a proxy's, a file cut off on its way, one that another
+ * device is still writing - and not the file.
+ *
+ * @typedef {"damaged" | "unsure"} ContentFault
+ */
+
+/**
+ * One file of a content, opened.
+ *
+ * The key is not asked about: a content's name is made with it, and was
+ * read out of a state it opened.
+ *
+ * @param {Storage} storage
+ * @param {CloudKeys} keys
+ * @param {string} file
+ * @param {StoredFile[]} listed
+ * @returns {Promise<{ ok: true, content: Bytes } | { ok: false, fault: ContentFault }>}
+ */
+async function getPart(storage, keys, file, listed) {
+  const size = listed.find((one) => one.name === file)?.size ?? null;
+  const sealed = await storage.get(file, size);
+  const opened = await unseal(keys, file, sealed);
+  if (opened.ok) return opened;
+  return { ok: false, fault: opened.fault !== "newer" && sealed.length === size ? "damaged" : "unsure" };
+}
+
+/**
+ * A document's content read back, or why it does not open. A server that
  * fails throws, as every call to it does.
  *
  * @param {Storage} storage
  * @param {CloudKeys} keys
  * @param {string} name
- * @returns {Promise<Bytes | null>}
+ * @param {StoredFile[]} [listed] the content's files, as the folder's list has them
+ * @returns {Promise<{ ok: true, content: Bytes } | { ok: false, fault: ContentFault }>}
  */
-export async function getContent(storage, keys, name) {
-  const first = await unseal(keys, name, await storage.get(name));
-  if (!first.ok || first.content.length < 2) return null;
+export async function getContent(storage, keys, name, listed = []) {
+  const first = await getPart(storage, keys, name, listed);
+  if (!first.ok) return first;
+  // Sealed whole, and not the way this version writes one.
+  if (first.content.length < 2) return { ok: false, fault: "unsure" };
   const parts = new DataView(first.content.buffer).getUint16(0);
   const pieces = [first.content.subarray(2)];
   for (let at = 1; at < parts; at += 1) {
-    const file = `${name}-${at}`;
-    const piece = await unseal(keys, file, await storage.get(file));
-    if (!piece.ok) return null;
+    const piece = await getPart(storage, keys, `${name}-${at}`, listed);
+    if (!piece.ok) return piece;
     pieces.push(piece.content);
   }
   const content = new Uint8Array(pieces.reduce((sum, piece) => sum + piece.length, 0));
@@ -209,7 +277,7 @@ export async function getContent(storage, keys, name) {
     content.set(piece, to);
     to += piece.length;
   }
-  return content;
+  return { ok: true, content };
 }
 
 /**

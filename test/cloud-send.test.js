@@ -123,7 +123,7 @@ describe("one sending (D364)", () => {
     assert.deepEqual(at.asked, ["list", "prepare", "list", `put ${stateName(device)}`, ...contents.map((content) => `put ${content.name}`)]);
     assert.deepEqual(stages, ["folder", "state", "content", "content", "clearing"]);
     assert.deepEqual({ ...first, sent: first.sent.length, bytes: first.bytes > 0 }, { state: true, sent: 2, bytes: true, left: [], lost: [], cleared: 0, stopped: false, fault: null, foreign: null });
-    assert.deepEqual(await getContent(at.storage, KEYS, contents[0]?.name ?? ""), bytes("the article of On https://a.example/"));
+    assert.deepEqual(await getContent(at.storage, KEYS, contents[0]?.name ?? ""), { ok: true, content: bytes("the article of On https://a.example/") });
     at.asked.length = 0;
     const second = await send(at, device, held, { read: async () => assert.fail("a document already there is read again") });
     assert.deepEqual(at.asked, ["list", `put ${stateName(device)}`]);

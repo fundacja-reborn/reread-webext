@@ -14,12 +14,17 @@
  * documents behind it and no halves - and the next one finds them here and
  * goes on with the rest.
  *
+ * The one thing a download changes on the server (D367): the files of a
+ * content that are damaged there are deleted. Their name is all a sending
+ * goes by, so left in place they would keep the document from every device
+ * for good.
+ *
  * Nothing here knows a page, a database or a kind of server: all of it is
  * handed in, as it is to a sending (`send.js`).
  */
 
 import { keysOf } from "./key.js";
-import { getContent, getState, standingOf } from "./layout.js";
+import { getContent, getState, removeContent, standingOf } from "./layout.js";
 import { StorageError, StorageFault } from "./storage.js";
 
 /**
@@ -113,11 +118,13 @@ export function sizeOf(standing, { text, pictures, pictured }) {
  *   written: D[],
  *   missing: D[],
  *   damaged: D[],
+ *   removed: D[],
  *   stopped: boolean,
  *   fault: import("./storage.js").StorageFaultCode | null,
  *   failed: boolean,
  * }} ReceiveReport `missing` are the documents whose files are gone from the server, `damaged` the
- *   ones that do not open; `fault` is why the server ended it early, and `failed` that this device
+ *   ones that do not open, and `removed` those of them whose files were deleted there, so that a
+ *   sending writes them again; `fault` is why the server ended it early, and `failed` that this device
  *   could not write
  */
 
@@ -132,18 +139,19 @@ export function sizeOf(standing, { text, pictures, pictured }) {
  * @param {{
  *   storage: Storage,
  *   key: Bytes,
+ *   standing: Standing,
  *   documents: D[],
  *   open: (document: D, text: Bytes, pictures: Bytes | null) => Promise<V | null>,
  *   write: (value: V, document: D) => Promise<boolean>,
  *   stopped?: () => boolean,
  *   onStep?: (at: number, document: D) => void | Promise<void>,
- * }} receiving `open` gives a document out of its bytes, or null when they are not one; `write`
- *   whether it is here now
+ * }} receiving `standing` is the folder as it was listed, and loses what is deleted from it; `open`
+ *   gives a document out of its bytes, or null when they are not one; `write` whether it is here now
  * @returns {Promise<ReceiveReport<D>>}
  */
-export async function receiveDocuments({ storage, key, documents, open, write, stopped = () => false, onStep = () => {} }) {
+export async function receiveDocuments({ storage, key, standing, documents, open, write, stopped = () => false, onStep = () => {} }) {
   /** @type {ReceiveReport<D>} */
-  const report = { written: [], missing: [], damaged: [], stopped: false, fault: null, failed: false };
+  const report = { written: [], missing: [], damaged: [], removed: [], stopped: false, fault: null, failed: false };
   const keys = await keysOf(key);
   for (const [at, document] of documents.entries()) {
     if (stopped()) {
@@ -152,13 +160,19 @@ export async function receiveDocuments({ storage, key, documents, open, write, s
     }
     await onStep(at + 1, document);
     try {
-      const value = await fetched(storage, keys, document, open);
+      const { texts, damaged, unsure } = await fetched(storage, keys, standing, document);
+      const [text, pictures = null] = texts;
+      const whole = damaged.length === 0 && !unsure && text !== undefined;
+      const value = whole ? await open(document, text, pictures) : null;
       if (stopped()) {
         report.stopped = true;
         return report;
       }
-      if (value === null) report.damaged.push(document);
-      else if (await write(value, document)) report.written.push(document);
+      if (value === null) {
+        report.damaged.push(document);
+        const cleared = await clearDamaged(storage, standing, damaged);
+        if (cleared && !unsure) report.removed.push(document);
+      } else if (await write(value, document)) report.written.push(document);
       else {
         report.failed = true;
         return report;
@@ -181,20 +195,44 @@ export async function receiveDocuments({ storage, key, documents, open, write, s
 }
 
 /**
- * @template {Named} D
- * @template V
+ * What a document is made of, its text and then its pictures. The pictures
+ * are read even when the text is damaged: what is wrong with a document is
+ * to be put right by one sending and not by two.
+ *
  * @param {Storage} storage
  * @param {import("./key.js").CloudKeys} keys
- * @param {D} document
- * @param {(document: D, text: Bytes, pictures: Bytes | null) => Promise<V | null>} open
- * @returns {Promise<V | null>}
+ * @param {Standing} standing
+ * @param {Named} document
+ * @returns {Promise<{ texts: Bytes[], damaged: string[], unsure: boolean }>} the names of the
+ *   contents that are damaged on the server, and whether one did not open for another reason
  */
-async function fetched(storage, keys, document, open) {
-  const { text, pictures, pictured } = document;
+async function fetched(storage, keys, standing, { text, pictures, pictured }) {
   if (text === null || (pictured && pictures === null)) throw new StorageError(StorageFault.MISSING);
-  const words = await getContent(storage, keys, text);
-  if (words === null) return null;
-  if (!pictured || pictures === null) return open(document, words, null);
-  const drawn = await getContent(storage, keys, pictures);
-  return drawn === null ? null : open(document, words, drawn);
+  /** @type {Awaited<ReturnType<typeof fetched>>} */
+  const read = { texts: [], damaged: [], unsure: false };
+  for (const name of pictured && pictures !== null ? [text, pictures] : [text]) {
+    const content = await getContent(storage, keys, name, standing.contents.get(name)?.files);
+    if (content.ok) read.texts.push(content.content);
+    else if (content.fault === "damaged") read.damaged.push(name);
+    else read.unsure = true;
+  }
+  return read;
+}
+
+/**
+ * The damaged contents of a document deleted from the folder, and from the
+ * list of what stands there: the next device's copy may name the same ones.
+ *
+ * @param {Storage} storage
+ * @param {Standing} standing
+ * @param {string[]} damaged
+ * @returns {Promise<boolean>} whether there were any, and all of them went
+ */
+async function clearDamaged(storage, standing, damaged) {
+  let all = damaged.length > 0;
+  for (const name of damaged) {
+    if (await removeContent(storage, standing.contents.get(name)?.files ?? [])) standing.contents.delete(name);
+    else all = false;
+  }
+  return all;
 }

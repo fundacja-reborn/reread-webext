@@ -71,7 +71,7 @@ Some programs that open ZIP archives warn about the two extra bytes at the begin
 
 The state is written before the contents it names, so a name in a state is not yet a promise that the file is there. The first part of a content is written last: when it is there, the content is whole.
 
-A device that downloads reads the states of the others and never its own. It fetches a content only for a document it does not have, and leaves out a document whose contents are not all there or do not open.
+A device that downloads reads the states of the others and never its own. It fetches a content only for a document it does not have, and leaves out a document whose contents are not all there or do not open. One thing it changes in the folder: it deletes the parts of a content that is damaged - cut short, changed, or another file under that name - so that a device that has the document writes them again. It never deletes a state, a file with a later version in its header, or a file that did not arrive as long as the server's list says it is.
 
 ## What this does not protect against
 

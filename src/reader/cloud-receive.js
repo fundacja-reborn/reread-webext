@@ -170,11 +170,11 @@ export function bringsAnything(news, progress) {
  * What a written copy came to: how it ended, what it brought - the import's
  * own sentences - and the documents it could not bring, by name and reason.
  *
- * @param {Pick<import("../lib/cloud/receive.js").ReceiveReport<Coming>, "written" | "missing" | "damaged" | "stopped" | "fault" | "failed">} report
+ * @param {Pick<import("../lib/cloud/receive.js").ReceiveReport<Coming>, "written" | "missing" | "damaged" | "removed" | "stopped" | "fault" | "failed">} report
  * @param {string[]} sentences
  * @returns {Extract<Ending, { end: "written" }>}
  */
-export function receivingSaid({ written, missing, damaged, stopped, fault, failed }, sentences) {
+export function receivingSaid({ written, missing, damaged, removed, stopped, fault, failed }, sentences) {
   const some = written.length > 0 || sentences.length > 0;
   const cut = fault !== null || failed;
   /** @type {string[]} */
@@ -185,8 +185,14 @@ export function receivingSaid({ written, missing, damaged, stopped, fault, faile
   if (fault !== null) said.push(faultSentence(fault));
   if (failed) said.push(t("reader_list_write_failed"));
   said.push(...sentences);
-  if (missing.length > 0) said.push(t("reader_cloud_receive_missing", [titlesSaid(missing.map(({ title }) => title))]));
-  if (damaged.length > 0) said.push(t("reader_cloud_receive_damaged", [titlesSaid(damaged.map(({ title }) => title))]));
+  /** @param {Coming[]} documents */
+  const titles = (documents) => [titlesSaid(documents.map(({ title }) => title))];
+  if (missing.length > 0) said.push(t("reader_cloud_receive_missing", titles(missing)));
+  // A sending puts right only what it finds missing (D367): one whose
+  // damaged files are still there it passes by, and is not promised.
+  const left = damaged.filter((document) => !removed.includes(document));
+  if (left.length > 0) said.push(t("reader_cloud_receive_damaged", titles(left)));
+  if (removed.length > 0) said.push(t("reader_cloud_receive_damaged", titles(removed)), t("reader_cloud_receive_send_again"));
   return {
     end: "written",
     text: said.join(" "),

@@ -1745,6 +1745,9 @@
       "titles": { "content": "$1", "example": "The Title of the Article" }
     }
   },
+  "reader_cloud_receive_send_again": {
+    "message": "Naciśnij „Wyślij” na urządzeniu, na którym są."
+  },
   "reader_cloud_receive_unopened": {
     "message": "Kopie z innych urządzeń, których nie udało się otworzyć: $COUNT$.",
     "placeholders": {

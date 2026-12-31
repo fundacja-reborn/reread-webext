@@ -173,7 +173,7 @@ This is optional and off until you set it up. In Settings, under **Data and copi
 
 Only `https` addresses are accepted, no cookies are sent, and when the server redirects to another address re/read stops instead of sending your password there.
 
-**What a download does.** It reads the copies your other devices have sent and decrypts them on your device. Nothing is written until you confirm it in the frame that shows what is new. Nothing is reported to the server beyond the requests for the files themselves.
+**What a download does.** It reads the copies your other devices have sent and decrypts them on your device. Nothing is written until you confirm it in the frame that shows what is new. The requests are for the files themselves, with one exception: a download deletes the files of a document on the server when they are damaged and cannot be opened, so that the next **Send** on a device that has the document writes them again. Nothing else is reported to the server.
 
 **Ending it.** **Disconnect** makes this device forget the address, the user name, the password and the key. The copy stays on your server until you delete the `reread-copy` folder there. A document you delete in re/read disappears from the copy later: a later sending removes its file once none of your devices has the document and the file is at least a day old.
 
