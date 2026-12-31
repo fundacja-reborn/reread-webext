@@ -13590,6 +13590,9 @@ async function dispatchImport(file) {
   // offer, or the reason there is none, replaces the line.
   closeImportOffer();
   bookImportStatus("");
+  // The question about a book imported a moment ago goes with its report:
+  // left under another file's offer it would read as part of that one.
+  closeReplaceOffer();
   transferStatus(t("reader_import_reading", [file.name]));
   if (importButton instanceof HTMLButtonElement) importButton.disabled = true;
   try {

@@ -485,6 +485,13 @@ describe("a book imported again is asked about before anything is replaced", () 
     assert.match(bodyOf(script, "runBookImport"), /importingBook = true;[\s\S]*?closeReplaceOffer\(\);[\s\S]*?bookImportStatus\(importing\("1"\)\);/);
   });
 
+  it("goes away with the book import's report when a backup file is picked", () => {
+    assert.match(
+      bodyOf(script, "dispatchImport"),
+      /closeImportOffer\(\);\s*bookImportStatus\(""\);[\s\S]*?closeReplaceOffer\(\);\s*transferStatus\(t\("reader_import_reading", \[file\.name\]\)\);/,
+    );
+  });
+
   it("deletes the older copy last, after its highlights, its place and its row have reached the new one", () => {
     const run = bodyOf(script, "runReplace");
     const order = ["reanchorMarks(came, marks)", "putMarksRows(", "carriedPosition(stood, came, place, newer.id)", "putPosition(carried)", "carryBookRow(newer.id, older.id)", "deleteBook(older.id)"];
