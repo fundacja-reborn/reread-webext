@@ -4387,7 +4387,10 @@ a.quiet-link[href]:focus-visible {
    paragraph of its own in the one report. */
 .cloud-report {
   white-space: pre-line;
-  /* Air under it where the script brings it into the window (`bringLine`). */
+}
+
+/* Air under what the script brings into the window (`bring`). */
+.cloud-copy > :is(.export-progress, .cloud-report) {
   scroll-margin-bottom: 0.75rem;
 }
 

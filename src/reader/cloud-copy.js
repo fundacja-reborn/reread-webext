@@ -249,14 +249,20 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer }) {
   };
 
   /**
-   * The line, brought into the window when it answers a press: on a phone
-   * this page ends below the window's edge, and a long answer ended there
-   * with it (D373). Only on the page that is on screen - the reader may be
-   * at the list or in a document by then, and finds the line on the way
-   * back - and not for what is said beside a frame, which brings itself.
+   * What answers a press, brought into the window: on a phone this page ends
+   * below the window's edge, and Stop and a long answer ended there with it
+   * (D373). Only on the page that is on screen - the reader may be at the
+   * list or in a document by then, and finds it on the way back.
+   *
+   * @param {HTMLElement | null} part
    */
+  const bring = (part) => {
+    if (here) part?.scrollIntoView({ block: "nearest" });
+  };
+
+  /** The line, when it says anything. Not for what is said beside a frame, which brings itself. */
   const bringLine = () => {
-    if (here && line !== null && line.textContent !== "") line.scrollIntoView({ block: "nearest" });
+    if (line?.textContent !== "") bring(line);
   };
 
   /** @param {number} fraction @param {string} label */
@@ -344,7 +350,11 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer }) {
         standing,
         stopped,
         waiting: () => move(false),
-        working: () => move(true),
+        // The frame's own Download was pressed, and the bar is its answer.
+        working: () => {
+          move(true);
+          bring(progress);
+        },
         show,
       });
       endings.push(ending);
@@ -391,6 +401,9 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer }) {
           show(0, act === "send" ? t("reader_cloud_stage_folder") : t("reader_cloud_stage_reading"));
           mine.moving = true;
           paint();
+          // Once: the reader who scrolls on from here is not pulled back by
+          // the next file's name.
+          bring(progress);
           await nextPaint();
           const connection = await connectionHere();
           const { text, tone } =

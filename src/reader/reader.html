@@ -1657,10 +1657,13 @@
             data-i18n-aria-label="reader_cloud_progress_label"
           ></progress>
           <p id="cloud-stage" class="export-stage"></p>
-          <p class="hint" id="cloud-keep-open" data-i18n="reader_cloud_keep_open">Keep this tab open until the sending ends. You can read in it in the meantime. If you stop the sending, what has been sent stays in your cloud and the next "Send" goes on from there.</p>
           <p class="transfer">
             <button type="button" id="cloud-stop" data-i18n="reader_cloud_stop">Stop</button>
           </p>
+          <!-- Under Stop and not over it: a long title makes the line above
+               two lines higher, and in a window that ends here the hint
+               goes below its edge first. -->
+          <p class="hint" id="cloud-keep-open" data-i18n="reader_cloud_keep_open">Keep this tab open until the sending ends. You can read in it in the meantime. If you stop the sending, what has been sent stays in your cloud and the next "Send" goes on from there.</p>
         </div>
         <p id="cloud-status" class="status report cloud-report" role="status"></p>
       </section>

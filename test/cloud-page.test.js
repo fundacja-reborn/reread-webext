@@ -241,6 +241,9 @@ describe("where the copy stands on the page (D370)", () => {
       assert.equal(page.split(`id="${id}"`).length, 2, id);
     }
     assert.match(page, /<p id="cloud-status" class="status report cloud-report" role="status"><\/p>/);
+    // A line of the bar that grows by a long title pushes the hint under the window's edge, not Stop (D373).
+    assert.match(page, /<p id="cloud-stage" class="export-stage"><\/p>\s*<p class="transfer">\s*<button type="button" id="cloud-stop"[^>]*>[^<]*<\/button>\s*<\/p>\s*<!--[^>]*-->\s*<p class="hint" id="cloud-keep-open"/);
+    assert.match(styles, /\.cloud-copy > :is\(\.export-progress, \.cloud-report\) \{\s*scroll-margin-bottom: 0\.75rem;/);
     // The two sentences about grey buttons stand over them.
     assert.ok(page.indexOf('id="cloud-none"') < page.indexOf('id="cloud-send"') && page.indexOf('id="cloud-waits"') < page.indexOf('id="cloud-send"'));
   });
