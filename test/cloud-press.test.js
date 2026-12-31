@@ -410,6 +410,75 @@ describe("the page of the copy and its two doors (D370)", () => {
     assert.deepEqual([running(), line()], [[false, true, "Send"], said], "the report does not wait for the reader");
   });
 
+  it("brings the answer to a press into the window, once, with the page settled around it (D373)", async () => {
+    await join([]);
+    const shown = reading();
+    shown.follow({ here: true, busy: false });
+    asks.gather = async () => EMPTY;
+    const status = at("cloud-status");
+    /** What the page is like when it is moved. @type {unknown[]} */
+    const brought = [];
+    status.scrollIntoView = (/** @type {{ block?: string }} */ { block }) => void brought.push([line(), block, at("cloud-progress").hidden, held()[0], at("cloud-last-sent").textContent]);
+    at("cloud-last-sent").textContent = "";
+    try {
+      click("cloud-send");
+      await settle();
+      await settle();
+      assert.match(line(), /^Sent/);
+      const day = at("cloud-last-sent").textContent;
+      assert.match(day, /^Last sent from this device/);
+      assert.deepEqual(brought, [[line(), "nearest", true, false, day]], "the page is moved before it stands still");
+      // The browser's own question, and the answer to it.
+      heard.given = false;
+      brought.length = 0;
+      click("cloud-send");
+      await settle();
+      assert.deepEqual(brought, [[WAITING, "nearest", true, true, day]]);
+      heard.answer(false);
+      await settle();
+      assert.deepEqual(brought.slice(1), [[line(), "nearest", true, false, day]]);
+    } finally {
+      heard.given = true;
+      Reflect.deleteProperty(status, "scrollIntoView");
+    }
+  });
+
+  it("moves nothing while the reader is in a document or at the list, on the way back, or with nothing to say (D373)", async () => {
+    await join([{ name: "boox" }]);
+    const shown = reading();
+    shown.follow({ here: true, busy: false });
+    heard.brought = [];
+    /** @type {(ending: import("../src/reader/cloud-receive.js").Ending) => void} */
+    let decide = () => {};
+    asks.offer = (_copy, turn) => {
+      turn.waiting();
+      return new Promise((resolve) => (decide = resolve));
+    };
+    const until = async () => {
+      await settle();
+      await settle();
+    };
+    click("cloud-receive");
+    await until();
+    // Said beside the second device's frame, which brings itself.
+    decide({ end: "written", text: "Added 2 articles.", whole: true, last: false });
+    await until();
+    assert.deepEqual([line(), heard.brought], ["Added 2 articles.", []]);
+    shown.follow({ here: false, busy: false });
+    decide({ end: "cancelled" });
+    await until();
+    shown.follow({ here: true, busy: false });
+    assert.deepEqual([line(), at("cloud-receive").disabled, heard.brought], ["Added 2 articles.", false, []]);
+    // Every frame put aside on this page: there is no answer, and nothing to bring.
+    click("cloud-receive");
+    await until();
+    decide({ end: "cancelled" });
+    await until();
+    decide({ end: "cancelled" });
+    await until();
+    assert.deepEqual([line(), at("cloud-receive").disabled, heard.brought], ["", false, []]);
+  });
+
   it("keeps a waiting frame's download through a walk to the list, and says when a file took its place", async () => {
     await join([{ name: "boox" }]);
     const shown = reading();

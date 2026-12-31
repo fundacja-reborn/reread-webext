@@ -4387,6 +4387,8 @@ a.quiet-link[href]:focus-visible {
    paragraph of its own in the one report. */
 .cloud-report {
   white-space: pre-line;
+  /* Air under it where the script brings it into the window (`bringLine`). */
+  scroll-margin-bottom: 0.75rem;
 }
 
 /* What a download comes to, on a line of its own under what it brings. */

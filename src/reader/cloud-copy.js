@@ -248,6 +248,17 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer }) {
     else line.dataset["tone"] = tone;
   };
 
+  /**
+   * The line, brought into the window when it answers a press: on a phone
+   * this page ends below the window's edge, and a long answer ended there
+   * with it (D373). Only on the page that is on screen - the reader may be
+   * at the list or in a document by then, and finds the line on the way
+   * back - and not for what is said beside a frame, which brings itself.
+   */
+  const bringLine = () => {
+    if (here && line !== null && line.textContent !== "") line.scrollIntoView({ block: "nearest" });
+  };
+
   /** @param {number} fraction @param {string} label */
   const show = (fraction, label) => {
     if (bar instanceof HTMLProgressElement) bar.value = fraction;
@@ -363,7 +374,10 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer }) {
     if (round !== null || busy) return;
     // First, and before anything is awaited: the browser's question comes up
     // only as the answer to a press.
-    const agreed = agreedToSend(() => say(t("cloud_waiting_consent")));
+    const agreed = agreedToSend(() => {
+      say(t("cloud_waiting_consent"));
+      bringLine();
+    });
     // Nothing moves until the browser has its answer: no bar, and no word of the server.
     const mine = { act, stop: new AbortController(), moving: false };
     round = mine;
@@ -394,6 +408,8 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer }) {
         await refresh();
         round = null;
         paint();
+        // Last: the bar above the line is gone by now, and the days are said.
+        bringLine();
       }
     })();
   };
