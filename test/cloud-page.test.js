@@ -268,7 +268,7 @@ describe("where the copy stands on the page (D370)", () => {
     }
     assert.match(guide, /\*\*The page\.\*\* Once a device is connected, the reader's menu has a \*\*Copy in your cloud\*\* row, and a link to the same page is at the end of \*\*Import and export\*\* under the reading list\./);
     assert.match(guide, /Keep the tab open until a sending or a download ends\. You can leave the page for the reading list or a document in the same tab in the meantime: the work goes on/);
-    assert.match(guide, /A document that was to be deleted here stays if you open it after pressing \*\*Download\*\* in the frame\./);
+    assert.match(guide, /A document that was to be deleted here stays if you open it after pressing \*\*Download\*\* in the frame; the next download asks about it again, unless you have read on in it by then\./);
     assert.match(privacy, /\*\*Send\*\* or \*\*Download\*\* on the page \*\*Copy in your cloud\*\* in the reader/);
     assert.doesNotMatch(guide + privacy, /foot of the reading list/);
   });
