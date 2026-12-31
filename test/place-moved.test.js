@@ -487,7 +487,7 @@ describe("the documents the frame names (D368, D369)", () => {
    */
   const listed = async (documents) => {
     const { originFacts } = await import("../src/reader/row-facts.js");
-    const { offerRow } = await import("../src/reader/offer-lists.js");
+    const { byTitle, offerRow } = await import("../src/reader/offer-lists.js");
     const cut = (/** @type {string} */ name) => {
       const from = reader.indexOf(`function ${name}(`);
       return reader.slice(from, reader.indexOf("\n}\n", from) + 2);
@@ -496,7 +496,7 @@ describe("the documents the frame names (D368, D369)", () => {
     const document = { createElement: (/** @type {string} */ tag) => new FakeElement(tag) };
     /** @type {any} */ (globalThis).document = document;
     try {
-      const rows = new Function("originFacts", `${cut("documentRows")}\nreturn documentRows;`)(originFacts)(documents);
+      const rows = new Function("originFacts", "byTitle", `${cut("documentRows")}\nreturn documentRows;`)(originFacts, byTitle)(documents);
       return rows.map((/** @type {any} */ row) =>
         /** @type {FakeElement} */ (/** @type {unknown} */ (offerRow(row))).children.map(
           (part) => `${part.className}: ${part.children.length === 0 ? part.textContent : (part.children[0]?.children ?? []).map((fact) => fact.textContent).join(" | ")}`,
@@ -518,8 +518,8 @@ describe("the documents the frame names (D368, D369)", () => {
       [
         ["import-doc-title: Meditations", "import-doc-detail: standardebooks.org"],
         ["import-doc-title: Meditations", "import-doc-detail: Marcus Aurelius | Book"],
-        ["import-doc-title: Untitled", "import-doc-detail: Book"],
         ["import-doc-title: No site"],
+        ["import-doc-title: Untitled", "import-doc-detail: Book"],
       ],
     );
   });

@@ -439,7 +439,7 @@ describe("a saved phrase's deletion (D361)", () => {
     assert.match(plan, /born: lastBorn\(\{ created: row\.createdAt \?\? 0, changed: row\.changed \}\),/);
     assert.match(plan, /touched: Math\.max\(\s*phrase\.learnedAt \?\? 0,\s*lastTouched\(\{ created: phrase\.createdAt, changed: phrase\.changed \}\),\s*\),/);
     assert.match(bodyOf(reader, "removalsOf"), /removed\.filter\(\(row\) => row\.kind !== RemovedKind\.PHRASE\)/, "a phrase's deletion is written into the reading list's database");
-    assert.match(bodyOf(reader, "renderBackupOffer"), /if \(index === removingPhrasesAt\) \{\s*const rows = removingPhrases\.map\(\(\{ title, meanings \}\) => \(\{ title: firstWords\(title\), facts: \[meanings\.join\("; "\)\] \}\)\);\s*item\.append\(\.\.\.offerList\(rows, t\("reader_import_list_removed_phrases"\)\)\);/);
+    assert.match(bodyOf(reader, "renderBackupOffer"), /if \(index === removingPhrasesAt\) \{\s*const rows = byTitle\(removingPhrases\.map\(\(\{ title, meanings \}\) => \(\{ title: firstWords\(title\), facts: \[meanings\.join\("; "\)\] \}\)\)\);\s*item\.append\(\.\.\.offerList\(rows, t\("reader_import_list_removed_phrases"\)\)\);/);
     const running = bodyOf(reader, "runBackup");
     assert.match(running, /const leavingPhrases = \(phraseRemoval\?\.leaving \?\? \[\]\)\.filter\(\(one\) => namedPhrases\.has\(one\.key\)\);/);
     assert.match(running, /const phraseRemoval =\s*takesProgress && !cut \?/);

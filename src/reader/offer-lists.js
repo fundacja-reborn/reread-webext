@@ -14,7 +14,8 @@
  * text only.
  */
 
-import { t } from "../lib/i18n.js";
+import { t, uiLocale } from "../lib/i18n.js";
+import { compareMarks } from "../lib/reader/marks.js";
 import { rowFacts } from "./row-facts.js";
 
 /** How many rows a list has in the frame. */
@@ -34,6 +35,40 @@ const PORTION = 100;
  *
  * @typedef {{ title: string, facts: readonly string[] }} OfferRow
  */
+
+/** The reading list's own order by title (`list-view.js`). */
+const collator = () => new Intl.Collator(uiLocale(), { sensitivity: "base", numeric: true });
+
+/**
+ * Rows in the order of their titles. As they come, the deleted ones stand in
+ * the order of their one-way codes, which is none: a list of hundreds could
+ * not be searched for a title by eye.
+ *
+ * @param {OfferRow[]} rows
+ * @returns {OfferRow[]}
+ */
+export function byTitle(rows) {
+  const { compare } = collator();
+  return rows.sort((a, b) => compare(a.title, b.title));
+}
+
+/**
+ * Highlights by the title of their document and, inside it, as they stand
+ * in its text.
+ *
+ * @template {Pick<import("../lib/store/removed.js").HeldDoc, "docId" | "within" | "mark">} T
+ * @param {readonly T[]} marks
+ * @returns {T[]}
+ */
+export function byPlace(marks) {
+  const { compare } = collator();
+  return [...marks].sort(
+    (a, b) =>
+      compare(a.within ?? "", b.within ?? "") ||
+      a.docId.localeCompare(b.docId) ||
+      (a.mark === undefined || b.mark === undefined ? 0 : compareMarks(a.mark, b.mark)),
+  );
+}
 
 /**
  * @param {OfferRow} row

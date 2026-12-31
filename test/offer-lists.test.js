@@ -87,7 +87,7 @@ globals.cancelAnimationFrame = (/** @type {number} */ which) => void page.frames
 globals.scrollTo = (/** @type {unknown} */ where) => void page.scrolled.push(where);
 globals.scrollY = 0;
 
-const { FRAME_ROWS, armOfferLists } = await import("../src/reader/offer-lists.js");
+const { FRAME_ROWS, armOfferLists, byPlace, byTitle } = await import("../src/reader/offer-lists.js");
 
 /** Draws what the screen was asked for, once. */
 const draw = () => {
@@ -138,6 +138,34 @@ describe("a list in the import's frame (D371)", () => {
       "aria-label": `Show all (${(1300).toLocaleString()}) - Documents that stay here`,
       "aria-haspopup": "dialog",
     });
+  });
+});
+
+describe("the order of a list (D371)", () => {
+  it("is the reading list's own by title, so that one of hundreds can be looked for", () => {
+    const rows = ["ferry 10", "Ferry 2", "Émigré", "zebra", "Eel"].map((title) => ({ title, facts: [] }));
+    assert.deepEqual(byTitle(rows).map(({ title }) => title), ["Eel", "Émigré", "Ferry 2", "ferry 10", "zebra"]);
+  });
+
+  it("is the text's own for highlights, one document after another", () => {
+    /** @param {number} block @param {number} segmentIndex */
+    const mark = (block, segmentIndex = 0) => /** @type {any} */ ({ segmentIndex, start: { block, offset: 0 }, end: { block, offset: 4 } });
+    const marks = [
+      { docId: "b", within: "Night train", mark: mark(3) },
+      { docId: "c", within: "A map", mark: mark(9) },
+      { docId: "a", within: "Night train", mark: mark(1) },
+      { docId: "b", within: "Night train", mark: mark(1, 1) },
+      { docId: "b", within: "Night train", mark: mark(1) },
+      { docId: "c", within: "A map", mark: mark(10) },
+    ];
+    // Two documents of one name are not mixed.
+    assert.deepEqual(byPlace(marks).map((one) => marks.indexOf(one)), [1, 5, 2, 4, 0, 3]);
+  });
+
+  it("is asked for by every list that has one", async () => {
+    const reader = await source("src/reader/reader.js");
+    for (const name of ["documentRows", "articleRows"]) assert.match(bodyOf(reader, name), /return byTitle\(/, name);
+    assert.match(bodyOf(reader, "renderBackupOffer"), /const rows = byTitle\(removingPhrases\.map\(/);
   });
 });
 
@@ -230,7 +258,7 @@ describe("the frame that holds them (D371)", () => {
     // The rows are the ones the counts are of.
     const parts = bodyOf(reader, "offerParts");
     assert.match(parts, /newArticles: importPlan\(metas\.map\(\(meta\) => meta\.url\), articles\)\.toAdd,/);
-    assert.match(parts, /map\(\(\{ docId, key, title, within = "" \}\) => \(\{ docId, key, title, within \}\)\)/);
+    assert.match(parts, /removingMarks: byPlace\(removal\?\.marks \?\? \[\]\)\.map\(\(\{ docId, key, title, within = "" \}\) => \(\{ docId, key, title, within \}\)\)/);
     assert.match(parts, /title: phrase\.phrase,\s*meanings: phrase\.translations,/);
     assert.match(bodyOf(reader, "newsAlone"), /newArticles: articles,/);
     // Its parameter is taken apart in braces of its own, which `bodyOf` would take for the body.

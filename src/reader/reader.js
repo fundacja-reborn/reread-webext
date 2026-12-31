@@ -418,7 +418,7 @@ import {
 import { readNoteParts, standsInNote } from "./book-notes.js";
 import { articleOf, bookOf } from "./cloud-contents.js";
 import { armCloudCopy } from "./cloud-copy.js";
-import { armOfferLists } from "./offer-lists.js";
+import { armOfferLists, byPlace, byTitle } from "./offer-lists.js";
 import { bringsAnything, comingDocuments, comingUnits, isOldCopy, receivingSaid } from "./cloud-receive.js";
 import {
   closeDocSearch,
@@ -10867,7 +10867,7 @@ async function offerParts(name, parts) {
       staying: removal?.staying ?? [],
       leftOut: removal?.leftOutDocuments ?? 0,
       // The highlights the same way (D360), named by their words.
-      removingMarks: (removal?.marks ?? []).map(({ docId, key, title, within = "" }) => ({ docId, key, title, within })),
+      removingMarks: byPlace(removal?.marks ?? []).map(({ docId, key, title, within = "" }) => ({ docId, key, title, within })),
       leftOutMarks: removal?.leftOutMarks ?? 0,
       // And the saved phrases (D361).
       removingPhrases: (phraseRemoval?.leaving ?? []).map(({ key, phrase }) => ({
@@ -11052,7 +11052,7 @@ function renderBackupOffer() {
         }
         // A phrase with its meanings, as on the saved phrases' page.
         if (index === removingPhrasesAt) {
-          const rows = removingPhrases.map(({ title, meanings }) => ({ title: firstWords(title), facts: [meanings.join("; ")] }));
+          const rows = byTitle(removingPhrases.map(({ title, meanings }) => ({ title: firstWords(title), facts: [meanings.join("; ")] })));
           item.append(...offerList(rows, t("reader_import_list_removed_phrases")));
         }
         return item;
@@ -11878,7 +11878,7 @@ function offerList(rows, name) {
  * @returns {import("./offer-lists.js").OfferRow[]}
  */
 function documentRows(documents) {
-  return documents.map(({ kind, title, hostname = "" }) => ({ title, facts: originFacts({ kind, hostname }) }));
+  return byTitle(documents.map(({ kind, title, hostname = "" }) => ({ title, facts: originFacts({ kind, hostname }) })));
 }
 
 /**
@@ -11886,7 +11886,7 @@ function documentRows(documents) {
  * @returns {import("./offer-lists.js").OfferRow[]}
  */
 function articleRows(articles) {
-  return articles.map(({ title, hostname }) => ({ title, facts: originFacts({ kind: "article", hostname }) }));
+  return byTitle(articles.map(({ title, hostname }) => ({ title, facts: originFacts({ kind: "article", hostname }) })));
 }
 
 /**
