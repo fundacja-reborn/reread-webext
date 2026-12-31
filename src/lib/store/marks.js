@@ -34,6 +34,7 @@ import {
   storageDeps,
 } from "./marks-backup.js";
 import { asSavedMeta } from "./saved-article.js";
+import { forgetMarks, markChanges, markKeysIfRemoved, rememberRemoval } from "./removed-rows.js";
 
 /** @typedef {import("../reader/marks.js").Mark} Mark */
 /** @typedef {import("./marks-backup.js").DocTitle} DocTitle */
@@ -206,16 +207,27 @@ export async function docNotesFor(docIds) {
  * reads them off the row and puts them back. An empty list with no note
  * deletes the row rather than storing it.
  *
+ * `at` is the moment of a press that may take highlights away (D360) - a
+ * deletion, a stroke that absorbs what it covers, a handle that gives one
+ * another shape: the highlights that stood and are not in the new list are
+ * then remembered as deleted, in the same transaction. Not given - a new
+ * colour, a note, a place healed - the list is the same highlights and
+ * nothing is compared.
+ *
  * @param {string} docId
  * @param {Mark[]} marks
+ * @param {number} [at]
  * @returns {Promise<void>}
  */
-export async function putMarks(docId, marks) {
+export async function putMarks(docId, marks, at) {
   // Settled first, the copy's rule: a library the browser emptied gets its
   // marks back before this write, so the copy rebuilt below is never built
   // from this one row alone.
   await restoreMarks();
+  const changes = at === undefined ? null : await markChanges(docId, await getMarks(docId), marks, at);
   await withLibrary("readwrite", async (stores) => {
+    for (const removal of changes?.removals ?? []) await rememberRemoval(stores, removal);
+    for (const key of changes?.fresh ?? []) await promisify(stores.removed.delete(key));
     await writeRow(stores, docId, marks, notePartOf(await promisify(stores.marks.get(docId))));
   });
   await rebuildMarksBackup();
@@ -256,15 +268,18 @@ export async function putDocNote(docId, text, at) {
  * another is not. A row marked `noted` writes the document's note as the
  * row says it - the words and their moment, or no words for a note taken
  * off (D358); a row not marked keeps the note standing under its key, as
- * `putMarks` does.
+ * `putMarks` does. A highlight of these rows that was deleted here is here
+ * again by this write, and its deletion is forgotten (D360).
  *
  * @param {{ docId: string, marks: Mark[], noted?: boolean, note?: string, noteAt?: number }[]} rows
  * @returns {Promise<void>}
  */
 export async function putMarksRows(rows) {
   await restoreMarks();
+  const keys = await markKeysIfRemoved(rows);
   await withLibrary("readwrite", async (stores) => {
-    for (const { docId, marks, noted, note, noteAt } of rows) {
+    for (const { docId, marks: listed, noted, note, noteAt } of rows) {
+      const marks = await forgetMarks(stores, keys, listed, Date.now());
       if (noted !== true) {
         await writeRow(stores, docId, marks, notePartOf(await promisify(stores.marks.get(docId))));
         continue;

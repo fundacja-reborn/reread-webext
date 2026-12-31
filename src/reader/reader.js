@@ -356,6 +356,7 @@ import {
   keptRemovals,
   lastBorn,
   lastTouched,
+  markIdentity,
   removalKey,
   removalPlan,
 } from "../lib/store/removed.js";
@@ -1495,6 +1496,8 @@ let pendingImport = null;
  *     docNotes: number,
  *     removing: { docId: string, title: string }[],
  *     leftOut: number,
+ *     removingMarks: { docId: string, key: string, title: string }[],
+ *     leftOutMarks: number,
  *   } | null,
  *   books: {
  *     rows: import("../lib/store/books-file.js").FileBook[],
@@ -1847,7 +1850,7 @@ async function removeNoticeMark() {
   if (docMarks.length === before.length) return;
   repaintMarks();
   try {
-    await putMarks(target.url, docMarks);
+    await putMarks(target.url, docMarks, Date.now());
   } catch {
     if (shown !== target) return;
     docMarks = before;
@@ -5001,8 +5004,13 @@ async function commitSpan(span, color, reshaped) {
           text,
           note: mergedNote(plan.absorbed),
           // And the moment that note was last written (D358), when one of
-          // the absorbed marks had one.
-          changed: inheritedChanges(plan.absorbed),
+          // the absorbed marks had one. A mark given another shape keeps
+          // the day it was drawn, so its shape is dated on its own (D360):
+          // pulled back to words it once had, it is not the one deleted.
+          changed: {
+            ...inheritedChanges(plan.absorbed),
+            ...(reshaped === undefined ? {} : { [MarkPart.RESTORED]: Date.now() }),
+          },
         });
   if (mark === null) return;
 
@@ -5022,7 +5030,8 @@ async function commitSpan(span, color, reshaped) {
       // write: one small read beats carrying "was it me who saved it" back.
       void refreshActions();
     }
-    await putMarks(target.url, docMarks);
+    // The marks this one took the place of are gone by this press (D360).
+    await putMarks(target.url, docMarks, Date.now());
   } catch {
     if (shown !== target) return;
     docMarks = before;
@@ -5399,7 +5408,7 @@ async function onMarkDeletePress() {
   repaintMarks();
 
   try {
-    await putMarks(target.url, docMarks);
+    await putMarks(target.url, docMarks, Date.now());
   } catch {
     if (shown !== target) return;
     docMarks = before;
@@ -9337,7 +9346,7 @@ async function deleteMarkRow(button, row, whole) {
   try {
     const standing = await getMarks(row.docId);
     const kept = whole ? [] : standing.filter((one) => compareMarks(one, row.mark) !== 0);
-    if (kept.length !== standing.length || whole) await putMarks(row.docId, kept);
+    if (kept.length !== standing.length || whole) await putMarks(row.docId, kept, Date.now());
   } catch {
     showNotice(t("reader_list_write_failed"));
   }
@@ -10478,8 +10487,8 @@ async function offerParts(name, parts) {
   // back whatever it holds.
   const removed = parts.manifest?.scope === "everything" ? (parts.removed?.removed ?? []) : [];
   const removal =
-    parts.manifest?.scope === "everything" ? await removalsOf({ removed, articles, books: filed }) : null;
-  /** @type {{ books: typeof bookProgress, documents: number, tagged: number, titled: number, learned: number, relearned: number, meanings: number, marks: number, docNotes: number, removing: { docId: string, title: string }[], leftOut: number } | null} */
+    parts.manifest?.scope === "everything" ? await removalsOf({ removed, articles, books: filed, highlights }) : null;
+  /** @type {{ books: typeof bookProgress, documents: number, tagged: number, titled: number, learned: number, relearned: number, meanings: number, marks: number, docNotes: number, removing: { docId: string, title: string }[], leftOut: number, removingMarks: { docId: string, key: string, title: string }[], leftOutMarks: number } | null} */
   let progress = null;
   if (
     parts.manifest?.scope === "everything" &&
@@ -10539,8 +10548,11 @@ async function offerParts(name, parts) {
       ...newerMarks,
       // The documents here the file would delete, by title, and how many
       // of the file's documents stay out because they were deleted here.
-      removing: removal === null ? [] : removal.toDelete.map(({ docId, title }) => ({ docId, title })),
-      leftOut: removal === null ? 0 : removal.leftOut.size,
+      removing: (removal?.documents ?? []).map(({ docId, title }) => ({ docId, title })),
+      leftOut: removal?.leftOutDocuments ?? 0,
+      // The highlights the same way (D360), named by their words.
+      removingMarks: (removal?.marks ?? []).map(({ docId, key, title }) => ({ docId, key, title })),
+      leftOutMarks: removal?.leftOutMarks ?? 0,
     };
   }
   pendingImport = null;
@@ -10661,6 +10673,13 @@ function renderBackupOffer() {
     if (offer.progress !== null && offer.progress.leftOut > 0) {
       lines.push(plural(offer.progress.leftOut, "reader_backup_part_left_out"));
     }
+    // And the highlights (D360), each by its first words.
+    const removingMarks = offer.progress === null ? [] : offer.progress.removingMarks;
+    const removingMarksAt = removingMarks.length > 0 ? lines.length : -1;
+    if (removingMarks.length > 0) lines.push(plural(removingMarks.length, "reader_backup_part_removed_marks"));
+    if (offer.progress !== null && offer.progress.leftOutMarks > 0) {
+      lines.push(plural(offer.progress.leftOutMarks, "reader_backup_part_left_out_marks"));
+    }
     if (offer.invalid > 0) lines.push(plural(offer.invalid, "reader_import_unreadable"));
     importParts.replaceChildren(
       ...lines.map((line, index) => {
@@ -10674,6 +10693,9 @@ function renderBackupOffer() {
           item.append(titlesList(offer.articles.map((article) => article.title), SAMPLE_TITLES));
         }
         if (index === removingAt) item.append(titlesList(removing.map((doc) => doc.title), REMOVAL_TITLES));
+        if (index === removingMarksAt) {
+          item.append(titlesList(removingMarks.map((mark) => firstWords(mark.title)), REMOVAL_TITLES));
+        }
         return item;
       }),
     );
@@ -10708,7 +10730,9 @@ function renderBackupOffer() {
         offer.progress.marks === 0 &&
         offer.progress.docNotes === 0 &&
         offer.progress.removing.length === 0 &&
-        offer.progress.leftOut === 0);
+        offer.progress.leftOut === 0 &&
+        offer.progress.removingMarks.length === 0 &&
+        offer.progress.leftOutMarks === 0);
   }
   if (importReadingProgress !== null) importReadingProgress.checked = true;
 }
@@ -10746,11 +10770,25 @@ async function runBackup() {
     // adds everything the file holds, as it always did, and a document it
     // brings back stops being a deleted one (`forgetRemoval`).
     const removal = takesProgress
-      ? await removalsOf({ removed: offered.removed, articles: offered.articles, books: offered.books?.rows ?? [] })
+      ? await removalsOf({
+          removed: offered.removed,
+          articles: offered.articles,
+          books: offered.books?.rows ?? [],
+          highlights: offered.highlights,
+        })
       : null;
     /** @param {string} id an article's address or a book's id, as the file has it */
     const staysOut = (id) => removal !== null && removal.leftOut.has(removal.filedKeys.get(id) ?? "");
-    const filedArticles = offered.articles.filter((article) => !staysOut(article.url));
+    /**
+     * A document's highlights less those deleted here (D360).
+     *
+     * @param {import("../lib/reader/marks.js").Mark[]} marks
+     */
+    const comingMarks = (marks) =>
+      removal === null ? marks : marks.filter((mark) => !removal.leftOut.has(removal.markKeys.get(mark) ?? ""));
+    const filedArticles = offered.articles
+      .filter((article) => !staysOut(article.url))
+      .map((article) => (article.marks === undefined ? article : { ...article, marks: comingMarks(article.marks) }));
     const adding = importPlan((await listArticles()).map((meta) => meta.url), filedArticles).toAdd;
     const shelved = (offered.books === null ? [] : offered.books.plan.toAdd).filter((book) => !staysOut(book.meta.id));
     const leftOut =
@@ -10758,7 +10796,9 @@ async function runBackup() {
     // The highlights of an article that stays out stay out with it: said
     // once, by the sentence about the article, and not again as highlights
     // whose document is missing.
-    const filedMarks = offered.highlights.filter((doc) => doc.kind !== "article" || !staysOut(doc.url));
+    const filedMarks = offered.highlights
+      .filter((doc) => doc.kind !== "article" || !staysOut(doc.url))
+      .map((doc) => ({ ...doc, marks: comingMarks(doc.marks) }));
     const units = importUnits({
       articles: adding.length,
       pictures:
@@ -10822,6 +10862,13 @@ async function runBackup() {
         sentences.push(describeError(answer.code));
       }
     }
+    // The highlights deleted on the other device (D360), before the file's
+    // are added: a highlight given another shape there comes as a deletion
+    // of the old one and a new one over the same words, and the new one
+    // would be left out as overlapping while the old still stood.
+    const namedMarks = new Set((offered.progress?.removingMarks ?? []).map((mark) => `${mark.docId}\n${mark.key}`));
+    const leavingMarks = (removal?.marks ?? []).filter((mark) => namedMarks.has(`${mark.docId}\n${mark.key}`));
+    if (leavingMarks.length > 0) await deleteMarksHere(leavingMarks);
     if (filedMarks.length > 0) {
       meter.stage(() => t("reader_import_progress_highlights"), units.highlights);
       await nextPaint();
@@ -10867,8 +10914,11 @@ async function runBackup() {
     // the offer was made stays, and its deletion is not kept either.
     if (removal !== null) {
       const named = new Set((offered.progress?.removing ?? []).map((doc) => doc.docId));
-      const leaving = removal.toDelete.filter((doc) => named.has(doc.docId));
-      const unnamed = new Set(removal.toDelete.filter((doc) => !named.has(doc.docId)).map((doc) => doc.key));
+      const leaving = removal.documents.filter((doc) => named.has(doc.docId));
+      const unnamed = new Set([
+        ...removal.documents.filter((doc) => !named.has(doc.docId)).map((doc) => doc.key),
+        ...removal.marks.filter((mark) => !leavingMarks.includes(mark)).map((mark) => mark.key),
+      ]);
       for (const doc of leaving) {
         if (doc.kind === "book") await deleteBook(doc.docId);
         else {
@@ -10880,6 +10930,8 @@ async function runBackup() {
       await recordRemoved(removal.toRecord.filter((row) => !unnamed.has(row.key)));
       if (leaving.length > 0) sentences.push(plural(leaving.length, "reader_backup_removed_done"));
       if (leftOut > 0) sentences.push(plural(leftOut, "reader_backup_left_out_done"));
+      if (leavingMarks.length > 0) sentences.push(plural(leavingMarks.length, "reader_backup_removed_marks_done"));
+      if (removal.leftOutMarks > 0) sentences.push(plural(removal.leftOutMarks, "reader_backup_left_out_marks_done"));
     }
     if (offered.settings !== null && importSettings !== null && importSettings.checked) {
       await writeConfig(offered.settings);
@@ -10910,13 +10962,26 @@ async function runBackup() {
  * here is weighed by everything its rows date - the row itself, where the
  * reader stopped, its highlights and its note.
  *
+ * The highlights are weighed one by one in the same plan (D360), and only
+ * when either side has deleted any: each by when it was drawn and what was
+ * changed on it since. One in a document that goes, or stays out, is that
+ * document's to account for, and is counted nowhere else.
+ *
  * @param {{
  *   removed: import("../lib/store/removed.js").Removal[],
  *   articles: import("../lib/store/articles-file.js").FileArticle[],
  *   books: import("../lib/store/books-file.js").FileBook[],
+ *   highlights: import("../lib/store/marks-copy.js").CopyDoc[],
  * }} file
- * @returns {Promise<(import("../lib/store/removed.js").RemovalPlan & { filedKeys: Map<string, string> }) | null>}
- *   the plan, and each of the file's documents' key by its address or id
+ * @returns {Promise<(Pick<import("../lib/store/removed.js").RemovalPlan, "toRecord" | "leftOut"> & {
+ *   documents: import("../lib/store/removed.js").RemovalPlan["toDelete"],
+ *   marks: import("../lib/store/removed.js").RemovalPlan["toDelete"],
+ *   leftOutDocuments: number,
+ *   leftOutMarks: number,
+ *   filedKeys: Map<string, string>,
+ *   markKeys: Map<import("../lib/reader/marks.js").Mark, string>,
+ * }) | null>} the documents and the highlights to delete here, what stays out of the file's, and
+ *   the keys: of the file's documents by address or id, of its highlights by the record itself
  */
 async function removalsOf(file) {
   const mine = await listRemoved();
@@ -10934,6 +10999,36 @@ async function removalsOf(file) {
     const key = await removalKey(RemovedKind.BOOK, bookIdentity(book.meta));
     filedKeys.set(book.meta.id, key);
     filed.push({ key, born: lastBorn({ created: book.meta.addedAt, changed: book.meta.changed }) });
+  }
+  // The file's highlights: an article's beside it and in the highlights'
+  // own entry - the same highlight, so the same key.
+  const ofMarks = [...file.removed, ...mine].some((row) => row.kind === RemovedKind.MARK);
+  /** @type {Map<import("../lib/reader/marks.js").Mark, string>} */
+  const markKeys = new Map();
+  /** @type {Map<string, string>} the file's highlights' keys to their document's */
+  const markDocs = new Map();
+  if (ofMarks) {
+    const filedDocs = [
+      ...file.articles.map((article) => ({
+        kind: RemovedKind.ARTICLE,
+        identity: articleIdentity(article.url),
+        marks: article.marks ?? [],
+      })),
+      ...file.highlights.map((doc) =>
+        doc.kind === "book"
+          ? { kind: RemovedKind.BOOK, identity: bookIdentity({ title: doc.title, author: doc.author }), marks: doc.marks }
+          : { kind: RemovedKind.ARTICLE, identity: articleIdentity(doc.url), marks: doc.marks },
+      ),
+    ];
+    for (const doc of filedDocs) {
+      const docKey = await removalKey(doc.kind, doc.identity);
+      for (const mark of doc.marks) {
+        const key = await removalKey(RemovedKind.MARK, markIdentity(doc.identity, mark));
+        markKeys.set(mark, key);
+        markDocs.set(key, docKey);
+        filed.push({ key, born: lastBorn({ created: mark.createdAt, changed: mark.changed }) });
+      }
+    }
   }
   /** @type {import("../lib/store/removed.js").HeldDoc[]} */
   const held = [];
@@ -10959,19 +11054,88 @@ async function removalsOf(file) {
         marks: standing.marks.get(docId),
         noteAt: standing.noteMoments.get(docId),
       });
+    /**
+     * @param {string} docId
+     * @param {string} identity
+     */
+    const holdMarks = async (docId, identity) => {
+      if (!file.removed.some((row) => row.kind === RemovedKind.MARK)) return;
+      for (const mark of standing.marks.get(docId) ?? []) {
+        const key = await removalKey(RemovedKind.MARK, markIdentity(identity, mark));
+        if (!named.has(key)) continue;
+        const touched = lastTouched({ created: mark.createdAt, changed: mark.changed });
+        held.push({ key, docId, kind: "mark", title: mark.text, touched, mark });
+      }
+    };
     for (const meta of metas) {
+      await holdMarks(meta.url, articleIdentity(meta.url));
       const key = await removalKey(RemovedKind.ARTICLE, articleIdentity(meta.url));
       if (!named.has(key)) continue;
       held.push({ key, docId: meta.url, kind: "article", title: meta.title, touched: touchedOf(meta.url, meta, meta.savedAt) });
     }
     for (const book of shelf) {
+      await holdMarks(book.id, bookIdentity(book));
       const key = await removalKey(RemovedKind.BOOK, bookIdentity(book));
       if (!named.has(key)) continue;
       held.push({ key, docId: book.id, kind: "book", title: book.title, touched: touchedOf(book.id, book, book.addedAt) });
     }
   }
   const plan = removalPlan({ removed: file.removed, docs: filed }, { removed: mine, docs: held }, Date.now());
-  return { ...plan, filedKeys };
+  const documents = plan.toDelete.filter((doc) => doc.kind !== "mark");
+  const going = new Set(documents.map((doc) => doc.docId));
+  const marks = plan.toDelete.filter((doc) => doc.kind === "mark" && !going.has(doc.docId));
+  const outMarks = [...plan.leftOut].filter((key) => markDocs.has(key));
+  return {
+    toRecord: plan.toRecord,
+    leftOut: plan.leftOut,
+    documents,
+    marks,
+    leftOutDocuments: plan.leftOut.size - outMarks.length,
+    leftOutMarks: outMarks.filter((key) => !plan.leftOut.has(markDocs.get(key) ?? "")).length,
+    filedKeys,
+    markKeys,
+  };
+}
+
+/**
+ * The highlights a file deletes, taken out of their documents here (D360),
+ * a document at a time. Read fresh and matched by the key the plan matched
+ * them by - the moment and the words - so a list another tab changed since
+ * the plan loses these and nothing else. Written without a moment: what is
+ * remembered of each deletion is the file's row, not this press.
+ *
+ * @param {import("../lib/store/removed.js").HeldDoc[]} leaving
+ */
+async function deleteMarksHere(leaving) {
+  /** @type {Map<string, Set<string>>} */
+  const byDoc = new Map();
+  for (const { docId, mark } of leaving) {
+    if (mark === undefined) continue;
+    byDoc.set(docId, (byDoc.get(docId) ?? new Set()).add(markIdentity("", mark)));
+  }
+  for (const [docId, gone] of byDoc) {
+    const standing = await getMarks(docId);
+    const kept = standing.filter((mark) => !gone.has(markIdentity("", mark)));
+    if (kept.length !== standing.length) await putMarks(docId, kept);
+  }
+}
+
+/** How much of a highlight's words names it in a list. */
+const FIRST_WORDS = 80;
+
+/**
+ * A highlight's words short enough to name it by, on one line: whole when
+ * they are, cut at a word otherwise.
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+function firstWords(text) {
+  const line = text.replace(/\s+/g, " ").trim();
+  if (line.length <= FIRST_WORDS) return line;
+  const cut = line.slice(0, FIRST_WORDS);
+  const space = cut.lastIndexOf(" ");
+  return `${space > FIRST_WORDS / 2 ? cut.slice(0, space) : cut}...`;
 }
 
 /**

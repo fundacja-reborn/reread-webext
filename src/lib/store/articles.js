@@ -37,7 +37,15 @@ import {
 } from "./library-copy.js";
 import { promisify, withLibrary } from "./library-db.js";
 import { notePartOf, rebuildMarksBackup, restoreMarks } from "./marks.js";
-import { forgetRemoval, hasRemoved, keyIfRemoved, rememberRemoval, removalOf } from "./removed-rows.js";
+import {
+  forgetMarks,
+  forgetRemoval,
+  hasRemoved,
+  keyIfRemoved,
+  markKeysIfRemoved,
+  rememberRemoval,
+  removalOf,
+} from "./removed-rows.js";
 import { RemovedKind, articleIdentity, removalKey } from "./removed.js";
 import { asSavedMeta } from "./saved-article.js";
 import { asTags, sameTags } from "./tags.js";
@@ -522,6 +530,7 @@ export async function importArticles(articles, onStep, now = Date.now()) {
       removedKeys.set(article.url, await removalKey(RemovedKind.ARTICLE, articleIdentity(article.url)));
     }
   }
+  const markKeys = await markKeysIfRemoved(articles.map(({ url, marks = [] }) => ({ docId: url, marks })));
   const { added, skipped, positions } = await withLibrary("readwrite", async (stores) => {
     const keys = /** @type {IDBValidKey[]} */ (await promisify(stores.meta.getAllKeys()));
     const plan = importPlan(keys.map(String), articles);
@@ -538,7 +547,8 @@ export async function importArticles(articles, onStep, now = Date.now()) {
         const standing = await promisify(stores.marks.get(article.url));
         const held = /** @type {{ marks?: unknown } | undefined} */ (standing)?.marks;
         if (standing === undefined || !Array.isArray(held) || held.length === 0) {
-          await promisify(stores.marks.put({ docId: article.url, marks, ...notePartOf(standing) }));
+          const written = await forgetMarks(stores, markKeys, marks, now);
+          await promisify(stores.marks.put({ docId: article.url, marks: written, ...notePartOf(standing) }));
         }
       }
       // Where the reader stopped (D213) comes back with the article it

@@ -14,7 +14,8 @@
  *
  * `key` is the SHA-256 of what the thing is - an article's address; a
  * book's title, as it came, and its author, because a book's `id` is drawn
- * at import and is another one on every device - and never the address or
+ * at import and is another one on every device; a highlight's document,
+ * the moment it was drawn and its words (D360) - and never the address or
  * the title itself. The addresses somebody deleted are a trace of their
  * reading; a digest lets the same document be recognised on another device
  * and lets nobody read the list. It does let a guessed address be checked,
@@ -46,6 +47,7 @@ import { identityTitle } from "./title.js";
 export const RemovedKind = Object.freeze({
   ARTICLE: "article",
   BOOK: "book",
+  MARK: "mark",
 });
 
 /**
@@ -53,7 +55,7 @@ export const RemovedKind = Object.freeze({
  *
  * @type {readonly string[]}
  */
-export const REMOVED_KINDS = Object.freeze([RemovedKind.ARTICLE, RemovedKind.BOOK]);
+export const REMOVED_KINDS = Object.freeze([RemovedKind.ARTICLE, RemovedKind.BOOK, RemovedKind.MARK]);
 
 /** The entry's name inside the backup of everything. */
 export const REMOVED_ENTRY = "removed.json";
@@ -131,6 +133,22 @@ export function articleIdentity(url) {
 export function bookIdentity(book) {
   const author = typeof book.author === "string" ? book.author : "";
   return `${identityTitle(book)}\n${author}`;
+}
+
+/**
+ * What a highlight is, across devices (D360): its document, the moment it
+ * was drawn and the words it marks. Not its place: a book cut otherwise, or
+ * a text that moved, gives the same highlight another place on each device
+ * (D169, D223), while its moment and its words travel in every file as they
+ * are. A highlight given another shape has other words and is, to the other
+ * device, another highlight - so the old shape is remembered as deleted.
+ *
+ * @param {string} document the document's own identity
+ * @param {Pick<Mark, "createdAt" | "text">} mark
+ * @returns {string}
+ */
+export function markIdentity(document, mark) {
+  return `${document}\n${mark.createdAt}\n${mark.text}`;
 }
 
 /**
@@ -259,16 +277,25 @@ export function lastBorn(doc) {
 }
 
 /**
- * A document the file holds, by the key a deletion of it would have.
+ * A document the file holds - or a highlight (D360), which the plan weighs
+ * by the same rules - by the key a deletion of it would have.
  *
  * @typedef {{ key: string, born: number }} FiledDoc
  */
 
 /**
  * A document of this library, by the same key, with what the frame needs
- * to name it.
+ * to name it. For a highlight `docId` is its document's, `title` its words,
+ * and `mark` the highlight itself.
  *
- * @typedef {{ key: string, docId: string, kind: "article" | "book", title: string, touched: number }} HeldDoc
+ * @typedef {{
+ *   key: string,
+ *   docId: string,
+ *   kind: "article" | "book" | "mark",
+ *   title: string,
+ *   touched: number,
+ *   mark?: Mark,
+ * }} HeldDoc
  */
 
 /**
