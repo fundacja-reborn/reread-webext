@@ -149,6 +149,7 @@ import { speechAction } from "../lib/reader/keys.js";
 import { readingTime, wordsIn } from "../lib/reader/length.js";
 import { wordless } from "../lib/matcher/words.js";
 import {
+  NOTE_BADGE_REACH,
   asNote,
   compareMarks,
   comparePoints,
@@ -158,6 +159,7 @@ import {
   markRecord,
   mergePlan,
   mergedNote,
+  noteBadgePlace,
   placeMark,
   reanchorMarks,
   reshapePlan,
@@ -259,6 +261,7 @@ import { entryReader, listEntries, packArchive } from "./zip.js";
 /** @typedef {import("../lib/store/book.js").BookMeta} BookMeta */
 /** @typedef {import("../lib/store/articles-archive.js").PictureRef} PictureRef */
 import { packableBlocks } from "../lib/book/blocks.js";
+import { NOTE_MARK, isBareNoteMark, textBefore } from "../lib/book/notes.js";
 import {
   cappedToc,
   headingEntries,
@@ -5378,6 +5381,42 @@ async function onMarkCopyPress() {
 }
 
 /**
+ * The box a noted mark's badge stands by, where a footnote's number
+ * follows the mark (D350): the mark's last character, its right edge moved
+ * past the number. A raised number takes the very spot the badge takes -
+ * right after the last letter, above the capitals - and since D349 a mark
+ * drawn to the end of an annotated sentence ends exactly before one, so the
+ * two would be drawn over each other. The line is still read off the
+ * letter; only where the badge begins moves. A number that is not glued to
+ * the mark's end, or that the line broke before, changes nothing.
+ *
+ * @param {Range} range the painted mark
+ * @param {import("../lib/reader/marks.js").RectLike} last the box of its last character
+ * @returns {import("../lib/reader/marks.js").RectLike}
+ */
+function pastNoteMark(range, last) {
+  const end = range.endContainer;
+  if (end.nodeType !== Node.TEXT_NODE || range.endOffset < (end.textContent ?? "").length) return last;
+  const next = end.nextSibling;
+  if (!(next instanceof Element)) return last;
+  // The number itself, or the wrapper a publisher dressed it in.
+  const number = next.matches(NOTE_MARK) ? next : next.querySelector(NOTE_MARK);
+  if (number === null || (next.textContent ?? "").trim() !== (number.textContent ?? "").trim()) return last;
+  const boxes = number.getClientRects();
+  const box = boxes[boxes.length - 1];
+  if (box === undefined || box.width <= 0 || box.right <= last.right) return last;
+  if (box.top >= last.bottom || box.bottom <= last.top) return last;
+  return {
+    top: last.top,
+    bottom: last.bottom,
+    left: last.left,
+    right: box.right,
+    width: box.right - last.left,
+    height: last.height,
+  };
+}
+
+/**
  * The badges of the noted marks (D118): one small button at the tail of
  * every painted mark that carries a note - the footnote's spot. The mark's
  * own text cannot take this tap (a word inside it means "translate this"),
@@ -5408,18 +5447,24 @@ function showNoteBadges() {
     badge.title = t("marker_note_edit");
     badge.setAttribute("aria-label", t("marker_note_edit"));
     if (marksNoteIcon !== null) badge.append(marksNoteIcon.content.cloneNode(true));
-    // The footnote's raise past the line's top, just off the mark's last
-    // box - and held inside the page, so a mark ending against the right
-    // edge cannot push a scrollbar under the article. The offsets centre
-    // the glyph at the box's old spot while the 40px target grows outward
-    // (mostly rightward and into the line gap above, where no word pays
-    // for it).
+    // The footnote's spot: after the mark's last box and above the
+    // letters, in the gap between the lines, the drawing as large as that
+    // gap allows (`noteBadgePlace`, D350) - so a mark ending in the middle
+    // of a line no longer has the sheet over the next word. The drawing
+    // lands on whole pixels and the press square is centred on it, growing
+    // outward as it always did. Held inside the page, so a mark ending
+    // against the right edge cannot push a scrollbar under the article.
+    const line = range.endContainer.parentElement;
+    const leading = line === null ? Number.NaN : Number.parseFloat(getComputedStyle(line).lineHeight);
+    const place = noteBadgePlace(pastNoteMark(range, last), leading);
+    const inset = (NOTE_BADGE_REACH - place.size) / 2;
     const left = Math.min(
-      Math.round(last.right + window.scrollX - 6),
-      document.documentElement.clientWidth - 42,
+      Math.round(place.left + window.scrollX) - inset,
+      document.documentElement.clientWidth - NOTE_BADGE_REACH - 2,
     );
+    badge.style.fontSize = `${place.size}px`;
     badge.style.left = `${left}px`;
-    badge.style.top = `${Math.round(last.top + window.scrollY - 18)}px`;
+    badge.style.top = `${Math.round(place.top + window.scrollY) - inset}px`;
     badge.addEventListener("click", () => onNoteBadgePress(mark));
     badges.push(badge);
   }
@@ -14724,6 +14769,15 @@ function toggleNotePopover(mark) {
  * The marks dressed for the hand and the keyboard, after every render: an
  * anchor without an href is not focusable on its own, and a screen reader
  * should hear what the little number does.
+ *
+ * And the marks that came without their notes, named (D349): a book
+ * imported before the notes were resolved holds bare anchors with a digit
+ * each, and nothing in the markup says which of them is a footnote's mark
+ * and which a page number of the index. `isBareNoteMark` reads it off what
+ * the anchor is glued to; the name it gets here (`data-note-mark`) is what
+ * the stylesheet raises and what the highlighter steps off (`select.js`).
+ * Nothing else is promised by it - there is no note to open, so no role,
+ * no tab stop and no press.
  */
 function applyNoteMarks() {
   if (contentElement === null) return;
@@ -14732,6 +14786,9 @@ function applyNoteMarks() {
     mark.setAttribute("role", "button");
     mark.setAttribute("aria-expanded", "false");
     mark.setAttribute("aria-label", t("reader_footnote_aria", (mark.textContent ?? "").trim()));
+  }
+  for (const anchor of contentElement.querySelectorAll("a:not([href]):not([data-note])")) {
+    if (isBareNoteMark(anchor.textContent ?? "", textBefore(anchor))) anchor.setAttribute("data-note-mark", "");
   }
 }
 

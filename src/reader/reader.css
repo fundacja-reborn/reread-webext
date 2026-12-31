@@ -1873,6 +1873,33 @@ body.reader[data-view="marks"] .reader-setting:not([data-scope]) {
   cursor: pointer;
 }
 
+/* Raised here where the book did not raise it (D349). A publisher lifts
+   its marks either with a <sup> around them or with its own stylesheet, and
+   the reader takes the first and never the second - so a mark of the second
+   kind stood on the line at full size, glued to the word before it
+   ("teeth.24"). The same holds for a footnote of an imported Markdown file,
+   and for the bare marks of a book imported before the notes were kept
+   (`data-note-mark`, named in `reader.js`): those have nothing to open, so
+   they keep the text's colour and get the lift alone. No line-height of
+   its own, or a raised mark would push its line apart from the others. */
+#content a[data-note],
+#content a[data-note-mark] {
+  font-size: 0.75em;
+  line-height: 0;
+  vertical-align: super;
+}
+
+/* A mark the book raised itself is left as the book made it: lifted twice,
+   it would stand in the line above. */
+#content sup a[data-note],
+#content sup a[data-note-mark],
+#content a[data-note]:has(sup),
+#content a[data-note-mark]:has(sup) {
+  font-size: inherit;
+  line-height: inherit;
+  vertical-align: baseline;
+}
+
 /* The note itself: the pages' note dress on a floating card. The border
    does the separating everywhere; the translation bubble's own shadow
    (Michał's call, 2026-09-01: the note reads better lifted a step off the
@@ -4494,7 +4521,10 @@ button[data-armed],
    because the pointer media query lies on e-ink (D84) - while the glyph
    stays a footnote; the halo shows the true reach only under hover or
    focus. The named cost: the box can shade the first letters after the
-   mark, and a tap there means the note, not the word. Level 0 for the
+   mark, and a tap there means the note, not the word. The drawing itself
+   no longer does (D350): it stands in the gap above the letters and is
+   as large as that gap - `reader.js` sets the badge's font size per mark
+   (`noteBadgePlace`), and the glyph is one em of it. Level 0 for the
    pins' reason: the badges stand at the end of the body, so at the chrome's
    own level they painted over the stuck bar and the open menu. */
 .mark-note-badge {
@@ -4514,8 +4544,8 @@ button[data-armed],
 }
 
 .mark-note-badge .reader-icon {
-  width: 18px;
-  height: 18px;
+  width: 1em;
+  height: 1em;
 }
 
 .mark-note-badge:hover,

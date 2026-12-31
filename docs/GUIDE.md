@@ -60,7 +60,7 @@ In a private tab Firefox gives the extension's pages (reading list, reader, save
 
 **Reading a long book.** A long book is read as one text. By pages, turning the last page shown carries on with the book. Scrolled, scrolling on at the very end of the loaded text opens what follows, and scrolling back at its very beginning opens what came before, with `PgDn`/`PgUp`, the space bar, the arrow keys, the mouse wheel, a trackpad or a finger. The scrolling has to start at the end of the text: fast scrolling that only reaches the end opens nothing, and neither does a key held down. **Continue reading** under the text and **Earlier text** over it do the same with one press.
 
-**Footnotes.** A footnote's text is stored with the book at import and opens in a small card next to its number; the page does not scroll anywhere.
+**Footnotes.** A footnote's text is stored with the book at import and opens in a small card next to its number; the page does not scroll anywhere. A footnote's number is raised above the line, also in a book whose publisher raises it with a stylesheet of its own. A book imported before version 0.5.33 keeps the numbers without the notes: the numbers are raised too, and importing the file again brings the notes.
 
 **Pictures.** The pictures in the book file are kept with it and shown in the text, scaled down to screen size where that saves space, with no network involved. The list shows how many pictures a book keeps and how much space they take, and **Remove pictures** in the reader's menu deletes them.
 
@@ -160,7 +160,7 @@ Every saved document reopens where you stopped, with the same line at the top of
 
 ## Highlights and notes
 
-**Making a highlight.** The highlighter in the reader marks a passage of the text. Highlights snap to whole words, can span paragraphs, come in a choice of colours and are stored with the saved copy of the document. Tap a highlight and drag either of its two pins to make it shorter or longer, word by word. The highlighter's toolbar at the foot of the page has **Copy**, **Note**, the four colours, **Delete**, and two arrows that turn the page.
+**Making a highlight.** The highlighter in the reader marks a passage of the text. Highlights snap to whole words, can span paragraphs, come in a choice of colours and are stored with the saved copy of the document. A highlight does not start or end on a footnote's number: drawn up to the full stop before the number, it ends at the full stop. Tap a highlight and drag either of its two pins to make it shorter or longer, word by word. The highlighter's toolbar at the foot of the page has **Copy**, **Note**, the four colours, **Delete**, and two arrows that turn the page.
 
 **The Highlights page** lists every mark with its note, and a highlight from a book with the title of its chapter (the search inside a book groups its results by chapter the same way). Each row can be read aloud, copied, opened in its document or deleted. **Export as notes (.md)** writes the highlights as a Markdown file of quotes and notes for your own notes; that file cannot be imported as highlights.
 

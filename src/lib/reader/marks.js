@@ -359,6 +359,60 @@ export function marksInSegment(marks, segmentIndex) {
  */
 
 /**
+ * The side of the square a note badge takes a press in, in CSS px - the
+ * stylesheet's `.mark-note-badge`, said here because the place below is
+ * counted from it.
+ */
+export const NOTE_BADGE_REACH = 40;
+
+/**
+ * Where the badge of a noted mark stands, and how large its drawing is
+ * (D350): a footnote's spot, right after the mark's last character and
+ * above the letters - in the gap between this line and the one over it.
+ *
+ * It stood lower and larger before (an 18px sheet centred on the top of the
+ * last character's box), and a mark that ended in the middle of a line had
+ * the sheet drawn over the first letters of the next word. A badge cannot
+ * push the text aside the way a real footnote mark does - it is not in the
+ * text - so the only ground that is always free is the leading: from the
+ * descenders of the line above to the top of this line's capitals. That is
+ * the line's height less the capital and the descender, about four fifths
+ * of the character's box in the faces the reader sets; the capitals begin
+ * about a fifth of the box below its top. The drawing takes what the gap
+ * gives less a pixel of air on either side, and it sits at the foot of
+ * the gap, a pixel above the capitals - the way a raised number does. It
+ * is never smaller than half the character's box (a sheet that still reads
+ * beside its text; 8px at the least) and never larger than 16px, which is
+ * still a footnote. At the tight leading the gap is narrower than that
+ * smallest drawing, which then reaches two or three pixels up, into the
+ * room the line above keeps for its descenders: the named cost, paid
+ * there and not over this line's letters, because a descender is there
+ * now and then and a capital's height is there in every word.
+ *
+ * @param {RectLike} tail the box the badge stands by: the mark's last
+ *   character, its right edge moved past a footnote's number where one
+ *   follows (`reader.js`)
+ * @param {number} lineHeight the height of that line in px; anything that
+ *   is not a positive number (`normal`, or the zero a raised number
+ *   carries) is read as a tight line
+ * @returns {{ size: number, left: number, top: number }} the drawing's side
+ *   and its corner, in `tail`'s coordinates; the press square is centred
+ *   on it by the caller
+ */
+export function noteBadgePlace(tail, lineHeight) {
+  const box = tail.height;
+  const gap = lineHeight > 0 ? lineHeight - box * 0.8 : box * 0.45;
+  // Whole pixels, rounded down: rounded up, the drawing would be taller than
+  // the room it was measured for.
+  const size = Math.floor(Math.min(16, Math.max(8, box * 0.5, gap - 2)));
+  const capitals = tail.top + box * 0.2;
+  // Four pixels off the box: the end pin of a selected mark is two pixels
+  // wide and drawn one pixel past the mark's edge (`reader.js`), and the
+  // sheet keeps a pixel of air from it.
+  return { size, left: tail.right + 4, top: capitals - 1 - size };
+}
+
+/**
  * Which of a painted range's boxes a mark visually begins in, and which it
  * ends in. Blink does not hand a range's client rects in document order -
  * boxes arrive grouped by node when the range crosses inline elements, with

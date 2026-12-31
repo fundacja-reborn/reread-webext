@@ -8,6 +8,7 @@ import {
   gluedEnd,
   gluedStart,
   nearestWordIndex,
+  steppedOff,
   wordIndexAt,
   wordless,
 } from "../src/lib/matcher/words.js";
@@ -213,5 +214,43 @@ describe("the word a mark's edge stands on (D181)", () => {
     assert.equal(edgeWordIndex(tokens, text.length, "start"), -1);
     assert.equal(edgeWordIndex(tokens, -1, "end"), -1);
     assert.equal(edgeWordIndex([], 0, "start"), -1);
+  });
+});
+
+describe("steppedOff", () => {
+  // Words 0..4 of "lower teeth 24 To act", the footnote mark at 2.
+  const mark = (/** @type {number} */ index) => index === 2;
+
+  it("keeps a word that is not passed over", () => {
+    assert.equal(steppedOff(1, 5, mark, -1), 1);
+    assert.equal(steppedOff(3, 5, mark, 1), 3);
+  });
+
+  it("steps the end of a stroke back to the word the mark is glued to", () => {
+    assert.equal(steppedOff(2, 5, mark, -1), 1);
+  });
+
+  it("steps the start of a stroke on to the word after the mark", () => {
+    assert.equal(steppedOff(2, 5, mark, 1), 3);
+  });
+
+  it("steps over a run of marks, not just one", () => {
+    const two = (/** @type {number} */ index) => index === 2 || index === 3;
+    assert.equal(steppedOff(3, 5, two, -1), 1);
+    assert.equal(steppedOff(2, 5, two, 1), 4);
+  });
+
+  it("turns round when the way it was sent has no word left", () => {
+    // A mark closing its paragraph has nothing after it, a mark opening one
+    // nothing before it: the word on the other side is the one to stand on.
+    const last = (/** @type {number} */ index) => index === 4;
+    const first = (/** @type {number} */ index) => index === 0;
+    assert.equal(steppedOff(4, 5, last, 1), 3);
+    assert.equal(steppedOff(0, 5, first, -1), 1);
+  });
+
+  it("keeps the mark when the block holds nothing else", () => {
+    assert.equal(steppedOff(0, 1, () => true, -1), 0);
+    assert.equal(steppedOff(1, 3, () => true, 1), 1);
   });
 });
