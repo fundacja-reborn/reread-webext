@@ -66,6 +66,14 @@ interface WebExtBrowser {
   // Chromium's extension pages share one database in both modes and answer
   // false, which is the right answer there. Needs no permission.
   extension?: { inIncognitoContext: boolean };
+  // The browser's own question before anything leaves it (D364,
+  // `cloud/consent.js`): Firefox alone knows `data_collection`, and asks for
+  // the kinds of data the manifest declares as optional the first time the
+  // reader sends a copy to their own server. Never used to ask for an API or
+  // a site: this extension has no optional ones.
+  permissions?: {
+    request(permissions: { data_collection: string[] }): Promise<boolean>;
+  };
   storage: {
     local: {
       get(keys?: string | string[] | null): Promise<Record<string, unknown>>;

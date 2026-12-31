@@ -2061,6 +2061,77 @@ button.model-delete {
   width: 14rem;
 }
 
+/* The copy in the reader's cloud (D364): one card with four faces, one of
+   them drawn at a time (`cloud-copy.js`). Its fields stand one under
+   another - an address and a code are long, and each field carries a
+   sentence of its own. */
+.cloud > .cloud-part {
+  margin: 0;
+  padding: var(--row-pad-y) var(--row-pad-x);
+}
+
+/* What went wrong stands in the frame every error has, with the card's own
+   air around it. */
+.cloud > .cloud-part[data-tone="error"] {
+  margin: 0 var(--row-pad-x) var(--row-pad-y);
+}
+
+.cloud-form,
+#cloud-connected {
+  display: grid;
+  gap: 1rem;
+}
+
+.cloud-form > p,
+.cloud-field > p,
+#cloud-connected p {
+  margin: 0;
+}
+
+.cloud-field {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: start;
+}
+
+.cloud-field > input {
+  width: 100%;
+  max-width: 28rem;
+  min-height: var(--ui-control);
+  font: inherit;
+  padding: 0.35rem 0.6rem;
+  border-radius: var(--ui-radius-m);
+  border: 1px solid var(--ui-edge);
+  background: transparent;
+  color: var(--page-fg);
+}
+
+.cloud-where {
+  overflow-wrap: anywhere;
+}
+
+/* The code: read off the screen onto paper, so in a face that tells its
+   letters apart, larger than the text around it, broken only between its
+   groups - and taken whole by one press, for a password manager. */
+.cloud-code > code {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--page-fg);
+  font-size: 1.15em;
+  line-height: 1.7;
+  user-select: all;
+  -webkit-user-select: all;
+}
+
+/* Disconnect asks with a second press, in the manner of the lists' Delete. */
+.cloud-disconnect[data-armed],
+.cloud-disconnect[data-armed]:hover,
+.cloud-disconnect[data-armed]:focus-visible {
+  border-color: var(--page-accent);
+  background: color-mix(in srgb, var(--page-accent) 12%, transparent);
+  color: var(--page-fg);
+}
+
 /* The pasted address (D187) wears the same dress, wider: an address is long,
    and a field that cuts it off hides the part that says which file it is. */
 #dictionary-link {

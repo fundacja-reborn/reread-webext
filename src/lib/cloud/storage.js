@@ -14,12 +14,12 @@
  * @typedef {{
  *   prepare: () => Promise<void>,
  *   list: () => Promise<{ files: StoredFile[], now: number | null }>,
- *   get: (name: string) => Promise<Bytes>,
+ *   get: (name: string, size?: number | null) => Promise<Bytes>,
  *   put: (name: string, content: Bytes) => Promise<void>,
  *   remove: (name: string) => Promise<void>,
  * }} Storage
  *   `prepare` makes the folder when there is none; `now` is the server's own clock, which is what
- *   its files are dated by
+ *   its files are dated by; `get` is told the size the list gave, which is how long it waits
  */
 
 /** What can go wrong with a server, as far as a reader can do something about it. */
@@ -36,8 +36,10 @@ export const StorageFault = Object.freeze({
   MOVED: "moved",
   /** There is no such folder, or no such file. */
   MISSING: "missing",
-  /** The server has no room left, or refuses a file this large. */
+  /** The server has no room left. */
   FULL: "full",
+  /** The server, or what stands in front of it, takes no file this large. */
+  LARGE: "large",
   /** An answer, and not one a server of this kind gives. */
   UNEXPECTED: "unexpected",
 });
@@ -57,4 +59,22 @@ export class StorageError extends Error {
     /** @type {StorageFaultCode} */
     this.fault = fault;
   }
+}
+
+/**
+ * What stands in the folder, which is made when it is not there yet. Listed
+ * first and made only when missing: a server may answer a request to make a
+ * folder that exists in more ways than one.
+ *
+ * @param {Storage} storage
+ * @returns {ReturnType<Storage["list"]>}
+ */
+export async function openFolder(storage) {
+  try {
+    return await storage.list();
+  } catch (error) {
+    if (!(error instanceof StorageError) || error.fault !== StorageFault.MISSING) throw error;
+  }
+  await storage.prepare();
+  return storage.list();
 }

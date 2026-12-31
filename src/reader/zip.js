@@ -86,10 +86,12 @@ export async function listEntries(bytes) {
  * once made, so a loop over an article's pictures needs no await per one.
  *
  * @param {Uint8Array} bytes the whole archive
+ * @param {Pick<FflateModule, "unzipSync">} [lib]
+ *   the vendored module, injected by the tests; loaded here otherwise
  * @returns {Promise<(name: string, cap: number) => Uint8Array | null>}
  */
-export async function entryReader(bytes) {
-  const { unzipSync } = await loadFflate();
+export async function entryReader(bytes, lib) {
+  const { unzipSync } = lib ?? (await loadFflate());
   return (name, cap) => {
     const out = unzipSync(bytes, {
       filter: (info) => info.name === name && info.originalSize <= cap,

@@ -11,7 +11,8 @@
       "id": "@reread-webext-reapps-eu",
       "strict_min_version": "142.0",
       "data_collection_permissions": {
-        "required": ["none"]
+        "required": ["none"],
+        "optional": ["authenticationInfo", "browsingActivity", "websiteContent"]
       }
     },
     "gecko_android": {

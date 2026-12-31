@@ -38,6 +38,7 @@ import {
 import { aside, localizePage, megabytes, plural, speedFactor, t, uiLocale } from "../lib/i18n.js";
 import { compileUserCss } from "../lib/user-css.js";
 import { privateNote } from "../lib/private-note.js";
+import { armCloudCopy } from "./cloud-copy.js";
 import { armBackArrow } from "../lib/back-arrow.js";
 import { askReader, framedInReader } from "../lib/room-frame.js";
 import { languageName, pairLabel } from "../lib/language.js";
@@ -4221,6 +4222,9 @@ window.addEventListener("beforeunload", (event) => {
 });
 
 void render();
+// The copy in the reader's cloud (D364): a section of its own beside the
+// page's settings - it is none of them, and nothing of it is in the config.
+void armCloudCopy();
 
 // Standing inside the reader (D243), the frame reports for duty: the reader
 // writes the room's history entry on the strength of this one message, so a

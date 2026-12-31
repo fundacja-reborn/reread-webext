@@ -30,6 +30,8 @@ const NETWORK_SINKS = new Map([
   ["src/lib/dict/live.js", 1],
   // An article's pictures, from the addresses its text names, on the press.
   ["src/reader/pictures.js", 1],
+  // The copy in the reader's own cloud (D364): their server, on their press.
+  ["src/lib/cloud/network.js", 1],
   // The engine's glue, out of the package by `importScripts` - no network
   // at all. Its binary is read by the page that owns the worker (below).
   ["src/background/engine.worker.js", 1],
@@ -106,6 +108,12 @@ describe("the places the extension reaches the network", () => {
       const source = readFileSync(join(ROOT, file), "utf8");
       assert.match(source, /credentials:\s*"omit"/, `${file} should fetch with credentials: "omit"`);
       if (file === "src/reader/pictures.js") continue;
+      if (file === "src/lib/cloud/network.js") {
+        // Stricter than holding the answer to a host: these requests carry a
+        // password, so a redirect is not followed at all.
+        assert.match(source, /redirect:\s*"manual"/, `${file} should follow no redirect`);
+        continue;
+      }
       assert.match(source, /answeredByHost\(/, `${file} should hold the answer to the host it asked`);
     }
   });
