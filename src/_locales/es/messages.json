@@ -2866,7 +2866,7 @@
     "message": "nube, servidor, WebDAV, Nextcloud, sincronización, cifrado"
   },
   "options_cloud_intro": {
-    "message": "Opcional. re/read puede guardar una copia cifrada de tu lista de lectura, tus resaltados y tus frases guardadas en tu propio servidor (WebDAV, por ejemplo Nextcloud). Se conecta solo a ese servidor, y solo cuando pulsas un botón. La copia se cifra en este dispositivo antes de enviarse (cifrado de extremo a extremo) y la clave no se envía a ninguna parte. Ni el servidor ni los autores de re/read pueden leerla."
+    "message": "Opcional. re/read puede guardar una copia cifrada de tu lista de lectura, tus resaltados y tus frases guardadas en tu propio servidor (WebDAV, por ejemplo Nextcloud). Se conecta solo a ese servidor, y solo cuando pulsas un botón. La copia se cifra en este dispositivo antes de enviarse (cifrado de extremo a extremo). Sin la clave nadie puede leerla, ni siquiera alguien con acceso al servidor. La clave es el código que introduces en tus dispositivos; re/read no lo envía a ninguna parte."
   },
   "options_cloud_private": {
     "message": "La copia no se puede configurar en una ventana privada: el navegador borra todo lo que re/read guarda en ella."
@@ -2936,7 +2936,7 @@
     "message": "Ocultar código"
   },
   "options_cloud_code_keep": {
-    "message": "Anota este código y guárdalo fuera de tus dispositivos. Lo necesitas para conectar otro dispositivo, y sin él nadie puede abrir la copia: ni tú, ni el servidor, ni los autores de re/read."
+    "message": "Anota este código y guárdalo fuera de tus dispositivos. Lo necesitas para conectar otro dispositivo. Sin él nadie puede abrir la copia, tampoco tú, y con él puede leerla cualquiera que tenga acceso al servidor."
   },
   "options_cloud_device_hint": {
     "message": "Obligatorio. Con este nombre verás la copia de este dispositivo en los demás, por ejemplo mac, tablet o boox. El mismo nombre aparece en el nombre del archivo de copia."

@@ -3872,7 +3872,7 @@
     "message": "chmura, serwer, WebDAV, Nextcloud, synchronizacja, szyfrowanie"
   },
   "options_cloud_intro": {
-    "message": "Opcjonalnie. re/read może trzymać zaszyfrowaną kopię twojej czytelni, zakreśleń i zapisanych fraz na twoim własnym serwerze (WebDAV, na przykład Nextcloud). Łączy się tylko z tym serwerem i tylko wtedy, gdy naciśniesz przycisk. Kopia jest szyfrowana na tym urządzeniu, zanim zostanie wysłana (szyfrowanie end-to-end), a klucz nie jest nigdzie wysyłany. Nie może jej odczytać ani serwer, ani autorzy re/read."
+    "message": "Opcjonalnie. re/read może trzymać zaszyfrowaną kopię twojej czytelni, zakreśleń i zapisanych fraz na twoim własnym serwerze (WebDAV, na przykład Nextcloud). Łączy się tylko z tym serwerem i tylko wtedy, gdy naciśniesz przycisk. Kopia jest szyfrowana na tym urządzeniu, zanim zostanie wysłana (szyfrowanie end-to-end). Bez klucza nie odczyta jej nikt, nawet ktoś z dostępem do serwera. Kluczem jest kod, który wpisujesz na swoich urządzeniach; re/read nigdzie go nie wysyła."
   },
   "options_cloud_private": {
     "message": "Kopii nie można skonfigurować w oknie prywatnym: przeglądarka usuwa wszystko, co re/read w nim zapisze."
@@ -3942,7 +3942,7 @@
     "message": "Ukryj kod"
   },
   "options_cloud_code_keep": {
-    "message": "Zapisz ten kod i trzymaj go poza swoimi urządzeniami. Jest potrzebny do podłączenia kolejnego urządzenia, a bez niego nikt nie otworzy kopii: ani Ty, ani serwer, ani autorzy re/read."
+    "message": "Zapisz ten kod i trzymaj go poza swoimi urządzeniami. Jest potrzebny do podłączenia kolejnego urządzenia. Bez niego nikt nie otworzy kopii, także ty, a z nim może ją odczytać każdy, kto ma dostęp do serwera."
   },
   "options_cloud_device_hint": {
     "message": "Wymagana. Pod tą nazwą zobaczysz kopię z tego urządzenia na pozostałych, na przykład mac, telefon albo boox. Ta sama nazwa jest dodawana do nazwy pliku kopii."

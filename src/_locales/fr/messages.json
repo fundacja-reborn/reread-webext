@@ -2910,7 +2910,7 @@
     "message": "cloud, serveur, WebDAV, Nextcloud, synchronisation, chiffrement"
   },
   "options_cloud_intro": {
-    "message": "Facultatif. re/read peut garder une copie chiffrée de votre liste de lecture, de vos surlignages et de vos phrases enregistrées sur votre propre serveur (WebDAV, par exemple Nextcloud). Il ne se connecte qu'à ce serveur, et seulement quand vous appuyez sur un bouton. La copie est chiffrée sur cet appareil avant d'être envoyée (chiffrement de bout en bout), et la clé n'est envoyée nulle part. Ni le serveur ni les auteurs de re/read ne peuvent la lire."
+    "message": "Facultatif. re/read peut garder une copie chiffrée de votre liste de lecture, de vos surlignages et de vos phrases enregistrées sur votre propre serveur (WebDAV, par exemple Nextcloud). Il ne se connecte qu'à ce serveur, et seulement quand vous appuyez sur un bouton. La copie est chiffrée sur cet appareil avant d'être envoyée (chiffrement de bout en bout). Sans la clé, personne ne peut la lire, même avec un accès au serveur. La clé est le code que vous saisissez sur vos appareils ; re/read ne l'envoie nulle part."
   },
   "options_cloud_private": {
     "message": "La copie ne peut pas être configurée dans une fenêtre privée : le navigateur supprime tout ce que re/read y enregistre."
@@ -2980,7 +2980,7 @@
     "message": "Masquer le code"
   },
   "options_cloud_code_keep": {
-    "message": "Notez ce code et gardez-le ailleurs que sur vos appareils. Il est nécessaire pour connecter un autre appareil, et sans lui personne ne peut ouvrir la copie : ni vous, ni le serveur, ni les auteurs de re/read."
+    "message": "Notez ce code et gardez-le ailleurs que sur vos appareils. Il est nécessaire pour connecter un autre appareil. Sans lui, personne ne peut ouvrir la copie, pas même vous ; avec lui, toute personne ayant accès au serveur peut la lire."
   },
   "options_cloud_device_hint": {
     "message": "Obligatoire. La copie de cet appareil porte ce nom sur vos autres appareils, par exemple mac, mobile ou boox. Le même nom figure dans le nom du fichier de sauvegarde."

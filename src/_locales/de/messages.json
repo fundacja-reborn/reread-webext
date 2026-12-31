@@ -2792,7 +2792,7 @@
     "message": "Cloud, Server, WebDAV, Nextcloud, Synchronisierung, Verschlüsselung"
   },
   "options_cloud_intro": {
-    "message": "Optional. re/read kann eine verschlüsselte Kopie Ihrer Leseliste, Ihrer Markierungen und Ihres gespeicherten Wortschatzes auf Ihrem eigenen Server ablegen (WebDAV, zum Beispiel Nextcloud). Es verbindet sich nur mit diesem Server und nur, wenn Sie eine Schaltfläche drücken. Die Kopie wird auf diesem Gerät verschlüsselt, bevor sie gesendet wird (Ende-zu-Ende-Verschlüsselung), und der Schlüssel wird nirgendwohin gesendet. Weder der Server noch die Autoren von re/read können sie lesen."
+    "message": "Optional. re/read kann eine verschlüsselte Kopie Ihrer Leseliste, Ihrer Markierungen und Ihres gespeicherten Wortschatzes auf Ihrem eigenen Server ablegen (WebDAV, zum Beispiel Nextcloud). Es verbindet sich nur mit diesem Server und nur, wenn Sie eine Schaltfläche drücken. Die Kopie wird auf diesem Gerät verschlüsselt, bevor sie gesendet wird (Ende-zu-Ende-Verschlüsselung). Ohne den Schlüssel kann niemand sie lesen, auch niemand mit Zugriff auf den Server. Der Schlüssel ist der Code, den Sie auf Ihren Geräten eingeben; re/read sendet ihn nirgendwohin."
   },
   "options_cloud_private": {
     "message": "In einem privaten Fenster lässt sich die Kopie nicht einrichten: Der Browser löscht alles, was re/read darin speichert."
@@ -2862,7 +2862,7 @@
     "message": "Code ausblenden"
   },
   "options_cloud_code_keep": {
-    "message": "Notieren Sie diesen Code und bewahren Sie ihn getrennt von Ihren Geräten auf. Sie brauchen ihn, um ein weiteres Gerät zu verbinden, und ohne ihn kann niemand die Kopie öffnen: weder Sie noch der Server noch die Autoren von re/read."
+    "message": "Notieren Sie diesen Code und bewahren Sie ihn getrennt von Ihren Geräten auf. Sie brauchen ihn, um ein weiteres Gerät zu verbinden. Ohne ihn kann niemand die Kopie öffnen, auch Sie nicht, und mit ihm kann sie jeder lesen, der Zugriff auf den Server hat."
   },
   "options_cloud_device_hint": {
     "message": "Erforderlich. Unter diesem Namen sehen Sie die Kopie von diesem Gerät auf Ihren anderen Geräten, zum Beispiel mac, handy oder boox. Derselbe Name steht im Namen der Sicherungsdatei."

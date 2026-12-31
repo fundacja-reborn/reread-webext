@@ -309,7 +309,7 @@ The extension's own pages (reader, reading list, highlights, saved phrases, sett
 
 ## A copy in your cloud
 
-This is optional. re/read can keep an encrypted copy of your library on a server of your own that speaks WebDAV, for example Nextcloud, and your other devices can take from it what they do not have. It connects only to that server, and only when you press a button: nothing is sent or downloaded on its own. The copy is encrypted on your device before it is sent, and the key is not sent anywhere (end-to-end encryption). What the server can still see is listed below.
+This is optional. re/read can keep an encrypted copy of your library on a server of your own that speaks WebDAV, for example Nextcloud, and your other devices can take from it what they do not have. It connects only to that server, and only when you press a button: nothing is sent or downloaded on its own. The copy is encrypted on your device before it is sent, and the key is not sent anywhere (end-to-end encryption). Without the key nobody can read the copy, not even someone with access to the server. What the server can still see is listed below.
 
 **Setting it up.** In the settings, under **Data and copies**, find **Copy in your cloud** and press **Set up**. Enter four things and press **Connect**:
 
@@ -320,7 +320,7 @@ This is optional. re/read can keep an encrypted copy of your library on a server
 
 Firefox then shows its own window that requests your consent to data collection. re/read sends the data only to the server whose address you entered. Without the consent nothing is sent.
 
-**The code.** The first device that connects makes a new copy and shows its code: 14 groups of four letters and digits. Write it down and keep it away from your devices. You need it to connect another device, and without it nobody can open the copy: not you, not the server, not the authors of re/read. **Show code** shows it again on any connected device; press the code, or the icon beside it, to copy it. When a folder already holds a copy, **Connect** requests its code. Letter case, spaces and hyphens do not matter when you type it.
+**The code.** The first device that connects makes a new copy and shows its code: 14 groups of four letters and digits. Write it down and keep it away from your devices. It is the key to the copy, and you need it to connect another device. Without it nobody can open the copy, including you, and with it anyone who has access to the server can read it. **Show code** shows it again on any connected device; press the code, or the icon beside it, to copy it. When a folder already holds a copy, **Connect** requests its code. Letter case, spaces and hyphens do not matter when you type it.
 
 **Sending.** Once a device is connected, the foot of the reading list has a **Copy in your cloud** part with a **Send** button. It sends the saved phrases, the highlights and notes, the reading positions, and every article and book that is not on the server yet, with its pictures. Documents already there are not sent again, so the first sending takes the longest and the next ones are short. Settings, translation models and dictionaries are not sent. Keep the page open until the sending ends; a line shows which file is being sent. **Stop** ends it early: what has been sent stays on the server, and the next **Send** goes on from there. When the server refuses a file because of its size, the others are still sent and the refused ones are named; the largest file re/read sends takes 32 MB, and the limit is one of the server's settings.
 

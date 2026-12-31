@@ -1508,8 +1508,9 @@
         Optional. re/read can keep an encrypted copy of your reading list, highlights and saved
         phrases on a server of your own (WebDAV, for example Nextcloud). It connects only to that
         server, and only when you press a button. The copy is encrypted on this device before it
-        is sent (end-to-end encryption), and the key is not sent anywhere. Neither the server nor
-        the authors of re/read can read it.
+        is sent (end-to-end encryption). Without the key nobody can read it, not even someone with
+        access to the server. The key is the code you enter on your devices; re/read does not send
+        it anywhere.
       </p>
     </header>
 
@@ -1609,9 +1610,9 @@
             </button>
           </div>
           <p class="row-note" data-i18n="options_cloud_code_keep">
-            Write this code down and keep it away from your devices. You need it to connect another
-            device, and without it nobody can open the copy: not you, not the server, not the
-            authors of re/read.
+            Write this code down and keep it away from your devices. You need it to connect
+            another device. Without it nobody can open the copy, including you, and with it anyone
+            who has access to the server can read it.
           </p>
         </div>
       </div>
