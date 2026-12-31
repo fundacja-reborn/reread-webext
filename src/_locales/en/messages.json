@@ -3568,7 +3568,7 @@
     "message": "Hide code"
   },
   "options_cloud_code_keep": {
-    "message": "Write this code down and keep it away from your devices. You need it to connect another device. Without it nobody can open the copy, including you, and with it anyone who has access to the server can read it."
+    "message": "Keep this code in a safe place, for example in a password manager. You need it to connect another device. Without it nobody can open the copy, including you, and with it anyone who has access to the server can read it."
   },
   "options_cloud_device_hint": {
     "message": "Required. The copy from this device has this name on your other devices, for example mac, phone or boox. The same name is added to the backup file's name.",

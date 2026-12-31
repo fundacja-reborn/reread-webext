@@ -2862,7 +2862,7 @@
     "message": "Code ausblenden"
   },
   "options_cloud_code_keep": {
-    "message": "Notieren Sie diesen Code und bewahren Sie ihn getrennt von Ihren Geräten auf. Sie brauchen ihn, um ein weiteres Gerät zu verbinden. Ohne ihn kann niemand die Kopie öffnen, auch Sie nicht, und mit ihm kann sie jeder lesen, der Zugriff auf den Server hat."
+    "message": "Bewahren Sie diesen Code an einem sicheren Ort auf, zum Beispiel in einem Passwortmanager. Sie brauchen ihn, um ein weiteres Gerät zu verbinden. Ohne ihn kann niemand die Kopie öffnen, auch Sie nicht, und mit ihm kann sie jeder lesen, der Zugriff auf den Server hat."
   },
   "options_cloud_device_hint": {
     "message": "Erforderlich. Unter diesem Namen sehen Sie die Kopie von diesem Gerät auf Ihren anderen Geräten, zum Beispiel mac, handy oder boox. Derselbe Name steht im Namen der Sicherungsdatei."

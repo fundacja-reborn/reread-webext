@@ -1183,14 +1183,14 @@
     }
   },
   "reader_cloud_offer": {
-    "message": "Copie de l'appareil $NAME$, envoyée le $WHEN$ :",
+    "message": "Copie de l'appareil $NAME$, envoyée le $WHEN$\u00a0:",
     "placeholders": {
       "name": { "content": "$1", "example": "mac" },
       "when": { "content": "$2", "example": "Dec 31, 2026, 6:09 PM" }
     }
   },
   "reader_cloud_offer_unnamed": {
-    "message": "Copie de votre autre appareil, envoyée le $WHEN$ :",
+    "message": "Copie de votre autre appareil, envoyée le $WHEN$\u00a0:",
     "placeholders": {
       "when": { "content": "$1", "example": "Dec 31, 2026, 6:09 PM" }
     }
@@ -2980,7 +2980,7 @@
     "message": "Masquer le code"
   },
   "options_cloud_code_keep": {
-    "message": "Notez ce code et gardez-le ailleurs que sur vos appareils. Il est nécessaire pour connecter un autre appareil. Sans lui, personne ne peut ouvrir la copie, pas même vous ; avec lui, toute personne ayant accès au serveur peut la lire."
+    "message": "Gardez ce code en lieu sûr, par exemple dans un gestionnaire de mots de passe. Il est nécessaire pour connecter un autre appareil. Sans lui, personne ne peut ouvrir la copie, pas même vous ; avec lui, toute personne ayant accès au serveur peut la lire."
   },
   "options_cloud_device_hint": {
     "message": "Obligatoire. La copie de cet appareil porte ce nom sur vos autres appareils, par exemple mac, mobile ou boox. Le même nom figure dans le nom du fichier de sauvegarde."

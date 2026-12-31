@@ -2936,7 +2936,7 @@
     "message": "Ocultar código"
   },
   "options_cloud_code_keep": {
-    "message": "Anota este código y guárdalo fuera de tus dispositivos. Lo necesitas para conectar otro dispositivo. Sin él nadie puede abrir la copia, tampoco tú, y con él puede leerla cualquiera que tenga acceso al servidor."
+    "message": "Guarda este código en un lugar seguro, por ejemplo en un gestor de contraseñas. Lo necesitas para conectar otro dispositivo. Sin él nadie puede abrir la copia, tampoco tú, y con él puede leerla cualquiera que tenga acceso al servidor."
   },
   "options_cloud_device_hint": {
     "message": "Obligatorio. Con este nombre verás la copia de este dispositivo en los demás, por ejemplo mac, tablet o boox. El mismo nombre aparece en el nombre del archivo de copia."
