@@ -2112,7 +2112,7 @@ button.model-delete {
 
 /* The way to Dropbox's page is a step of the form and not a reference in
    passing: a link, for the browser opens it, in the dress of a button. */
-.cloud-way {
+a.cloud-way {
   display: grid;
   gap: 0.1rem;
   box-sizing: border-box;
@@ -2127,7 +2127,7 @@ button.model-delete {
   text-decoration: none;
 }
 
-.cloud-way:hover {
+a.cloud-way:hover {
   border-color: var(--ui-outline-hover);
   background: var(--ui-fill-hover);
 }

@@ -362,11 +362,15 @@ describe("the answer to a press at the lower edge of a phone's window (D373)", (
 
   it("finds the way to Dropbox's page as tall as a button", () => {
     const sheet = readFileSync(new URL("../src/options/options.css", import.meta.url), "utf8");
-    assert.match(/^\.cloud-way \{([^}]*)\}/m.exec(sheet)?.[1] ?? "", /min-height: var\(--ui-control\);/);
+    assert.match(/^a\.cloud-way \{([^}]*)\}/m.exec(sheet)?.[1] ?? "", /min-height: var\(--ui-control\);/);
   });
 
   it("finds three steps with numbers while the code is waited for, and none beside other fields (D374)", async () => {
-    const numbered = () => at("cloud-form").attributes.has("data-steps");
+    const numbered = () => {
+      const has = at("cloud-form").attributes.has("data-steps");
+      assert.equal(at("cloud-device-name").textContent, has ? "Enter the name of this device" : "Name of this device");
+      return has;
+    };
     const server = dropbox();
     await withCopy(server);
     await openForm();

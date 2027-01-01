@@ -2867,8 +2867,11 @@
   "options_cloud_kind_webdav": {
     "message": "Eigener Server (WebDAV)"
   },
+  "options_cloud_step_device": {
+    "message": "Geben Sie den Namen dieses Geräts ein"
+  },
   "options_cloud_dropbox_access": {
-    "message": "Verbindung bei Dropbox erlauben"
+    "message": "Öffnen Sie die Seite von Dropbox und erlauben Sie die Verbindung"
   },
   "options_cloud_dropbox_steps": {
     "message": "Drücken Sie die Schaltfläche unten. Die Seite von Dropbox öffnet sich in einem neuen Tab: Melden Sie sich dort an und erlauben Sie die Verbindung. re/read bekommt einen eigenen Ordner und kann Ihre anderen Dateien nicht sehen."
@@ -2877,7 +2880,7 @@
     "message": "Seite von Dropbox öffnen"
   },
   "options_cloud_dropbox_code": {
-    "message": "Zugriffscode von Dropbox"
+    "message": "Fügen Sie den Zugriffscode von Dropbox ein"
   },
   "options_cloud_dropbox_code_hint": {
     "message": "Dropbox zeigt ihn auf seiner Seite, wenn Sie die Verbindung erlauben. Kopieren Sie den Code, kommen Sie zu diesem Tab zurück, fügen Sie ihn hier ein und drücken Sie „Verbinden“. Der Code gilt nur einmal und nur für kurze Zeit."

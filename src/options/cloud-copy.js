@@ -154,8 +154,11 @@ function paint() {
   show("cloud-webdav", kind === "webdav");
   const steps = kind === "dropbox" && signedIn === null;
   show("cloud-dropbox", steps);
-  // One thing after another, the second of them on another page: numbered.
+  // One thing after another, the second of them on another page: numbered,
+  // and each named by what there is to do.
   $("cloud-form")?.toggleAttribute("data-steps", steps);
+  const device = $("cloud-device-name");
+  if (device !== null) device.textContent = steps ? t("options_cloud_step_device") : t("options_device_name");
   for (const id of ["cloud-device-row", "cloud-connect"]) show(id, kind !== null);
   show("cloud-browser-asks", kind !== null && browserAsks());
   for (const one of KINDS) {

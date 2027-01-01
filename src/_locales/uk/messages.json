@@ -3947,8 +3947,11 @@
   "options_cloud_kind_webdav": {
     "message": "Власний сервер (WebDAV)"
   },
+  "options_cloud_step_device": {
+    "message": "Введіть назву цього пристрою"
+  },
   "options_cloud_dropbox_access": {
-    "message": "Дозвольте з'єднання в Dropbox"
+    "message": "Відкрийте сторінку Dropbox і дозвольте з'єднання"
   },
   "options_cloud_dropbox_steps": {
     "message": "Натисніть кнопку нижче. Сторінка Dropbox відкриється в новій вкладці: увійдіть там і дозвольте з'єднання. re/read отримає власну папку й не бачитиме інших ваших файлів."
@@ -3957,7 +3960,7 @@
     "message": "Відкрити сторінку Dropbox"
   },
   "options_cloud_dropbox_code": {
-    "message": "Код доступу з Dropbox"
+    "message": "Вставте код доступу з Dropbox"
   },
   "options_cloud_dropbox_code_hint": {
     "message": "Dropbox покаже його на своїй сторінці, коли ви дозволите з'єднання. Скопіюйте код, поверніться до цієї вкладки, вставте його тут і натисніть «З'єднати». Код діє лише один раз і лише короткий час."

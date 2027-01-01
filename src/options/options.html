@@ -1568,7 +1568,7 @@
              it: "from your other device" twice over tells nobody which is
              which (D365). -->
         <div class="cloud-field" id="cloud-device-row">
-          <label class="row-name" for="cloud-device" data-i18n="options_device_name">Name of this device</label>
+          <label class="row-name" id="cloud-device-name" for="cloud-device" data-i18n="options_device_name">Name of this device</label>
           <input id="cloud-device" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="cloud-device-note" />
           <p class="row-note" id="cloud-device-note" data-i18n="options_cloud_device_hint">
             Required. The copy from this device has this name on your other devices, for example mac,
@@ -1585,7 +1585,7 @@
              while this part stands (D374). -->
         <div class="cloud-fields" id="cloud-dropbox" hidden>
           <div class="cloud-field">
-            <p class="row-name" data-i18n="options_cloud_dropbox_access">Allow the connection at Dropbox</p>
+            <p class="row-name" data-i18n="options_cloud_dropbox_access">Open Dropbox's page and allow the connection</p>
             <p class="row-note" id="cloud-dropbox-steps" data-i18n="options_cloud_dropbox_steps">
               Press the button below. Dropbox's page opens in a new tab: sign in there and allow the
               connection. re/read gets a folder of its own and cannot see your other files.
@@ -1596,7 +1596,7 @@
             </a>
           </div>
           <div class="cloud-field">
-            <label class="row-name" for="cloud-dropbox-code" data-i18n="options_cloud_dropbox_code">Access code from Dropbox</label>
+            <label class="row-name" for="cloud-dropbox-code" data-i18n="options_cloud_dropbox_code">Paste the access code from Dropbox</label>
             <input id="cloud-dropbox-code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="cloud-dropbox-code-note" />
             <p class="row-note" id="cloud-dropbox-code-note" data-i18n="options_cloud_dropbox_code_hint">
               Dropbox shows it on its page when you allow the connection. Copy the code, come back to

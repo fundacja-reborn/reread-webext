@@ -2985,8 +2985,11 @@
   "options_cloud_kind_webdav": {
     "message": "Votre propre serveur (WebDAV)"
   },
+  "options_cloud_step_device": {
+    "message": "Saisissez le nom de cet appareil"
+  },
   "options_cloud_dropbox_access": {
-    "message": "Autorisez la connexion sur Dropbox"
+    "message": "Ouvrez la page de Dropbox et autorisez la connexion"
   },
   "options_cloud_dropbox_steps": {
     "message": "Appuyez sur le bouton ci-dessous. La page de Dropbox s'ouvre dans un nouvel onglet : connectez-vous à votre compte et autorisez la connexion. re/read reçoit son propre dossier et ne peut pas voir vos autres fichiers."
@@ -2995,7 +2998,7 @@
     "message": "Ouvrir la page de Dropbox"
   },
   "options_cloud_dropbox_code": {
-    "message": "Code d'accès de Dropbox"
+    "message": "Collez le code d'accès de Dropbox"
   },
   "options_cloud_dropbox_code_hint": {
     "message": "Dropbox l'affiche sur sa page quand vous autorisez la connexion. Copiez le code, revenez à cet onglet, collez-le ici et appuyez sur « Se connecter ». Le code ne fonctionne qu'une fois, et pendant peu de temps."

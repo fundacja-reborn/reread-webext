@@ -3581,9 +3581,13 @@
   "options_cloud_kind_webdav": {
     "message": "Your own server (WebDAV)"
   },
+  "options_cloud_step_device": {
+    "message": "Enter the name of this device",
+    "description": "The name of the first of three numbered steps. Beside other fields the same field is called options_device_name."
+  },
   "options_cloud_dropbox_access": {
-    "message": "Allow the connection at Dropbox",
-    "description": "The name of the second of three numbered steps, over options_cloud_dropbox_steps. The first is the name of this device, the third the code from Dropbox."
+    "message": "Open Dropbox's page and allow the connection",
+    "description": "The name of the second of three numbered steps, over options_cloud_dropbox_steps. The first is options_cloud_step_device, the third options_cloud_dropbox_code. Each tells the reader what to do."
   },
   "options_cloud_dropbox_steps": {
     "message": "Press the button below. Dropbox's page opens in a new tab: sign in there and allow the connection. re/read gets a folder of its own and cannot see your other files.",
@@ -3594,7 +3598,7 @@
     "description": "The words on the button that opens Dropbox's page; the page's address stands under them."
   },
   "options_cloud_dropbox_code": {
-    "message": "Access code from Dropbox",
+    "message": "Paste the access code from Dropbox",
     "description": "The code Dropbox shows. Named so that it is not taken for options_cloud_code, which the same form may ask for next."
   },
   "options_cloud_dropbox_code_hint": {

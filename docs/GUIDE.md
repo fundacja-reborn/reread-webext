@@ -317,9 +317,9 @@ This is optional. re/read can keep an encrypted copy of your library in your Dro
 
 **Connecting to Dropbox.**
 
-1. Enter the name of this device, for example `mac` or `phone`.
-2. Under **Allow the connection at Dropbox**, press **Open Dropbox's page**. The page, `www.dropbox.com/oauth2/authorize`, opens in a new tab. Sign in there if Dropbox requires it, and allow the connection. re/read gets a folder of its own and cannot see your other files. You enter your Dropbox password only on Dropbox's page, never in re/read.
-3. Dropbox shows a code. Copy it, go back to the tab with the settings, and paste it into **Access code from Dropbox**.
+1. **Enter the name of this device**, for example `mac` or `phone`.
+2. **Open Dropbox's page and allow the connection**: press the button **Open Dropbox's page**. The page, `www.dropbox.com/oauth2/authorize`, opens in a new tab. Sign in there if Dropbox requires it, and allow the connection. re/read gets a folder of its own and cannot see your other files. You enter your Dropbox password only on Dropbox's page, never in re/read.
+3. Dropbox shows a code. Copy it, go back to the tab with the settings, and paste it into the field under **Paste the access code from Dropbox**.
 4. Press **Connect**.
 
 Each code works only once, and only for a short time. If Dropbox does not accept it, open Dropbox's page again with the same button and paste the new code. On a phone the browser may load the settings again when you come back to them. The form then opens by itself with the name you entered, and the code still fits, for up to an hour after you pressed the button.
