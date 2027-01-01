@@ -176,6 +176,14 @@ summary {
   background: var(--ui-fill-hover);
 }
 
+/* The five papers on one line on a phone (D384): the reader's panel's own
+   rule (reader.css, where the measurements behind it are). */
+@media (max-width: 30rem) {
+  :root:where(:not([data-reader-theme="eink"])) .page-choices:where(#theme-choices) button {
+    padding-inline: clamp(0.2rem, 0.2rem + (100vw - 360px) / 10, 0.6rem);
+  }
+}
+
 /* The one that is on, said the way the reader's panel says it
    (`.reader-choices`, reader.css): the bar's quarter-accent wash under the
    word in the accent frame, the word in the page's own ink - the accent
@@ -293,22 +301,11 @@ summary {
    own text color, so the label stays readable in all four themes. The
    reading list's tabs' quarter of the accent (reader.css) since D225's
    smoke: 12% rounded back into an e-ink panel's paper (Michał's Boox,
-   2026-09-15). The weight and the room kept for it are the reading list's
-   too (D382). */
+   2026-09-15). */
 .phrase-segments button[aria-pressed="true"] {
   border-color: var(--page-pressed-frame);
   background: var(--page-pressed-bg);
   background-clip: padding-box;
-  font-weight: 600;
-}
-
-.phrase-segments button::before {
-  content: attr(data-label);
-  display: block;
-  height: 0;
-  overflow: hidden;
-  visibility: hidden;
-  font-weight: 600;
 }
 
 /* The reach of a press on the page's list controls: 44px, whatever is drawn

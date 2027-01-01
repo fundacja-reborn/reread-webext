@@ -132,21 +132,34 @@ describe("the size of a list's controls (D382)", () => {
   });
 });
 
-describe("the tab in view (D382)", () => {
-  it("is told by its weight too, in a tab as wide as the heavier label, so that nothing moves", () => {
+describe("the tab in view", () => {
+  it("is told by its fill alone: its label is no heavier than the other one's (Michał, 2027-01-01)", () => {
     for (const [css, group] of /** @type {[string, string][]} */ ([
       [reader, ".library-segments"],
       [phrases, ".phrase-segments"],
     ])) {
-      assert.match(rulesOf(css, `${group} button[aria-pressed="true"]`), /font-weight: 600;/);
-      assert.match(
-        rulesOf(css, `${group} button::before`),
-        /content: attr\(data-label\);\s*display: block;\s*height: 0;\s*overflow: hidden;\s*visibility: hidden;\s*font-weight: 600;/,
-        `${group} changes its tabs' width with the choice`,
-      );
+      const lit = rulesOf(css, `${group} button[aria-pressed="true"]`);
+      assert.match(lit, /background: var\(--page-pressed-bg\);/);
+      assert.doesNotMatch(lit, /font-weight/, group);
+      assert.doesNotMatch(css, new RegExp(`\\${group} button::before`), `${group} keeps room for a label it does not draw`);
     }
-    for (const path of ["src/reader/reader.js", "src/vocab/vocab.js"]) {
-      assert.match(file(path), /button\.textContent = label;[\s\S]{0,200}button\.setAttribute\("data-label", label\);/, `${path} does not hand the label to the sheet`);
-    }
+  });
+});
+
+describe("the names of our own pages (D384)", () => {
+  const page = file("src/assets/page.css");
+
+  it("are a step under bold, on every page and in the settings, and the text being read keeps its own", () => {
+    assert.match(page, /--ui-heading-weight: 600;/);
+    assert.match(page, /\nh1,\nh2,\nh3 \{\s*font-weight: var\(--ui-heading-weight\);\s*\}/);
+    assert.doesNotMatch(file("src/options/options.css"), /\n(?:header h1|main h2|main h3) \{[^}]*font-weight/, "a heading of the settings has a weight of its own");
+    // No id in the weight of the selector: a book's own style and a
+    // reader's own CSS decide after it.
+    assert.match(rulesOf(reader, ":where(#article) :is(h1, h2, h3)"), /font-weight: bold;/);
+  });
+
+  it("have a panel's edge drawn on dark paper alone, in both of its homes", () => {
+    const edges = [...page.matchAll(/--ui-sheet-edge: ([^;]+);/g)].map((match) => match[1]);
+    assert.deepEqual(edges, ["transparent", "var(--page-line)", "transparent", "var(--page-line)", "transparent"]);
   });
 });

@@ -548,9 +548,6 @@ function renderSegments() {
         ? t("vocab_segment_learned_count", learnedPhrases.length.toLocaleString())
         : t("vocab_segment_learning_count", phrases.length.toLocaleString());
     button.textContent = label;
-    // Once more for the stylesheet, which keeps the shelf as wide as its
-    // label in the heavier weight of the shelf in view.
-    button.setAttribute("data-label", label);
   }
 }
 
