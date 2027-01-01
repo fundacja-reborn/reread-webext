@@ -3121,11 +3121,14 @@
   "options_cloud_change": {
     "message": "Modifier la connexion"
   },
+  "options_cloud_changing": {
+    "message": "La connexion actuelle fonctionne jusqu'à ce que vous vous connectiez de nouveau, et « Annuler » la conserve. La copie actuelle reste où elle est. Si vous saisissez le code d'une autre copie, le code actuel est supprimé de cet appareil : notez-le d'abord (« Afficher le code »)."
+  },
   "options_cloud_disconnect": {
     "message": "Déconnecter"
   },
   "options_cloud_disconnect_what": {
-    "message": "Cet appareil oubliera les données de cette connexion et le code de la copie. La copie reste dans votre cloud ; il vous faudra son code pour vous reconnecter."
+    "message": "Cet appareil oubliera les données de cette connexion et le code de la copie. La copie reste dans votre cloud, mais il vous faudra son code pour vous reconnecter. Si vous ne l'avez pas noté, appuyez d'abord sur « Afficher le code ». Pour garder la connexion, appuyez n'importe où ailleurs."
   },
   "options_cloud_disconnected": {
     "message": "Déconnecté. La copie dans votre cloud n'a pas été modifiée."

@@ -3077,11 +3077,14 @@
   "options_cloud_change": {
     "message": "Cambiar la conexión"
   },
+  "options_cloud_changing": {
+    "message": "La conexión actual funciona hasta que vuelvas a conectarte, y «Cancelar» la conserva. La copia actual se queda donde está. Si escribes el código de otra copia, el actual se borra de este dispositivo: anótalo antes («Mostrar código»)."
+  },
   "options_cloud_disconnect": {
     "message": "Desconectar"
   },
   "options_cloud_disconnect_what": {
-    "message": "Este dispositivo olvidará los datos de esta conexión y el código de la copia. La copia se queda en tu nube; para volver a conectarte necesitarás su código."
+    "message": "Este dispositivo olvidará los datos de esta conexión y el código de la copia. La copia se queda en tu nube, pero para volver a conectarte necesitarás su código. Si no lo has anotado, pulsa antes «Mostrar código». Para conservar la conexión, pulsa en cualquier otro lugar."
   },
   "options_cloud_disconnected": {
     "message": "Desconectado. La copia de tu nube no se ha tocado."

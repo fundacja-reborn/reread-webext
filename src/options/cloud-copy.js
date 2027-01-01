@@ -162,6 +162,7 @@ function paint() {
   show("cloud-offer", !secret && here === null && !editing);
   show("cloud-form", !secret && editing);
   show("cloud-connected", !secret && here !== null && !editing);
+  show("cloud-changing", here !== null);
   show("cloud-kind", dropboxOffered());
   show("cloud-webdav", kind === "webdav");
   const steps = kind === "dropbox" && signedIn === null;

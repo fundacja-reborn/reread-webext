@@ -4083,11 +4083,14 @@
   "options_cloud_change": {
     "message": "Zmień połączenie"
   },
+  "options_cloud_changing": {
+    "message": "Obecne połączenie działa, dopóki nie połączysz się na nowo, a „Anuluj” je zostawia. Dotychczasowa kopia zostanie tam, gdzie jest. Jeśli wpiszesz kod innej kopii, obecny zostanie usunięty z tego urządzenia: najpierw go zapisz („Pokaż kod”)."
+  },
   "options_cloud_disconnect": {
     "message": "Rozłącz"
   },
   "options_cloud_disconnect_what": {
-    "message": "To urządzenie zapomni dane tego połączenia i kod kopii. Kopia zostanie w twojej chmurze; do ponownego połączenia będzie potrzebny jej kod."
+    "message": "To urządzenie zapomni dane tego połączenia i kod kopii. Kopia zostanie w twojej chmurze, ale do ponownego połączenia będzie potrzebny jej kod. Jeśli nie masz go zapisanego, naciśnij najpierw „Pokaż kod”. Żeby zostawić połączenie, naciśnij w dowolnym innym miejscu."
   },
   "options_cloud_disconnected": {
     "message": "Rozłączono. Kopia w twojej chmurze została nietknięta."

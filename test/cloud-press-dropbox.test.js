@@ -9,7 +9,7 @@ import { stateEntries } from "../src/lib/cloud/state.js";
 import { StorageFault } from "../src/lib/cloud/storage.js";
 import { faultSentence } from "../src/lib/cloud/words.js";
 import { packed } from "../src/reader/cloud-contents.js";
-import { EMPTY, at, click, empty, focused, freshPage, globals, heard, line, reading, reload, rows, settings, settle, stored, submit, type } from "./cloud-fake-page.js";
+import { EMPTY, at, click, empty, focused, freshPage, globals, heard, line, page, reading, reload, rows, settings, settle, stored, submit, type } from "./cloud-fake-page.js";
 import { NOW } from "./cloud-folder.js";
 import { ACCOUNT, dropboxServer, refusal, tagged, withAppKey } from "./dropbox-server.js";
 
@@ -101,7 +101,7 @@ const connected = async () => {
 };
 const disconnect = async () => {
   click("cloud-disconnect");
-  assert.equal(line(), "This device will forget the details of this connection and the code of the copy. The copy stays in your cloud; to connect again you will need its code.");
+  assert.equal(line(), 'This device will forget the details of this connection and the code of the copy. The copy stays in your cloud, but to connect again you will need its code. If you have not saved it, press "Show code" first. To keep the connection, press anywhere else.');
   click("cloud-disconnect");
   await settle();
 };
@@ -269,6 +269,26 @@ describe("a connection to Dropbox (D373)", () => {
     click("cloud-check");
     await settle();
     assert.deepEqual([line(), server.files.size], ["The connection works. Nothing has been sent to the folder yet.", 0]);
+  });
+
+  it("says what becomes of a connection that is being changed, and keeps it at Cancel (D375)", async () => {
+    dropbox();
+    await openForm();
+    assert.equal(at("cloud-changing").hidden, true, "there is no connection to speak of yet");
+    click("cloud-cancel");
+    await connected();
+    const before = structuredClone(kept());
+    await openForm();
+    assert.equal(at("cloud-changing").hidden, false);
+    click("cloud-cancel");
+    await settle();
+    assert.deepEqual([kept(), at("cloud-connected").hidden], [before, false]);
+    // The way to the code it speaks of: a press elsewhere is no second press on Disconnect.
+    click("cloud-disconnect");
+    page.dispatchEvent(new Event("pointerdown"));
+    click("cloud-code-toggle");
+    await settle();
+    assert.deepEqual([kept(), at("cloud-code-text").textContent], [before, await codeOfKey(before.key)]);
   });
 
   it("offers no new copy where something has been sent (D375)", async () => {

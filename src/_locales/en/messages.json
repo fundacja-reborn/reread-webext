@@ -3742,11 +3742,15 @@
   "options_cloud_change": {
     "message": "Change the connection"
   },
+  "options_cloud_changing": {
+    "message": "The present connection works until you connect again, and \"Cancel\" keeps it. The copy it leads to stays where it is. If you enter the code of another copy, the present one is deleted from this device: save it first (\"Show code\").",
+    "description": "At the top of the form while a connection stands and is being changed. The words in quotation marks are action_cancel and options_cloud_show_code."
+  },
   "options_cloud_disconnect": {
     "message": "Disconnect"
   },
   "options_cloud_disconnect_what": {
-    "message": "This device will forget the details of this connection and the code of the copy. The copy stays in your cloud; to connect again you will need its code.",
+    "message": "This device will forget the details of this connection and the code of the copy. The copy stays in your cloud, but to connect again you will need its code. If you have not saved it, press \"Show code\" first. To keep the connection, press anywhere else.",
     "description": "After the first press on options_cloud_disconnect, which now reads options_delete_confirm."
   },
   "options_cloud_disconnected": {

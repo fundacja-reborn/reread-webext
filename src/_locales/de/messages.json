@@ -3003,11 +3003,14 @@
   "options_cloud_change": {
     "message": "Verbindung ändern"
   },
+  "options_cloud_changing": {
+    "message": "Die jetzige Verbindung funktioniert, bis Sie sich erneut verbinden, und „Abbrechen“ behält sie bei. Die bisherige Kopie bleibt, wo sie ist. Wenn Sie den Code einer anderen Kopie eingeben, wird der jetzige von diesem Gerät gelöscht: Notieren Sie ihn vorher („Code anzeigen“)."
+  },
   "options_cloud_disconnect": {
     "message": "Trennen"
   },
   "options_cloud_disconnect_what": {
-    "message": "Dieses Gerät vergisst die Daten dieser Verbindung und den Code der Kopie. Die Kopie bleibt in Ihrer Cloud; für eine neue Verbindung brauchen Sie ihren Code."
+    "message": "Dieses Gerät vergisst die Daten dieser Verbindung und den Code der Kopie. Die Kopie bleibt in Ihrer Cloud, aber für eine neue Verbindung brauchen Sie ihren Code. Wenn Sie ihn nicht notiert haben, drücken Sie zuerst „Code anzeigen“. Um die Verbindung zu behalten, drücken Sie an eine beliebige andere Stelle."
   },
   "options_cloud_disconnected": {
     "message": "Getrennt. Die Kopie in Ihrer Cloud wurde nicht verändert."

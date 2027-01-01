@@ -1530,6 +1530,12 @@
       </div>
 
       <form id="cloud-form" class="cloud-part cloud-form" autocomplete="off" novalidate hidden>
+        <!-- Over a connection that stands: what becomes of it, before anything is typed. -->
+        <p class="row-note" id="cloud-changing" data-i18n="options_cloud_changing" hidden>
+          The present connection works until you connect again, and "Cancel" keeps it. The copy it
+          leads to stays where it is. If you enter the code of another copy, the present one is
+          deleted from this device: save it first ("Show code").
+        </p>
         <div class="row-choice cloud-kind" id="cloud-kind" role="radiogroup" aria-labelledby="cloud-kind-name" hidden>
           <p class="row-name" id="cloud-kind-name" data-i18n="options_cloud_kind">Where to keep the copy</p>
           <label class="choice">
