@@ -3948,16 +3948,19 @@
     "message": "Własny serwer (WebDAV)"
   },
   "options_cloud_dropbox_access": {
-    "message": "Dostęp do Dropboksa"
+    "message": "Zezwól na połączenie w Dropboksie"
   },
   "options_cloud_dropbox_steps": {
-    "message": "Zezwól na połączenie na stronie Dropboksa. re/read dostanie tam własny folder i nie zobaczy twoich innych plików. Potem Dropbox pokaże kod: skopiuj go i wróć tutaj. Strona otwiera się w nowej karcie:"
+    "message": "Naciśnij przycisk poniżej. Strona Dropboksa otworzy się w nowej karcie: zaloguj się tam i zezwól na połączenie. re/read dostanie własny folder i nie zobaczy twoich innych plików."
+  },
+  "options_cloud_dropbox_open": {
+    "message": "Otwórz stronę Dropboksa"
   },
   "options_cloud_dropbox_code": {
     "message": "Kod dostępu z Dropboksa"
   },
   "options_cloud_dropbox_code_hint": {
-    "message": "Dropbox pokazuje go, gdy zezwolisz na połączenie. Działa tylko raz i tylko przez krótki czas."
+    "message": "Dropbox pokaże go na swojej stronie, gdy zezwolisz na połączenie. Skopiuj kod, wróć do tej karty, wklej go tutaj i naciśnij „Połącz”. Kod działa tylko raz i tylko przez krótki czas."
   },
   "options_cloud_dropbox_code_other": {
     "message": "To jest kod kopii. Tutaj potrzebny jest kod dostępu, który pokazuje Dropbox, gdy zezwolisz na połączenie."

@@ -158,7 +158,7 @@ describe("a connection to Dropbox (D373)", () => {
     const link = at("cloud-dropbox-link");
     const href = link.attributes.get("href") ?? "";
     assert.ok(href.startsWith("https://www.dropbox.com/oauth2/authorize?client_id=testappkey00001&"));
-    assert.equal(link.textContent, "www.dropbox.com/oauth2/authorize");
+    assert.equal(at("cloud-dropbox-address").textContent, "www.dropbox.com/oauth2/authorize");
     // The name first, then the code.
     type({ "cloud-device": " " });
     submit("press");
@@ -360,12 +360,25 @@ describe("the answer to a press at the lower edge of a phone's window (D373)", (
     assert.deepEqual([heard.brought, line()], [["cloud-status|Connecting...|nearest"], ""]);
   });
 
-  it("finds the way to Dropbox's page as tall as a button under a finger", () => {
+  it("finds the way to Dropbox's page as tall as a button", () => {
     const sheet = readFileSync(new URL("../src/options/options.css", import.meta.url), "utf8");
-    const rule = /@media \(any-pointer: coarse\) \{\s*#cloud-dropbox-link \{([^}]*)\}/.exec(sheet)?.[1] ?? "";
-    assert.match(rule, /display: inline-block;/);
-    assert.match(rule, /padding-block: calc\(\(var\(--ui-control\) - 1lh\) \/ 2\);/);
-    assert.match(rule, /margin-block: calc\(\(1lh - var\(--ui-control\)\) \/ 2\);/);
+    assert.match(/^\.cloud-way \{([^}]*)\}/m.exec(sheet)?.[1] ?? "", /min-height: var\(--ui-control\);/);
+  });
+
+  it("finds three steps with numbers while the code is waited for, and none beside other fields (D374)", async () => {
+    const numbered = () => at("cloud-form").attributes.has("data-steps");
+    const server = dropbox();
+    await withCopy(server);
+    await openForm();
+    assert.equal(numbered(), true);
+    await choose("webdav");
+    assert.equal(numbered(), false, "the fields of a server are no steps");
+    await choose("dropbox");
+    await connect(server);
+    assert.deepEqual([numbered(), at("cloud-code-row").hidden], [false, false], "the code of the copy is asked for among steps that are done");
+    const sheet = readFileSync(new URL("../src/options/options.css", import.meta.url), "utf8");
+    const counted = /([^{}]*)\{\s*counter-increment: cloud-step;\s*content: counter\(cloud-step\) "\. ";/.exec(sheet)?.[1] ?? "";
+    for (const step of ["#cloud-device-row > .row-name::before", "#cloud-dropbox > .cloud-field > .row-name::before"]) assert.ok(counted.includes(`.cloud-form[data-steps] > ${step}`), step);
   });
 });
 
@@ -605,7 +618,8 @@ describe("the words of a connection to Dropbox (D373)", () => {
     const markup = readFileSync(new URL("../src/options/options.html", import.meta.url), "utf8");
     assert.match(markup, /<div class="row-choice cloud-kind" id="cloud-kind" role="radiogroup" aria-labelledby="cloud-kind-name" hidden>/);
     assert.match(markup, /<div class="cloud-fields" id="cloud-dropbox" hidden>/);
-    assert.match(markup, /<a id="cloud-dropbox-link" target="_blank" rel="noopener noreferrer">-<\/a>/);
+    const way = /<a id="cloud-dropbox-link"[^>]* target="_blank" rel="noopener noreferrer"[^>]*>([^]*?)<\/a>/.exec(markup)?.[1] ?? "";
+    assert.match(way, /data-i18n="options_cloud_dropbox_open"[^]*<span class="cloud-way-address" id="cloud-dropbox-address">-<\/span>/, "the address is not among the words of the link");
     // The name, then Dropbox's page and its code, then the code of the copy.
     const order = ['id="cloud-webdav"', 'id="cloud-device"', 'id="cloud-dropbox"', 'id="cloud-dropbox-link"', 'id="cloud-dropbox-code"', 'id="cloud-code"'].map((one) => markup.indexOf(one));
     assert.deepEqual([...order].sort((one, two) => one - two), order);

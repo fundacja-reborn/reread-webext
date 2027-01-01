@@ -3582,19 +3582,23 @@
     "message": "Your own server (WebDAV)"
   },
   "options_cloud_dropbox_access": {
-    "message": "Access to Dropbox",
-    "description": "The name over options_cloud_dropbox_steps, like the name of a field."
+    "message": "Allow the connection at Dropbox",
+    "description": "The name of the second of three numbered steps, over options_cloud_dropbox_steps. The first is the name of this device, the third the code from Dropbox."
   },
   "options_cloud_dropbox_steps": {
-    "message": "Allow the connection on Dropbox's page. re/read gets a folder of its own there and cannot see your other files. Dropbox then shows a code: copy it and come back here. The page opens in a new tab:",
-    "description": "Followed by the address of Dropbox's page, as a link. re/read's folder there is one Dropbox makes for it."
+    "message": "Press the button below. Dropbox's page opens in a new tab: sign in there and allow the connection. re/read gets a folder of its own and cannot see your other files.",
+    "description": "Followed by the button options_cloud_dropbox_open. re/read's folder there is one Dropbox makes for it."
+  },
+  "options_cloud_dropbox_open": {
+    "message": "Open Dropbox's page",
+    "description": "The words on the button that opens Dropbox's page; the page's address stands under them."
   },
   "options_cloud_dropbox_code": {
     "message": "Access code from Dropbox",
     "description": "The code Dropbox shows. Named so that it is not taken for options_cloud_code, which the same form may ask for next."
   },
   "options_cloud_dropbox_code_hint": {
-    "message": "Dropbox shows it when you allow the connection. It works only once, and only for a short time."
+    "message": "Dropbox shows it on its page when you allow the connection. Copy the code, come back to this tab, paste it here and press \"Connect\". The code works only once, and only for a short time."
   },
   "options_cloud_dropbox_code_other": {
     "message": "This is the code of the copy. Here you need the access code, which Dropbox shows when you allow the connection.",

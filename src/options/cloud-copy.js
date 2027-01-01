@@ -152,7 +152,10 @@ function paint() {
   show("cloud-connected", !secret && here !== null && !editing);
   show("cloud-kind", dropboxOffered());
   show("cloud-webdav", kind === "webdav");
-  show("cloud-dropbox", kind === "dropbox" && signedIn === null);
+  const steps = kind === "dropbox" && signedIn === null;
+  show("cloud-dropbox", steps);
+  // One thing after another, the second of them on another page: numbered.
+  $("cloud-form")?.toggleAttribute("data-steps", steps);
   for (const id of ["cloud-device-row", "cloud-connect"]) show(id, kind !== null);
   show("cloud-browser-asks", kind !== null && browserAsks());
   for (const one of KINDS) {
@@ -330,7 +333,8 @@ function beginSignIn(letters = newVerifier()) {
     if (verifier !== letters || link === null) return;
     link.setAttribute("href", address);
     const { host, pathname } = new URL(address);
-    link.textContent = host + pathname;
+    const shown = $("cloud-dropbox-address");
+    if (shown !== null) shown.textContent = host + pathname;
   });
 }
 

@@ -2093,15 +2093,49 @@ button.model-delete {
   scroll-margin-bottom: 0.75rem;
 }
 
+/* Signing in at Dropbox is three things done one after another (D374): each
+   has its number, and more air before the next than two fields have. */
+.cloud-form[data-steps] {
+  counter-reset: cloud-step;
+}
+
+.cloud-form[data-steps],
+.cloud-form[data-steps] > .cloud-fields {
+  gap: 1.75rem;
+}
+
+.cloud-form[data-steps] > #cloud-device-row > .row-name::before,
+.cloud-form[data-steps] > #cloud-dropbox > .cloud-field > .row-name::before {
+  counter-increment: cloud-step;
+  content: counter(cloud-step) ". ";
+}
+
 /* The way to Dropbox's page is a step of the form and not a reference in
-   passing: a finger gets the height of a button, and the line it stands in
-   keeps its own - the rest is taken from the air around it. */
-@media (any-pointer: coarse) {
-  #cloud-dropbox-link {
-    display: inline-block;
-    padding-block: calc((var(--ui-control) - 1lh) / 2);
-    margin-block: calc((1lh - var(--ui-control)) / 2);
-  }
+   passing: a link, for the browser opens it, in the dress of a button. */
+.cloud-way {
+  display: grid;
+  gap: 0.1rem;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: var(--ui-control);
+  margin-block: 0.25rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--ui-outline);
+  border-radius: var(--ui-radius-m);
+  background: var(--ui-fill);
+  color: var(--page-fg);
+  text-decoration: none;
+}
+
+.cloud-way:hover {
+  border-color: var(--ui-outline-hover);
+  background: var(--ui-fill-hover);
+}
+
+.cloud-way-address {
+  color: var(--page-muted);
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
 }
 
 .cloud-form > p,
