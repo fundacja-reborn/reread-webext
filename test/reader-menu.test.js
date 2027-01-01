@@ -166,7 +166,7 @@ describe("the document's acts in the reader's menu", () => {
     // rest (D342).
     assert.match(
       css,
-      /\.nav-menu #nav-delete\[data-armed\],\n\.nav-menu #nav-delete\[data-armed\]:hover \{\n  padding: calc\(0\.55rem - 1px\) calc\(0\.6rem - 1px\);\n  border: 1px solid var\(--page-accent\);\n  background: none;/,
+      /\.nav-menu #nav-delete\[data-armed\],\n\.nav-menu #nav-delete\[data-armed\]:hover \{\n  padding: calc\(var\(--menu-row-air\) - 1px\) calc\(0\.6rem - 1px\);\n  border: 1px solid var\(--page-accent\);\n  background: none;/,
     );
   });
 });

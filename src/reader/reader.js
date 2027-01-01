@@ -14442,10 +14442,19 @@ function setPanel(button, panel, open) {
  * window's with the browser's own bars, and a row can come and go (the Type
  * row's Custom choice). So this is asked on every opening, every scroll of
  * a panel, every resize and every settings change.
+ *
+ * A menu that does not scroll at all is told so too (D394): its strip is
+ * then a few pixels of air. That answer cannot chase itself - a menu that
+ * fits with the tall strip fits with the low one, and one that scrolls with
+ * the low strip scrolls with the tall one.
  */
 function dressPanelMore() {
   for (const panel of [displayPanel, menuPanel]) {
     if (panel === null) continue;
+    if (panel === menuPanel && !panel.hidden) {
+      const fits = panel.scrollHeight - panel.clientHeight > 1 ? "false" : "true";
+      if (panel.dataset["fits"] !== fits) panel.dataset["fits"] = fits;
+    }
     const more = !panel.hidden && panel.scrollHeight - panel.scrollTop - panel.clientHeight > 1;
     const said = more ? "true" : "false";
     if (panel.dataset["more"] !== said) panel.dataset["more"] = said;
