@@ -2348,6 +2348,23 @@ body.reader[data-view="cloud"] {
   color: var(--page-fg);
 }
 
+/* The three formats of a selection's export, abreast at any width: each
+   button as wide as its name asks for, and no name on two lines. */
+#transfer[data-scope="selection"] > .transfer button {
+  flex-basis: auto;
+  white-space: nowrap;
+}
+
+/* While documents are being selected the section is the export of those
+   alone (D386, `renderExportControls`): no import, no date of the last
+   backup, and neither the description of the whole backup nor the sync,
+   which take no selection. */
+#transfer[data-scope="selection"] :is(#library-import, #library-import-waits, #library-last-backup, .transfer-everything),
+#transfer[data-scope="selection"] ~ #library-cloud,
+#transfer:not([data-scope="selection"]) .transfer-selection {
+  display: none;
+}
+
 /* The transfer section's description as a list (Michał, 2026-09-13): the
    four points under the pictures box, and the format fold's glossary in
    the same dress. The indent of the settings page's "First steps" list;

@@ -113,6 +113,6 @@ describe("the selection's export (D218)", () => {
     assert.doesNotMatch(script, /ARTICLES_FILENAME|ARCHIVE_FILENAME|toArticlesFile\(|articlesToExport/, "the list's own files are still written from the page");
     const controls = bodyOf(script, "renderExportControls");
     assert.match(controls, /exportButton\.disabled = exportBusy !== null \|\| \(picking && picked\.size === 0\);/, "the button does not count every ticked document");
-    assert.match(controls, /t\("reader_export_selected", picked\.size\.toLocaleString\(\)\)/, "the button's count leaves the books out");
+    assert.match(controls, /t\("reader_export_selected", picked\.size\.toLocaleString\(\)\)/, "the heading's count leaves the books out");
   });
 });

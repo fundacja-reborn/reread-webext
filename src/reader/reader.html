@@ -1251,10 +1251,12 @@
             <button type="button" id="library-export" data-i18n="action_export">Export</button>
             <!-- Inside the selection only (D229): every ticked document as a
                  file of its own - the book file, or the text page - beside
-                 the backup cut to the selection. Labels by script, counted
-                 like the Export button's. -->
-            <button type="button" id="library-export-epub" hidden></button>
-            <button type="button" id="library-export-markdown" hidden></button>
+                 the backup cut to the selection. The heading over them says
+                 that they export and how many documents (D386), so a button
+                 says its format alone, and its name for a screen reader
+                 begins with the heading. Labels by script. -->
+            <button type="button" id="library-export-epub" aria-labelledby="transfer-title library-export-epub" hidden></button>
+            <button type="button" id="library-export-markdown" aria-labelledby="transfer-title library-export-markdown" hidden></button>
             <!-- The pen's own export (D106) stood here as a third button
                  until D152: it lives on the highlights page now, where the
                  quotes are (Michał's call), and the format fold below points
@@ -1426,6 +1428,23 @@
               <button type="button" id="book-replace-keep" data-i18n="reader_book_replace_keep">Keep both</button>
             </p>
           </div>
+          <!-- What the three buttons write while documents are being selected
+               (D386). Until D386 the selection kept the description below,
+               which names phrases and settings that its file does not hold. -->
+          <ul class="hint transfer-notes transfer-selection">
+            <li>
+              <strong>re/read (.zip)</strong> -
+              <span data-i18n="reader_export_selected_note">
+                one file with the selected documents and their highlights, notes, tags and reading positions, to import into re/read on another device. Saved phrases and settings are not in it.
+              </span>
+            </li>
+            <li>
+              <strong>EPUB</strong>, <strong>Markdown</strong> -
+              <span data-i18n="reader_export_selected_files">
+                each selected document as a file of its own.
+              </span>
+            </li>
+          </ul>
           <!-- What Export writes, and the one thing it leaves out, said in the
                open under the buttons: until 2026-09-13 only the folded format
                details said that books are not in the backup, and a reader who
@@ -1438,7 +1457,7 @@
                selection's own bar says since it leads here itself.
                Plain hints, not a framed note - a description, not a warning;
                the bullets in the text's own ink, so they survive e-ink. -->
-          <ul class="hint transfer-notes">
+          <ul class="hint transfer-notes transfer-everything">
             <li data-i18n="reader_backup_scope">
               The backup holds your articles with their highlights and reading positions, the saved phrases of every language pair, and the settings. Highlights made in EPUB and Markdown documents are in it too.
             </li>
@@ -1446,7 +1465,7 @@
               EPUB and Markdown documents are in the backup only when you tick "Include EPUB and Markdown documents". Otherwise keep their files (.epub, .md): when you import the same file again and the backup after it, its highlights come back.
             </li>
           </ul>
-          <details class="fold-line">
+          <details class="fold-line transfer-everything">
             <summary data-i18n="reader_format_title">File format</summary>
             <!-- First the files Import takes, in one sentence (it stood in
                  the list above until D313), then a glossary: each entry
@@ -1503,8 +1522,8 @@
              line, on a connected device alone, and nobody else learned here
              that there is a sync. Nothing of that page itself: no press that
              sends, no date, no progress. Shown by script (`cloud-copy.js`)
-             everywhere but in a private window; it says the same inside a
-             selection. -->
+             everywhere but in a private window; not inside a selection, which
+             the sync knows nothing of (D386). -->
         <section id="library-cloud" class="transfer-section library-cloud" aria-labelledby="library-cloud-title" hidden>
           <h2 id="library-cloud-title" data-i18n="cloud_title">Sync through your cloud</h2>
           <p class="hint" id="library-cloud-about" data-i18n="reader_cloud_about">

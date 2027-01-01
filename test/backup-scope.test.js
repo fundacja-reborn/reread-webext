@@ -35,7 +35,7 @@ describe("the backup's scope on the reading list page", () => {
     // to a partial export, which the selection's own bar leads to.
     assert.match(
       page,
-      /<ul class="hint transfer-notes">\s*<li data-i18n="reader_backup_scope">[\s\S]*?<\/li>\s*<li data-i18n="reader_backup_books_note">[\s\S]*?<\/li>\s*<\/ul>\s*<details class="fold-line">/,
+      /<ul class="hint transfer-notes transfer-everything">\s*<li data-i18n="reader_backup_scope">[\s\S]*?<\/li>\s*<li data-i18n="reader_backup_books_note">[\s\S]*?<\/li>\s*<\/ul>\s*<details class="fold-line transfer-everything">/,
       "the two points are not one list right over the fold",
     );
     assert.ok(accepts > fold, "what Import takes is not said inside the fold");

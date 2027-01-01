@@ -869,7 +869,7 @@
     "description": "Second paragraph of the .zip entry: the settings box, named by its own label (reader_backup_settings_restore)."
   },
   "reader_export_pictures_one": {
-    "message": "Export with pictures ($COUNT$ picture · $SIZE$)",
+    "message": "Include article pictures ($COUNT$ picture · $SIZE$)",
     "description": "Checkbox under the Import/Export buttons: names Export outright, so nobody reads it as an import option (Michał, 2026-08-29). Checked, the backup becomes a .zip with the pictures kept with articles. The count with its unit and a middle dot before the size (Michał, 2026-09-13): a comma between two numbers read as one number.",
     "placeholders": {
       "count": { "content": "$1", "example": "1" },
@@ -877,7 +877,7 @@
     }
   },
   "reader_export_pictures_other": {
-    "message": "Export with pictures ($COUNT$ pictures · $SIZE$)",
+    "message": "Include article pictures ($COUNT$ pictures · $SIZE$)",
     "placeholders": {
       "count": { "content": "$1", "example": "34" },
       "size": { "content": "$2", "example": "12.4 MB" }
@@ -1924,19 +1924,6 @@
   "reader_export_markdown_hint": {
     "message": "A plain-text file with headings and links, for notes and other apps."
   },
-  "reader_export_epub_selected": {
-    "message": "Export as EPUB ($COUNT$)",
-    "description": "Button inside the selection (D229): every ticked document as an .epub file of its own - one download per document.",
-    "placeholders": {
-      "count": { "content": "$1", "example": "3" }
-    }
-  },
-  "reader_export_markdown_selected": {
-    "message": "Export as Markdown ($COUNT$)",
-    "placeholders": {
-      "count": { "content": "$1", "example": "3" }
-    }
-  },
   "reader_export_doc_done": {
     "message": "Exported to $FILE$ ($SIZE$).",
     "description": "Under the pressed export row after the download: the file's name - the document's title with the extension - and its size.",
@@ -1979,10 +1966,18 @@
   },
   "reader_export_selected": {
     "message": "Export selected ($COUNT$)",
-    "description": "The Export button inside the selection: says how many ticked documents - articles and books - the file will hold.",
+    "description": "The heading of the part under the reading list while documents are being selected, in place of \"Import and export\": what the three buttons under it export, with the number of ticked documents.",
     "placeholders": {
       "count": { "content": "$1", "example": "3" }
     }
+  },
+  "reader_export_selected_note": {
+    "message": "one file with the selected documents and their highlights, notes, tags and reading positions, to import into re/read on another device. Saved phrases and settings are not in it.",
+    "description": "Under the export buttons while documents are being selected, in place of reader_backup_scope: what the .zip file holds and what it does not. Follows the button's own name and a dash: \"re/read (.zip) - one file with...\"."
+  },
+  "reader_export_selected_files": {
+    "message": "each selected document as a file of its own.",
+    "description": "The second point of the same list: follows the names of the other two buttons and a dash, \"EPUB, Markdown - each selected document...\"."
   },
   "reader_export_done_one": {
     "message": "Exported $COUNT$ document to $FILE$ ($SIZE$).",

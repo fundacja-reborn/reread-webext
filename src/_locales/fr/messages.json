@@ -641,14 +641,14 @@
     "message": "Les paramètres ne sont restaurés que si vous cochez « Restaurer aussi les paramètres »."
   },
   "reader_export_pictures_one": {
-    "message": "Exporter avec les images ($COUNT$ image · $SIZE$)",
+    "message": "Inclure les images des articles ($COUNT$ image · $SIZE$)",
     "placeholders": {
       "count": { "content": "$1", "example": "1" },
       "size": { "content": "$2", "example": "12,4 Mo" }
     }
   },
   "reader_export_pictures_other": {
-    "message": "Exporter avec les images ($COUNT$ images · $SIZE$)",
+    "message": "Inclure les images des articles ($COUNT$ images · $SIZE$)",
     "placeholders": {
       "count": { "content": "$1", "example": "34" },
       "size": { "content": "$2", "example": "12,4 Mo" }
@@ -1572,18 +1572,6 @@
   "reader_export_markdown_hint": {
     "message": "Un fichier texte avec les titres et les liens - pour les notes et d'autres applications."
   },
-  "reader_export_epub_selected": {
-    "message": "Exporter en EPUB ($COUNT$)",
-    "placeholders": {
-      "count": { "content": "$1", "example": "3" }
-    }
-  },
-  "reader_export_markdown_selected": {
-    "message": "Exporter en Markdown ($COUNT$)",
-    "placeholders": {
-      "count": { "content": "$1", "example": "3" }
-    }
-  },
   "reader_export_doc_done": {
     "message": "Exporté vers $FILE$ ($SIZE$).",
     "placeholders": {
@@ -1619,10 +1607,16 @@
     }
   },
   "reader_export_selected": {
-    "message": "Exporter la sélection ($COUNT$)",
+    "message": "Export de la sélection ($COUNT$)",
     "placeholders": {
       "count": { "content": "$1", "example": "3" }
     }
+  },
+  "reader_export_selected_note": {
+    "message": "un fichier avec les documents sélectionnés et leurs surlignages, notes, étiquettes et positions de lecture, à importer dans re/read sur un autre appareil. Les phrases enregistrées et les paramètres n'y sont pas."
+  },
+  "reader_export_selected_files": {
+    "message": "chaque document sélectionné dans un fichier séparé."
   },
   "reader_export_done_one": {
     "message": "$COUNT$ document exporté vers $FILE$ ($SIZE$).",

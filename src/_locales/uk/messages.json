@@ -800,28 +800,28 @@
     "message": "Налаштування відновлюються лише тоді, коли ви позначите «Відновити також налаштування»."
   },
   "reader_export_pictures_one": {
-    "message": "Експорт із зображеннями ($COUNT$ зображення · $SIZE$)",
+    "message": "Додати зображення зі статей ($COUNT$ зображення · $SIZE$)",
     "placeholders": {
       "count": { "content": "$1", "example": "1" },
       "size": { "content": "$2", "example": "12,4 МБ" }
     }
   },
   "reader_export_pictures_few": {
-    "message": "Експорт із зображеннями ($COUNT$ зображення · $SIZE$)",
+    "message": "Додати зображення зі статей ($COUNT$ зображення · $SIZE$)",
     "placeholders": {
       "count": { "content": "$1", "example": "34" },
       "size": { "content": "$2", "example": "12,4 МБ" }
     }
   },
   "reader_export_pictures_many": {
-    "message": "Експорт із зображеннями ($COUNT$ зображень · $SIZE$)",
+    "message": "Додати зображення зі статей ($COUNT$ зображень · $SIZE$)",
     "placeholders": {
       "count": { "content": "$1", "example": "34" },
       "size": { "content": "$2", "example": "12,4 МБ" }
     }
   },
   "reader_export_pictures_other": {
-    "message": "Експорт із зображеннями ($COUNT$ зображення · $SIZE$)",
+    "message": "Додати зображення зі статей ($COUNT$ зображення · $SIZE$)",
     "placeholders": {
       "count": { "content": "$1", "example": "34" },
       "size": { "content": "$2", "example": "12,4 МБ" }
@@ -2290,18 +2290,6 @@
   "reader_export_markdown_hint": {
     "message": "Текстовий файл із заголовками та посиланнями - для нотаток та інших застосунків."
   },
-  "reader_export_epub_selected": {
-    "message": "Експортувати як EPUB ($COUNT$)",
-    "placeholders": {
-      "count": { "content": "$1", "example": "3" }
-    }
-  },
-  "reader_export_markdown_selected": {
-    "message": "Експортувати як Markdown ($COUNT$)",
-    "placeholders": {
-      "count": { "content": "$1", "example": "3" }
-    }
-  },
   "reader_export_doc_done": {
     "message": "Експортовано до $FILE$ ($SIZE$).",
     "placeholders": {
@@ -2363,10 +2351,16 @@
     }
   },
   "reader_export_selected": {
-    "message": "Експортувати вибрані ($COUNT$)",
+    "message": "Експорт вибраних ($COUNT$)",
     "placeholders": {
       "count": { "content": "$1", "example": "3" }
     }
+  },
+  "reader_export_selected_note": {
+    "message": "один файл з вибраними документами та їхніми позначеннями, нотатками, тегами й позиціями читання, щоб імпортувати його в re/read на іншому пристрої. Збережених фраз і налаштувань у ньому немає."
+  },
+  "reader_export_selected_files": {
+    "message": "кожен вибраний документ в окремому файлі."
   },
   "reader_export_done_one": {
     "message": "Експортовано $COUNT$ документ до $FILE$ ($SIZE$).",

@@ -765,6 +765,8 @@ const importSettings = /** @type {HTMLInputElement | null} */ (
 );
 const transferLine = document.getElementById("library-transfer-status");
 const lastBackupLine = document.getElementById("library-last-backup");
+const transferSection = document.getElementById("transfer");
+const transferTitle = document.getElementById("transfer-title");
 const exportPicturesRow = document.getElementById("library-export-pictures-row");
 const exportPictures = /** @type {HTMLInputElement | null} */ (
   document.getElementById("library-export-pictures")
@@ -8827,8 +8829,8 @@ function closePick() {
 /**
  * The Export button and the boxes under the list, over what they will
  * take: the whole list, or - inside the selection (D152) - the ticked
- * documents, articles and books alike (D218), which the button then
- * counts in its own words.
+ * documents, articles and books alike (D218), which the section's heading
+ * then counts.
  *
  * Exporting nothing would download an empty file; the button says so
  * first. The pictures kept with articles (D145) ride in the file only
@@ -8845,37 +8847,37 @@ function closePick() {
 function renderExportControls() {
   const { metas } = libraryShown;
   const going = picking ? metas.filter((meta) => picked.has(meta.url)) : metas;
+  // Inside the selection the section is about the ticked documents alone
+  // (D386): its heading says so and how many they are, and the stylesheet
+  // leaves out what speaks of the whole list (`data-scope`). Under that
+  // heading the buttons say the formats alone, names no language changes:
+  // "Export as Markdown (.md)" three abreast took four lines on a phone.
+  if (transferSection !== null) transferSection.dataset["scope"] = picking ? "selection" : "everything";
+  if (transferTitle !== null) {
+    transferTitle.textContent = picking ? t("reader_export_selected", picked.size.toLocaleString()) : t("transfer_heading");
+  }
   if (exportButton !== null) {
     // Outside the selection the export is the backup of everything (D213),
     // which always has something to write - the settings at the least.
     exportButton.disabled = exportBusy !== null || (picking && picked.size === 0);
-    exportButton.textContent =
-      exportBusy === "backup"
-        ? t("action_exporting")
-        : picking
-          ? t("reader_export_selected", picked.size.toLocaleString())
-          : t("action_export");
+    exportButton.textContent = exportBusy === "backup" ? t("action_exporting") : picking ? "re/read (.zip)" : t("action_export");
+    if (picking) exportButton.setAttribute("aria-labelledby", "transfer-title library-export");
+    else exportButton.removeAttribute("aria-labelledby");
   }
   // The selection's own two buttons (D229): every ticked document as a
-  // file of its own - the book file, or the text page - counted like the
-  // Export button; greyed with nothing ticked, and while files are being
-  // written. Outside the selection they hide: the whole list as separate
-  // files is nobody's ask, and the backup is one file.
+  // file of its own - the book file, or the text page; greyed with nothing
+  // ticked, and while files are being written. Outside the selection they
+  // hide: the whole list as separate files is nobody's ask, and the backup
+  // is one file.
   if (exportEpubButton !== null) {
     exportEpubButton.hidden = !picking;
     exportEpubButton.disabled = picked.size === 0 || documentExport || exportBusy !== null;
-    exportEpubButton.textContent =
-      exportBusy === "epub"
-        ? t("action_exporting")
-        : t("reader_export_epub_selected", picked.size.toLocaleString());
+    exportEpubButton.textContent = exportBusy === "epub" ? t("action_exporting") : "EPUB";
   }
   if (exportMarkdownButton !== null) {
     exportMarkdownButton.hidden = !picking;
     exportMarkdownButton.disabled = picked.size === 0 || documentExport || exportBusy !== null;
-    exportMarkdownButton.textContent =
-      exportBusy === "markdown"
-        ? t("action_exporting")
-        : t("reader_export_markdown_selected", picked.size.toLocaleString());
+    exportMarkdownButton.textContent = exportBusy === "markdown" ? t("action_exporting") : "Markdown";
   }
   const kept = going.reduce(
     (sum, meta) =>
