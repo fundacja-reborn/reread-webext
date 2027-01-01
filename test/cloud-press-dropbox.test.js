@@ -746,7 +746,7 @@ describe("the words of a connection to Dropbox (D373)", () => {
 
   it("are in the settings only where the package can connect to it, and name no part of a server", async () => {
     settings.nameDropbox();
-    assert.match(at("cloud-intro").textContent, /in your Dropbox or on a server of your own/);
+    assert.match(at("cloud-intro").textContent, /through your Dropbox or a server of your own/);
     assert.equal(at("cloud-intro").dataset["keywords"], "options_keywords_cloud_dropbox");
     for (const fault of Object.values(StorageFault)) {
       assert.doesNotMatch(faultSentence(fault, "dropbox"), /server|user|password|address/i, fault);

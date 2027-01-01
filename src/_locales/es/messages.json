@@ -1096,13 +1096,13 @@
     "message": "Nada más desde entonces."
   },
   "reader_cloud_hint": {
-    "message": "«Enviar» guarda en tu nube una copia cifrada de toda la lista de lectura, con los resaltados, las posiciones de lectura y las frases guardadas. «Descargar» añade aquí lo que han enviado tus otros dispositivos. Los documentos que ya están al otro lado no se transfieren de nuevo. La copia se cifra en este dispositivo (cifrado de extremo a extremo) y la clave no se envía a ninguna parte."
+    "message": "Para sincronizar tus dispositivos, pulsa «Enviar» en uno de ellos y después «Descargar» en otro. «Enviar» guarda en tu nube una copia cifrada de toda la lista de lectura, con los resaltados, las posiciones de lectura y las frases guardadas. «Descargar» muestra lo nuevo de tus otros dispositivos y lo añade aquí cuando lo confirmas. Los documentos que ya están al otro lado no se transfieren de nuevo. La copia se cifra en este dispositivo (cifrado de extremo a extremo) y la clave no se envía a ninguna parte."
   },
   "reader_cloud_elsewhere": {
-    "message": "También puedes enviar la lista de lectura a tu propia nube y descargarla en otro dispositivo:"
+    "message": "También puedes sincronizar la lista de lectura entre tus dispositivos:"
   },
   "reader_import_waits": {
-    "message": "Para importar un archivo, espera a que termine la descarga en la página «Copia en tu nube»."
+    "message": "Para importar un archivo, espera a que termine la descarga en la página «Sincronización a través de tu nube»."
   },
   "reader_cloud_waits": {
     "message": "Espera a que termine la exportación o importación de un archivo en la lista de lectura."
@@ -2268,7 +2268,7 @@
   "options_heading_named": { "message": "Ajustes de re/read" },
   "back_to_reading": {"message": "Volver a la lectura"},
   "options_local_intro": {
-    "message": "Todo lo que hace re/read ocurre en este dispositivo (sin conexión): la traducción, el diccionario, la lista de lectura, tus frases guardadas. Lo que lees o seleccionas solo sale de él si configuras una copia en tu nube y pulsas «Enviar». Por lo demás, la conexión a Internet solo hace falta para descargar un nuevo modelo de traducción o un diccionario - y solo desde las dos direcciones indicadas en las secciones"
+    "message": "Todo lo que hace re/read ocurre en este dispositivo (sin conexión): la traducción, el diccionario, la lista de lectura, tus frases guardadas. Lo que lees o seleccionas solo sale de él si configuras la sincronización a través de tu nube y pulsas «Enviar». Por lo demás, la conexión a Internet solo hace falta para descargar un nuevo modelo de traducción o un diccionario - y solo desde las dos direcciones indicadas en las secciones"
   },
 
   "options_local_intro_and": {
@@ -2282,7 +2282,7 @@
   },
 
   "options_intro_short": {
-    "message": "Todo funciona en este dispositivo; Internet solo hace falta para descargar un modelo de traducción o un diccionario, y para una copia en tu nube si la configuras.",
+    "message": "Todo funciona en este dispositivo; Internet solo hace falta para descargar un modelo de traducción o un diccionario, y para la sincronización a través de tu nube si la configuras.",
     "description": "The one-line thesis under the settings title; the whole of it stands in the About section at the foot of the page."
   },
 
@@ -2575,7 +2575,7 @@
     "description": "Settings, Backups: the label of the field where the reader may name this device or browser profile (D310)."
   },
   "options_device_name_hint": {
-    "message": "Opcional, obligatorio solo para la copia en tu nube. Un nombre corto para este dispositivo o perfil del navegador, por ejemplo mac. Se añade al nombre del archivo de copia, para distinguir los archivos escritos en dispositivos distintos. El nombre del archivo solo conserva las letras a-z, las cifras, el guion y el guion bajo. Letras como ñ o é se escriben n y e, y cualquier otro carácter se convierte en un guion. El nombre no forma parte de los ajustes de un archivo de copia. Si usas la copia en tu nube, está escrito en ella de forma cifrada, para que tus otros dispositivos puedan mostrarlo.",
+    "message": "Opcional, obligatorio solo para la sincronización a través de tu nube. Un nombre corto para este dispositivo o perfil del navegador, por ejemplo mac. Se añade al nombre del archivo de copia, para distinguir los archivos escritos en dispositivos distintos. El nombre del archivo solo conserva las letras a-z, las cifras, el guion y el guion bajo. Letras como ñ o é se escriben n y e, y cualquier otro carácter se convierte en un guion. El nombre no forma parte de los ajustes de un archivo de copia. Si sincronizas tus dispositivos a través de tu nube, está escrito allí de forma cifrada, para que tus otros dispositivos puedan mostrarlo.",
     "description": "Under the device name field. 'mac' is an example of a name and stays as it is."
   },
   "options_device_name_file": {
@@ -2822,7 +2822,7 @@
     "description": "Words the settings search also finds this row by; never shown."
   },
   "cloud_title": {
-    "message": "Copia en tu nube"
+    "message": "Sincronización a través de tu nube"
   },
   "cloud_fault_address": {
     "message": "Esta no es la dirección de una carpeta: tiene que empezar por https://."
@@ -2927,10 +2927,10 @@
     "message": "nube, servidor, WebDAV, Nextcloud, Dropbox, sincronización, cifrado"
   },
   "options_cloud_intro": {
-    "message": "Opcional. re/read puede guardar una copia cifrada de tu lista de lectura, tus resaltados y tus frases guardadas en tu propio servidor (WebDAV, por ejemplo Nextcloud). Se conecta solo a ese servidor, y solo cuando pulsas un botón. La copia se cifra en este dispositivo antes de enviarse (cifrado de extremo a extremo). Sin la clave nadie puede leerla, ni siquiera alguien con acceso al servidor. La clave es el código que introduces en tus dispositivos; re/read no lo envía a ninguna parte."
+    "message": "Opcional. Sincroniza tu lista de lectura, tus resaltados y tus frases guardadas entre tus dispositivos a través de tu propio servidor (WebDAV, por ejemplo Nextcloud). La sincronización es manual: pulsas «Enviar» en un dispositivo y «Descargar» en otro, y en segundo plano no ocurre nada. En tu nube solo hay una copia cifrada: re/read la cifra en este dispositivo antes de enviarla (cifrado de extremo a extremo). Sin el código de la copia nadie puede leerla, y re/read no envía ese código a ninguna parte."
   },
   "options_cloud_intro_dropbox": {
-    "message": "Opcional. re/read puede guardar una copia cifrada de tu lista de lectura, tus resaltados y tus frases guardadas en tu Dropbox o en tu propio servidor (WebDAV, por ejemplo Nextcloud). Se conecta solo a lo que elijas, y solo cuando pulsas un botón. La copia se cifra en este dispositivo antes de enviarse (cifrado de extremo a extremo). Sin la clave nadie puede leerla, ni siquiera alguien con acceso a tu Dropbox o a tu servidor. La clave es el código de la copia, que introduces en tus dispositivos; re/read no lo envía a ninguna parte."
+    "message": "Opcional. Sincroniza tu lista de lectura, tus resaltados y tus frases guardadas entre tus dispositivos a través de tu Dropbox o tu propio servidor (WebDAV, por ejemplo Nextcloud). La sincronización es manual: pulsas «Enviar» en un dispositivo y «Descargar» en otro, y en segundo plano no ocurre nada. En tu nube solo hay una copia cifrada: re/read la cifra en este dispositivo antes de enviarla (cifrado de extremo a extremo). Sin el código de la copia nadie puede leerla, y re/read no envía ese código a ninguna parte."
   },
   "options_cloud_private": {
     "message": "La copia no se puede configurar en una ventana privada: el navegador borra todo lo que re/read guarda en ella."
@@ -3039,7 +3039,7 @@
     }
   },
   "options_cloud_where_to_send": {
-    "message": "Para enviar la copia o descargar lo que han enviado otros dispositivos, abre la lista de lectura y elige «Copia en tu nube» en su menú."
+    "message": "Para enviar la copia o descargar lo que han enviado otros dispositivos, abre la lista de lectura y elige «Sincronización a través de tu nube» en su menú."
   },
   "options_cloud_show_code": {
     "message": "Mostrar código"

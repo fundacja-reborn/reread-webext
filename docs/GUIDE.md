@@ -99,7 +99,7 @@ The ⋮ button in the reader's bar opens the menu:
 - **Change the title**, for a document that is in the reading list (see **Title** under [The offline reading list](#the-offline-reading-list)).
 - **Tags**, for a document that is in the reading list (see **Tags** under [The offline reading list](#the-offline-reading-list)).
 - **Full screen** (below).
-- **Saved phrases**, **Offline reading list** and **Settings**: the extension's other pages. On a device connected to a copy in your cloud there is one more, **Copy in your cloud** (see [A copy in your cloud](#a-copy-in-your-cloud)).
+- **Saved phrases**, **Offline reading list** and **Settings**: the extension's other pages. On a device connected to your cloud there is one more, **Sync through your cloud** (see [Sync through your cloud](#sync-through-your-cloud)).
 - **Open the original**: the page the article came from, in a new tab.
 
 ### Full screen
@@ -309,11 +309,11 @@ The extension's own pages (reader, reading list, highlights, saved phrases, sett
 
 **Other files.** Vocabulary alone is exported as TSV from the saved phrases page (see [TSV import and export](#tsv-import-and-export)), and a single article or book as an EPUB or Markdown file from the reader's menu or the selection (see [Export a document](#export-a-document)). Uninstalling re/read deletes all of its data, the copies with it, so export a backup first.
 
-## A copy in your cloud
+## Sync through your cloud
 
-This is optional. re/read can keep an encrypted copy of your library in your Dropbox or on a server of your own that speaks WebDAV, for example Nextcloud, and your other devices can take from it what they do not have. It connects only to the one you choose, and only when you press a button: nothing is sent or downloaded on its own. The copy is encrypted on your device before it is sent, and the key is not sent anywhere (end-to-end encryption). Without the key nobody can read the copy, not even someone with access to your Dropbox or your server. What the server can still see is listed below. In this section, "the server" means Dropbox or your own server, whichever holds your copy.
+This is optional. You can sync your reading list, highlights and saved phrases between your devices through your Dropbox or a server of your own that speaks WebDAV, for example Nextcloud. Syncing is manual: you press **Send** on one device and **Download** on another, and nothing is sent or downloaded on its own. re/read connects only to the cloud you choose, and only when you press a button. What it keeps there is an encrypted copy of your library: the copy is encrypted on your device before it is sent, and the key is not sent anywhere (end-to-end encryption). Without the key nobody can read the copy, not even someone with access to your Dropbox or your server. What the server can still see is listed below. In this section, "the server" means Dropbox or your own server, whichever holds your copy.
 
-**Setting it up.** In the settings, under **Data and copies**, find **Copy in your cloud** and press **Set up**. The first question is **Where to keep the copy**: choose **Dropbox** or **Your own server (WebDAV)**. The form then shows what is needed for that choice. Connect all your devices to the same place: the same Dropbox account, or the same folder on your server.
+**Setting it up.** In the settings, under **Data and copies**, find **Sync through your cloud** and press **Set up**. The first question is **Where to keep the copy**: choose **Dropbox** or **Your own server (WebDAV)**. The form then shows what is needed for that choice. Connect all your devices to the same place: the same Dropbox account, or the same folder on your server.
 
 **Connecting to Dropbox.**
 
@@ -350,7 +350,7 @@ If you do not have the code and nothing has been sent yet, press **Start a new c
 
 **Where the copy is.** In Dropbox it is the folder `reread/reread-copy`, inside the folder that Dropbox keeps for apps. That folder is named in the language of your account: **Apps** in English, **Aplikacje** in Polish. On your own server it is the folder `reread-copy`, in the folder whose address you entered. The names of the files in it say nothing about your documents, and the files cannot be opened without the code. Do not rename or change them.
 
-**The page.** Once a device is connected, the reader's menu has a **Copy in your cloud** row, and a link to the same page is at the end of **Import and export** under the reading list. The page has the **Send** and **Download** buttons and the dates of the last sending and the last download. The row and the link are shown only while the device is connected.
+**The page.** Once a device is connected, the reader's menu has a **Sync through your cloud** row, and a link to the same page is at the end of **Import and export** under the reading list. The page has the **Send** and **Download** buttons and the dates of the last sending and the last download. The row and the link are shown only while the device is connected.
 
 Keep the tab open until a sending or a download ends. You can leave the page for the reading list or a document in the same tab in the meantime: the work goes on, and when you come back the page shows how far it is, with **Stop**, or the frame that waits for your answer. The two buttons wait while a backup file is being exported or imported in the reading list, and **Import** in the reading list waits while a download is being written here; a line beside the grey button says what it waits for. If you import a file there while a downloaded copy waits for your answer, the file's frame takes its place, and nothing of the copy is added; press **Download** again.
 
@@ -415,9 +415,9 @@ For English-Polish, WikDict is the recommended start: 66,609 entries plus 51,721
 
 How much the extension stores, the table of the safety copies with the date of the last backup file, and **Back up the reading list**: see [Backup and safety copies](#backup-and-safety-copies).
 
-**Copy in your cloud**: an optional encrypted copy in your Dropbox or on your own server, see [A copy in your cloud](#a-copy-in-your-cloud).
+**Sync through your cloud**: optional and manual sync between your devices through your Dropbox or your own server, see [Sync through your cloud](#sync-through-your-cloud).
 
-**Name of this device** is a short name for this device or browser profile, for example `mac`. It is optional, and required only for the [copy in your cloud](#a-copy-in-your-cloud). It is added to the backup file's name after the date, as in `reread-backup-2026-11-29-mac.zip`, so that backups written on different devices can be told apart. The file's name keeps only the letters a-z, digits, the hyphen and the underscore: a letter such as `ó` or `ł` is written as `o` or `l`, and a space or any other character becomes a hyphen. The line under the field shows the name a backup written today would have. If you use the copy in your cloud, the name is also written into it, encrypted like the rest, so that your other devices can show it. It is used for nothing else. It is the one setting a backup does not carry: importing a backup with **Restore the settings too** ticked does not change this device's name.
+**Name of this device** is a short name for this device or browser profile, for example `mac`. It is optional, and required only for [sync through your cloud](#sync-through-your-cloud). It is added to the backup file's name after the date, as in `reread-backup-2026-11-29-mac.zip`, so that backups written on different devices can be told apart. The file's name keeps only the letters a-z, digits, the hyphen and the underscore: a letter such as `ó` or `ł` is written as `o` or `l`, and a space or any other character becomes a hyphen. The line under the field shows the name a backup written today would have. If you use the copy in your cloud, the name is also written into it, encrypted like the rest, so that your other devices can show it. It is used for nothing else. It is the one setting a backup does not carry: importing a backup with **Restore the settings too** ticked does not change this device's name.
 
 ### Switched-off sites
 
@@ -429,7 +429,7 @@ A field near the end of the settings page takes CSS rules of your own for the bu
 
 ### About re/read
 
-The installed version, a reminder that everything happens on this device (apart from a copy in your cloud, if you set one up), the link to the source code, **Show the first steps**, and **Support**: the ways to support the project and **Rate re/read**, aimed at the store your browser installed from.
+The installed version, a reminder that everything happens on this device (apart from sync through your cloud, if you set it up), the link to the source code, **Show the first steps**, and **Support**: the ways to support the project and **Rate re/read**, aimed at the store your browser installed from.
 
 ## Firefox on Android
 

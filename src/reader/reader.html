@@ -749,7 +749,7 @@
         <!-- The page of the copy in the reader's cloud (D370), on a device
              connected to a server in the settings and nowhere else
              (`cloud-copy.js`). -->
-        <button id="nav-cloud" type="button" data-group="pages" data-i18n="cloud_title" hidden>Copy in your cloud</button>
+        <button id="nav-cloud" type="button" data-group="pages" data-i18n="cloud_title" hidden>Sync through your cloud</button>
         <button id="nav-library" type="button" data-group="pages" data-i18n="reading_list" hidden>Offline reading list</button>
         <a id="original" data-group="pages" data-i18n="reader_open_original" hidden>Open the original</a>
         <button id="nav-settings" type="button" data-group="pages" data-i18n="settings">Settings</button>
@@ -1225,7 +1225,7 @@
                progress is on the page of the copy in the reader's cloud. A
                file's own import needs no such word - its frame, with the
                bar, stands under these buttons. -->
-          <p class="hint" id="library-import-waits" data-i18n="reader_import_waits" hidden>Wait with the import until the download on the page "Copy in your cloud" ends.</p>
+          <p class="hint" id="library-import-waits" data-i18n="reader_import_waits" hidden>Wait with the import until the download on the page "Sync through your cloud" ends.</p>
           <!-- What a press on an export button is doing, said where the
                press was: a bar over the whole file and a line naming the
                part being written with its count. The backup of a large
@@ -1463,8 +1463,8 @@
                to a cloud in the settings; it says the same inside a
                selection. -->
           <p id="library-cloud" class="hint library-cloud" hidden>
-            <span data-i18n="reader_cloud_elsewhere">You can also send the reading list to your own cloud and download it on another device:</span>
-            <button type="button" id="library-cloud-link" class="quiet-link" data-i18n="cloud_title">Copy in your cloud</button>
+            <span data-i18n="reader_cloud_elsewhere">You can also sync the reading list between your devices:</span>
+            <button type="button" id="library-cloud-link" class="quiet-link" data-i18n="cloud_title">Sync through your cloud</button>
           </p>
         </section>
       </section>
@@ -1631,9 +1631,9 @@
         sent, or brought here, stays, and the next press goes on from there.
       -->
       <section id="cloud-copy" class="cloud-copy" aria-labelledby="cloud-copy-title" hidden>
-        <h1 id="cloud-copy-title" tabindex="-1" data-i18n="cloud_title">Copy in your cloud</h1>
+        <h1 id="cloud-copy-title" tabindex="-1" data-i18n="cloud_title">Sync through your cloud</h1>
         <p class="hint" data-i18n="reader_cloud_hint">
-          "Send" writes an encrypted copy of the whole reading list to your cloud, with the highlights, the reading positions and the saved phrases. "Download" adds here what your other devices have sent. Documents that are already on the other side are not transferred again. The copy is encrypted on this device (end-to-end encryption), and the key is not sent anywhere.
+          To sync your devices, press "Send" on one of them, and then "Download" on another. "Send" writes an encrypted copy of the whole reading list to your cloud, with the highlights, the reading positions and the saved phrases. "Download" shows what is new from your other devices, and adds it here when you confirm. Documents that are already on the other side are not transferred again. The copy is encrypted on this device (end-to-end encryption), and the key is not sent anywhere.
         </p>
         <!-- Two reasons the buttons may be grey here with nothing else on
              the page to show for it: the connection was taken away in the

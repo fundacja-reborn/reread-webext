@@ -1379,15 +1379,15 @@
     "description": "After reader_last_backup when no part has grown since the last backup."
   },
   "reader_cloud_hint": {
-    "message": "\"Send\" writes an encrypted copy of the whole reading list to your cloud, with the highlights, the reading positions and the saved phrases. \"Download\" adds here what your other devices have sent. Documents that are already on the other side are not transferred again. The copy is encrypted on this device (end-to-end encryption), and the key is not sent anywhere.",
+    "message": "To sync your devices, press \"Send\" on one of them, and then \"Download\" on another. \"Send\" writes an encrypted copy of the whole reading list to your cloud, with the highlights, the reading positions and the saved phrases. \"Download\" shows what is new from your other devices, and adds it here when you confirm. Documents that are already on the other side are not transferred again. The copy is encrypted on this device (end-to-end encryption), and the key is not sent anywhere.",
     "description": "Under the heading of the page cloud_title in the reader, on a device connected to the reader's server."
   },
   "reader_cloud_elsewhere": {
-    "message": "You can also send the reading list to your own cloud and download it on another device:",
+    "message": "You can also sync the reading list between your devices:",
     "description": "The last line of Import and export in the reading list, on a device connected to the reader's server (D370). cloud_title follows it as a link to that page."
   },
   "reader_import_waits": {
-    "message": "Wait with the import until the download on the page \"Copy in your cloud\" ends.",
+    "message": "Wait with the import until the download on the page \"Sync through your cloud\" ends.",
     "description": "In the reading list, under the grey button action_import, while a download on the page cloud_title writes what it brought."
   },
   "reader_cloud_waits": {
@@ -2841,7 +2841,7 @@
   "options_heading_named": { "message": "re/read settings" },
   "back_to_reading": {"message": "Back to reading"},
   "options_local_intro": {
-    "message": "Everything re/read does happens on this device (offline): translating, the dictionary, the reading list, your saved phrases. What you read or select leaves it only if you set up a copy in your own cloud and press Send yourself. Otherwise an internet connection is needed only to download a new translation model or a dictionary - and only from the two addresses given in the"
+    "message": "Everything re/read does happens on this device (offline): translating, the dictionary, the reading list, your saved phrases. What you read or select leaves it only if you set up sync through your own cloud and press Send yourself. Otherwise an internet connection is needed only to download a new translation model or a dictionary - and only from the two addresses given in the"
   },
 
   "options_local_intro_and": {
@@ -2855,7 +2855,7 @@
   },
 
   "options_intro_short": {
-    "message": "Everything works on this device; the internet is needed only to download a translation model or a dictionary, and for a copy in your own cloud if you set one up.",
+    "message": "Everything works on this device; the internet is needed only to download a translation model or a dictionary, and for sync through your own cloud if you set it up.",
     "description": "The one-line thesis under the settings title; the whole of it stands in the About section at the foot of the page."
   },
 
@@ -3160,7 +3160,7 @@
     "description": "Settings, Backups: the label of the field where the reader may name this device or browser profile (D310)."
   },
   "options_device_name_hint": {
-    "message": "Optional, required only for the copy in your cloud. A short name for this device or browser profile, for example mac. It is added to the backup file's name, so that you can tell apart files written on different devices. The file's name keeps only the letters a-z, digits, the hyphen and the underscore. Letters such as ó or ł are written as o and l, and any other character as a hyphen. The name is not part of the settings in a backup file. If you use the copy in your cloud, the name is written there in encrypted form, so that your other devices can show it.",
+    "message": "Optional, required only for sync through your cloud. A short name for this device or browser profile, for example mac. It is added to the backup file's name, so that you can tell apart files written on different devices. The file's name keeps only the letters a-z, digits, the hyphen and the underscore. Letters such as ó or ł are written as o and l, and any other character as a hyphen. The name is not part of the settings in a backup file. If you sync through your cloud, the name is written there in encrypted form, so that your other devices can show it.",
     "description": "Under the device name field. 'mac' is an example of a name and stays as it is."
   },
   "options_device_name_file": {
@@ -3445,7 +3445,7 @@
     "description": "Words the settings search also finds this row by; never shown."
   },
   "cloud_title": {
-    "message": "Copy in your cloud",
+    "message": "Sync through your cloud",
     "description": "Heading of the encrypted copy in the reader's own cloud (D364): in the settings, and on its own page in the reader (D370); also that page's row in the reader's menu, and the link after reader_cloud_elsewhere."
   },
   "cloud_fault_address": {
@@ -3565,11 +3565,11 @@
     "description": "options_keywords_cloud in a package that can connect to Dropbox; never shown."
   },
   "options_cloud_intro": {
-    "message": "Optional. re/read can keep an encrypted copy of your reading list, highlights and saved phrases on a server of your own (WebDAV, for example Nextcloud). It connects only to that server, and only when you press a button. The copy is encrypted on this device before it is sent (end-to-end encryption). Without the key nobody can read it, not even someone with access to the server. The key is the code you enter on your devices; re/read does not send it anywhere.",
+    "message": "Optional. Sync your reading list, highlights and saved phrases between your devices through a server of your own (WebDAV, for example Nextcloud). Syncing is manual: you press \"Send\" on one device and \"Download\" on another, and nothing happens in the background. Only an encrypted copy is kept in your cloud: re/read encrypts it on this device before sending (end-to-end encryption). Without the code of the copy nobody can read it, and re/read does not send this code anywhere.",
     "description": "The first sentences of the section cloud_title in the settings (D364)."
   },
   "options_cloud_intro_dropbox": {
-    "message": "Optional. re/read can keep an encrypted copy of your reading list, highlights and saved phrases in your Dropbox or on a server of your own (WebDAV, for example Nextcloud). It connects only to the one you choose, and only when you press a button. The copy is encrypted on this device before it is sent (end-to-end encryption). Without the key nobody can read it, not even someone with access to your Dropbox or your server. The key is the code of the copy, which you enter on your devices; re/read does not send it anywhere.",
+    "message": "Optional. Sync your reading list, highlights and saved phrases between your devices through your Dropbox or a server of your own (WebDAV, for example Nextcloud). Syncing is manual: you press \"Send\" on one device and \"Download\" on another, and nothing happens in the background. Only an encrypted copy is kept in your cloud: re/read encrypts it on this device before sending (end-to-end encryption). Without the code of the copy nobody can read it, and re/read does not send this code anywhere.",
     "description": "options_cloud_intro in a package that can connect to Dropbox (D373). \"The code of the copy\" is options_cloud_code, named in full because Dropbox gives a code of its own."
   },
   "options_cloud_private": {
@@ -3700,7 +3700,7 @@
     }
   },
   "options_cloud_where_to_send": {
-    "message": "To send the copy, or to download what your other devices sent, go to the reading list and choose \"Copy in your cloud\" from its menu.",
+    "message": "To send the copy, or to download what your other devices sent, go to the reading list and choose \"Sync through your cloud\" from its menu.",
     "description": "On the connected card of the settings. The name in quotation marks is cloud_title, a row of the reading list's menu."
   },
   "options_cloud_show_code": {

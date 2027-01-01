@@ -269,11 +269,34 @@ describe("where the copy stands on the page (D370)", () => {
       assert.ok(!catalog.options_cloud_where_to_send.message.includes(catalog.transfer_heading.message), locale);
       assert.match(catalog.reader_cloud_elsewhere.message, /:$/, locale);
     }
-    assert.match(guide, /\*\*The page\.\*\* Once a device is connected, the reader's menu has a \*\*Copy in your cloud\*\* row, and a link to the same page is at the end of \*\*Import and export\*\* under the reading list\./);
+    assert.match(guide, /\*\*The page\.\*\* Once a device is connected, the reader's menu has a \*\*Sync through your cloud\*\* row, and a link to the same page is at the end of \*\*Import and export\*\* under the reading list\./);
     assert.match(guide, /Keep the tab open until a sending or a download ends\. You can leave the page for the reading list or a document in the same tab in the meantime: the work goes on/);
     assert.match(guide, /A document that was to be deleted here stays if you open it after pressing \*\*Download\*\* in the frame; the next download asks about it again, unless you have read on in it by then\./);
-    assert.match(privacy, /\*\*Send\*\* or \*\*Download\*\* on the page \*\*Copy in your cloud\*\* in the reader/);
+    assert.match(privacy, /\*\*Send\*\* or \*\*Download\*\* on the page \*\*Sync through your cloud\*\* in the reader/);
     assert.doesNotMatch(guide + privacy, /foot of the reading list/);
+  });
+
+  it("is called syncing, and says in the same breath that it is done by hand with its two buttons (D377)", async () => {
+    const SYNC = { en: /\bsync/i, pl: /synchroniz/i, de: /synchronis/i, fr: /synchronis/i, es: /sincroniz|sincronic/i, uk: /синхроніз/i };
+    const BY_HAND = { en: "manual", pl: "ręczna", de: "von Hand", fr: "manuelle", es: "manual", uk: "ручна" };
+    for (const [locale, sync] of Object.entries(SYNC)) {
+      const catalog = JSON.parse(await source(`src/_locales/${locale}/messages.json`));
+      const two = [catalog.reader_cloud_send.message, catalog.action_download.message];
+      assert.match(catalog.cloud_title.message, sync, locale);
+      for (const key of ["options_cloud_intro", "options_cloud_intro_dropbox", "reader_cloud_hint"]) {
+        const text = catalog[key].message;
+        assert.match(text, sync, `${locale}/${key}`);
+        for (const button of two) assert.ok(new RegExp(`["„«]\\s?${button}\\s?["”“»]`).test(text), `${locale}/${key} does not name "${button}"`);
+      }
+      for (const key of ["options_cloud_intro", "options_cloud_intro_dropbox"]) assert.ok(catalog[key].message.includes(BY_HAND[/** @type {keyof typeof BY_HAND} */ (locale)]), `${locale}/${key}`);
+      assert.ok(catalog.reader_import_waits.message.includes(catalog.cloud_title.message), locale);
+    }
+    const title = JSON.parse(await source("src/_locales/en/messages.json")).cloud_title.message;
+    const readme = await source("README.md");
+    assert.ok(guide.includes(`\n## ${title}\n`) && privacy.includes(`\n## ${title}\n`) && readme.includes(`**${title}.** Optional and manual`));
+    for (const text of [guide, privacy, readme]) assert.doesNotMatch(text, /\bset up a copy in your cloud|\*A? ?Copy in your cloud\*/i, "a door is called by its former name");
+    // Syncing that happens by itself is still what re/read does not do.
+    assert.match(readme, /No accounts, no automatic sync, no telemetry/);
   });
 });
 
