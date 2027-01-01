@@ -18,6 +18,61 @@ async function source(path) {
   return readFile(new URL(path, ROOT), "utf8");
 }
 
+describe("the room for the tool (D382)", () => {
+  /**
+   * The tool armed in a row of the given widths, the tools' span standing
+   * past the row's end by the given margin.
+   *
+   * @param {{ clientWidth: number, scrollWidth: number, margin: string }} row
+   * @returns {Promise<boolean>} whether the tool stands in the row
+   */
+  async function stands({ clientWidth, scrollWidth, margin }) {
+    const { armFullscreenTool } = await import("../src/lib/fullscreen-tool.js");
+    class FakeElement {
+      hidden = true;
+      title = "";
+      clientWidth = clientWidth;
+      scrollWidth = scrollWidth;
+      addEventListener() {}
+      setAttribute() {}
+    }
+    const world = /** @type {Record<string, unknown>} */ (globalThis);
+    const fakes = {
+      HTMLElement: FakeElement,
+      HTMLMetaElement: class {},
+      MutationObserver: class {
+        observe() {}
+      },
+      window: { addEventListener() {} },
+      document: { fullscreenEnabled: true, fullscreenElement: null, querySelector: () => null, addEventListener() {} },
+      getComputedStyle: () => ({ marginInlineEnd: margin }),
+    };
+    const before = Object.keys(fakes).map((name) => /** @type {[string, unknown]} */ ([name, world[name]]));
+    Object.assign(world, fakes);
+    try {
+      const tool = Object.assign(new FakeElement(), { closest: () => new FakeElement(), parentElement: new FakeElement() });
+      armFullscreenTool(/** @type {HTMLElement} */ (/** @type {unknown} */ (tool)));
+      return !tool.hidden;
+    } finally {
+      for (const [name, value] of before) world[name] = value;
+    }
+  }
+
+  it("is not spent by the step the tools take past the row's end on purpose", async () => {
+    // The widths measured in Chrome at 402px, with the margin as it computes.
+    assert.equal(await stands({ clientWidth: 354, scrollWidth: 366, margin: "-11.38px" }), true);
+    assert.equal(await stands({ clientWidth: 688, scrollWidth: 701, margin: "-12.98px" }), true);
+  });
+
+  it("is spent by anything more, and by any step in a row that takes none", async () => {
+    assert.equal(await stands({ clientWidth: 354, scrollWidth: 367, margin: "-11.38px" }), false);
+    assert.equal(await stands({ clientWidth: 354, scrollWidth: 355, margin: "0px" }), false);
+    assert.equal(await stands({ clientWidth: 354, scrollWidth: 354, margin: "0px" }), true);
+    // A margin the browser says in a word is no number, and no allowance.
+    assert.equal(await stands({ clientWidth: 354, scrollWidth: 355, margin: "auto" }), false);
+  });
+});
+
 describe("the bar's full-screen tool", () => {
   it("stands right before the menu on every page, with both glyphs, named plainly and hidden until earned", async () => {
     for (const [page, glyph] of /** @type {[string, string][]} */ ([
@@ -57,7 +112,8 @@ describe("the bar's full-screen tool", () => {
     // width in CSS pixels follows the browser's zoom, and a Boox with room
     // to spare fell under a fixed 30rem (Michał's photo, 2026-09-11). A
     // row that is not laid out has no width to ask about.
-    assert.match(arm, /bar\.clientWidth > 0 && bar\.scrollWidth > bar\.clientWidth/, "the room for the tool is assumed rather than measured");
+    assert.match(arm, /bar\.clientWidth > 0/, "a row that is not laid out is asked about its room");
+    assert.match(arm, /if \(bar\.scrollWidth > bar\.clientWidth \+ meant\) tool\.hidden = true;/, "the room for the tool is assumed rather than measured");
     assert.match(arm, /window\.addEventListener\("resize", update\)/, "a turned phone keeps the old answer about the room");
     assert.match(arm, /document\.addEventListener\("fullscreenchange", update\)/, "the tool's name does not follow the browser's state");
     // Another resident of the row coming or going - the reader's pen and

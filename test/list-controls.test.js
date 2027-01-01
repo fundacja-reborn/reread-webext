@@ -97,6 +97,7 @@ describe("the size of a list's controls (D382)", () => {
       [reader, ".search-toggle", ".search-toggle::after"],
       [reader, ".chosen-tag", ".chosen-tag::after"],
       [reader, "#library-empty button", "#library-empty button::after"],
+      [reader, ".notice-act", ".notice-act::after"],
       [phrases, ".phrase-segments button", ":is(.phrase-segments, .transfer) > button::after"],
       [phrases, ".transfer button", ":is(.phrase-segments, .transfer) > button::after"],
       [phrases, ".lookup-fold .lookup-go", ".lookup-fold .lookup-go::after"],

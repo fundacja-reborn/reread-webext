@@ -304,9 +304,10 @@ summary {
   width: max-content;
   max-width: 100%;
   margin-top: 0.5rem;
-  min-height: 44px;
-  padding: 0.35rem 0.8rem;
+  min-height: var(--list-control);
+  padding: 0.2rem 0.8rem;
   font: inherit;
+  font-size: var(--list-control-text);
   white-space: nowrap;
 }
 
@@ -331,7 +332,9 @@ summary {
 .notice p:empty + .notice-act {
   margin-block: -0.6rem;
   margin-inline-start: -0.6rem;
+  min-height: 44px;
   padding: 0.35rem 0.6rem;
+  font-size: inherit;
   border-color: transparent;
   color: var(--page-fg);
   text-align: start;
@@ -3870,9 +3873,10 @@ a.quiet-link[href]:focus-visible {
   background: var(--ui-fill-hover);
 }
 
-/* The reach of a press on the list's controls (D382, the tokens in
-   page.css): 44px, whatever is drawn - sideways too where a control is a
-   glyph. Counted from the control's own box inside its border. */
+/* The reach of a press on the list's controls, and on the notice's over
+   them (D382, the tokens in page.css): 44px, whatever is drawn - sideways
+   too where a control is a glyph. Counted from the control's own box
+   inside its border. */
 :is(.library-segments, .filter-line, .transfer) > button,
 .list-tags,
 .pick-toggle,
@@ -3881,7 +3885,8 @@ a.quiet-link[href]:focus-visible {
 .search-toggle,
 .chosen-tag,
 :is(.list-tools, .list-narrowed) > .quiet-link,
-#library-empty button {
+#library-empty button,
+.notice-act {
   position: relative;
 }
 
@@ -3893,7 +3898,8 @@ a.quiet-link[href]:focus-visible {
 .search-toggle::after,
 .chosen-tag::after,
 :is(.list-tools, .list-narrowed) > .quiet-link::after,
-#library-empty button::after {
+#library-empty button::after,
+.notice-act::after {
   content: "";
   position: absolute;
   inset: min(0px, calc((100% - 44px) / 2));

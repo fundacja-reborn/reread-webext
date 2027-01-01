@@ -448,7 +448,9 @@ describe("the notice with the way back (D319) - its place and its shape", () => 
     assert.match(act, /border-color: transparent;/);
     assert.match(act, /text-decoration: underline;/, "nothing says the words act");
     assert.match(act, /white-space: normal;/, "the longest catalogue's words run out of a phone's notice");
-    assert.match(css, /\.notice-act \{[^}]*min-height: 44px;/);
+    // The act under a sentence is drawn in the list controls' size (D382);
+    // this one has no frame to draw, and keeps the whole target itself.
+    assert.match(act, /min-height: 44px;/);
     // Under the pointer and the keyboard, the frame of every act over the text.
     assert.match(css, /\.notice p:empty \+ \.notice-act:hover,\s*\.notice p:empty \+ \.notice-act:focus-visible \{\s*border-color: var\(--ui-outline\);/);
   });
