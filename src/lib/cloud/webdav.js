@@ -72,6 +72,9 @@ function faultOf(status) {
 /** The characters XML writes by name; the rest it writes by number. */
 const NAMED = new Map([["amp", "&"], ["lt", "<"], ["gt", ">"], ["quot", '"'], ["apos", "'"]]);
 
+/** The last number a character has. */
+const LAST_CHARACTER = 0x10ffff;
+
 /**
  * @param {string} text the inside of an element
  * @returns {string}
@@ -80,9 +83,11 @@ function plain(text) {
   const inner = /^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/.exec(text);
   if (inner !== null) return (inner[1] ?? "").trim();
   return text.trim().replace(/&(?:#x([0-9a-f]+)|#(\d+)|(\w+));/gi, (whole, hex, decimal, name) => {
-    if (hex !== undefined) return String.fromCodePoint(Number.parseInt(hex, 16));
-    if (decimal !== undefined) return String.fromCodePoint(Number.parseInt(decimal, 10));
-    return NAMED.get(name.toLowerCase()) ?? whole;
+    if (name !== undefined) return NAMED.get(name.toLowerCase()) ?? whole;
+    const number = hex !== undefined ? Number.parseInt(hex, 16) : Number.parseInt(decimal, 10);
+    // A number no character has stays as it is written: one strange row is
+    // not a reason to fail the whole list.
+    return number <= LAST_CHARACTER ? String.fromCodePoint(number) : whole;
   });
 }
 

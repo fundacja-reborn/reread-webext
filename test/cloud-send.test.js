@@ -406,6 +406,38 @@ describe("what is written about the copy", async () => {
     assert.ok(format.includes(`one file of ${PART_BYTES / 1024 / 1024} MiB`));
   });
 
+  it("names in the privacy policy everything a document's row carries (D391)", async () => {
+    const dates = { title: 1 };
+    const shared = { title: "T", originalTitle: "O", readAt: 2, words: 3, pictures: { count: 1, bytes: 1 }, tags: ["t"], changed: dates };
+    const article = { ...shared, url: "https://a.example/", hostname: "a.example", byline: "B", siteName: "S", savedAt: 1 };
+    const book = { ...shared, id: "b", author: "A", lang: "en", segmentCount: 1, totalChars: 1, addedAt: 1, toc: [], cut: 2 };
+    const position = { docId: article.url, segmentIndex: 0, blockIndex: 1, charOffset: 0, updatedAt: 1, movedAt: 1 };
+    const held = /** @type {any} */ ({ app: "0", now: NOW, device: "mac", articles: [article], books: [book], positions: new Map([[article.url, position], ["b", position]]), phrases: [], highlights: [], removed: [] });
+    const entry = stateEntries(held, [{ name: "content-text", kind: "article", row: held.articles[0], weight: 1 }]).find(({ name }) => name === DOCUMENTS_ENTRY);
+    const said = JSON.parse(new TextDecoder().decode(entry?.data));
+    /** What each field is called there; null for one that says nothing about the reader. @type {Record<string, string | null>} */
+    const words = {
+      url: "addresses", title: "titles", originalTitle: "the original one", byline: "authors", author: "authors", siteName: "names of the sites", lang: "languages",
+      words: "lengths", totalChars: "lengths", toc: "tables of contents", tags: "tags", pictures: "pictures", text: "text", position: "reading positions",
+      readAt: "read marks", savedAt: "when a document was saved", addedAt: "when a document was saved", changed: "when you last changed any of them",
+      id: null, segmentCount: null, cut: null,
+    };
+    const paragraph = /\*\*What is sent\.\*\*.*/.exec(await read("PRIVACY.md"))?.[0] ?? "";
+    for (const field of new Set([...Object.keys(said.articles[0]), ...Object.keys(said.books[0])])) {
+      const word = words[field];
+      assert.notEqual(word, undefined, `PRIVACY.md does not say that ${field} is sent`);
+      if (word !== null) assert.ok(paragraph.includes(word ?? ""), `${field}: ${word}`);
+    }
+    assert.match(paragraph, /The name you gave the device/);
+  });
+
+  it("promises nowhere that nothing at all is ever sent (D391)", async () => {
+    assert.match(await read("README.md"), /nothing you read or select is sent anywhere, unless you set up the optional sync through your own cloud and press \*\*Send\*\*/);
+    const security = (await read("SECURITY.md")).replace(/\s+/g, " ");
+    assert.ok(security.includes("leaves your device, except the copy you send to your own cloud yourself, which is encrypted on your device first"));
+    assert.ok(security.includes("leave the device unencrypted, or go anywhere other than the cloud you connected, or without a press on **Send**"));
+  });
+
   it("is promised in the user guide, the README and the privacy policy", async () => {
     const guide = await read("docs/GUIDE.md");
     assert.ok(guide.includes("Syncing is manual: you press **Send** on one device and **Download** on another, and nothing is sent or downloaded on its own. re/read connects only to the cloud you choose, and only when you press a button."));

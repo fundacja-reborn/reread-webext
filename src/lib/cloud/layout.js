@@ -26,7 +26,7 @@
 
 import { nameOf } from "./key.js";
 import { seal, unseal } from "./sealed.js";
-import { StorageError } from "./storage.js";
+import { StorageError, StorageFault } from "./storage.js";
 
 /**
  * @typedef {import("./key.js").Bytes} Bytes
@@ -231,8 +231,9 @@ export async function putContent(storage, keys, name, content) {
 
 /**
  * Why a content does not open (D367). `damaged` is said only of a file that
- * can be nothing else as it stands on the server: cut short, changed, or
- * another file under this one's name. No device will ever open it, and a
+ * can be nothing else as it stands on the server: cut short, changed,
+ * another file under this one's name, or the first part of a content whose
+ * further part is gone (`getFurther`). No device will ever open it, and a
  * sending passes it by, because its name is there. `unsure` is the rest: a
  * later version of re/read wrote it, or what arrived is not as long as the
  * server's own list says the file is, and then it may be the answer that is
@@ -263,6 +264,29 @@ async function getPart(storage, keys, file, listed) {
 }
 
 /**
+ * A further part of a content. One that is gone is the content's damage
+ * (D391): the first part is there, which is all a sending looks at, so no
+ * sending would ever write the lost one again. Gone is a part that neither
+ * the folder's list nor the server's answer knows; one that is on the list
+ * was there a moment ago, and the next download sees what became of it.
+ *
+ * @param {Storage} storage
+ * @param {CloudKeys} keys
+ * @param {string} file
+ * @param {StoredFile[]} listed
+ * @returns {ReturnType<typeof getPart>}
+ */
+async function getFurther(storage, keys, file, listed) {
+  try {
+    return await getPart(storage, keys, file, listed);
+  } catch (error) {
+    const gone = error instanceof StorageError && error.fault === StorageFault.MISSING && !listed.some((one) => one.name === file);
+    if (!gone) throw error;
+    return { ok: false, fault: "damaged" };
+  }
+}
+
+/**
  * A document's content read back, or why it does not open. A server that
  * fails throws, as every call to it does.
  *
@@ -280,7 +304,7 @@ export async function getContent(storage, keys, name, listed = []) {
   const parts = new DataView(first.content.buffer).getUint16(0);
   const pieces = [first.content.subarray(2)];
   for (let at = 1; at < parts; at += 1) {
-    const piece = await getPart(storage, keys, `${name}-${at}`, listed);
+    const piece = await getFurther(storage, keys, `${name}-${at}`, listed);
     if (!piece.ok) return piece;
     pieces.push(piece.content);
   }

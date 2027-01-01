@@ -134,6 +134,10 @@ describe("the requests to a WebDAV server (D363)", () => {
     const bare =
       '<multistatus xmlns="DAV:"><response><href><![CDATA[https://dav.example.com/x/one]]></href><propstat><prop><resourcetype></resourcetype></prop></propstat></response><response><href>/x/sub/</href><propstat><prop><resourcetype><collection></collection></resourcetype></prop></propstat></response><response><href>/x/folder-without-a-slash</href><propstat><prop><resourcetype><collection/></resourcetype></prop></propstat></response><response><href>/x/%E0%A4%A</href></response></multistatus>';
     assert.deepEqual(filesOf(bare), [{ name: "one", size: null, modified: null }]);
+    // A character that does not exist costs its own row's name, not the list (D391).
+    const row = (/** @type {string} */ href) => `<response><href>${href}</href></response>`;
+    const odd = ["&#x110000;", "&#99999999999;", "&#x10FFFF;", "&#97;b&#x63;"].map(row).join("");
+    assert.deepEqual(filesOf(odd).map(({ name }) => name), ["&", "&", String.fromCodePoint(0x10ffff), "abc"]);
     assert.deepEqual(filesOf(""), []);
     assert.deepEqual(filesOf("<html><body>Not here</body></html>"), []);
   });
@@ -191,6 +195,12 @@ describe("the files of a copy (D363)", () => {
     assert.ok(second !== undefined);
     files.set(`${name}-1`, { ...second, content: second.content.map((byte, at) => (at === second.content.length - 1 ? byte ^ 1 : byte)) });
     assert.deepEqual(await getContent(storage, KEYS, name, (await storage.list()).files), { ok: false, fault: "damaged" });
+    // And gone from it: no sending writes it again while the first stands (D391).
+    files.delete(`${name}-1`);
+    assert.equal(standingOf((await storage.list()).files).contents.get(name)?.whole, true);
+    assert.deepEqual(await getContent(storage, KEYS, name, (await storage.list()).files), { ok: false, fault: "damaged" });
+    files.delete(name);
+    await putContent(storage, KEYS, name, large);
     files.delete(name);
     assert.equal(standingOf((await storage.list()).files).contents.get(name)?.whole, false);
     await putContent(storage, KEYS, name, new Uint8Array(0));
@@ -278,7 +288,7 @@ describe("the files of a copy (D363)", () => {
 
 describe("the modules of the reader's server (D363)", () => {
   it("make no request by themselves", () => {
-    for (const file of readdirSync(new URL("../src/lib/cloud/", import.meta.url))) {
+    for (const file of readdirSync(new URL("../src/lib/cloud/", import.meta.url)).filter((name) => name.endsWith(".js"))) {
       let text = readFileSync(new URL(`../src/lib/cloud/${file}`, import.meta.url), "utf8");
       if (file === "network.js") {
         // The one clock: the wait a server asked for, inside a press and ended by its Stop.

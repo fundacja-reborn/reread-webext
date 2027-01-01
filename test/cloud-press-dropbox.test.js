@@ -374,6 +374,21 @@ describe("a connection to Dropbox (D373)", () => {
     assert.equal(standing().includes("cloud-dropbox"), true, "the next form is taken for signed in");
   });
 
+  it("keeps nothing when Cancel is pressed as the last answer comes in (D391)", async () => {
+    const server = dropbox();
+    const answer = heard.server;
+    heard.server = async (method, url, init) => {
+      const there = await answer(method, url, init);
+      // The folder is claimed, and the page has not read that answer yet.
+      if (server.routes().at(-1) === "upload") click("cloud-cancel");
+      return there;
+    };
+    await openForm();
+    await connect(server);
+    assert.deepEqual([server.routes().includes("upload"), server.routes().at(-1)], [true, "auth/token/revoke"]);
+    assert.deepEqual([line(), at("cloud-form").hidden, kept(), stored["config"], stored["cloudCopy"]], ["", true, undefined, undefined, undefined], "a connection is kept whose permission was given back");
+  });
+
   it("says that a code was turned down, and the same page gives another", async () => {
     const server = dropbox();
     await openForm();

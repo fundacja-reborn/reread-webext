@@ -633,6 +633,9 @@ async function connect(pressed, how = "join") {
       if (chosen === "webdav" || stop.aborted || !(error instanceof StorageError) || error.fault !== StorageFault.DENIED) throw error;
       return refuseCode();
     }
+    // Cancelled as the last answer came in: the form is closed, and what
+    // Dropbox allowed has been given back. Nothing is asked or kept.
+    if (stop.aborted) return;
     if (!joined.ok) {
       // Without a code typed, "another code" is a folder with somebody
       // else's copy to this device - and the question is the same. It is no
@@ -654,6 +657,7 @@ async function connect(pressed, how = "join") {
     // A device that has a cloud needs no word about having one (D381), not
     // even after it is disconnected.
     await writeConfig({ deviceName, cloudWordSaid: true });
+    if (stop.aborted) return;
     await keepConnection({ account, key: joined.key });
     here = await connectionHere();
     // What this device could open until now, or was about to, and will not.
