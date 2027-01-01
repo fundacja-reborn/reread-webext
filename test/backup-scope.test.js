@@ -20,46 +20,42 @@ async function source(path) {
   return readFile(new URL(path, ROOT), "utf8");
 }
 
-describe("the backup's scope on the reading list page", () => {
-  it("says what the backup holds and that books are not in it before the format fold, not inside it", async () => {
+describe("what the section under the list says of its files", () => {
+  it("names the files the import takes in the open, and what importing a backup changes in the fold (D387)", async () => {
     const page = await source("reader/reader.html");
-    const scope = page.indexOf('data-i18n="reader_backup_scope"');
-    const books = page.indexOf('data-i18n="reader_backup_books_note"');
-    const accepts = page.indexOf('data-i18n="reader_transfer_accepts"');
-    const fold = page.indexOf('data-i18n="reader_format_title"');
-    assert.ok(scope !== -1 && books !== -1, "a point of the backup's scope is missing");
-    assert.ok(scope < books && books < fold, "the two points do not stand before the fold, the backup first");
-    // One list, no heading, the two points as its items: what a press on
-    // Export writes, and the one thing it leaves out. Two more stood here
-    // until D313 - what Import takes, which opens the fold now, and the way
-    // to a partial export, which the selection's own bar leads to.
-    assert.match(
-      page,
-      /<ul class="hint transfer-notes transfer-everything">\s*<li data-i18n="reader_backup_scope">[\s\S]*?<\/li>\s*<li data-i18n="reader_backup_books_note">[\s\S]*?<\/li>\s*<\/ul>\s*<details class="fold-line transfer-everything">/,
-      "the two points are not one list right over the fold",
-    );
-    assert.ok(accepts > fold, "what Import takes is not said inside the fold");
-    assert.match(
-      page.slice(fold, page.indexOf("</details>", fold)),
-      /<\/summary>[\s\S]*?<p class="hint" data-i18n="reader_transfer_accepts">[\s\S]*?<\/p>\s*<ul class="hint transfer-notes">/,
-      "the fold does not open with the files Import takes, ahead of its glossary",
-    );
-    assert.doesNotMatch(page, /reader_transfer_pick/, "the point about the selection survives under the buttons");
-    // The fold keeps only what the paragraphs do not say.
-    assert.doesNotMatch(page, /reader_transfer_books/, "the fold still repeats that books are not in the backup");
-    // The fold is a glossary: each entry opens with its extension in bold,
-    // written in the page (a marked element holds text only), the .zip
-    // entry in two paragraphs.
-    const glossary = page.slice(fold, page.indexOf("</details>", fold));
-    assert.match(glossary, /<strong>\.zip<\/strong> -\s*<span data-i18n="reader_transfer_note">/, "the .zip entry does not open with its extension in bold");
-    assert.match(glossary, /<p data-i18n="reader_transfer_settings">/, "the settings sentence is not the .zip entry's second paragraph");
-    assert.match(glossary, /<strong>\.epub<\/strong> -\s*<span data-i18n="reader_transfer_epub">/, "the .epub entry does not open with its extension in bold");
-    assert.match(glossary, /<strong>\.md<\/strong> -\s*<span data-i18n="reader_transfer_marks">/, "the .md entry does not open with its extension in bold");
-    assert.equal((glossary.match(/<strong>/g) ?? []).length, 3, "the glossary bolds something beyond its three extensions");
-    assert.doesNotMatch(page.slice(scope, fold), /<strong>/, "the list over the fold wears a bold");
+    const importing = page.slice(page.indexOf('<div id="transfer-import"'), page.indexOf('<div id="transfer-export"'));
+    // The line and the three kinds of file, over the button that picks one.
+    assert.match(importing, /^<div id="transfer-import" class="transfer-panel">\s*<p class="hint" data-i18n="reader_transfer_accepts">[^<]*<\/p>\s*<ul class="hint transfer-notes">/);
+    const open = importing.slice(0, importing.indexOf('id="library-import"'));
+    const order = [["epub", "reader_transfer_epub"], ["md", "reader_transfer_marks"], ["zip", "reader_transfer_zip"]].map(([kind, key]) => {
+      const entry = new RegExp(`<strong>\\.${kind}</strong> -\\s*<span data-i18n="${key}">`).exec(open);
+      assert.ok(entry !== null, `.${kind} is not said over the button, its extension in bold`);
+      return entry.index;
+    });
+    assert.deepEqual(order, [...order].sort((a, b) => a - b), "the kinds of file are in another order");
+    assert.equal((open.match(/<strong>/g) ?? []).length, 3, "something beyond the three extensions is bold");
+    // What they all take is what the file window offers.
+    for (const kind of [".epub", ".md", ".zip", ".json"]) assert.match(importing, new RegExp(`accept="[^"]*\\${kind}[,"]`), kind);
+    const fold = importing.slice(importing.indexOf("<details"), importing.indexOf("</details>"));
+    assert.match(fold, /^<details class="fold-line">\s*<summary data-i18n="reader_transfer_details">/);
+    assert.match(fold, /<strong>\.zip<\/strong> -\s*<span data-i18n="reader_transfer_note">[\s\S]*?<p data-i18n="reader_transfer_settings">[\s\S]*?<p data-i18n="reader_transfer_progress">/, "the rules of importing a backup are not one entry");
+    assert.match(fold, /<strong>\.md<\/strong> -\s*<span data-i18n="reader_transfer_quotes">/);
+    assert.match(fold, /<strong>\.json<\/strong> -\s*<span data-i18n="reader_transfer_json">/);
+    assert.doesNotMatch(page, /reader_transfer_pick|reader_transfer_books|reader_format_title/, "a sentence given up is back");
+  });
+
+  it("says what the backup holds over the boxes, and what an unticked box leaves out under it", async () => {
+    const page = await source("reader/reader.html");
+    const exporting = page.slice(page.indexOf('<div id="transfer-export"'), page.indexOf("</section>", page.indexOf('<div id="transfer-export"')));
+    const places = ['data-i18n="reader_backup_scope"', 'id="library-export-pictures-row"', 'id="library-export-books-row"', 'data-i18n="reader_backup_books_note"', 'id="library-export"'].map((mark) => exporting.indexOf(mark));
+    assert.ok(!places.includes(-1));
+    assert.deepEqual(places, [...places].sort((a, b) => a - b), "the scope, the boxes, the note and the button are in another order");
+    // The note is the box's description, and comes and goes with its row.
+    assert.match(exporting, /<input type="checkbox" id="library-export-books" aria-describedby="library-export-books-note" \/>/);
+    assert.match(exporting, /<div id="library-export-books-row" hidden>(?:(?!<\/div>)[\s\S])*<p class="hint transfer-option-note" id="library-export-books-note" data-i18n="reader_backup_books_note">/);
     for (const locale of ["en", "pl", "de", "fr", "es", "uk"]) {
       const catalogue = JSON.parse(await readFile(new URL(`_locales/${locale}/messages.json`, ROOT), "utf8"));
-      assert.equal(catalogue["reader_transfer_books"], undefined, `${locale} still carries the fold's old key`);
+      for (const gone of ["reader_transfer_books", "reader_format_title"]) assert.equal(catalogue[gone], undefined, `${locale} still carries ${gone}`);
       assert.match(catalogue["reader_backup_books_note"].message, /\.epub/, `${locale}: the books paragraph does not name the .epub file`);
     }
   });

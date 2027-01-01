@@ -24,7 +24,7 @@ describe("the books' box under the buttons", () => {
     const page = await source("reader/reader.html");
     assert.match(
       page,
-      /id="library-export-pictures-row" hidden>[\s\S]*?<\/p>\s*(?:<!--[\s\S]*?-->\s*)?<p class="hint transfer-option" id="library-export-books-row" hidden>\s*<label>\s*<input type="checkbox" id="library-export-books" \/>\s*<span id="library-export-books-label"><\/span>/,
+      /id="library-export-pictures-row" hidden>[\s\S]*?<\/p>\s*(?:<!--[\s\S]*?-->\s*)?<div id="library-export-books-row" hidden>\s*<p class="hint transfer-option">\s*<label>\s*<input type="checkbox" id="library-export-books" aria-describedby="library-export-books-note" \/>\s*<span id="library-export-books-label"><\/span>/,
       "the books' row does not follow the pictures' row in the same dress",
     );
     const script = await source("reader/reader.js");

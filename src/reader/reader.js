@@ -341,7 +341,7 @@ import {
   progressOfIndex,
   progressPlan,
 } from "../lib/store/progress-file.js";
-import { backupReminder, readExportStamp, stampOf, writeExportStamp } from "../lib/store/export-stamp.js";
+import { backupReminder, exportFirst, readExportStamp, stampOf, writeExportStamp } from "../lib/store/export-stamp.js";
 import {
   booksOf,
   fromMarksCopy,
@@ -764,9 +764,13 @@ const importSettings = /** @type {HTMLInputElement | null} */ (
   document.getElementById("library-import-settings")
 );
 const transferLine = document.getElementById("library-transfer-status");
+const exportLine = document.getElementById("library-export-status");
 const lastBackupLine = document.getElementById("library-last-backup");
 const transferSection = document.getElementById("transfer");
 const transferTitle = document.getElementById("transfer-title");
+const transferTabs = document.getElementById("transfer-tabs");
+const transferImport = document.getElementById("transfer-import");
+const transferExport = document.getElementById("transfer-export");
 const exportPicturesRow = document.getElementById("library-export-pictures-row");
 const exportPictures = /** @type {HTMLInputElement | null} */ (
   document.getElementById("library-export-pictures")
@@ -1306,6 +1310,17 @@ let copiedTimer = null;
  * @type {import("../lib/store/saved-article.js").SegmentValue}
  */
 let segment = Segment.UNREAD;
+
+/**
+ * Which half of the section under the list is in view (D387), and whether
+ * the reader has pressed anything in it since the page opened: until then
+ * the section picks its half itself each time the list appears
+ * (`openTransferTab`), after that it stands where it was left.
+ *
+ * @type {"import" | "export"}
+ */
+let transferTab = "import";
+let transferTouched = false;
 
 /**
  * What the filter box holds and which page of the result is in view. The
@@ -2085,7 +2100,7 @@ function nextPaint() {
 }
 
 /**
- * The transfer's own status line, under its own buttons - an import report
+ * The import's own status line, under its own button - an import report
  * in the top notice would be an answer far from its question.
  *
  * @param {string} text
@@ -2096,6 +2111,21 @@ function transferStatus(text, tone) {
   transferLine.textContent = text;
   if (tone === undefined) delete transferLine.dataset["tone"];
   else transferLine.dataset["tone"] = tone;
+}
+
+/**
+ * The export's line, in the export's tab (D387): what a file holds, or why
+ * there is none, said under the button that was pressed. One line served
+ * both while the two buttons stood side by side.
+ *
+ * @param {string} text
+ * @param {"error"} [tone]
+ */
+function exportStatus(text, tone) {
+  if (exportLine === null) return;
+  exportLine.textContent = text;
+  if (tone === undefined) delete exportLine.dataset["tone"];
+  else exportLine.dataset["tone"] = tone;
 }
 
 /**
@@ -4780,6 +4810,13 @@ document.addEventListener("scrollend", () => settlePage(), { capture: true, pass
 window.addEventListener("resize", () => settleLayout());
 window.visualViewport?.addEventListener("resize", () => settlePage());
 new ResizeObserver(() => settleLayout()).observe(document.body);
+// The notice's height for the lists' scroll padding (page.css): none while
+// it is hidden, which the observer reports as well.
+if (notice !== null) {
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty("--notice-h", `${Math.round(notice.getBoundingClientRect().height)}px`);
+  }).observe(notice);
+}
 // A bar standing up or down at the foot - the voice's, the pen's - shortens
 // or lengthens the band without touching the body's box: read by pages the
 // body keeps its own screen of padding whatever stands at the foot, so the
@@ -8076,7 +8113,7 @@ async function showLibrary(visit) {
   showSearchOptions();
   scrollTo(0, place);
   await refreshLibrary();
-  void refreshBackupLine();
+  void refreshBackupLine().then(openTransferTab);
   if (place > 0) scrollTo(0, place);
 }
 
@@ -8823,6 +8860,8 @@ async function deletePicked() {
 function closePick() {
   picking = false;
   picked = new Set();
+  // What the selection's export said went with the selection (D387).
+  exportStatus("");
   void refreshLibrary().then(() => libraryPickToggle?.focus());
 }
 
@@ -8856,6 +8895,7 @@ function renderExportControls() {
   if (transferTitle !== null) {
     transferTitle.textContent = picking ? t("reader_export_selected", picked.size.toLocaleString()) : t("transfer_heading");
   }
+  renderTransferTab();
   if (exportButton !== null) {
     // Outside the selection the export is the backup of everything (D213),
     // which always has something to write - the settings at the least.
@@ -8902,6 +8942,37 @@ function renderExportControls() {
     exportBooksLabel.textContent = plural(shelf.count, "reader_export_books", [megabytes(shelf.bytes)]);
   }
   followCloudCopy();
+}
+
+/**
+ * The section's two halves (D387): the one whose tab is pressed. Inside the
+ * selection there is only the export (Michał's call) - the heading says so,
+ * and a tab that led to an import of everything would lead out of the mode.
+ * `transferTab` stands still meanwhile, so closing the selection brings back
+ * the half that was open before it.
+ */
+function renderTransferTab() {
+  const shown = picking ? "export" : transferTab;
+  if (transferTabs !== null) transferTabs.hidden = picking;
+  for (const button of transferTabs?.querySelectorAll("button[data-transfer]") ?? []) {
+    button.setAttribute("aria-pressed", String(button.getAttribute("data-transfer") === shown));
+  }
+  if (transferImport !== null) transferImport.hidden = shown !== "import";
+  if (transferExport !== null) transferExport.hidden = shown !== "export";
+}
+
+/**
+ * The half the section opens on when the list appears: the import, or the
+ * export when its line about the last backup presses (`exportFirst`). Never
+ * against the reader: once anything in the section was pressed - a tab, a
+ * button whose report may still stand there - it stays where it is.
+ *
+ * @param {boolean} exportLeads
+ */
+function openTransferTab(exportLeads) {
+  if (transferTouched) return;
+  transferTab = exportLeads ? "export" : "import";
+  renderTransferTab();
 }
 
 /**
@@ -8954,15 +9025,21 @@ async function cloudLibrary() {
  * turned or a segment switched changes nothing the line says, and the
  * highlights' rows are the one read here the plain list does not make
  * (D283).
+ *
+ * @returns {Promise<boolean>} whether the line is one to open the export's tab for (D387)
  */
 async function refreshBackupLine() {
-  if (lastBackupLine === null) return;
+  if (lastBackupLine === null) return false;
   const [stamp, here] = await Promise.all([readExportStamp(), heldHere()]);
-  const reminder = backupReminder(stamp, here, Date.now(), uiLocale());
+  const now = Date.now();
+  const reminder = backupReminder(stamp, here, now, uiLocale());
   lastBackupLine.hidden = reminder === null;
   lastBackupLine.textContent = reminder?.text ?? "";
   if (reminder?.due === true) lastBackupLine.dataset["tone"] = "due";
   else delete lastBackupLine.dataset["tone"];
+  const since = [...libraryShown.metas.map((meta) => meta.savedAt), ...libraryShown.bookRows.map((book) => book.addedAt)];
+  const oldest = since.reduce((/** @type {number | null} */ first, at) => (first === null || at < first ? at : first), null);
+  return exportFirst(reminder?.due === true, stamp, oldest, now);
 }
 
 /**
@@ -9838,7 +9915,7 @@ function armDelete(button) {
 async function exportList() {
   if (exportBusy !== null) return;
   setExportBusy("backup");
-  transferStatus("");
+  exportStatus("");
   try {
     // The press is answered before the first read: the button and the bar
     // are painted, then the databases are read whole.
@@ -9911,9 +9988,9 @@ async function exportList() {
       plural(highlights, "reader_backup_highlights"),
       t("reader_backup_settings_word"),
     ];
-    transferStatus(t("reader_backup_done", [filename, fileSize(size), parts.join(", ")]));
+    exportStatus(t("reader_backup_done", [filename, fileSize(size), parts.join(", ")]));
   } catch {
-    transferStatus(describeError(ErrorCode.INTERNAL), "error");
+    exportStatus(describeError(ErrorCode.INTERNAL), "error");
   } finally {
     setExportBusy(null);
   }
@@ -10082,7 +10159,7 @@ async function exportSelection() {
     }),
   );
   const size = downloadFile(archive, SELECTION_FILENAME, "application/zip");
-  transferStatus(plural(articles.length + books.length, "reader_export_done", [SELECTION_FILENAME, fileSize(size)]));
+  exportStatus(plural(articles.length + books.length, "reader_export_done", [SELECTION_FILENAME, fileSize(size)]));
 }
 
 /**
@@ -10109,7 +10186,7 @@ async function exportPickedDocuments(format) {
   if (documentExport || exportBusy !== null || picked.size === 0) return;
   documentExport = true;
   setExportBusy(format);
-  transferStatus("");
+  exportStatus("");
   let exported = 0;
   let failed = 0;
   let bytes = 0;
@@ -10153,12 +10230,12 @@ async function exportPickedDocuments(format) {
     setExportBusy(null);
   }
   if (exported === 0) {
-    transferStatus(t("reader_export_doc_failed"), "error");
+    exportStatus(t("reader_export_doc_failed"), "error");
     return;
   }
   const sentences = [plural(exported, "reader_export_files_done", [fileSize(bytes)])];
   if (failed > 0) sentences.push(plural(failed, "reader_export_files_failed"));
-  transferStatus(sentences.join(" "));
+  exportStatus(sentences.join(" "));
 }
 
 /**
@@ -14623,6 +14700,8 @@ libraryPickTags?.addEventListener("click", () => void onPickTagsPress());
 libraryPickToggle?.addEventListener("click", () => {
   picking = true;
   picked = new Set();
+  // The report of a backup would stand under the selection's own buttons.
+  exportStatus("");
   void refreshLibrary().then(() => libraryPickClose?.focus());
 });
 
@@ -14868,6 +14947,18 @@ document.addEventListener("keydown", (event) => {
 document.addEventListener("focusout", (event) => {
   const armed = armedDelete();
   if (armed !== null && event.target === armed && event.relatedTarget !== armed) disarmDelete();
+});
+
+// The section's tabs (D387), and the note that the reader has been here:
+// every press inside it, a tab or not, leaves it open where it is. Not the
+// presses of a selection - the half it shows is its own.
+transferSection?.addEventListener("click", (event) => {
+  if (picking) return;
+  transferTouched = true;
+  const choice = event.target instanceof Element ? event.target.closest("button[data-transfer]")?.getAttribute("data-transfer") : null;
+  if (choice !== "import" && choice !== "export") return;
+  transferTab = choice;
+  renderTransferTab();
 });
 
 exportButton?.addEventListener("click", () => void exportList());

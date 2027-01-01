@@ -851,11 +851,10 @@
              the transfer section, which lives under the list: this link is
              how it is found without scrolling past fifty rows, and it names
              both things the section takes, because one of them (a book) is
-             not obvious from "import and export" alone. On a wide screen it
-             is its words; on a narrow one the name leaves the words no room
-             (measured in the six catalogues), so it is a glyph - a tray
-             with one arrow into it and one out - and the words are its
-             name. It stood on the list's line until D330, and there, beside
+             not obvious from "import and export" alone. It is a glyph at
+             every width (D387, Michał's ask; until then a wide screen had
+             the words) - a tray with one arrow into it and one out - and the
+             words are its name. It stood on the list's line until D330, and there, beside
              the order, it read as one of the list's own controls (Michał,
              2026-12-30). The door to the sync stands after it (D383). -->
         <div class="library-head">
@@ -1232,288 +1231,310 @@
           <details class="fold-line" id="library-how">
             <summary data-i18n="reader_how_title">How it works</summary>
             <p class="hint" data-i18n="reader_library_note">
-              Everything here is a text copy: web articles you opened in the reading view and deliberately saved, and the articles, .epub and .md files you imported with Import below. They all open without a connection and stay on your device, even if the original page goes away.
+              Everything here is a text copy: web articles you opened in the reading view and deliberately saved, and the articles, .epub and .md files you imported in the Import tab below. They all open without a connection and stay on your device, even if the original page goes away.
             </p>
           </details>
         </div>
         <!-- Import and export, after the list the way the acts themselves come
              after the reading: visiting them is a decision, not a toll on the
-             way to the rows, and the anchor above is the short way here.
-             One Import button takes both kinds of file (Michał's call,
-             2026-08-16): the picked file itself says whether it is the
-             list's .json backup or an EPUB book, so nobody has to know
-             which button their file deserves. The line under the buttons
-             says as much, ahead of the folded format details. -->
+             way to the rows, and the anchor above is the short way here. -->
         <section id="transfer" class="transfer-section" aria-labelledby="transfer-title">
           <h2 id="transfer-title" data-i18n="transfer_heading">Import and export</h2>
-          <p class="transfer">
-            <button type="button" id="library-import" data-i18n="action_import">Import</button>
-            <button type="button" id="library-export" data-i18n="action_export">Export</button>
-            <!-- Inside the selection only (D229): every ticked document as a
-                 file of its own - the book file, or the text page - beside
-                 the backup cut to the selection. The heading over them says
-                 that they export and how many documents (D386), so a button
-                 says its format alone, and its name for a screen reader
-                 begins with the heading. Labels by script. -->
-            <button type="button" id="library-export-epub" aria-labelledby="transfer-title library-export-epub" hidden></button>
-            <button type="button" id="library-export-markdown" aria-labelledby="transfer-title library-export-markdown" hidden></button>
-            <!-- The pen's own export (D106) stood here as a third button
-                 until D152: it lives on the highlights page now, where the
-                 quotes are (Michał's call), and the format fold below points
-                 there. -->
-          </p>
-          <!-- Why Import is grey while nothing on this page is being
-               imported (D371): a download writes what it brought, and its
-               progress is on the page of the copy in the reader's cloud. A
-               file's own import needs no such word - its frame, with the
-               bar, stands under these buttons. -->
-          <p class="hint" id="library-import-waits" data-i18n="reader_import_waits" hidden>Wait with the import until the download on the page "Sync through your cloud" ends.</p>
-          <!-- What a press on an export button is doing, said where the
-               press was: a bar over the whole file and a line naming the
-               part being written with its count. The backup of a large
-               library takes a minute or more on a slow device, and until
-               2026-11-15 the page said nothing in that time - the button
-               stayed as it was and took a second press (Michał, from a
-               Boox Page). Shown by script from the press to the report,
-               for the backup, the selection's file and the ticked
-               documents written one by one. The import's bar in the
-               export's own names: never without a value, so it never
-               animates, and the line is not a live region - the report
-               after it is the one. -->
-          <div id="library-export-progress" class="export-progress" hidden>
-            <progress
-              id="library-export-bar"
-              class="export-progress-bar"
-              max="1"
-              value="0"
-              aria-label="Export progress"
-              data-i18n-aria-label="reader_export_progress_label"
-            ></progress>
-            <p id="library-export-stage" class="export-stage"></p>
-            <p class="hint" data-i18n="reader_export_keep_open">Keep this page open until the export ends.</p>
+          <!-- Two acts, two tabs (D387, Michał's ask): until then the two
+               boxes about the export stood under both buttons for good, and
+               what Import takes was said only inside a fold. Not the dress of
+               the list's own tabs, which are another choice: these two are
+               the tabs of a folder, one line round the tab in view and all
+               it holds. They are the section's heading to the eye, and the
+               one above is a screen reader's. Import first, which is what an
+               almost empty list needs; Export by itself when a backup is overdue
+               (`exportFirst`) and while documents are being selected, where
+               the heading says it and the tabs leave (`renderTransferTab`). -->
+          <div class="transfer-tabs" id="transfer-tabs" role="group" aria-labelledby="transfer-title">
+            <button type="button" data-transfer="import" aria-pressed="true" data-i18n="reader_transfer_tab_import">Import</button>
+            <button type="button" data-transfer="export" aria-pressed="false" data-i18n="reader_transfer_tab_export">Export</button>
           </div>
-          <!-- When the backup was last written and how much more is here
-               since (D288, `lib/store/export-stamp.js`): a hint under the
-               button it is about, filled by script whenever the list
-               appears. The hint's grey while nothing presses; the text's
-               own ink (data-tone="due") once a month has passed with
-               something new, or while no file was ever written and
-               something is here to lose. A reminder is this line and
-               nothing else - no dialog, no notification, no badge. -->
-          <p class="hint last-backup" id="library-last-backup" hidden></p>
-          <!-- The pictures kept with articles (D145) ride in the backup only
-               when asked: with them the file is a .zip - the same .json and
-               the pictures beside it - and it can be many times the size.
-               The row stands only while some article has pictures; the
-               label says how many and what they take. Filled by script. -->
-          <p class="hint transfer-option" id="library-export-pictures-row" hidden>
-            <label>
-              <input type="checkbox" id="library-export-pictures" />
-              <span id="library-export-pictures-label"></span>
-            </label>
-          </p>
-          <!-- The books (D218) ride in the backup only when asked, like the
-               pictures: the row stands while the list holds a book, and
-               its label says how many and what they take - text and
-               pictures. Unticked by default: the backup stays the light
-               file it was, and a reader who wants the books in it says
-               so. Not inside the selection, whose export is the list's own
-               file. Filled by script. -->
-          <p class="hint transfer-option" id="library-export-books-row" hidden>
-            <label>
-              <input type="checkbox" id="library-export-books" />
-              <span id="library-export-books-label"></span>
-            </label>
-          </p>
-          <!--
-            The moment of consent: what the picked file holds, quoted before
-            anything is written - and import only ever adds; the file's rules
-            live in `lib/store/articles-file.js`. Right under the buttons,
-            with the two report lines after it, ahead of the prose (D153):
-            what a press did must be said where the press was - under the
-            hints and the fold a report stood a screen away from the button
-            (Michał's smoke, 2026-08-29).
-          -->
-          <div id="library-import-confirm" class="import-confirm" hidden>
-            <p id="library-import-summary"></p>
-            <!-- A copy from the reader's server stands in this frame too
-                 (D365), on the page it was asked for on: the script moves
-                 the frame there and back. Two lines are its own - one
-                 about a copy older than the deletions re/read remembers,
-                 and what there is to download. -->
-            <p id="library-import-old" data-i18n="reader_cloud_offer_old" hidden>This copy is more than a year old. re/read keeps a record of deletions for 12 months, so documents and phrases deleted before that may come back.</p>
-            <!-- The backup of everything (D213): one line per part the file
-                 holds, over the sample of titles, and under it the box that
-                 decides about the settings - both shown by script for a
-                 backup, hidden for the list's own file. The box carries no
-                 tick of its own (D310): the script ticks it only over a
-                 device that holds nothing yet, where the file's settings
-                 replace nobody's. -->
-            <ul id="library-import-parts" class="import-sample" hidden></ul>
-            <ul id="library-import-sample" class="import-sample"></ul>
-            <p id="library-import-size" class="import-size" hidden></p>
-            <p class="hint transfer-option" id="library-import-settings-row" hidden>
-              <label>
-                <input type="checkbox" id="library-import-settings" />
-                <span data-i18n="reader_backup_settings_restore">Restore the settings too</span>
-              </label>
-            </p>
-            <!-- The one box that lets an import change what stands here
-                 (D311): the place the reader stopped at and the read mark of
-                 a document that is on both devices, where the file's is the
-                 newer, and the learned mark of a phrase learned there. Shown
-                 by script, and only when the file - a backup of everything -
-                 holds something newer for what is already here; the script
-                 ticks it, and one press leaves the import as it always was. -->
-            <p class="hint transfer-option" id="library-import-reading-progress-row" hidden>
-              <label>
-                <input type="checkbox" id="library-import-reading-progress" />
-                <span data-i18n="reader_backup_progress_take">Take what is newer in the copy too</span>
-              </label>
-            </p>
-            <!-- The buttons and what the press is doing, in one box that
-                 stays at the window's foot while the frame is longer than
-                 the window (D371): the question can be answered from any of
-                 its lines. -->
-            <div class="import-foot">
-              <p class="transfer">
-                <button type="button" id="library-import-run" data-i18n="action_import">Import</button>
-                <button type="button" id="library-import-cancel" data-i18n="action_cancel">Cancel</button>
-              </p>
-              <!-- What the press is doing, said where the press was: a bar
-                   over the whole import and a line naming the part being
-                   written with its count. A large backup takes minutes on a
-                   slow device, and the page used to say nothing in that time -
-                   the press was repeated and cancelled (Michał, from a Boox
-                   Page, 2026-11-12). Shown by script from the press to the
-                   report; Cancel leaves the row for that time, because the
-                   writing cannot be taken back half way and a button that
-                   only hid the frame would lie. The bar is never without a
-                   value, so it never animates - on e-ink every animation is
-                   a flash. The line is not a live region: it changes up to a
-                   hundred times, and the report after it is the one. -->
-              <div id="library-import-progress" class="import-progress" hidden>
-                <progress
-                  id="library-import-bar"
-                  class="import-progress-bar"
-                  max="1"
-                  value="0"
-                  aria-label="Import progress"
-                  data-i18n-aria-label="reader_import_progress_label"
-                ></progress>
-                <p id="library-import-stage" class="import-stage"></p>
-                <p class="hint" data-i18n="reader_import_keep_open">Keep this page open until the import ends.</p>
-              </div>
-            </div>
-          </div>
-          <p id="library-transfer-status" class="status report" role="status"></p>
-          <!-- The book import speaks its own line: its progress ticks per
-               written part while the article import's reports stand still,
-               and the two must not overwrite each other mid-sentence. -->
-          <p id="book-import-status" class="status report" role="status"></p>
-          <!-- A book imported again (D355): when the file just imported is a
-               book the list already holds - one older copy of the same title
-               and author whose text is the same - the import asks here, under
-               its own report, whether the new copy takes the older one's
-               place. The older copy's highlights, notes, tags, title and
-               reading position move to the new copy and only then is the
-               older one deleted; "Keep both" leaves the import as it always
-               was. Shown by script, and never for a book that only shares a
-               name with another: two translations of one work stay two
-               books without a question. -->
-          <div id="book-replace" class="import-confirm" hidden>
-            <p id="book-replace-summary"></p>
-            <p class="transfer">
-              <button type="button" id="book-replace-run" data-i18n="reader_book_replace_run">Replace the older copy</button>
-              <button type="button" id="book-replace-keep" data-i18n="reader_book_replace_keep">Keep both</button>
-            </p>
-          </div>
-          <!-- What the three buttons write while documents are being selected
-               (D386). Until D386 the selection kept the description below,
-               which names phrases and settings that its file does not hold. -->
-          <ul class="hint transfer-notes transfer-selection">
-            <li>
-              <strong>re/read (.zip)</strong> -
-              <span data-i18n="reader_export_selected_note">
-                one file with the selected documents and their highlights, notes, tags and reading positions, to import into re/read on another device. Saved phrases and settings are not in it.
-              </span>
-            </li>
-            <li>
-              <strong>EPUB</strong>, <strong>Markdown</strong> -
-              <span data-i18n="reader_export_selected_files">
-                each selected document as a file of its own.
-              </span>
-            </li>
-          </ul>
-          <!-- What Export writes, and the one thing it leaves out, said in the
-               open under the buttons: until 2026-09-13 only the folded format
-               details said that books are not in the backup, and a reader who
-               had just imported books could take Export for a backup of the
-               whole list (Michał). One list, no heading (his second polish):
-               the backup and the books - the two points that say what a
-               press on Export writes and what it leaves out. Two more stood
-               here until D313: what Import takes, which the fold below says
-               first now, and the way to a partial export, which the
-               selection's own bar says since it leads here itself.
-               Plain hints, not a framed note - a description, not a warning;
-               the bullets in the text's own ink, so they survive e-ink. -->
-          <ul class="hint transfer-notes transfer-everything">
-            <li data-i18n="reader_backup_scope">
-              The backup holds your articles with their highlights and reading positions, the saved phrases of every language pair, and the settings. Highlights made in EPUB and Markdown documents are in it too.
-            </li>
-            <li data-i18n="reader_backup_books_note">
-              EPUB and Markdown documents are in the backup only when you tick "Include EPUB and Markdown documents". Otherwise keep their files (.epub, .md): when you import the same file again and the backup after it, its highlights come back.
-            </li>
-          </ul>
-          <details class="fold-line transfer-everything">
-            <summary data-i18n="reader_format_title">File format</summary>
-            <!-- First the files Import takes, in one sentence (it stood in
-                 the list above until D313), then a glossary: each entry
-                 opens with its extension in bold, the one bold of the
-                 section, written here and not in the catalogues - a marked
-                 element holds text only. Only what the list above does not
-                 say: the import's merging rules and the settings box (two
-                 paragraphs of one entry, the way the settings page's "First
-                 steps" keeps its paragraphs), what a book becomes, and the
-                 notes file. -->
-            <p class="hint" data-i18n="reader_transfer_accepts">
-              Import reads the file it is given: a re/read backup (.zip - or the older .json files of the list and of the highlights), a book (.epub), or a Markdown text (.md).
-            </p>
+          <div id="transfer-import" class="transfer-panel">
+            <p class="hint" data-i18n="reader_transfer_accepts">You can import:</p>
             <ul class="hint transfer-notes">
-              <li>
-                <p>
-                  <strong>.zip</strong> -
-                  <span data-i18n="reader_transfer_note">
-                    Import only adds what is missing and never overwrites what is saved: an article already here keeps its copy, a saved phrase keeps its meanings and takes only a sentence it lacks or a higher count, a highlight already here is left out.
-                  </span>
-                </p>
-                <p data-i18n="reader_transfer_settings">
-                  The settings are restored only when you tick "Restore the settings too".
-                </p>
-                <p data-i18n="reader_transfer_progress">
-                  With "Take what is newer in the copy too" ticked, a document that is on both devices takes from the file the place you stopped at, when it was left later than the one here, and its read mark, its tags and its title, when you changed them there later than here; and a phrase that is on both devices takes its meanings and whether it is learned, when you changed them there later than here; a highlight and a note on a whole document follow the same rule. A document deleted on the other device is deleted here too, unless you did something in it here after that, and a document deleted here is not brought back by the file. The same holds for a single highlight and for a saved phrase. The box is shown, already ticked, when a backup of everything has something newer for what is already here; untick it to leave everything here as it is.
-                </p>
-              </li>
               <li>
                 <strong>.epub</strong> -
                 <span data-i18n="reader_transfer_epub">
-                  the electronic book format. A book is stored as text and pictures, split into parts at import.
+                  an electronic book or another EPUB document, with its pictures and its table of contents.
                 </span>
               </li>
               <li>
                 <strong>.md</strong> -
                 <span data-i18n="reader_transfer_marks">
-                  a Markdown text - a note from another app, or a document exported from the reader's menu - which Import adds to the list the way it adds an EPUB file. The Highlights page also writes its quotes as one; imported, it is a text to read, not the highlights.
+                  a Markdown text, for example a note from another app or a document exported from re/read.
+                </span>
+              </li>
+              <li>
+                <strong>.zip</strong> -
+                <span data-i18n="reader_transfer_zip">
+                  a re/read backup: the file the Export tab writes, on this device or on another one.
                 </span>
               </li>
             </ul>
-          </details>
-          <input
-            type="file"
-            id="library-import-file"
-            accept=".json,application/json,.zip,application/zip,.epub,application/epub+zip,.md,.markdown,text/markdown"
-            hidden
-          />
+            <!-- One button for every kind of file (Michał's call,
+                 2026-08-16): the picked file itself says what it is, so
+                 nobody has to know which button their file deserves. -->
+            <p class="transfer">
+              <button type="button" id="library-import" data-i18n="reader_transfer_choose">Choose a file</button>
+            </p>
+            <!-- Why Import is grey while nothing on this page is being
+                 imported (D371): a download writes what it brought, and its
+                 progress is on the page of the copy in the reader's cloud. A
+                 file's own import needs no such word - its frame, with the
+                 bar, stands under these buttons. -->
+            <p class="hint" id="library-import-waits" data-i18n="reader_import_waits" hidden>Wait with the import until the download on the page "Sync through your cloud" ends.</p>
+            <!--
+              The moment of consent: what the picked file holds, quoted before
+              anything is written - and import only ever adds; the file's rules
+              live in `lib/store/articles-file.js`. Right under the buttons,
+              with the two report lines after it, ahead of the prose (D153):
+              what a press did must be said where the press was - under the
+              hints and the fold a report stood a screen away from the button
+              (Michał's smoke, 2026-08-29).
+            -->
+            <div id="library-import-confirm" class="import-confirm" hidden>
+              <p id="library-import-summary"></p>
+              <!-- A copy from the reader's server stands in this frame too
+                   (D365), on the page it was asked for on: the script moves
+                   the frame there and back. Two lines are its own - one
+                   about a copy older than the deletions re/read remembers,
+                   and what there is to download. -->
+              <p id="library-import-old" data-i18n="reader_cloud_offer_old" hidden>This copy is more than a year old. re/read keeps a record of deletions for 12 months, so documents and phrases deleted before that may come back.</p>
+              <!-- The backup of everything (D213): one line per part the file
+                   holds, over the sample of titles, and under it the box that
+                   decides about the settings - both shown by script for a
+                   backup, hidden for the list's own file. The box carries no
+                   tick of its own (D310): the script ticks it only over a
+                   device that holds nothing yet, where the file's settings
+                   replace nobody's. -->
+              <ul id="library-import-parts" class="import-sample" hidden></ul>
+              <ul id="library-import-sample" class="import-sample"></ul>
+              <p id="library-import-size" class="import-size" hidden></p>
+              <p class="hint transfer-option" id="library-import-settings-row" hidden>
+                <label>
+                  <input type="checkbox" id="library-import-settings" />
+                  <span data-i18n="reader_backup_settings_restore">Restore the settings too</span>
+                </label>
+              </p>
+              <!-- The one box that lets an import change what stands here
+                   (D311): the place the reader stopped at and the read mark of
+                   a document that is on both devices, where the file's is the
+                   newer, and the learned mark of a phrase learned there. Shown
+                   by script, and only when the file - a backup of everything -
+                   holds something newer for what is already here; the script
+                   ticks it, and one press leaves the import as it always was. -->
+              <p class="hint transfer-option" id="library-import-reading-progress-row" hidden>
+                <label>
+                  <input type="checkbox" id="library-import-reading-progress" />
+                  <span data-i18n="reader_backup_progress_take">Take what is newer in the copy too</span>
+                </label>
+              </p>
+              <!-- The buttons and what the press is doing, in one box that
+                   stays at the window's foot while the frame is longer than
+                   the window (D371): the question can be answered from any of
+                   its lines. -->
+              <div class="import-foot">
+                <p class="transfer">
+                  <button type="button" id="library-import-run" data-i18n="action_import">Import</button>
+                  <button type="button" id="library-import-cancel" data-i18n="action_cancel">Cancel</button>
+                </p>
+                <!-- What the press is doing, said where the press was: a bar
+                     over the whole import and a line naming the part being
+                     written with its count. A large backup takes minutes on a
+                     slow device, and the page used to say nothing in that time -
+                     the press was repeated and cancelled (Michał, from a Boox
+                     Page, 2026-11-12). Shown by script from the press to the
+                     report; Cancel leaves the row for that time, because the
+                     writing cannot be taken back half way and a button that
+                     only hid the frame would lie. The bar is never without a
+                     value, so it never animates - on e-ink every animation is
+                     a flash. The line is not a live region: it changes up to a
+                     hundred times, and the report after it is the one. -->
+                <div id="library-import-progress" class="import-progress" hidden>
+                  <progress
+                    id="library-import-bar"
+                    class="import-progress-bar"
+                    max="1"
+                    value="0"
+                    aria-label="Import progress"
+                    data-i18n-aria-label="reader_import_progress_label"
+                  ></progress>
+                  <p id="library-import-stage" class="import-stage"></p>
+                  <p class="hint" data-i18n="reader_import_keep_open">Keep this page open until the import ends.</p>
+                </div>
+              </div>
+            </div>
+            <p id="library-transfer-status" class="status report" role="status"></p>
+            <!-- The book import speaks its own line: its progress ticks per
+                 written part while the article import's reports stand still,
+                 and the two must not overwrite each other mid-sentence. -->
+            <p id="book-import-status" class="status report" role="status"></p>
+            <!-- A book imported again (D355): when the file just imported is a
+                 book the list already holds - one older copy of the same title
+                 and author whose text is the same - the import asks here, under
+                 its own report, whether the new copy takes the older one's
+                 place. The older copy's highlights, notes, tags, title and
+                 reading position move to the new copy and only then is the
+                 older one deleted; "Keep both" leaves the import as it always
+                 was. Shown by script, and never for a book that only shares a
+                 name with another: two translations of one work stay two
+                 books without a question. -->
+            <div id="book-replace" class="import-confirm" hidden>
+              <p id="book-replace-summary"></p>
+              <p class="transfer">
+                <button type="button" id="book-replace-run" data-i18n="reader_book_replace_run">Replace the older copy</button>
+                <button type="button" id="book-replace-keep" data-i18n="reader_book_replace_keep">Keep both</button>
+              </p>
+            </div>
+            <!-- What importing a backup changes and what it never does, for the
+                 one who asks (D387): the files it takes are said above, in
+                 the open. Each entry opens with its extension in bold,
+                 written here and not in the catalogues - a marked element
+                 holds text only. -->
+            <details class="fold-line">
+              <summary data-i18n="reader_transfer_details">Import details</summary>
+              <ul class="hint transfer-notes">
+                <li>
+                  <p>
+                    <strong>.zip</strong> -
+                    <span data-i18n="reader_transfer_note">
+                      Import only adds what is missing and never overwrites what is saved: an article already here keeps its copy, a saved phrase keeps its meanings and takes only a sentence it lacks or a higher count, a highlight already here is left out.
+                    </span>
+                  </p>
+                  <p data-i18n="reader_transfer_settings">
+                    The settings are restored only when you tick "Restore the settings too".
+                  </p>
+                  <p data-i18n="reader_transfer_progress">
+                    With "Take what is newer in the copy too" ticked, a document that is on both devices takes from the file the place you stopped at, when it was left later than the one here, and its read mark, its tags and its title, when you changed them there later than here; and a phrase that is on both devices takes its meanings and whether it is learned, when you changed them there later than here; a highlight and a note on a whole document follow the same rule. A document deleted on the other device is deleted here too, unless you did something in it here after that, and a document deleted here is not brought back by the file. The same holds for a single highlight and for a saved phrase. The box is shown, already ticked, when a backup of everything has something newer for what is already here; untick it to leave everything here as it is.
+                  </p>
+                </li>
+                <li>
+                  <strong>.md</strong> -
+                  <span data-i18n="reader_transfer_quotes">
+                    the quotes exported on the Highlights page are such a file too. Imported, it is a text to read, not the highlights.
+                  </span>
+                </li>
+                <li>
+                  <strong>.json</strong> -
+                  <span data-i18n="reader_transfer_json">
+                    files of older versions of re/read, with the reading list or with the highlights.
+                  </span>
+                </li>
+              </ul>
+            </details>
+            <input
+              type="file"
+              id="library-import-file"
+              accept=".json,application/json,.zip,application/zip,.epub,application/epub+zip,.md,.markdown,text/markdown"
+              hidden
+            />
+          </div>
+          <div id="transfer-export" class="transfer-panel" hidden>
+            <p class="hint transfer-everything" data-i18n="reader_backup_scope">
+              Export writes one .zip file with your articles, their highlights and reading positions, the saved phrases of every language pair, and the settings. Highlights made in EPUB and Markdown documents are in it too. Keep the file as a backup, or import it on another device.
+            </p>
+            <!-- What the file takes along is ticked before the press that
+                 writes it, so the boxes stand over the button (D387). -->
+            <!-- The pictures kept with articles (D145) ride in the backup only
+                 when asked: with them the file is a .zip - the same .json and
+                 the pictures beside it - and it can be many times the size.
+                 The row stands only while some article has pictures; the
+                 label says how many and what they take. Filled by script. -->
+            <p class="hint transfer-option" id="library-export-pictures-row" hidden>
+              <label>
+                <input type="checkbox" id="library-export-pictures" />
+                <span id="library-export-pictures-label"></span>
+              </label>
+            </p>
+            <!-- The books (D218) ride in the backup only when asked, like the
+                 pictures: the row stands while the list holds a book, and
+                 its label says how many and what they take - text and
+                 pictures. Unticked by default: the backup stays the light
+                 file it was, and a reader who wants the books in it says
+                 so; what to do otherwise stands under the box. Not inside
+                 the selection, whose export is the list's own file. Filled
+                 by script. -->
+            <div id="library-export-books-row" hidden>
+              <p class="hint transfer-option">
+                <label>
+                  <input type="checkbox" id="library-export-books" aria-describedby="library-export-books-note" />
+                  <span id="library-export-books-label"></span>
+                </label>
+              </p>
+              <p class="hint transfer-option-note" id="library-export-books-note" data-i18n="reader_backup_books_note">
+                If you leave this box unticked, keep the .epub and .md files: when you import a file again and the backup after it, its highlights come back.
+              </p>
+            </div>
+            <p class="transfer">
+              <button type="button" id="library-export" data-i18n="action_export">Export</button>
+              <!-- Inside the selection only (D229): every ticked document as a
+                   file of its own - the book file, or the text page - beside
+                   the backup cut to the selection. The heading over them says
+                   that they export and how many documents (D386), so a button
+                   says its format alone, and its name for a screen reader
+                   begins with the heading. Labels by script. -->
+              <button type="button" id="library-export-epub" aria-labelledby="transfer-title library-export-epub" hidden></button>
+              <button type="button" id="library-export-markdown" aria-labelledby="transfer-title library-export-markdown" hidden></button>
+            </p>
+            <!-- What a press on an export button is doing, said where the
+                 press was: a bar over the whole file and a line naming the
+                 part being written with its count. The backup of a large
+                 library takes a minute or more on a slow device, and until
+                 2026-11-15 the page said nothing in that time - the button
+                 stayed as it was and took a second press (Michał, from a
+                 Boox Page). Shown by script from the press to the report,
+                 for the backup, the selection's file and the ticked
+                 documents written one by one. The import's bar in the
+                 export's own names: never without a value, so it never
+                 animates, and the line is not a live region - the report
+                 after it is the one. -->
+            <div id="library-export-progress" class="export-progress" hidden>
+              <progress
+                id="library-export-bar"
+                class="export-progress-bar"
+                max="1"
+                value="0"
+                aria-label="Export progress"
+                data-i18n-aria-label="reader_export_progress_label"
+              ></progress>
+              <p id="library-export-stage" class="export-stage"></p>
+              <p class="hint" data-i18n="reader_export_keep_open">Keep this page open until the export ends.</p>
+            </div>
+            <!-- When the backup was last written and how much more is here
+                 since (D288, `lib/store/export-stamp.js`): a hint under the
+                 button it is about, filled by script whenever the list
+                 appears. The hint's grey while nothing presses; the text's
+                 own ink (data-tone="due") once a month has passed with
+                 something new, or while no file was ever written and
+                 something is here to lose. A reminder is this line and
+                 nothing else - no dialog, no notification, no badge. -->
+            <p class="hint last-backup" id="library-last-backup" hidden></p>
+            <!-- The export's own report (D387): under the button that was
+                 pressed, and never in the import's tab. -->
+            <p id="library-export-status" class="status report" role="status"></p>
+            <!-- What the three buttons write while documents are being selected
+                 (D386). Until D386 the selection kept the description below,
+                 which names phrases and settings that its file does not hold. -->
+            <ul class="hint transfer-notes transfer-selection">
+              <li>
+                <strong>re/read (.zip)</strong> -
+                <span data-i18n="reader_export_selected_note">
+                  one file with the selected documents and their highlights, notes, tags and reading positions, to import into re/read on another device. Saved phrases and settings are not in it.
+                </span>
+              </li>
+              <li>
+                <strong>EPUB</strong>, <strong>Markdown</strong> -
+                <span data-i18n="reader_export_selected_files">
+                  each selected document as a file of its own.
+                </span>
+              </li>
+            </ul>
+          </div>
         </section>
         <!-- The same errand by another road: what the sync is and whose cloud
              it goes to, and the one press that leads on - to the settings

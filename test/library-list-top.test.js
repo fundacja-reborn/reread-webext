@@ -91,7 +91,7 @@ describe("the lines over the reading list's rows", () => {
     assert.match(ruleOf("#library-how-top:empty"), /display: none/);
   });
 
-  it("keep the anchor to the transfer section at the end of the line that names the page: a glyph on a narrow screen, its words on a wide one (D330)", () => {
+  it("keep the anchor to the transfer section at the end of the line that names the page, a glyph at every width (D330, D387)", () => {
     const head = page.slice(page.indexOf('<div class="library-head">'), page.indexOf('id="library-segments"'));
     assert.match(head, /^<div class="library-head">\s*<h1 id="library-title" data-i18n="reading_list">Offline reading list<\/h1>\s*<a\s/);
     assert.match(
@@ -107,7 +107,7 @@ describe("the lines over the reading list's rows", () => {
     assert.match(ruleOf(".library-head"), /display: flex;\s*align-items: center/);
     assert.doesNotMatch(ruleOf(".library-head"), /flex-wrap/);
     assert.match(ruleOf(".library-head h1"), /flex: 1 1 auto;\s*min-width: 0;\s*margin: 0/);
-    // Narrow: the quiet act's dress, in the list controls' size with no frame
+    // The quiet act's dress, in the list controls' size with no frame
     // at rest, and after it the door to the sync in the same dress (D383).
     // Lower than the name's line, so neither takes height from the page.
     for (const glyph of [".transfer-link", ".cloud-door"]) {
@@ -123,12 +123,10 @@ describe("the lines over the reading list's rows", () => {
     assert.match(bare, /\.cloud-door \{\s*display: inline-flex;\s*align-items: center;\s*margin-inline: -0\.25rem calc\(\(1\.25rem - var\(--list-control\)\) \/ 2\);/);
     assert.match(bare, /\.transfer-link:has\(\+ \.cloud-door\[hidden\]\) \{\s*margin-inline-end: calc\(\(1\.25rem - var\(--list-control\)\) \/ 2\);/);
     assert.match(ruleOf(".transfer-link-word"), /clip-path: inset\(50%\)/);
-    // Wide: the words back, the glyph and the frame gone; the name does not give way.
+    // Nothing of it changes on a wide screen (D387): the words stood there
+    // until then, a sentence beside the cloud's glyph.
     const wide = bare.slice(bare.indexOf("@media (min-width: 600px)"));
-    assert.match(wide, /\.library-head h1 \{\s*flex: 1 0 auto;\s*\}/);
-    assert.match(wide, /\.transfer-link,\s*\.transfer-link:has\(\+ \.cloud-door\[hidden\]\) \{[^}]*flex: 0 1 auto;[^}]*margin-inline-end: 0;[^}]*border: none;[^}]*text-decoration: underline;[^}]*\}/);
-    assert.match(wide, /\.transfer-link \.reader-icon \{\s*display: none;\s*\}/);
-    assert.match(wide, /\.transfer-link-word \{[^}]*position: static;[^}]*clip-path: none;[^}]*\}/);
+    assert.doesNotMatch(wide, /\.library-head|\.transfer-link/);
     // The anchor stands whatever the list is narrowed to: nothing takes its place now.
     assert.doesNotMatch(script, /libraryTransferLink/);
     // Quiet at rest: the pages' rule for links would dress an anchor in the
@@ -392,7 +390,7 @@ describe("the list's place", () => {
   it("is returned to by the step back alone, set before the first paint and again after the refresh", () => {
     const show = bodyOf(script, "showLibrary");
     assert.match(show, /const place = visit\?\.keepPlace === true \? listPlace : 0;\s*listPlace = 0;/, "a place is kept for a second return");
-    assert.match(show, /scrollTo\(0, place\);\s*await refreshLibrary\(\);\s*void refreshBackupLine\(\);\s*if \(place > 0\) scrollTo\(0, place\);/);
+    assert.match(show, /scrollTo\(0, place\);\s*await refreshLibrary\(\);\s*void refreshBackupLine\(\)\.then\(openTransferTab\);\s*if \(place > 0\) scrollTo\(0, place\);/);
     const kept = script.match(/showLibrary\(\{ keepPlace: true \}\)/g) ?? [];
     assert.equal(kept.length, 1, "more than the step back keeps the place");
     // The doors named for the list still open it from its top.

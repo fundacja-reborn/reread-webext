@@ -156,7 +156,7 @@ describe("the backup of everything on the reading list page", () => {
     // The line is read where the list appears and after what changes its
     // counts on this page - never on every refresh of the list, whose
     // plain reads must stay the light ones (D283).
-    assert.match(bodyOf(script, "showLibrary"), /await refreshLibrary\(\);\s*void refreshBackupLine\(\);/, "the line is not refreshed when the list appears");
+    assert.match(bodyOf(script, "showLibrary"), /await refreshLibrary\(\);\s*void refreshBackupLine\(\)\.then\(openTransferTab\);/, "the line is not refreshed when the list appears, or does not choose the tab");
     assert.match(bodyOf(script, "deletePicked"), /await refreshLibrary\(\);\s*void refreshBackupLine\(\);/, "a deletion leaves the line stale");
     assert.match(bodyOf(script, "runBackup"), /await refreshLibrary\(\);\s*void refreshBackupLine\(\);/, "a backup import leaves the line stale");
     assert.match(bodyOf(script, "runImport"), /await refreshLibrary\(\);\s*void refreshBackupLine\(\);/, "a list import leaves the line stale");
@@ -168,7 +168,7 @@ describe("the backup of everything on the reading list page", () => {
     assert.match(bodyOf(script, "heldHere"), /phraseTotal\(\)\.catch\(\(\) => 0\),\s*allMarksRows\(\)/, "the counts are not one read each");
     assert.match(refreshing, /lastBackupLine\.dataset\["tone"\] = "due"/, "the ink is not the line's tone");
     const markup = await source("reader/reader.html");
-    assert.match(markup, /<\/p>\s*(?:<!--[\s\S]*?-->\s*)?<p class="hint last-backup" id="library-last-backup" hidden><\/p>\s*(?:<!--[\s\S]*?-->\s*)?<p class="hint transfer-option" id="library-export-pictures-row" hidden>/, "the line does not stand under the buttons, ahead of the boxes");
+    assert.match(markup, /<p class="hint" data-i18n="reader_export_keep_open">[^<]*<\/p>\s*<\/div>\s*(?:<!--[\s\S]*?-->\s*)?<p class="hint last-backup" id="library-last-backup" hidden><\/p>\s*(?:<!--[\s\S]*?-->\s*)?<p id="library-export-status" class="status report" role="status"><\/p>/, "the line does not stand under the button, ahead of the report");
     // The settings' table lists the file beside the copies kept in the browser.
     const settings = await source("options/options.html");
     assert.match(settings, /<tr id="storage-library-copy">[\s\S]*?<\/tr>\s*(?:<!--[\s\S]*?-->\s*)?<tr id="storage-export">\s*<th scope="row" class="copy-name" data-i18n="options_copies_file">/, "the backups table lacks the file's row");
