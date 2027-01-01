@@ -4621,6 +4621,12 @@ a.quiet-link[href]:focus-visible {
   scroll-margin-bottom: 0.75rem;
 }
 
+/* How the data is protected is about the page, not about the last press:
+   it stands apart from the lines that say what was sent and when (D389). */
+.cloud-safe {
+  margin-top: 1.5rem;
+}
+
 /* What a download comes to, on a line of its own under what it brings. */
 .import-size {
   margin: 0.5rem 0 0;

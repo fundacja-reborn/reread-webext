@@ -1064,7 +1064,7 @@
     "message": "Seitdem ist nichts dazugekommen."
   },
   "reader_cloud_hint": {
-    "message": "Um Ihre Geräte zu synchronisieren, drücken Sie „Senden“ auf einem Gerät und danach „Herunterladen“ auf einem anderen. „Senden“ speichert in Ihrer Cloud eine verschlüsselte Kopie der ganzen Leseliste mit den Markierungen, den Lesepositionen und dem gespeicherten Wortschatz. „Herunterladen“ zeigt, was es von Ihren anderen Geräten Neues gibt, und fügt es hier hinzu, wenn Sie bestätigen. Dokumente, die schon auf der anderen Seite sind, werden nicht noch einmal übertragen. Die Kopie wird auf diesem Gerät verschlüsselt (Ende-zu-Ende-Verschlüsselung), und der Schlüssel wird nirgendwohin gesendet."
+    "message": "Um Ihre Geräte zu synchronisieren, drücken Sie „Senden“ auf einem Gerät und danach „Herunterladen“ auf einem anderen. „Senden“ speichert in Ihrer Cloud eine verschlüsselte Kopie der ganzen Leseliste mit den Markierungen, den Lesepositionen und dem gespeicherten Wortschatz. „Herunterladen“ zeigt, was es von Ihren anderen Geräten Neues gibt, und fügt es hier hinzu, wenn Sie bestätigen. Dokumente, die schon auf der anderen Seite sind, werden nicht noch einmal übertragen."
   },
   "reader_cloud_about": {
     "message": "Sie können Ihre Leseliste, Ihre Markierungen und Ihren gespeicherten Wortschatz zwischen Ihren Geräten über Ihre eigene Cloud mit WebDAV (zum Beispiel Nextcloud) synchronisieren."
@@ -2891,6 +2891,9 @@
   },
   "options_cloud_intro_dropbox": {
     "message": "Optional. Synchronisieren Sie Ihre Leseliste, Ihre Markierungen und Ihren gespeicherten Wortschatz zwischen Ihren Geräten über Ihre Dropbox oder Ihren eigenen Server (WebDAV, zum Beispiel Nextcloud). Die Synchronisierung erfolgt von Hand: Sie drücken „Senden“ auf einem Gerät und „Herunterladen“ auf einem anderen, und im Hintergrund geschieht nichts. Ihre Daten bleiben auf diesem Gerät und werden nie an uns gesendet. In Ihrer Cloud liegt nur eine verschlüsselte Kopie: re/read verschlüsselt sie auf diesem Gerät vor dem Senden (Ende-zu-Ende-Verschlüsselung). Ohne den Code der Kopie kann niemand sie lesen, und re/read sendet diesen Code nirgendwohin."
+  },
+  "options_cloud_article": {
+    "message": "Ein Artikel in unserem Blog (auf Englisch) erklärt, wie die Synchronisierung funktioniert, was gesendet wird, wer was sehen kann und was zu tun ist, wenn Sie den Code verlieren:"
   },
   "options_cloud_private": {
     "message": "In einem privaten Fenster lässt sich die Kopie nicht einrichten: Der Browser löscht alles, was re/read darin speichert."

@@ -1722,7 +1722,7 @@
       <section id="cloud-copy" class="cloud-copy" aria-labelledby="cloud-copy-title" hidden>
         <h1 id="cloud-copy-title" tabindex="-1" data-i18n="cloud_title">Sync through your cloud</h1>
         <p class="hint" data-i18n="reader_cloud_hint">
-          To sync your devices, press "Send" on one of them, and then "Download" on another. "Send" writes an encrypted copy of the whole reading list to your cloud, with the highlights, the reading positions and the saved phrases. "Download" shows what is new from your other devices, and adds it here when you confirm. Documents that are already on the other side are not transferred again. The copy is encrypted on this device (end-to-end encryption), and the key is not sent anywhere.
+          To sync your devices, press "Send" on one of them, and then "Download" on another. "Send" writes an encrypted copy of the whole reading list to your cloud, with the highlights, the reading positions and the saved phrases. "Download" shows what is new from your other devices, and adds it here when you confirm. Documents that are already on the other side are not transferred again.
         </p>
         <!-- Two reasons the buttons may be grey here with nothing else on
              the page to show for it: the connection was taken away in the
@@ -1755,6 +1755,13 @@
           <p class="hint" id="cloud-keep-open" data-i18n="reader_cloud_keep_open">Keep this tab open until the sending ends. You can read in it in the meantime. If you stop the sending, what has been sent stays in your cloud and the next "Send" goes on from there.</p>
         </div>
         <p id="cloud-status" class="status report cloud-report" role="status"></p>
+        <!-- The words of the part under the reading list (D383), here as well
+             (D389, Michał's ask): what is done to the data, and who never gets
+             it, beside the button that sends it. Under the two buttons and
+             all they answer, so that no answer is pushed down by it. -->
+        <p class="hint cloud-safe" data-i18n="reader_cloud_safe">
+          Your data is encrypted on this device before it is sent (end-to-end encryption). When you press "Send", the encrypted files are sent only to your own cloud and nowhere else. The encryption key stays on your devices and is not sent anywhere. We receive neither the data nor the key.
+        </p>
       </section>
 
       <!-- A quote row's acts are cloned from these: the arrow that opens
