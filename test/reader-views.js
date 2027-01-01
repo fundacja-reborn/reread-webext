@@ -76,6 +76,9 @@ export function tab(entries = [null]) {
   };
   const stepping = reader.slice(reader.indexOf('window.addEventListener("popstate"'));
   const popstate = stepping.slice(0, stepping.indexOf("\n});\n") + 5);
+  // What the script does last, on every load: a room found standing, or the page's own ask.
+  const loading = reader.slice(reader.indexOf("const roomStanding = asRoomState(history.state);"));
+  assert.match(loading, /^const roomStanding[^;]*;\nif \(roomStanding !== null\) \{[\s\S]*\n\}\s*$/, "the load ends with something else");
   const cut = ["ownEntry", "onBackPress", "walkToList", "leaveToList", "showCloud", "openCloud", "keepListPlace", "showPage", "setBackDoor", "openRoom", "roomReported", "closeRoom", "leaveRoom", "roomAtWork", "afterRoom"]
     .map((name) => {
       const from = reader.search(new RegExp(`\\n(?:async )?function ${name}\\(`));
@@ -122,6 +125,8 @@ export function tab(entries = [null]) {
     ${popstate}
     return {
       showPage, onBackPress, leaveToList, afterRoom, openCloud, showMarks, openSaved, showLibrary, leaveRoom,
+      /** The script's own end: what a load does with the entry it stands on. */
+      load: () => { ${loading} },
       /** The settings or the saved phrases over the reading, reported for duty. */
       room: (kind, loads = true) => { openRoom(kind); if (loads) roomReported(); return roomBox.firstElementChild.contentWindow; },
       /** A row of the standing room's own menu. */

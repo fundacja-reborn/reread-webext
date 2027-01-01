@@ -15728,9 +15728,10 @@ let roomOpener = null;
 /**
  * What the standing room is left for - read by the step back: a view its own
  * menu named, or a press made outside it (D397), which `showPage` answers
- * from the reader's source.
+ * from the reader's source - or, over a page that was reloaded with the room
+ * standing (D398), what the reload has yet to show.
  *
- * @type {import("../lib/room-frame.js").RoomView | "press" | null}
+ * @type {import("../lib/room-frame.js").RoomView | "press" | "load" | null}
  */
 let roomLeavingTo = null;
 
@@ -15927,14 +15928,15 @@ function leaveRoom() {
  * What a room was left FOR, done once it is gone: nothing at all for the
  * plain way out, because the view underneath never left - and otherwise the
  * row its menu pressed, answered in the reader's own grammar (D108, D243),
- * or the press made in another tab, answered as if no room had stood (D397).
+ * or the press made in another tab, answered as if no room had stood (D397),
+ * or the page's own load, when a reload found the room standing (D398).
  *
- * @param {import("../lib/room-frame.js").RoomView | "press" | null} leavingFor
+ * @param {import("../lib/room-frame.js").RoomView | "press" | "load" | null} leavingFor
  * @returns {boolean} whether the leaving was answered here
  */
 function afterRoom(leavingFor) {
-  if (leavingFor === "press") {
-    void showPage();
+  if (leavingFor === "press" || leavingFor === "load") {
+    void showPage(leavingFor === "load");
     return true;
   }
   if (leavingFor === "library") {
@@ -16835,12 +16837,19 @@ function rootReadingSide(ground) {
 const pictureStanding = asPictureState(history.state);
 if (pictureStanding !== null) history.replaceState(underPicture(pictureStanding), "");
 
-// The load-time ask is the one that may be a reload standing on a document's
-// history entry - the only caller allowed to reopen from it (D102).
-void showPage(true);
-
-// A reload standing on a room's entry (D243) opens that room again, over
-// whatever view the line above lands on: the entry says a room stood here,
-// and a reload that swallowed the visit would be a step nobody took.
+// A reload standing on a room's entry (D243) opens that room again: the entry
+// says a room stood here, and a reload that swallowed the visit would be a
+// step nobody took. What lay under it is asked for when the room is left
+// (D398), because only then is the entry beneath there to be read. Asked at
+// once, over the room's entry, the highlights and the sync wrote a second
+// entry over it - the arrow then had to be pressed twice - and a document
+// came back as the reading list.
 const roomStanding = asRoomState(history.state);
-if (roomStanding !== null) openRoom(roomStanding.kind, roomStanding.section, true);
+if (roomStanding !== null) {
+  openRoom(roomStanding.kind, roomStanding.section, true);
+  roomLeavingTo = "load";
+} else {
+  // The load-time ask is the one that may be a reload standing on a document's
+  // history entry - the only caller allowed to reopen from it (D102).
+  void showPage(true);
+}

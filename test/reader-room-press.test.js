@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { describe, it } from "node:test";
 
-import { docState, marksState } from "../src/lib/reader/history-state.js";
+import { cloudState, docState, marksState, roomState } from "../src/lib/reader/history-state.js";
 import { ErrorCode, fail, ok } from "../src/lib/protocol.js";
 import { tab } from "./reader-views.js";
 
@@ -193,5 +193,60 @@ describe("a press made elsewhere while a room stands over the reading (D397)", (
     const page = await onDocument();
     await press(page, "marks");
     assert.deepEqual([page.view, page.depth(), page.history.state], ["marks", 2, marksState(null)]);
+  });
+});
+
+describe("a tab reloaded with a room standing over the reading (D398)", () => {
+  /** What lay under the room, by the entry it left in the history. */
+  const UNDER = /** @type {const} */ ([
+    ["the list", null, "list", null],
+    ["a document", docState("article", DOC), "doc", DOC],
+    ["the highlights", marksState(null), "marks", null],
+    ["the page of the sync", cloudState("list"), "cloud", null],
+  ]);
+
+  for (const [name, entry, view, url] of UNDER) {
+    it(`opens the room again, and ${name} when it is left`, async () => {
+      const page = tab([null, entry, roomState("settings")].filter((one, at) => at === 0 || one !== null));
+      const depth = page.depth();
+      page.load();
+      await page.settle();
+      assert.deepEqual([page.standing, page.depth(), page.history.state], ["settings", depth, roomState("settings")]);
+      page.leaveRoom();
+      await page.settle();
+      assert.deepEqual([page.standing, page.view, page.url, page.depth()], [null, view, url, depth - 1]);
+    });
+  }
+
+  it("is left by one press of the arrow, whatever was pressed elsewhere before the reload", async () => {
+    for (const what of /** @type {const} */ (["marks", "cloud"])) {
+      const page = tab([null, what === "marks" ? marksState(null) : cloudState("list"), roomState("vocab")]);
+      page.pointed.at = PRESSES[what];
+      page.load();
+      await page.settle();
+      assert.equal(page.depth(), 2, `${what}: a second entry over the room's`);
+      page.leaveRoom();
+      await page.settle();
+      assert.deepEqual([page.standing, page.view, page.depth()], [null, what, 1], what);
+    }
+  });
+
+  it("answers a press made elsewhere, and a row of the room's menu, in place of what lay under it", async () => {
+    const pressed = tab([null, docState("article", DOC), roomState("settings")]);
+    pressed.load();
+    await press(pressed, "marks");
+    assert.deepEqual([pressed.standing, pressed.view, pressed.depth()], [null, "marks", 2]);
+    const asked = tab([null, docState("article", DOC), roomState("settings")]);
+    asked.load();
+    asked.ask("library");
+    await asked.settle();
+    assert.deepEqual([asked.standing, asked.view, asked.depth()], [null, "list", 0]);
+  });
+
+  it("asks at once with no room standing", async () => {
+    const page = tab([null, docState("article", DOC)]);
+    page.load();
+    await page.settle();
+    assert.deepEqual([page.view, page.url, page.depth()], ["doc", DOC, 1]);
   });
 });

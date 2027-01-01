@@ -145,7 +145,7 @@ describe("the room over the reading (D243)", () => {
     assert.match(bodyOf(reader, "afterRoom"), /history\.pushState\(marksState\(scope\), ""\);\s*void showMarks\(scope, \{ fresh: true \}\);/, "a room's highlights row does not open the highlights");
     assert.match(listener, /if \(!unwindToList\) \{\s*(?:\/\/[^\n]*\n\s*)*followCloudCopy\(\);\s*return;\s*\}/, "a step out of a room falls through to the views it never left");
     // A reload standing on a room's entry opens the room again.
-    assert.match(reader, /const roomStanding = asRoomState\(history\.state\);\s*if \(roomStanding !== null\) openRoom\(roomStanding\.kind, roomStanding\.section, true\);/, "a reload swallows the visit");
+    assert.match(reader, /const roomStanding = asRoomState\(history\.state\);\s*if \(roomStanding !== null\) \{\s*openRoom\(roomStanding\.kind, roomStanding\.section, true\);/, "a reload swallows the visit");
   });
 
   it("stops the reading's own gestures while the room owns the window", async () => {
