@@ -185,7 +185,7 @@ describe("a connection to Dropbox (D373)", () => {
     heard.requests = [];
     click("cloud-check");
     await settle();
-    assert.equal(line(), "The connection works. There is no copy in the folder yet.");
+    assert.equal(line(), "The connection works. Nothing has been sent to the folder yet.");
     assert.ok(!heard.requests.some((method) => method !== "POST"));
   });
 
@@ -217,6 +217,66 @@ describe("a connection to Dropbox (D373)", () => {
     await settle();
     assert.deepEqual([line(), kept().refreshToken, server.grants().filter(({ grant_type }) => grant_type === "authorization_code").length], ["Connected.", "refresh-2", 0]);
     assert.ok(server.tokens.refresh.has("refresh-2"), "the connection just made is given back");
+  });
+
+  it("asks the second device for the code before anything is sent, and begins anew for a reader who has none (D375)", async () => {
+    await connected();
+    const first = await codeOfKey(kept().key);
+    // Another device of the same reader's: the folder is the only thing they share.
+    const forget = async () => {
+      rows.clear();
+      delete stored["cloudCopy"];
+      await reload();
+    };
+    const server = dropbox();
+    const { files } = server;
+    await forget();
+    await openForm();
+    await connect(server);
+    assert.equal(line(), "Connected. This is a new copy: write down its code.");
+    const code = await codeOfKey(kept().key);
+    assert.notEqual(code, first);
+    await forget();
+    await openForm();
+    await connect(server, server.allow("Second"));
+    assert.match(line(), /^There is already a copy in this folder\. Enter its code/);
+    assert.deepEqual([standing().includes("cloud-code-row"), at("cloud-new-row").hidden, focused(), kept()], [true, false, "cloud-code", undefined]);
+    type({ "cloud-code": first });
+    submit("press");
+    await settle();
+    assert.deepEqual([line(), at("cloud-new-row").hidden], ["This code does not open the copy in this folder. It belongs to another copy.", false]);
+    type({ "cloud-code": code });
+    submit("press");
+    await settle();
+    await settle();
+    assert.deepEqual([line(), await codeOfKey(kept().key), files.size], ["Connected.", code, 1]);
+    await forget();
+    await openForm();
+    await connect(server, server.allow("Third"));
+    // What is in the field is another copy's, and is not what the new one is sealed with.
+    type({ "cloud-code": first });
+    click("cloud-new");
+    await settle();
+    await settle();
+    const anew = await codeOfKey(kept().key);
+    assert.equal(line(), "Connected. This is a new copy: write down its code.");
+    assert.deepEqual([at("cloud-code-text").textContent, [first, code].includes(anew), at("cloud-new-row").hidden, files.size], [anew, false, true, 1]);
+  });
+
+  it("writes nothing at Check the connection, though the folder was emptied meanwhile (D375)", async () => {
+    const server = await connected();
+    server.files.clear();
+    click("cloud-check");
+    await settle();
+    assert.deepEqual([line(), server.files.size], ["The connection works. Nothing has been sent to the folder yet.", 0]);
+  });
+
+  it("offers no new copy where something has been sent (D375)", async () => {
+    const server = dropbox();
+    await withCopy(server);
+    await openForm();
+    await connect(server);
+    assert.deepEqual([standing().includes("cloud-code-row"), at("cloud-new-row").hidden], [true, true]);
   });
 
   it("gives back a permission the form was cancelled with", async () => {

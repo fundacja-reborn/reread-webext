@@ -70,11 +70,13 @@ export async function sendCopy({ storage, key, device, state, contents, read, na
     const standing = standingOf(listed.files);
     report.left = contents.filter((content) => standing.contents.get(content.name)?.whole !== true);
 
-    // Two devices connected to an empty folder have a key each, and the one
-    // that sends second would add a copy the first cannot read. A device
-    // whose own state is there has been through this.
-    if (standing.states.length > 0 && !standing.states.some((state) => state.device === device)) {
-      report.foreign = await whyNotOpening(storage, key, standing.states);
+    // Two devices that connected to an empty folder at once, or before and
+    // after it was begun anew, have a key each, and the one that sends second
+    // would add a copy the first cannot read. A device whose own state is
+    // there has been through this.
+    const something = standing.states.length > 0 || standing.begun !== null;
+    if (something && !standing.states.some((state) => state.device === device)) {
+      report.foreign = await whyNotOpening(storage, key, standing);
       if (report.foreign !== null) return report;
     }
 

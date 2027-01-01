@@ -3030,6 +3030,12 @@
   "options_cloud_code_hint": {
     "message": "14 groupes de quatre lettres et chiffres. L'appareil qui a créé la copie l'affiche ici, sous « Afficher le code »."
   },
+  "options_cloud_new": {
+    "message": "Créer une nouvelle copie"
+  },
+  "options_cloud_new_hint": {
+    "message": "Rien n'a encore été envoyé dans cette copie. Si vous n'avez pas son code, vous pouvez créer une nouvelle copie. Il faudra alors connecter de nouveau les appareils déjà connectés."
+  },
   "options_cloud_code_other": {
     "message": "C'est le code d'accès de Dropbox. Ici, il faut le code de la copie : 14 groupes de quatre lettres et chiffres."
   },
@@ -3104,7 +3110,7 @@
     "message": "Vérifier la connexion"
   },
   "options_cloud_check_empty": {
-    "message": "La connexion fonctionne. Il n'y a pas encore de copie dans le dossier."
+    "message": "La connexion fonctionne. Rien n'a encore été envoyé dans le dossier."
   },
   "options_cloud_check_good": {
     "message": "La connexion fonctionne et le code de cet appareil ouvre la copie."

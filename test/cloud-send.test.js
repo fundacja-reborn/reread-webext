@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { asConnection } from "../src/lib/cloud/connection.js";
 import { joinFolder } from "../src/lib/cloud/join.js";
 import { keysOf, newKey } from "../src/lib/cloud/key.js";
-import { UNCLAIMED_KEPT_MS, contentName, getContent, getState, newDevice, putState, stateName } from "../src/lib/cloud/layout.js";
+import { UNCLAIMED_KEPT_MS, contentName, getCodeCheck, getContent, getState, newDevice, putState, stateName } from "../src/lib/cloud/layout.js";
 import { asCloudMark, changeCloudMark } from "../src/lib/cloud/mark.js";
 import { sendCopy } from "../src/lib/cloud/send.js";
 import { DOCUMENTS_ENTRY, contentsNamed, contentsOf, stateEntries } from "../src/lib/cloud/state.js";
@@ -245,22 +245,73 @@ describeFolders("connecting a device (D364)", (folder) => {
   it("makes a key for an empty folder, and asks for the code of a copy that is there", async () => {
     const at = folder();
     at.how.made = false;
-    const first = await joinFolder(at.storage, null);
+    const first = await joinFolder(at.storage, null, "look");
     assert.ok(first.ok && first.made && first.states === 0);
-    assert.deepEqual(await joinFolder(at.storage, KEY), { ok: true, key: KEY, made: false, states: 0 }, "the key a device has is not kept");
+    assert.deepEqual(await joinFolder(at.storage, KEY, "join"), { ok: true, key: KEY, made: false, states: 0 }, "the key a device has is not kept");
     await putState(at.storage, KEYS, newDevice(), bytes("x"));
-    assert.deepEqual(await joinFolder(at.storage, null), { ok: false, why: "code" });
-    assert.deepEqual(await joinFolder(at.storage, newKey()), { ok: false, why: "other" });
-    assert.deepEqual(await joinFolder(at.storage, KEY), { ok: true, key: KEY, made: false, states: 1 });
+    assert.deepEqual(await joinFolder(at.storage, null, "join"), { ok: false, why: "code", states: 1 });
+    assert.deepEqual(await joinFolder(at.storage, newKey(), "join"), { ok: false, why: "other", states: 1 });
+    assert.deepEqual(await joinFolder(at.storage, KEY, "join"), { ok: true, key: KEY, made: false, states: 1 });
+  });
+
+  it("asks the second device for the code though nothing has been sent yet (D375)", async () => {
+    const at = folder();
+    const first = await joinFolder(at.storage, null, "join");
+    assert.ok(first.ok && first.made);
+    assert.deepEqual([...at.files.keys()], ["code-check"], "what connecting leaves in the folder");
+    assert.deepEqual(await getCodeCheck(at.storage, await keysOf(first.key)), { ok: true, content: new Uint8Array(0) }, "it says something");
+    for (const how of /** @type {const} */ (["look", "join"])) {
+      assert.deepEqual(await joinFolder(at.storage, null, how), { ok: false, why: "code", states: 0 });
+      assert.deepEqual(await joinFolder(at.storage, KEY, how), { ok: false, why: "other", states: 0 });
+      assert.deepEqual(await joinFolder(at.storage, first.key, how), { ok: true, key: first.key, made: false, states: 0 });
+    }
+    assert.equal(at.asked.filter((act) => act.startsWith("put")).length, 1, "a folder that is claimed is claimed again");
+    at.files.set("code-check", { content: bytes("rubbish"), modified: NOW });
+    assert.deepEqual(await joinFolder(at.storage, KEY, "join"), { ok: false, why: "damaged", states: 0 });
+  });
+
+  it("writes nothing when it only looks (D375)", async () => {
+    const at = folder();
+    await joinFolder(at.storage, KEY, "look");
+    await joinFolder(at.storage, KEY, "look");
+    assert.deepEqual(at.asked, ["list", "list"]);
+  });
+
+  it("begins a copy anew as long as nobody has sent to it, and never after that (D375)", async () => {
+    const at = folder();
+    await joinFolder(at.storage, newKey(), "join");
+    assert.deepEqual(await joinFolder(at.storage, KEY, "anew"), { ok: true, key: KEY, made: true, states: 0 }, "the code is not shown");
+    assert.equal((await joinFolder(at.storage, KEY, "join")).ok, true);
+    const own = await joinFolder(at.storage, null, "anew");
+    assert.ok(own.ok && own.made);
+    await send(at, newDevice(), library(), { key: own.key });
+    const puts = at.asked.length;
+    assert.deepEqual(await joinFolder(at.storage, null, "anew"), { ok: false, why: "code", states: 1 });
+    assert.deepEqual(await joinFolder(at.storage, KEY, "anew"), { ok: false, why: "other", states: 1 });
+    assert.ok(!at.asked.slice(puts).some((act) => act.startsWith("put")), "a copy with something in it is begun anew");
+  });
+
+  it("sends nothing to a folder claimed with another key, and is asked nothing more once it has sent (D375)", async () => {
+    const at = folder();
+    const device = newDevice();
+    await joinFolder(at.storage, newKey(), "join");
+    const report = await send(at, device, library());
+    assert.deepEqual([report.foreign, report.state, at.files.size], ["other", false, 1]);
+    await joinFolder(at.storage, KEY, "anew");
+    const sent = await send(at, device, library());
+    assert.deepEqual([sent.foreign, sent.state, sent.cleared, at.files.has("code-check")], [null, true, 0, true]);
+    at.asked.length = 0;
+    await send(at, device, library());
+    assert.ok(!at.asked.includes("get code-check"));
   });
 
   it("opens by any state that opens, and says damaged only when none does", async () => {
     const at = folder();
     const [broken, whole] = [newDevice(), newDevice()];
     at.files.set(stateName(broken), { content: bytes("rubbish"), modified: NOW + 1000 });
-    assert.deepEqual(await joinFolder(at.storage, KEY), { ok: false, why: "damaged" });
+    assert.deepEqual(await joinFolder(at.storage, KEY, "join"), { ok: false, why: "damaged", states: 1 });
     await putState(at.storage, KEYS, whole, bytes("x"));
-    assert.equal((await joinFolder(at.storage, KEY)).ok, true);
+    assert.equal((await joinFolder(at.storage, KEY, "join")).ok, true);
     assert.equal((await getState(at.storage, KEYS, whole)).ok, true);
   });
 });

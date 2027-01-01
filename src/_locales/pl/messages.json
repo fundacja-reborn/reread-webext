@@ -3992,6 +3992,12 @@
   "options_cloud_code_hint": {
     "message": "14 grup po cztery litery i cyfry. Urządzenie, na którym powstała kopia, pokazuje go w tym miejscu, pod „Pokaż kod”."
   },
+  "options_cloud_new": {
+    "message": "Zacznij nową kopię"
+  },
+  "options_cloud_new_hint": {
+    "message": "Do tej kopii jeszcze nic nie wysłano. Jeśli nie masz jej kodu, możesz zacząć nową kopię. Urządzenia podłączone wcześniej trzeba będzie wtedy podłączyć ponownie."
+  },
   "options_cloud_code_other": {
     "message": "To jest kod dostępu z Dropboksa. Tutaj potrzebny jest kod kopii: 14 grup po cztery litery i cyfry."
   },
@@ -4066,7 +4072,7 @@
     "message": "Sprawdź połączenie"
   },
   "options_cloud_check_empty": {
-    "message": "Połączenie działa. W folderze nie ma jeszcze kopii."
+    "message": "Połączenie działa. Do folderu jeszcze nic nie wysłano."
   },
   "options_cloud_check_good": {
     "message": "Połączenie działa, a kod tego urządzenia otwiera kopię."

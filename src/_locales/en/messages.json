@@ -3637,6 +3637,14 @@
     "message": "14 groups of four letters and digits. The device that made the copy shows it here, under \"Show code\".",
     "description": "The words in quotation marks are options_cloud_show_code."
   },
+  "options_cloud_new": {
+    "message": "Start a new copy",
+    "description": "Button under the field for the code of the copy (D375), shown only while nothing has been sent to the copy in the folder."
+  },
+  "options_cloud_new_hint": {
+    "message": "Nothing has been sent to this copy yet. If you do not have its code, you can start a new copy. Devices connected earlier will then have to be connected again.",
+    "description": "The sentence over the button options_cloud_new."
+  },
   "options_cloud_code_other": {
     "message": "This is the access code from Dropbox. Here you need the code of the copy: 14 groups of four letters and digits.",
     "description": "The code from Dropbox (options_cloud_dropbox_code) was pasted into the field options_cloud_code."
@@ -3722,7 +3730,7 @@
     "message": "Check the connection"
   },
   "options_cloud_check_empty": {
-    "message": "The connection works. There is no copy in the folder yet."
+    "message": "The connection works. Nothing has been sent to the folder yet."
   },
   "options_cloud_check_good": {
     "message": "The connection works, and this device's code opens the copy."

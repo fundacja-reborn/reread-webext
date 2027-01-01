@@ -91,6 +91,18 @@ function show(id, shown) {
 }
 
 /**
+ * The field for the code of the copy, and under it the way on for a reader
+ * who does not have that code: there is one while nothing has been sent.
+ *
+ * @param {boolean} shown
+ * @param {boolean} [anew]
+ */
+function askForCode(shown, anew = false) {
+  show("cloud-code-row", shown);
+  show("cloud-new-row", anew);
+}
+
+/**
  * @param {string} text
  * @param {"idle" | "busy" | "error"} [tone]
  */
@@ -176,7 +188,7 @@ function paint() {
     if (received !== null) received.textContent = receivedSentence(here.mark);
     show("cloud-received", here.mark.receivedAt !== null);
   }
-  for (const id of ["cloud-connect", "cloud-check", "cloud-change", "cloud-disconnect", "cloud-code-toggle"]) {
+  for (const id of ["cloud-connect", "cloud-new", "cloud-check", "cloud-change", "cloud-disconnect", "cloud-code-toggle"]) {
     const one = button(id);
     if (one !== null) one.disabled = asking !== null;
   }
@@ -286,7 +298,7 @@ function openForm(begun = null) {
     })
     .catch(() => undefined);
   if (kind === "dropbox") beginSignIn(begun?.verifier);
-  show("cloud-code-row", false);
+  askForCode(false);
   paint();
   if (begun !== null) field("cloud-dropbox-code")?.focus();
   else if (dropboxOffered()) field(`cloud-kind-${kind ?? KINDS[0]}`)?.focus();
@@ -305,7 +317,7 @@ function closeForm() {
     const one = field(id);
     if (one !== null) one.value = "";
   }
-  show("cloud-code-row", false);
+  askForCode(false);
   paint();
 }
 
@@ -318,7 +330,7 @@ function closeForm() {
 function choose(chosen) {
   kind = chosen;
   say("");
-  show("cloud-code-row", false);
+  askForCode(false);
   if (chosen === "dropbox" && signedIn === null && verifier === null) beginSignIn();
   paint();
 }
@@ -472,8 +484,9 @@ function focusAfter(id) {
  *
  * @param {boolean} pressed whether the button itself was pressed; Enter in a field of a form that
  *   is not filled in yet is the way to the next one, and nothing to be told off for
+ * @param {"join" | "anew"} [how] `anew` begins the folder's copy again, whatever code is typed
  */
-async function connect(pressed) {
+async function connect(pressed, how = "join") {
   const chosen = kind;
   if (asking !== null || chosen === null) return;
   const lacks = lacking(chosen);
@@ -498,7 +511,7 @@ async function connect(pressed) {
     server = { kind: "webdav", address, user: field("cloud-user")?.value.trim() ?? "", password: field("cloud-password")?.value ?? "" };
   }
   const deviceName = cleanDeviceName(field("cloud-device")?.value ?? "");
-  const typed = field("cloud-code")?.value ?? "";
+  const typed = how === "anew" ? "" : (field("cloud-code")?.value ?? "");
   await ask(t("options_cloud_connecting"), chosen, async (stop) => {
     const code = await keyOfCode(typed);
     if (!code.ok && code.fault !== "empty") {
@@ -514,7 +527,7 @@ async function connect(pressed) {
     try {
       account ??= await dropboxAccount(stop);
       if (account === null) return;
-      joined = await joinFolder(storageOf(account, stop), key);
+      joined = await joinFolder(storageOf(account, stop), key, how);
     } catch (error) {
       if (chosen === "webdav" || stop.aborted || !(error instanceof StorageError) || error.fault !== StorageFault.DENIED) throw error;
       return refuseCode();
@@ -525,7 +538,7 @@ async function connect(pressed) {
       // mistake: every device but the first comes this way.
       const why = joined.why === "other" && !code.ok ? "code" : joined.why;
       say(copySentence(why), why === "code" ? "idle" : "error");
-      show("cloud-code-row", true);
+      askForCode(true, joined.states === 0);
       focusAfter("cloud-code");
       return;
     }
@@ -580,7 +593,7 @@ async function check() {
   if (asking !== null || here === null) return;
   const { account, key } = here;
   await ask(t("options_cloud_connecting"), account.kind, async (stop) => {
-    const joined = await joinFolder(storageOf(account, stop), key);
+    const joined = await joinFolder(storageOf(account, stop), key, "look");
     if (!joined.ok) say(copySentence(joined.why), "error");
     else say(joined.states === 0 ? t("options_cloud_check_empty") : t("options_cloud_check_good"));
   });
@@ -677,6 +690,7 @@ export async function armCloudCopy() {
     void connect(pressed);
     pressed = false;
   });
+  $("cloud-new")?.addEventListener("click", () => void connect(true, "anew"));
   // What was wrong was said about what stood there before.
   $("cloud-form")?.addEventListener("input", () => {
     if ($("cloud-status")?.dataset["tone"] === "error") say("");

@@ -370,6 +370,7 @@ describeFolders("the documents of a download, one after another (D365)", (folder
     const [text = "", pictures = "", half = ""] = names;
     const file = (/** @type {number | null} */ size) => ({ name: "x", size, modified: NOW });
     const standing = /** @type {any} */ ({
+      begun: null,
       states: [],
       contents: new Map([
         [text, { whole: true, files: [file(1000), file(24)] }],
