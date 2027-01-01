@@ -129,6 +129,12 @@ describe("the foot of a panel that scrolls within itself (D246, D247)", () => {
         assert.deepEqual([panel.dataset["fits"], panel.dataset["more"]], [fits, fits === "true" ? "false" : "true"], `${rows} in ${room}, asked ${asked + 1} times`);
       }
     }
+    // Scrolled to its end a long menu has nothing below, and still does not fit: its strip stays.
+    const scrolled = menu(900, 600);
+    dress(null, scrolled, () => null);
+    scrolled.scrollTop = 340;
+    dress(null, scrolled, () => null);
+    assert.deepEqual([scrolled.dataset["fits"], scrolled.dataset["more"]], ["false", "false"]);
     // A window made lower under an open menu brings the strip and its chevron back.
     const turned = menu(560, 600);
     dress(null, turned, () => null);
