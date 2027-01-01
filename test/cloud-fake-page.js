@@ -107,17 +107,37 @@ export const faults = () => {
   return Object.fromEntries(said);
 };
 export const focused = () => page.activeElement?.id;
+/** How many calls for the key's work have no answer yet. */
+let working = 0;
+const subtle = /** @type {Record<string, any>} */ (/** @type {unknown} */ (globalThis.crypto.subtle));
+for (const name of ["importKey", "exportKey", "deriveKey", "deriveBits", "encrypt", "decrypt", "digest", "sign"]) {
+  const real = subtle[name].bind(subtle);
+  Object.defineProperty(subtle, name, {
+    configurable: true,
+    value: async (/** @type {unknown[]} */ ...asked) => {
+      working += 1;
+      try {
+        return await real(...asked);
+      } finally {
+        working -= 1;
+      }
+    },
+  });
+}
+
 /**
  * Until the page stands still. A count of turns and not of milliseconds
  * alone: the key's work is done on other threads, which a busy machine
- * keeps waiting.
+ * keeps waiting. A page that waits for the key looks still and is not, so
+ * nothing is counted while a call for it is open: CI on `main` was red over
+ * that once (2027-01-01).
  */
 export const settle = async () => {
   let still = 0;
   for (let before = ""; still < 6; still += 1) {
     await new Promise((resolve) => setTimeout(resolve, 2));
     const now = JSON.stringify([heard.requests.length, [...elements.values()].map((one) => [one.textContent, one.hidden, one.disabled, one.value])]);
-    if (now !== before) still = 0;
+    if (now !== before || working > 0) still = 0;
     before = now;
   }
 };
