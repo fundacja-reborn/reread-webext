@@ -187,7 +187,7 @@ describe("the guide", () => {
   it("says when the box for the saved texts is shown", () => {
     assert.match(
       file("docs/GUIDE.md"),
-      /The box \*\*Search in the texts too\*\* is shown under the search box once you click or tap into it, and stays while a search is on screen/,
+      /The \*\*Search\*\* button and the box \*\*Search in the texts too\*\* are shown once you click or tap into the search box, and stay while a search is on screen/,
     );
   });
 });
