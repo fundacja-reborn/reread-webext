@@ -1,18 +1,16 @@
 # Privacy policy for re/read
 
-Last updated: 31 December 2026. This document is kept in the extension's repository, so
+Last updated: 1 January 2027. This document is kept in the extension's repository, so
 every change to it is a commit anyone can read: [`PRIVACY.md`](https://github.com/fundacja-reborn/reread-webext/blob/main/PRIVACY.md).
 
 ## The short version
 
 re/read collects nothing. There is no account, no server of ours, no telemetry, no analytics,
 no advertising and no profiling. Nothing you read, select, save or search for leaves
-your device, unless you set up the optional copy on your own server and press **Send**
+your device, unless you set up the optional copy in your Dropbox or on your own server and press **Send**
 (see *A copy in your cloud*). That copy is encrypted on your device before it is sent.
 
-We run no server for re/read, and the
-publisher receives no data from it of any kind - not even a count of installations
-beyond what the add-on stores themselves report to us.
+We run no server for re/read, and re/read sends its publisher no data of any kind, not even a count of installations. The only figures we see are statistics that others show us: the add-on stores report installations, and Dropbox shows the publisher of an app how many accounts use it and how active it is (see *A copy in your cloud*).
 
 ## What re/read stores, and where
 
@@ -44,10 +42,11 @@ kept with a phrase (below), which a private window adds to like any other.
 | Tags you put on articles and books in the reading list | To find a document by them in the list |
 | For an article, a book, a highlight or a saved phrase you deleted, for twelve months: a one-way code (SHA-256) of its address, or of the book's title and author (for a highlight, of its document's address or title, the moment it was drawn and its words; for a saved phrase, of its language pair and its words), and the date of the deletion | So that a backup can take the deletion to your other device, and what you deleted does not come back with that device's next backup |
 | For a saved article or a book that asked about the language pair in the reader: the pair you switched to over it, or the pair whose offer you closed | To open the document under its own pair, and not to offer the same pair over it again |
-| Only when you set up a copy in your cloud: the address of the folder on your server, the user name, the password and the key the copy is encrypted with (in `reread-cloud`); a random number that names this device in that folder, the time of the last sending, how many files were still to send, and the time of the last download (in `storage.local`) | To send the copy without typing the password every time; to show you the code of the copy again; to tell you when it was last sent and downloaded |
+| Only when you set up a copy in your cloud: the key the copy is encrypted with, and what the device connects with - for your own server the address of the folder, the user name and the password; for Dropbox a token, which is a long code Dropbox gives this device when you allow the connection, and the identifier of your account there (all in `reread-cloud`); a random number that names this device in that folder, the time of the last sending, how many files were still to send, and the time of the last download (in `storage.local`) | To send the copy without typing the password or signing in at Dropbox every time; to show you the code of the copy again; to tell you when it was last sent and downloaded |
+| While you connect to Dropbox: the name you typed for the device, and a random value without which the code from Dropbox cannot be used (in the tab's own storage). They are used for an hour at most, and deleted when you connect, press **Cancel** or close the tab | To let you finish connecting when the browser reloads the settings while you are on Dropbox's page |
 | Settings, including the list of sites you switched re/read off on | To keep your choices between sessions |
 
-The password and the key are stored as they are, like everything else in the extension's storage: someone who can use your browser profile can read them, and can read the reading list next to them as well. Web pages cannot. They are in no backup, no export and no safety copy. **Disconnect** in Settings deletes the address, the user name, the password and the key from this device.
+The password, the token and the key are stored as they are, like everything else in the extension's storage: someone who can use your browser profile can read them, and can read the reading list next to them as well. Web pages cannot. They are in no backup, no export and no safety copy. **Disconnect** in Settings deletes the address, the user name, the password, the token and the key from this device.
 
 Uninstalling the extension deletes all of it, because the browser deletes an
 extension's storage together with the extension. You can also remove any part of it
@@ -90,7 +89,7 @@ you tick the box, and the place you stopped at, the read mark, the tags and the 
 
 ## What leaves your device
 
-The extension has the addresses of exactly two servers built in, and connects to them
+For its downloads the extension has the addresses of exactly two servers built in, and connects to them
 only after you click a button: on the Settings page, or **Download** in the reader's bubble,
 which downloads the translation model and the dictionary for the text you are reading:
 
@@ -106,8 +105,7 @@ the pages you read. Opening the Settings page makes no request at all - the list
 shown there come from a copy included in the extension until you press **Update the list**,
 and each list shows the date it was last fetched.
 
-Three more kinds of request happen only when you ask for them, and they are the only ones to
-addresses that are not built into the extension. The third, the copy in your cloud, has a section of its own below.
+Three more kinds of request happen only when you ask for them. The first two go to addresses that are not built into the extension. The third, the copy in your cloud, goes to your own server or to your Dropbox, whichever you choose, and has a section of its own below. Dropbox's addresses are built in, and are used for nothing else.
 
 The first is **Add a dictionary from a link** on the Settings page: it downloads a
 dictionary archive from the address you paste there - once, without cookies or referrer,
@@ -136,7 +134,7 @@ are stored with the book at that moment; no request is made for them, ever. A Ma
 text you import keeps its pictures only as the addresses written in the file; nothing is
 fetched for them either.
 
-There is no third server built into the extension. No fonts, scripts or images are loaded
+Apart from these two servers and Dropbox, no server's address is built into the extension. No fonts, scripts or images are loaded
 from outside the extension, there is no crash reporting, no A/B testing and no update
 check of the extension's own (updates are handled by the browser and the add-on store you
 installed from, under their policies). A download from one of the two built-in addresses
@@ -145,11 +143,12 @@ the only addresses the extension's own downloads can come from; only a link you 
 yourself is followed where it leads, and the Settings page names the host it ended at.
 The custom CSS you can type on the settings page is
 checked before it is stored, and a rule that would load anything (url(), @import, @font-face)
-is refused - so it cannot become a third address either.
+is refused - so it cannot add another address either.
 
 A few ordinary links leave the extension's own pages: on the Settings page, under
 **Support**, the foundation's site, its donation page and the review page of the add-on
-store your browser installed re/read from; in the popup, the foundation's support page; at
+store your browser installed re/read from; under **Copy in your cloud**, the two pages of Dropbox
+where you allow the connection and where you can withdraw it; in the popup, the foundation's support page; at
 the foot of the Settings page, the source code on GitHub. They are links, not requests:
 nothing is fetched until you press one, a press opens that site in a new tab the way any
 link would, and the extension sends it nothing about you.
@@ -161,21 +160,25 @@ reading list and everything else keep working.
 
 ## A copy in your cloud
 
-This is optional and off until you set it up. In Settings, under **Data and copies**, you can enter the address of a folder on a server that speaks WebDAV (for example your Nextcloud), a user name and a password. re/read then keeps an encrypted copy of your library in a folder named `reread-copy` there. The server is yours, or one you chose: re/read suggests none, and we neither run it nor receive anything from it.
+This is optional and off until you set it up. In Settings, under **Data and copies**, you can connect this device to your Dropbox, or to a folder on a server that speaks WebDAV (for example your Nextcloud) with its address, a user name and a password. re/read then keeps an encrypted copy of your library in a folder named `reread-copy` there. Settings offers these two choices and selects neither for you. The Dropbox account or the server is yours, or one you chose: we do not run it, and we receive nothing of the copy. In this section, "the server" means Dropbox or your own server, whichever you chose.
 
-**When it connects.** Only when you press **Connect** or **Check the connection** in Settings, or **Send** or **Download** on the page **Copy in your cloud** in the reader (and **Download** once more in the frame that shows what is new, for the texts and pictures of the documents that are not on this device). Nothing is sent on a schedule, in the background or when a page opens. The Firefox version requests your consent to sending data before the first connection, because Firefox requires it; without the consent nothing is sent.
+**Connecting to Dropbox.** You allow the connection on Dropbox's own page, `www.dropbox.com/oauth2/authorize`. re/read does not load that page: Settings shows its address as a link, and you open it. The link contains the identifier re/read has at Dropbox and a random value made for this one sign-in, and nothing about you. You sign in there and not in re/read, so re/read never receives your Dropbox password. Dropbox then shows you a code, which you enter in Settings. In exchange for the code Dropbox gives this device a token, a long code with which it can connect again without another sign-in. The permission is for one folder, which Dropbox keeps for re/read: there re/read can list, read, write and delete files, and it cannot reach your other files. re/read does not request your name or your e-mail address from Dropbox.
 
-**What is sent.** The articles and books of the reading list with their addresses, titles, tags, pictures, reading positions and read marks; highlights and notes; saved phrases with their meanings, counts and, if you save them, sentences; the one-way codes of what you deleted, described above; and the name you gave the device, so that your other devices can show whose copy it is. The other settings, models and dictionaries are not sent.
+**When it connects.** Only when you press **Connect** or **Check the connection** in Settings, or **Send** or **Download** on the page **Copy in your cloud** in the reader (and **Download** once more in the frame that shows what is new, for the texts and pictures of the documents that are not on this device). Nothing is sent on a schedule, in the background or when a page opens. With Dropbox there is one more occasion, to withdraw the permission you gave there: when you press **Disconnect**, when you press **Cancel** after Dropbox has accepted your code, and when you connect the device to another place instead. Requests to Dropbox go to two addresses, `api.dropboxapi.com` and `content.dropboxapi.com`. Requests to your own server go to the address you entered and to no other. The Firefox version requests your consent to sending data before the first connection, because Firefox requires it; without the consent nothing is sent.
 
-**How it is protected.** The copy is end-to-end encrypted: every file is encrypted on your device (AES-256-GCM) with a key made on your device, and cannot be read without that key, not even by someone with access to the server. The key is never sent. It is shown to you as a code, which you enter on your other devices; without the code nobody can open the copy, and we cannot recover it. The format is described in [`docs/SEALED-FORMAT.md`](https://github.com/fundacja-reborn/reread-webext/blob/main/docs/SEALED-FORMAT.md).
+**What is sent.** The articles and books of the reading list with their addresses, titles, tags, pictures, reading positions and read marks; highlights and notes; saved phrases with their meanings, counts and, if you save them, sentences; the one-way codes of what you deleted, described above; and the name you gave the device, so that your other devices can show whose copy it is. The other settings, models and dictionaries are not sent. **Connect** itself sends nothing of this: in an empty folder it writes one small encrypted file with nothing in it, so that your next device can tell that another one is connected to the folder, and requests the code of the copy.
 
-**What the server sees.** What any server sees when you connect to it: your IP address and your browser's user agent, and the user name and password you gave for it. In the folder it sees how many files there are, how large each one is, when it was written, and how many devices write there. The names of the files are random numbers and codes made with your key: no title, no address and no text can be read from them. What your server does with this is governed by its operator's policy, not by this one.
+**How it is protected.** The copy is end-to-end encrypted: every file is encrypted on your device (AES-256-GCM) with a key made on your device, and cannot be read without that key, not by Dropbox and not by anyone else with access to the server. The key is never sent. It is shown to you as a code, which you enter on your other devices; without the code nobody can open the copy, and we cannot recover it. If you enter it by mistake where the code from Dropbox belongs, re/read recognises it on your device and does not send it. The format is described in [`docs/SEALED-FORMAT.md`](https://github.com/fundacja-reborn/reread-webext/blob/main/docs/SEALED-FORMAT.md).
 
-Only `https` addresses are accepted, no cookies are sent, and when the server redirects to another address re/read stops instead of sending your password there.
+**What the server sees.** What any server sees when you connect to it: your IP address and your browser's user agent. It also sees whose connection it is: Dropbox knows your account, and that the program connecting is re/read; your own server receives the user name and password you entered for it. In the folder it sees how many files there are, how large each one is, when it was written, and how many devices write there. The names of the files are random numbers and codes made with your key: no title, no address and no text can be read from them. What is done with this is governed by the policy of Dropbox or of your server's operator, not by this one.
+
+**What we see.** Nothing of the copy. Your device connects to the server directly. The token and the password stay on your device, and we have no access to your account, your folder or your files. re/read is registered at Dropbox as an app, and Dropbox shows the publisher of an app statistics about it: how many accounts use it and how active it is. These are totals, without names or e-mail addresses, so we do not know who uses it. re/read does not ask Dropbox for your name or your e-mail address either. About a copy on your own server we see nothing at all.
+
+Only `https` addresses are accepted, no cookies are sent, and when the server redirects to another address re/read stops instead of sending your password or the token there.
 
 **What a download does.** It reads the copies your other devices have sent and decrypts them on your device. Nothing is written until you confirm it in the frame that shows what is new. The requests are for the files themselves, with one exception: a download deletes the files of a document on the server when they are damaged and cannot be opened, so that the next **Send** on a device that has the document writes them again. Nothing else is reported to the server.
 
-**Ending it.** **Disconnect** makes this device forget the address, the user name, the password and the key. The copy stays on your server until you delete the `reread-copy` folder there. A document you delete in re/read disappears from the copy later: a later sending removes its file once none of your devices has the document and the file is at least a day old.
+**Ending it.** **Disconnect** makes this device forget what it connects with - the address, the user name and the password, or the token - and the key. With Dropbox, re/read then also withdraws the permission you gave it there. When that fails, for example because there is no network, the device is disconnected all the same, and Settings shows the address of the page where you can withdraw the permission yourself: `www.dropbox.com/account/connected_apps`. The copy stays on the server until you delete the `reread-copy` folder there. Dropbox keeps deleted files for some time so that they can be restored, for how long depends on its rules and your plan; they stay encrypted. A document you delete in re/read disappears from the copy later: a later sending removes its file once none of your devices has the document and the file is at least a day old.
 
 ## Reading aloud
 
@@ -324,7 +327,7 @@ see is busy.
 |---|---|
 | `storage` | Your vocabulary and settings, in the browser's local extension storage. Never synced by the browser. |
 | `unlimitedStorage` | Translation models are tens of megabytes and dictionaries can be larger; the browser's default quota is not enough for them. |
-| `<all_urls>` (access to all websites) | Saved phrases are underlined on every page where they appear, so the content script has to be able to run everywhere. This is a broad permission: it means the extension can read the pages you visit. It reads them locally to find your saved phrases, and sends nothing. There is no narrower permission for "every page you might read". The same permission lets Settings and the reading list connect to your own server, if you set up a copy in your cloud. |
+| `<all_urls>` (access to all websites) | Saved phrases are underlined on every page where they appear, so the content script has to be able to run everywhere. This is a broad permission: it means the extension can read the pages you visit. It reads them locally to find your saved phrases, and sends nothing. There is no narrower permission for "every page you might read". The same permission lets Settings and the reading list connect to your Dropbox or your own server, if you set up a copy in your cloud. |
 | `contextMenus` (the right-click menu) | The **re/read** entries in the right-click menu on any web page - **Read this page in the reader** and **Offline reading list** - for whoever never pinned the toolbar button. It adds two rows to the browser's menu and reads nothing from the page; the browser shows no consent prompt for it. |
 | `offscreen` (Chrome/Chromium package only) | Chromium runs the extension's background part as a service worker, which cannot start the worker thread the translation engine runs in. A single hidden document (offscreen document) runs that worker instead. It grants no access to any page or to any data. |
 
@@ -333,7 +336,7 @@ There is deliberately nothing else: no `tabs`, no `webRequest`, no `cookies`, no
 
 ## Data sharing
 
-re/read does not collect user data, so there is nothing to share. The optional copy in your cloud goes from your device to your own server, and we have no access to it. No data is sold,
+re/read does not collect user data, so there is nothing to share. The optional copy in your cloud goes, encrypted, from your device to your Dropbox or your own server, because you send it there, and we have no access to it. No data is sold,
 rented, transferred to third parties, used for advertising, used to build profiles,
 or used for creditworthiness or lending purposes. No data is used for any purpose
 unrelated to the extension's single purpose, which is translating and saving phrases
@@ -355,7 +358,7 @@ re/read is made by **Fundacja Reborn**, a non-profit foundation registered in Po
 (KRS 0000708416, NIP PL7343554397), ul. Lwowska 35/5, 33-300 Nowy Sącz. In the
 language of the GDPR the foundation would be the data controller - but in this case there
 is no data to control, because the extension sends it nothing and it operates no service
-the extension connects to. That includes the optional copy in your cloud, which goes to a server you chose.
+the extension connects to. That includes the optional copy in your cloud, which goes to your Dropbox or to a server you chose.
 
 The foundation's [general privacy policy](https://reapps.eu/privacy/) covers re/notes
 and re/task, which do have accounts and a server. re/read has neither, and this

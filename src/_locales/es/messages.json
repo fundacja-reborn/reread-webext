@@ -2875,8 +2875,11 @@
   "cloud_copy_wants_code": {
     "message": "En esta carpeta ya hay una copia. Escribe su código: el dispositivo que la creó lo muestra en sus ajustes, en «Mostrar código»."
   },
+  "cloud_folder_claimed": {
+    "message": "Ya hay otro dispositivo conectado a esta carpeta. Escribe el código de la copia, que ese dispositivo muestra en sus ajustes, en «Mostrar código»."
+  },
   "cloud_copy_other_code": {
-    "message": "Este código no abre la copia de esta carpeta. Pertenece a otra copia."
+    "message": "Este no es el código de esta carpeta. Pertenece a otra copia."
   },
   "cloud_copy_newer": {
     "message": "La copia de esta carpeta se creó con una versión más reciente de re/read. Actualiza re/read en este dispositivo."
@@ -2941,17 +2944,23 @@
   "options_cloud_kind_webdav": {
     "message": "Tu propio servidor (WebDAV)"
   },
+  "options_cloud_step_device": {
+    "message": "Escribe el nombre de este dispositivo"
+  },
   "options_cloud_dropbox_access": {
-    "message": "Acceso a Dropbox"
+    "message": "Abre la página de Dropbox y permite la conexión"
   },
   "options_cloud_dropbox_steps": {
-    "message": "Permite la conexión en la página de Dropbox. re/read recibe allí su propia carpeta y no puede ver tus otros archivos. Después Dropbox muestra un código: cópialo y vuelve aquí. La página se abre en una pestaña nueva:"
+    "message": "Pulsa el botón de abajo. La página de Dropbox se abre en una pestaña nueva: inicia sesión allí y permite la conexión. Dropbox puede avisar primero de que la aplicación tiene pocos usuarios. re/read recibe su propia carpeta y no puede ver tus otros archivos."
+  },
+  "options_cloud_dropbox_open": {
+    "message": "Abrir la página de Dropbox"
   },
   "options_cloud_dropbox_code": {
-    "message": "Código de acceso de Dropbox"
+    "message": "Pega el código de acceso de Dropbox"
   },
   "options_cloud_dropbox_code_hint": {
-    "message": "Dropbox lo muestra cuando permites la conexión. Funciona una sola vez y durante poco tiempo."
+    "message": "Dropbox lo muestra en su página cuando permites la conexión. Copia el código, vuelve a esta pestaña, pégalo aquí y pulsa «Conectar». El código funciona una sola vez y durante poco tiempo."
   },
   "options_cloud_dropbox_code_other": {
     "message": "Este es el código de la copia. Aquí hace falta el código de acceso que Dropbox muestra cuando permites la conexión."
@@ -2978,7 +2987,13 @@
     "message": "Código de la copia"
   },
   "options_cloud_code_hint": {
-    "message": "14 grupos de cuatro letras y cifras. El dispositivo que creó la copia lo muestra aquí, en «Mostrar código»."
+    "message": "14 grupos de cuatro letras y cifras. Cualquier dispositivo conectado lo muestra aquí, en «Mostrar código»."
+  },
+  "options_cloud_new": {
+    "message": "Crear una copia nueva"
+  },
+  "options_cloud_new_hint": {
+    "message": "Ningún dispositivo ha enviado nada todavía. Si no tienes el código, puedes crear una copia nueva. Entonces habrá que volver a conectar los dispositivos ya conectados."
   },
   "options_cloud_code_other": {
     "message": "Este es el código de acceso de Dropbox. Aquí hace falta el código de la copia: 14 grupos de cuatro letras y cifras."
@@ -3015,7 +3030,7 @@
     }
   },
   "options_cloud_where_dropbox": {
-    "message": "Conectado a Dropbox. La copia está en la carpeta $FOLDER$, dentro de la carpeta de Dropbox para aplicaciones («Apps»).",
+    "message": "Conectado a Dropbox. La copia está en la carpeta $FOLDER$, dentro de la carpeta de Dropbox para aplicaciones.",
     "placeholders": {
       "folder": { "content": "$1", "example": "reread/reread-copy" }
     }
@@ -3054,7 +3069,7 @@
     "message": "Comprobar la conexión"
   },
   "options_cloud_check_empty": {
-    "message": "La conexión funciona. Todavía no hay ninguna copia en la carpeta."
+    "message": "La conexión funciona. Todavía no se ha enviado nada a la carpeta."
   },
   "options_cloud_check_good": {
     "message": "La conexión funciona y el código de este dispositivo abre la copia."
@@ -3062,11 +3077,14 @@
   "options_cloud_change": {
     "message": "Cambiar la conexión"
   },
+  "options_cloud_changing": {
+    "message": "La conexión actual funciona hasta que vuelvas a conectarte, y «Cancelar» la conserva. La copia actual se queda donde está. Si escribes el código de otra copia, el actual se borra de este dispositivo: anótalo antes («Mostrar código»)."
+  },
   "options_cloud_disconnect": {
     "message": "Desconectar"
   },
   "options_cloud_disconnect_what": {
-    "message": "Este dispositivo olvidará los datos de esta conexión y el código de la copia. La copia se queda en tu nube; para volver a conectarte necesitarás su código."
+    "message": "Este dispositivo olvidará los datos de esta conexión y el código de la copia. La copia se queda en tu nube, pero para volver a conectarte necesitarás su código. Si no lo has anotado, pulsa antes «Mostrar código». Para conservar la conexión, pulsa en cualquier otro lugar."
   },
   "options_cloud_disconnected": {
     "message": "Desconectado. La copia de tu nube no se ha tocado."

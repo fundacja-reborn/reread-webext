@@ -1,20 +1,21 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
 
+import { DROPBOX_APP, dropboxOffered } from "../src/lib/cloud/dropbox-app.js";
 import { codeOfKey, keysOf } from "../src/lib/cloud/key.js";
 import { newDevice, putState } from "../src/lib/cloud/layout.js";
 import { stateEntries } from "../src/lib/cloud/state.js";
 import { sameDeviceName } from "../src/lib/config.js";
 import { packed } from "../src/reader/cloud-contents.js";
-import { EMPTY, asks, at, click, elements, empty, focused, freshPage, globals, heard, line, list, page, reading, reload, rows, settle, stored, submit, type } from "./cloud-fake-page.js";
+import { EMPTY, asks, at, click, elements, empty, focused, freshPage, globals, heard, line, list, page, reading, reload, rows, settle, stored, submit, type as fill } from "./cloud-fake-page.js";
 import { NOW, folder } from "./cloud-folder.js";
 
 /**
  * The presses of the copy in the reader's cloud (D365), in the settings and
  * on its page in the reader (D370): what is said before the browser has its
- * answer, and what goes out - nothing - while a field is empty. In a package
- * that cannot connect to Dropbox; one that can is in
- * `cloud-press-dropbox.test.js`.
+ * answer, and what goes out - nothing - while a field is empty. With a copy on
+ * the reader's own server, in the package as it is shipped; what Dropbox adds
+ * is in `cloud-press-dropbox.test.js`.
  */
 
 const WAITING = "Waiting for your consent in the browser's window...";
@@ -23,8 +24,22 @@ const CONNECTING = "Connecting...";
 const FULL = { "cloud-address": "https://dav.example.com/home", "cloud-user": "anna", "cloud-password": "secret", "cloud-device": "mac" };
 beforeEach(freshPage);
 
+/**
+ * What a reader with a server of their own types, after the answer that the
+ * copy goes there: the form's first question, where the package has one.
+ *
+ * @param {Record<string, string>} values
+ */
+const type = (values) => {
+  if (dropboxOffered() && "cloud-address" in values) at("cloud-kind-webdav").dispatchEvent(new Event("change"));
+  fill(values);
+};
+
 describe("the form that connects a folder (D365)", () => {
-  it("is about the reader's own server alone while the package has no key of a Dropbox app (D373)", async () => {
+  it("is about the reader's own server alone while the package has no key of a Dropbox app (D373)", async (test) => {
+    const { key } = DROPBOX_APP;
+    test.after(() => void (DROPBOX_APP.key = key));
+    DROPBOX_APP.key = "";
     sessionStorage.setItem("reread:dropbox-sign-in", JSON.stringify({ verifier: "v", device: "d", at: Date.now() }));
     const again = await reload();
     assert.equal(at("cloud-form").hidden, true, "a sign-in at Dropbox is gone on with");
@@ -284,6 +299,13 @@ describe("the code of the copy (D365)", () => {
 });
 
 describe("Send and Download on the page of the copy (D365)", () => {
+  it("tell a device with another code to enter the right one, and speak of a copy only where there is one (D375)", () => {
+    const end = ' Nothing was sent. The connection is in the settings, under Data and copies: "Change the connection".';
+    const said = (/** @type {string} */ foreign) => list.sendingSaid(/** @type {any} */ ({ foreign }), "webdav");
+    assert.deepEqual(said("claimed"), { text: `Another device is already connected to this folder. Enter the code of the copy, which that device shows in its settings, under "Show code".${end}`, tone: "error" });
+    assert.deepEqual(said("other"), { text: `There is already a copy in this folder. Enter its code: the device that made it shows it in its settings, under "Show code".${end}`, tone: "error" });
+  });
+
   it("say that the browser is waited for, with no bar and no word of the server until it has answered", async () => {
     /** @type {unknown[]} */
     let during = [];

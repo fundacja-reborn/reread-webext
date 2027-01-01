@@ -10,7 +10,7 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
  * Every place the extension's own code may reach the network, and how many
  * times it does so there (D171). The README promises exactly two servers plus
  * what a reader asks for - an article's pictures, a dictionary from a link,
- * the copy on their own server - and the promise used to live in the
+ * the copy in their Dropbox or on their own server - and the promise used to live in the
  * discipline of whoever wrote the next module. Now it lives here: a new
  * `fetch` anywhere else, or a second one in a file that has one, turns the
  * gate red until the README and this list say why.

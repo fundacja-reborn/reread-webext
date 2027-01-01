@@ -2801,8 +2801,11 @@
   "cloud_copy_wants_code": {
     "message": "In diesem Ordner liegt bereits eine Kopie. Geben Sie ihren Code ein: Das Gerät, das sie angelegt hat, zeigt ihn in den Einstellungen unter „Code anzeigen“."
   },
+  "cloud_folder_claimed": {
+    "message": "Mit diesem Ordner ist bereits ein anderes Gerät verbunden. Geben Sie den Code der Kopie ein, den es in den Einstellungen unter „Code anzeigen“ zeigt."
+  },
   "cloud_copy_other_code": {
-    "message": "Dieser Code öffnet die Kopie in diesem Ordner nicht. Er gehört zu einer anderen Kopie."
+    "message": "Das ist nicht der Code für diesen Ordner. Er gehört zu einer anderen Kopie."
   },
   "cloud_copy_newer": {
     "message": "Die Kopie in diesem Ordner stammt von einer neueren Version von re/read. Aktualisieren Sie re/read auf diesem Gerät."
@@ -2867,17 +2870,23 @@
   "options_cloud_kind_webdav": {
     "message": "Eigener Server (WebDAV)"
   },
+  "options_cloud_step_device": {
+    "message": "Geben Sie den Namen dieses Geräts ein"
+  },
   "options_cloud_dropbox_access": {
-    "message": "Zugriff auf Dropbox"
+    "message": "Öffnen Sie die Seite von Dropbox und erlauben Sie die Verbindung"
   },
   "options_cloud_dropbox_steps": {
-    "message": "Erlauben Sie die Verbindung auf der Seite von Dropbox. re/read bekommt dort einen eigenen Ordner und kann Ihre anderen Dateien nicht sehen. Danach zeigt Dropbox einen Code: Kopieren Sie ihn und kommen Sie hierher zurück. Die Seite öffnet sich in einem neuen Tab:"
+    "message": "Drücken Sie die Schaltfläche unten. Die Seite von Dropbox öffnet sich in einem neuen Tab: Melden Sie sich dort an und erlauben Sie die Verbindung. Dropbox warnt Sie vielleicht zuerst, dass die App nur wenige Nutzer hat. re/read bekommt einen eigenen Ordner und kann Ihre anderen Dateien nicht sehen."
+  },
+  "options_cloud_dropbox_open": {
+    "message": "Seite von Dropbox öffnen"
   },
   "options_cloud_dropbox_code": {
-    "message": "Zugriffscode von Dropbox"
+    "message": "Fügen Sie den Zugriffscode von Dropbox ein"
   },
   "options_cloud_dropbox_code_hint": {
-    "message": "Dropbox zeigt ihn, wenn Sie die Verbindung erlauben. Er gilt nur einmal und nur für kurze Zeit."
+    "message": "Dropbox zeigt ihn auf seiner Seite, wenn Sie die Verbindung erlauben. Kopieren Sie den Code, kommen Sie zu diesem Tab zurück, fügen Sie ihn hier ein und drücken Sie „Verbinden“. Der Code gilt nur einmal und nur für kurze Zeit."
   },
   "options_cloud_dropbox_code_other": {
     "message": "Das ist der Code der Kopie. Hier brauchen Sie den Zugriffscode, den Dropbox zeigt, wenn Sie die Verbindung erlauben."
@@ -2904,7 +2913,13 @@
     "message": "Code der Kopie"
   },
   "options_cloud_code_hint": {
-    "message": "14 Gruppen von je vier Buchstaben und Ziffern. Das Gerät, das die Kopie angelegt hat, zeigt ihn an dieser Stelle unter „Code anzeigen“."
+    "message": "14 Gruppen von je vier Buchstaben und Ziffern. Jedes verbundene Gerät zeigt ihn an dieser Stelle unter „Code anzeigen“."
+  },
+  "options_cloud_new": {
+    "message": "Neue Kopie anlegen"
+  },
+  "options_cloud_new_hint": {
+    "message": "Bisher hat kein Gerät etwas gesendet. Wenn Sie den Code nicht haben, können Sie eine neue Kopie anlegen. Bereits verbundene Geräte müssen dann erneut verbunden werden."
   },
   "options_cloud_code_other": {
     "message": "Das ist der Zugriffscode von Dropbox. Hier brauchen Sie den Code der Kopie: 14 Gruppen von je vier Buchstaben und Ziffern."
@@ -2941,7 +2956,7 @@
     }
   },
   "options_cloud_where_dropbox": {
-    "message": "Verbunden mit Dropbox. Die Kopie liegt im Ordner $FOLDER$, innerhalb des Dropbox-Ordners für Apps („Apps“).",
+    "message": "Verbunden mit Dropbox. Die Kopie liegt im Ordner $FOLDER$, innerhalb des Dropbox-Ordners für Apps.",
     "placeholders": {
       "folder": { "content": "$1", "example": "reread/reread-copy" }
     }
@@ -2980,7 +2995,7 @@
     "message": "Verbindung prüfen"
   },
   "options_cloud_check_empty": {
-    "message": "Die Verbindung funktioniert. Im Ordner liegt noch keine Kopie."
+    "message": "Die Verbindung funktioniert. In den Ordner wurde noch nichts gesendet."
   },
   "options_cloud_check_good": {
     "message": "Die Verbindung funktioniert, und der Code dieses Geräts öffnet die Kopie."
@@ -2988,11 +3003,14 @@
   "options_cloud_change": {
     "message": "Verbindung ändern"
   },
+  "options_cloud_changing": {
+    "message": "Die jetzige Verbindung funktioniert, bis Sie sich erneut verbinden, und „Abbrechen“ behält sie bei. Die bisherige Kopie bleibt, wo sie ist. Wenn Sie den Code einer anderen Kopie eingeben, wird der jetzige von diesem Gerät gelöscht: Notieren Sie ihn vorher („Code anzeigen“)."
+  },
   "options_cloud_disconnect": {
     "message": "Trennen"
   },
   "options_cloud_disconnect_what": {
-    "message": "Dieses Gerät vergisst die Daten dieser Verbindung und den Code der Kopie. Die Kopie bleibt in Ihrer Cloud; für eine neue Verbindung brauchen Sie ihren Code."
+    "message": "Dieses Gerät vergisst die Daten dieser Verbindung und den Code der Kopie. Die Kopie bleibt in Ihrer Cloud, aber für eine neue Verbindung brauchen Sie ihren Code. Wenn Sie ihn nicht notiert haben, drücken Sie zuerst „Code anzeigen“. Um die Verbindung zu behalten, drücken Sie an eine beliebige andere Stelle."
   },
   "options_cloud_disconnected": {
     "message": "Getrennt. Die Kopie in Ihrer Cloud wurde nicht verändert."

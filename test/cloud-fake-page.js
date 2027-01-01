@@ -72,8 +72,8 @@ class FakeProgress extends FakeElement {}
 /** @type {Map<string, FakeElement>} */
 export const elements = new Map();
 const INPUTS = ["cloud-address", "cloud-user", "cloud-password", "cloud-device", "cloud-dropbox-code", "cloud-code", "cloud-kind-dropbox", "cloud-kind-webdav"];
-const BUTTONS = ["cloud-setup", "cloud-connect", "cloud-cancel", "cloud-check", "cloud-change", "cloud-code-toggle", "cloud-code-copy", "cloud-disconnect", "cloud-send", "cloud-receive", "cloud-stop"];
-const OTHERS = ["cloud-private", "cloud-offer", "cloud-form", "cloud-connected", "cloud-browser-asks", "cloud-where", "cloud-sent", "cloud-received", "cloud-code-row", "cloud-code-text", "cloud-code-shown", "cloud-status", "cloud-copy", "cloud-progress", "cloud-stage", "cloud-keep-open", "cloud-last-sent", "cloud-last-received", "cloud-none", "cloud-waits", "nav-cloud", "library-cloud", "cloud-intro", "cloud-kind", "cloud-webdav", "cloud-device-row", "cloud-dropbox", "cloud-dropbox-link"];
+const BUTTONS = ["cloud-setup", "cloud-connect", "cloud-new", "cloud-cancel", "cloud-check", "cloud-change", "cloud-code-toggle", "cloud-code-copy", "cloud-disconnect", "cloud-send", "cloud-receive", "cloud-stop"];
+const OTHERS = ["cloud-private", "cloud-offer", "cloud-form", "cloud-connected", "cloud-browser-asks", "cloud-where", "cloud-sent", "cloud-received", "cloud-code-row", "cloud-changing", "cloud-new-row", "cloud-code-text", "cloud-code-shown", "cloud-status", "cloud-copy", "cloud-progress", "cloud-stage", "cloud-keep-open", "cloud-last-sent", "cloud-last-received", "cloud-none", "cloud-waits", "nav-cloud", "library-cloud", "cloud-intro", "cloud-kind", "cloud-webdav", "cloud-device-row", "cloud-dropbox", "cloud-dropbox-link", "cloud-dropbox-address", "cloud-device-name"];
 
 export const page = Object.assign(new EventTarget(), {
   /** @type {FakeElement | null} */
@@ -262,7 +262,7 @@ export const empty = () => {
   return (/** @type {string} */ method) => {
     if (method === "MKCOL") made = true;
     if (method === "PROPFIND" && made) return new Response('<?xml version="1.0"?><d:multistatus xmlns:d="DAV:"></d:multistatus>', { status: 207 });
-    return new Response(null, { status: method === "MKCOL" ? 201 : 404 });
+    return new Response(null, { status: method === "MKCOL" || (method === "PUT" && made) ? 201 : 404 });
   };
 };
 

@@ -69,14 +69,18 @@ function dropboxSentence(fault) {
 
 /**
  * Why the folder's copy and this device's code do not go together.
+ * `claimed` is `code` before the first sending: there is no copy to speak
+ * of yet, only a device that has its code.
  *
- * @param {"code" | "other" | "newer" | "damaged"} why
+ * @param {"code" | "claimed" | "other" | "newer" | "damaged"} why
  * @returns {string}
  */
 export function copySentence(why) {
   switch (why) {
     case "code":
       return t("cloud_copy_wants_code");
+    case "claimed":
+      return t("cloud_folder_claimed");
     case "other":
       return t("cloud_copy_other_code");
     case "newer":

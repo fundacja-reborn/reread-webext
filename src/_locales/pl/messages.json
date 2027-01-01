@@ -3881,8 +3881,11 @@
   "cloud_copy_wants_code": {
     "message": "W tym folderze jest już kopia. Wpisz jej kod: urządzenie, na którym powstała, pokazuje go w ustawieniach pod „Pokaż kod”."
   },
+  "cloud_folder_claimed": {
+    "message": "Z tym folderem jest już połączone inne urządzenie. Wpisz kod kopii, który ono pokazuje w ustawieniach pod „Pokaż kod”."
+  },
   "cloud_copy_other_code": {
-    "message": "Ten kod nie otwiera kopii w tym folderze. Należy do innej kopii."
+    "message": "To nie jest kod dla tego folderu. Należy do innej kopii."
   },
   "cloud_copy_newer": {
     "message": "Kopia w tym folderze powstała w nowszej wersji re/read. Zaktualizuj re/read na tym urządzeniu."
@@ -3947,17 +3950,23 @@
   "options_cloud_kind_webdav": {
     "message": "Własny serwer (WebDAV)"
   },
+  "options_cloud_step_device": {
+    "message": "Podaj nazwę tego urządzenia"
+  },
   "options_cloud_dropbox_access": {
-    "message": "Dostęp do Dropboksa"
+    "message": "Otwórz stronę Dropboksa i zezwól na połączenie"
   },
   "options_cloud_dropbox_steps": {
-    "message": "Zezwól na połączenie na stronie Dropboksa. re/read dostanie tam własny folder i nie zobaczy twoich innych plików. Potem Dropbox pokaże kod: skopiuj go i wróć tutaj. Strona otwiera się w nowej karcie:"
+    "message": "Naciśnij przycisk poniżej. Strona Dropboksa otworzy się w nowej karcie: zaloguj się tam i zezwól na połączenie. Dropbox może najpierw ostrzec, że aplikacja ma niewielu użytkowników. re/read dostanie własny folder i nie zobaczy twoich innych plików."
+  },
+  "options_cloud_dropbox_open": {
+    "message": "Otwórz stronę Dropboksa"
   },
   "options_cloud_dropbox_code": {
-    "message": "Kod dostępu z Dropboksa"
+    "message": "Wklej kod dostępu z Dropboksa"
   },
   "options_cloud_dropbox_code_hint": {
-    "message": "Dropbox pokazuje go, gdy zezwolisz na połączenie. Działa tylko raz i tylko przez krótki czas."
+    "message": "Dropbox pokaże go na swojej stronie, gdy zezwolisz na połączenie. Skopiuj kod, wróć do tej karty, wklej go tutaj i naciśnij „Połącz”. Kod działa tylko raz i tylko przez krótki czas."
   },
   "options_cloud_dropbox_code_other": {
     "message": "To jest kod kopii. Tutaj potrzebny jest kod dostępu, który pokazuje Dropbox, gdy zezwolisz na połączenie."
@@ -3984,7 +3993,13 @@
     "message": "Kod kopii"
   },
   "options_cloud_code_hint": {
-    "message": "14 grup po cztery litery i cyfry. Urządzenie, na którym powstała kopia, pokazuje go w tym miejscu, pod „Pokaż kod”."
+    "message": "14 grup po cztery litery i cyfry. Każde podłączone urządzenie pokazuje go w tym miejscu, pod „Pokaż kod”."
+  },
+  "options_cloud_new": {
+    "message": "Zacznij nową kopię"
+  },
+  "options_cloud_new_hint": {
+    "message": "Żadne urządzenie jeszcze nic nie wysłało. Jeśli nie masz kodu, możesz zacząć nową kopię. Urządzenia podłączone wcześniej trzeba będzie wtedy podłączyć ponownie."
   },
   "options_cloud_code_other": {
     "message": "To jest kod dostępu z Dropboksa. Tutaj potrzebny jest kod kopii: 14 grup po cztery litery i cyfry."
@@ -4021,7 +4036,7 @@
     }
   },
   "options_cloud_where_dropbox": {
-    "message": "Połączono z Dropboksem. Kopia jest w folderze $FOLDER$, wewnątrz folderu Dropboksa na aplikacje („Apps”).",
+    "message": "Połączono z Dropboksem. Kopia jest w folderze $FOLDER$, wewnątrz folderu Dropboksa na aplikacje („Aplikacje”).",
     "placeholders": {
       "folder": { "content": "$1", "example": "reread/reread-copy" }
     }
@@ -4060,7 +4075,7 @@
     "message": "Sprawdź połączenie"
   },
   "options_cloud_check_empty": {
-    "message": "Połączenie działa. W folderze nie ma jeszcze kopii."
+    "message": "Połączenie działa. Do folderu jeszcze nic nie wysłano."
   },
   "options_cloud_check_good": {
     "message": "Połączenie działa, a kod tego urządzenia otwiera kopię."
@@ -4068,11 +4083,14 @@
   "options_cloud_change": {
     "message": "Zmień połączenie"
   },
+  "options_cloud_changing": {
+    "message": "Obecne połączenie działa, dopóki nie połączysz się na nowo, a „Anuluj” je zostawia. Dotychczasowa kopia zostanie tam, gdzie jest. Jeśli wpiszesz kod innej kopii, obecny zostanie usunięty z tego urządzenia: najpierw go zapisz („Pokaż kod”)."
+  },
   "options_cloud_disconnect": {
     "message": "Rozłącz"
   },
   "options_cloud_disconnect_what": {
-    "message": "To urządzenie zapomni dane tego połączenia i kod kopii. Kopia zostanie w twojej chmurze; do ponownego połączenia będzie potrzebny jej kod."
+    "message": "To urządzenie zapomni dane tego połączenia i kod kopii. Kopia zostanie w twojej chmurze, ale do ponownego połączenia będzie potrzebny jej kod. Jeśli nie masz go zapisanego, naciśnij najpierw „Pokaż kod”. Żeby zostawić połączenie, naciśnij w dowolnym innym miejscu."
   },
   "options_cloud_disconnected": {
     "message": "Rozłączono. Kopia w twojej chmurze została nietknięta."

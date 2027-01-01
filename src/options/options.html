@@ -1530,6 +1530,12 @@
       </div>
 
       <form id="cloud-form" class="cloud-part cloud-form" autocomplete="off" novalidate hidden>
+        <!-- Over a connection that stands: what becomes of it, before anything is typed. -->
+        <p class="row-note" id="cloud-changing" data-i18n="options_cloud_changing" hidden>
+          The present connection works until you connect again, and "Cancel" keeps it. The copy it
+          leads to stays where it is. If you enter the code of another copy, the present one is
+          deleted from this device: save it first ("Show code").
+        </p>
         <div class="row-choice cloud-kind" id="cloud-kind" role="radiogroup" aria-labelledby="cloud-kind-name" hidden>
           <p class="row-name" id="cloud-kind-name" data-i18n="options_cloud_kind">Where to keep the copy</p>
           <label class="choice">
@@ -1568,7 +1574,7 @@
              it: "from your other device" twice over tells nobody which is
              which (D365). -->
         <div class="cloud-field" id="cloud-device-row">
-          <label class="row-name" for="cloud-device" data-i18n="options_device_name">Name of this device</label>
+          <label class="row-name" id="cloud-device-name" for="cloud-device" data-i18n="options_device_name">Name of this device</label>
           <input id="cloud-device" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="cloud-device-note" />
           <p class="row-note" id="cloud-device-note" data-i18n="options_cloud_device_hint">
             Required. The copy from this device has this name on your other devices, for example mac,
@@ -1579,22 +1585,30 @@
              code it shows brought back by hand. The name comes first, so
              that nothing is left to type once the code is here. Gone as soon
              as Dropbox has taken the code, so the code of the copy is never
-             asked for beside it. The address is the link's own words, to be
-             read before it is pressed (D192). -->
+             asked for beside it. The way there is a step of its own and looks
+             like a button; the address it leads to is among its words, to be
+             read before it is pressed (D192). The three steps have numbers
+             while this part stands (D374). -->
         <div class="cloud-fields" id="cloud-dropbox" hidden>
           <div class="cloud-field">
-            <p class="row-name" data-i18n="options_cloud_dropbox_access">Access to Dropbox</p>
-            <p class="row-note">
-              <span data-i18n="options_cloud_dropbox_steps">Allow the connection on Dropbox's page. re/read gets a folder of its own there and cannot see your other files. Dropbox then shows a code: copy it and come back here. The page opens in a new tab:</span>
-              <a id="cloud-dropbox-link" target="_blank" rel="noopener noreferrer">-</a>
+            <p class="row-name" data-i18n="options_cloud_dropbox_access">Open Dropbox's page and allow the connection</p>
+            <p class="row-note" id="cloud-dropbox-steps" data-i18n="options_cloud_dropbox_steps">
+              Press the button below. Dropbox's page opens in a new tab: sign in there and allow the
+              connection. Dropbox may first warn you that the app has few users. re/read gets a
+              folder of its own and cannot see your other files.
             </p>
+            <a id="cloud-dropbox-link" class="cloud-way" target="_blank" rel="noopener noreferrer" aria-describedby="cloud-dropbox-steps">
+              <span data-i18n="options_cloud_dropbox_open">Open Dropbox's page</span>
+              <span class="cloud-way-address" id="cloud-dropbox-address">-</span>
+            </a>
           </div>
           <div class="cloud-field">
-            <label class="row-name" for="cloud-dropbox-code" data-i18n="options_cloud_dropbox_code">Access code from Dropbox</label>
+            <label class="row-name" for="cloud-dropbox-code" data-i18n="options_cloud_dropbox_code">Paste the access code from Dropbox</label>
             <input id="cloud-dropbox-code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="cloud-dropbox-code-note" />
             <p class="row-note" id="cloud-dropbox-code-note" data-i18n="options_cloud_dropbox_code_hint">
-              Dropbox shows it when you allow the connection. It works only once, and only for a short
-              time.
+              Dropbox shows it on its page when you allow the connection. Copy the code, come back to
+              this tab, paste it here and press "Connect". The code works only once, and only for a
+              short time.
             </p>
           </div>
         </div>
@@ -1605,7 +1619,7 @@
           <label class="row-name" for="cloud-code" data-i18n="options_cloud_code">Code of the copy</label>
           <input id="cloud-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="cloud-code-note" />
           <p class="row-note" id="cloud-code-note" data-i18n="options_cloud_code_hint">
-            14 groups of four letters and digits. The device that made the copy shows it here, under
+            14 groups of four letters and digits. Any connected device shows it here, under
             "Show code".
           </p>
         </div>
@@ -1621,6 +1635,18 @@
           <button type="submit" id="cloud-connect" data-i18n="options_cloud_connect">Connect</button>
           <button type="button" id="cloud-cancel" data-i18n="action_cancel">Cancel</button>
         </p>
+        <!-- Only while nothing has been sent to that copy (D375): a reader who
+             did not keep its code has nothing to lose in it, and no other way on.
+             After Connect, which is the way of a reader who has the code. -->
+        <div class="cloud-field" id="cloud-new-row" hidden>
+          <p class="row-note" id="cloud-new-note" data-i18n="options_cloud_new_hint">
+            No device has sent anything yet. If you do not have the code, you can start a new copy.
+            Devices connected earlier will then have to be connected again.
+          </p>
+          <p class="inline">
+            <button type="button" id="cloud-new" aria-describedby="cloud-new-note" data-i18n="options_cloud_new">Start a new copy</button>
+          </p>
+        </div>
       </form>
 
       <div id="cloud-connected" class="cloud-part" hidden>

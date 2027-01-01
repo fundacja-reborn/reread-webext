@@ -9,7 +9,7 @@ import { stateEntries } from "../src/lib/cloud/state.js";
 import { StorageFault } from "../src/lib/cloud/storage.js";
 import { faultSentence } from "../src/lib/cloud/words.js";
 import { packed } from "../src/reader/cloud-contents.js";
-import { EMPTY, at, click, empty, focused, freshPage, globals, heard, line, reading, reload, rows, settings, settle, stored, submit, type } from "./cloud-fake-page.js";
+import { EMPTY, at, click, empty, focused, freshPage, globals, heard, line, page, reading, reload, rows, settings, settle, stored, submit, type } from "./cloud-fake-page.js";
 import { NOW } from "./cloud-folder.js";
 import { ACCOUNT, dropboxServer, refusal, tagged, withAppKey } from "./dropbox-server.js";
 
@@ -101,7 +101,7 @@ const connected = async () => {
 };
 const disconnect = async () => {
   click("cloud-disconnect");
-  assert.equal(line(), "This device will forget the details of this connection and the code of the copy. The copy stays in your cloud; to connect again you will need its code.");
+  assert.equal(line(), 'This device will forget the details of this connection and the code of the copy. The copy stays in your cloud, but to connect again you will need its code. If you have not saved it, press "Show code" first. To keep the connection, press anywhere else.');
   click("cloud-disconnect");
   await settle();
 };
@@ -158,7 +158,7 @@ describe("a connection to Dropbox (D373)", () => {
     const link = at("cloud-dropbox-link");
     const href = link.attributes.get("href") ?? "";
     assert.ok(href.startsWith("https://www.dropbox.com/oauth2/authorize?client_id=testappkey00001&"));
-    assert.equal(link.textContent, "www.dropbox.com/oauth2/authorize");
+    assert.equal(at("cloud-dropbox-address").textContent, "www.dropbox.com/oauth2/authorize");
     // The name first, then the code.
     type({ "cloud-device": " " });
     submit("press");
@@ -185,7 +185,7 @@ describe("a connection to Dropbox (D373)", () => {
     heard.requests = [];
     click("cloud-check");
     await settle();
-    assert.equal(line(), "The connection works. There is no copy in the folder yet.");
+    assert.equal(line(), "The connection works. Nothing has been sent to the folder yet.");
     assert.ok(!heard.requests.some((method) => method !== "POST"));
   });
 
@@ -217,6 +217,86 @@ describe("a connection to Dropbox (D373)", () => {
     await settle();
     assert.deepEqual([line(), kept().refreshToken, server.grants().filter(({ grant_type }) => grant_type === "authorization_code").length], ["Connected.", "refresh-2", 0]);
     assert.ok(server.tokens.refresh.has("refresh-2"), "the connection just made is given back");
+  });
+
+  it("asks the second device for the code before anything is sent, and begins anew for a reader who has none (D375)", async () => {
+    await connected();
+    const first = await codeOfKey(kept().key);
+    // Another device of the same reader's: the folder is the only thing they share.
+    const forget = async () => {
+      rows.clear();
+      delete stored["cloudCopy"];
+      await reload();
+    };
+    const server = dropbox();
+    const { files } = server;
+    await forget();
+    await openForm();
+    await connect(server);
+    assert.equal(line(), "Connected. This is a new copy: write down its code.");
+    const code = await codeOfKey(kept().key);
+    assert.notEqual(code, first);
+    await forget();
+    await openForm();
+    await connect(server, server.allow("Second"));
+    assert.equal(line(), 'Another device is already connected to this folder. Enter the code of the copy, which that device shows in its settings, under "Show code".');
+    assert.deepEqual([standing().includes("cloud-code-row"), at("cloud-new-row").hidden, focused(), kept()], [true, false, "cloud-code", undefined]);
+    type({ "cloud-code": first });
+    submit("press");
+    await settle();
+    assert.deepEqual([line(), at("cloud-new-row").hidden], ["This code is not the one for this folder. It belongs to another copy.", false]);
+    type({ "cloud-code": code });
+    submit("press");
+    await settle();
+    await settle();
+    assert.deepEqual([line(), await codeOfKey(kept().key), files.size], ["Connected.", code, 1]);
+    await forget();
+    await openForm();
+    await connect(server, server.allow("Third"));
+    // What is in the field is another copy's, and is not what the new one is sealed with.
+    type({ "cloud-code": first });
+    click("cloud-new");
+    await settle();
+    await settle();
+    const anew = await codeOfKey(kept().key);
+    assert.equal(line(), "Connected. This is a new copy: write down its code.");
+    assert.deepEqual([at("cloud-code-text").textContent, [first, code].includes(anew), at("cloud-new-row").hidden, files.size], [anew, false, true, 1]);
+  });
+
+  it("writes nothing at Check the connection, though the folder was emptied meanwhile (D375)", async () => {
+    const server = await connected();
+    server.files.clear();
+    click("cloud-check");
+    await settle();
+    assert.deepEqual([line(), server.files.size], ["The connection works. Nothing has been sent to the folder yet.", 0]);
+  });
+
+  it("says what becomes of a connection that is being changed, and keeps it at Cancel (D375)", async () => {
+    dropbox();
+    await openForm();
+    assert.equal(at("cloud-changing").hidden, true, "there is no connection to speak of yet");
+    click("cloud-cancel");
+    await connected();
+    const before = structuredClone(kept());
+    await openForm();
+    assert.equal(at("cloud-changing").hidden, false);
+    click("cloud-cancel");
+    await settle();
+    assert.deepEqual([kept(), at("cloud-connected").hidden], [before, false]);
+    // The way to the code it speaks of: a press elsewhere is no second press on Disconnect.
+    click("cloud-disconnect");
+    page.dispatchEvent(new Event("pointerdown"));
+    click("cloud-code-toggle");
+    await settle();
+    assert.deepEqual([kept(), at("cloud-code-text").textContent], [before, await codeOfKey(before.key)]);
+  });
+
+  it("offers no new copy where something has been sent (D375)", async () => {
+    const server = dropbox();
+    await withCopy(server);
+    await openForm();
+    await connect(server);
+    assert.deepEqual([standing().includes("cloud-code-row"), at("cloud-new-row").hidden], [true, true]);
   });
 
   it("gives back a permission the form was cancelled with", async () => {
@@ -360,12 +440,29 @@ describe("the answer to a press at the lower edge of a phone's window (D373)", (
     assert.deepEqual([heard.brought, line()], [["cloud-status|Connecting...|nearest"], ""]);
   });
 
-  it("finds the way to Dropbox's page as tall as a button under a finger", () => {
+  it("finds the way to Dropbox's page as tall as a button", () => {
     const sheet = readFileSync(new URL("../src/options/options.css", import.meta.url), "utf8");
-    const rule = /@media \(any-pointer: coarse\) \{\s*#cloud-dropbox-link \{([^}]*)\}/.exec(sheet)?.[1] ?? "";
-    assert.match(rule, /display: inline-block;/);
-    assert.match(rule, /padding-block: calc\(\(var\(--ui-control\) - 1lh\) \/ 2\);/);
-    assert.match(rule, /margin-block: calc\(\(1lh - var\(--ui-control\)\) \/ 2\);/);
+    assert.match(/^a\.cloud-way \{([^}]*)\}/m.exec(sheet)?.[1] ?? "", /min-height: var\(--ui-control\);/);
+  });
+
+  it("finds three steps with numbers while the code is waited for, and none beside other fields (D374)", async () => {
+    const numbered = () => {
+      const has = at("cloud-form").attributes.has("data-steps");
+      assert.equal(at("cloud-device-name").textContent, has ? "Enter the name of this device" : "Name of this device");
+      return has;
+    };
+    const server = dropbox();
+    await withCopy(server);
+    await openForm();
+    assert.equal(numbered(), true);
+    await choose("webdav");
+    assert.equal(numbered(), false, "the fields of a server are no steps");
+    await choose("dropbox");
+    await connect(server);
+    assert.deepEqual([numbered(), at("cloud-code-row").hidden], [false, false], "the code of the copy is asked for among steps that are done");
+    const sheet = readFileSync(new URL("../src/options/options.css", import.meta.url), "utf8");
+    const counted = /([^{}]*)\{\s*counter-increment: cloud-step;\s*content: counter\(cloud-step\) "\. ";/.exec(sheet)?.[1] ?? "";
+    for (const step of ["#cloud-device-row > .row-name::before", "#cloud-dropbox > .cloud-field > .row-name::before"]) assert.ok(counted.includes(`.cloud-form[data-steps] > ${step}`), step);
   });
 });
 
@@ -605,7 +702,8 @@ describe("the words of a connection to Dropbox (D373)", () => {
     const markup = readFileSync(new URL("../src/options/options.html", import.meta.url), "utf8");
     assert.match(markup, /<div class="row-choice cloud-kind" id="cloud-kind" role="radiogroup" aria-labelledby="cloud-kind-name" hidden>/);
     assert.match(markup, /<div class="cloud-fields" id="cloud-dropbox" hidden>/);
-    assert.match(markup, /<a id="cloud-dropbox-link" target="_blank" rel="noopener noreferrer">-<\/a>/);
+    const way = /<a id="cloud-dropbox-link"[^>]* target="_blank" rel="noopener noreferrer"[^>]*>([^]*?)<\/a>/.exec(markup)?.[1] ?? "";
+    assert.match(way, /data-i18n="options_cloud_dropbox_open"[^]*<span class="cloud-way-address" id="cloud-dropbox-address">-<\/span>/, "the address is not among the words of the link");
     // The name, then Dropbox's page and its code, then the code of the copy.
     const order = ['id="cloud-webdav"', 'id="cloud-device"', 'id="cloud-dropbox"', 'id="cloud-dropbox-link"', 'id="cloud-dropbox-code"', 'id="cloud-code"'].map((one) => markup.indexOf(one));
     assert.deepEqual([...order].sort((one, two) => one - two), order);

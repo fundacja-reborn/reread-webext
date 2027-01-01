@@ -2,8 +2,9 @@
  * The files of a copy in the reader's cloud (plan stage C, D363), above
  * whatever place they are kept in (`storage.js`).
  *
- * Two kinds, all in one folder:
+ * Three kinds, all in one folder:
  *
+ *   code-check                nothing, sealed: what a code is tried on before the first sending
  *   state-<device>            what one device knows: the light rows
  *   content-<name>[-<part>]   the text or the pictures of one document
  *
@@ -34,6 +35,13 @@ import { StorageError } from "./storage.js";
  * @typedef {import("./storage.js").StoredFile} StoredFile
  */
 
+/**
+ * Written by the device that connects to an empty folder (D375), before
+ * anything is sent: without it the next device found the folder as empty as
+ * the first one had, and made a key of its own. There is nothing in it, and
+ * once a state is there nobody reads it.
+ */
+const CODE_CHECK = "code-check";
 const STATE = /^state-([0-9a-f]{32})$/;
 const CONTENT = /^content-([0-9a-f]{64})(?:-(\d{1,4}))?$/;
 
@@ -89,9 +97,10 @@ export async function contentName(keys, kind, document, saving) {
  * whole. Anything else in it is not ours and is never read or deleted.
  *
  * @typedef {{
+ *   begun: { size: number | null } | null,
  *   states: { device: string, modified: number | null, size: number | null }[],
  *   contents: Map<string, { files: StoredFile[], whole: boolean }>,
- * }} Standing
+ * }} Standing `begun` is the file a code is tried on, in a folder that a device has connected to
  */
 
 /**
@@ -100,8 +109,12 @@ export async function contentName(keys, kind, document, saving) {
  */
 export function standingOf(files) {
   /** @type {Standing} */
-  const standing = { states: [], contents: new Map() };
+  const standing = { begun: null, states: [], contents: new Map() };
   for (const file of files) {
+    if (file.name === CODE_CHECK) {
+      standing.begun = { size: file.size };
+      continue;
+    }
     const state = STATE.exec(file.name);
     if (state !== null) {
       standing.states.push({ device: state[1] ?? "", modified: file.modified, size: file.size });
@@ -278,6 +291,30 @@ export async function getContent(storage, keys, name, listed = []) {
     to += piece.length;
   }
   return { ok: true, content };
+}
+
+/**
+ * The folder claimed for the copy this key opens.
+ *
+ * @param {Storage} storage
+ * @param {CloudKeys} keys
+ * @returns {Promise<void>}
+ */
+export async function putCodeCheck(storage, keys) {
+  await storage.put(CODE_CHECK, await seal(keys, CODE_CHECK, new Uint8Array(0)));
+}
+
+/**
+ * Whether the key is the one the folder was claimed with, or why it does
+ * not open the file that says so.
+ *
+ * @param {Storage} storage
+ * @param {CloudKeys} keys
+ * @param {number | null} [size] as the list gave it
+ * @returns {Promise<{ ok: true, content: Bytes } | { ok: false, fault: import("./sealed.js").SealFault }>}
+ */
+export async function getCodeCheck(storage, keys, size = null) {
+  return unseal(keys, CODE_CHECK, await storage.get(CODE_CHECK, size));
 }
 
 /**

@@ -9,6 +9,8 @@ import { accountOfCode, authorizeAddress, dropboxStorage, headerJson, newVerifie
 import { cloudNetwork, cloudPause } from "../src/lib/cloud/network.js";
 import { FOLDER, StorageError, openFolder } from "../src/lib/cloud/storage.js";
 import { faultSentence } from "../src/lib/cloud/words.js";
+import { t } from "../src/lib/i18n.js";
+import { dropboxAppsLink } from "../src/lib/sources.js";
 import { ACCOUNT, API, CONTENT, dropboxServer, refusal, tagged, withAppKey } from "./dropbox-server.js";
 
 /**
@@ -485,6 +487,47 @@ describe("a package without a key of a Dropbox app (D372)", () => {
 
   it("speaks of Dropbox nowhere, and one with a key does in all three texts", () => {
     for (const text of ["README.md", "PRIVACY.md", "docs/GUIDE.md"]) assert.equal(/dropbox/i.test(source(text)), PACKAGED_KEY !== "", text);
+  });
+});
+
+describe("what the public texts say of Dropbox", () => {
+  const [readme = "", privacy = "", guide = ""] = ["README.md", "PRIVACY.md", "docs/GUIDE.md"].map(source);
+
+  it("names every address the extension asks, and the two pages that are only links", async () => {
+    for (const host of [API, CONTENT]) assert.ok(privacy.includes(`\`${new URL(host).host}\``), host);
+    const { host, pathname } = new URL(await authorizeAddress(newVerifier()));
+    for (const page of [host + pathname, dropboxAppsLink().label]) {
+      for (const text of [privacy, guide]) assert.ok(text.includes(`\`${page}\``), page);
+    }
+    assert.match(privacy, /re\/read does not load that page: Settings shows its address as a link, and you open it\./);
+  });
+
+  it("offers two choices and no advice, and does not hide what the publisher of an app is shown", () => {
+    assert.doesNotMatch(privacy, /re\/read suggests none, and we neither/);
+    assert.ok(privacy.includes("Settings offers these two choices and selects neither for you."));
+    for (const text of [readme, privacy, guide]) assert.match(text, /how many accounts use (?:it|re\/read there) and how active it is/);
+    for (const text of [readme, guide]) assert.ok(text.includes("how active it is, in totals without names."));
+    assert.ok(privacy.includes("These are totals, without names or e-mail addresses, so we do not know who uses it."));
+  });
+
+  it("asks Dropbox for the files only, so the promise about the name and the address holds", async () => {
+    assert.ok(privacy.includes("re/read does not ask Dropbox for your name or your e-mail address either."));
+    const scopes = new URL(await authorizeAddress(newVerifier())).searchParams.get("scope")?.split(" ") ?? [];
+    assert.ok(scopes.length > 0);
+    for (const scope of scopes) assert.match(scope, /^files\./);
+  });
+
+  it("tells of the requests that are made to give the permission back", () => {
+    assert.ok(privacy.includes("when you press **Disconnect**, when you press **Cancel** after Dropbox has accepted your code, and when you connect the device to another place instead"));
+    assert.match(readme, /\*\*Disconnect\*\* makes one more request to Dropbox/);
+  });
+
+  it("calls everything by the name it has in the settings, and the folder by its own", () => {
+    for (const key of /** @type {const} */ (["options_cloud_kind", "options_cloud_kind_webdav", "options_cloud_dropbox_access", "options_cloud_dropbox_code", "options_cloud_setup", "options_cloud_connect"])) {
+      assert.ok(guide.includes(`**${t(key)}**`), key);
+    }
+    assert.ok(guide.includes(`\`${DROPBOX_APP.folder}/${FOLDER}\``));
+    assert.ok(guide.includes(`re/read is named \`${DROPBOX_APP.folder}\` there.`));
   });
 });
 

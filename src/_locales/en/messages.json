@@ -3507,8 +3507,12 @@
     "message": "There is already a copy in this folder. Enter its code: the device that made it shows it in its settings, under \"Show code\".",
     "description": "The folder already holds a copy made on another device, and this device has no code for it. The words in quotation marks are options_cloud_show_code."
   },
+  "cloud_folder_claimed": {
+    "message": "Another device is already connected to this folder. Enter the code of the copy, which that device shows in its settings, under \"Show code\".",
+    "description": "Instead of cloud_copy_wants_code while nothing has been sent to the folder (D375). The words in quotation marks are options_cloud_show_code."
+  },
   "cloud_copy_other_code": {
-    "message": "This code does not open the copy in this folder. It belongs to another copy."
+    "message": "This code is not the one for this folder. It belongs to another copy."
   },
   "cloud_copy_newer": {
     "message": "The copy in this folder was made by a newer version of re/read. Update re/read on this device."
@@ -3581,20 +3585,28 @@
   "options_cloud_kind_webdav": {
     "message": "Your own server (WebDAV)"
   },
+  "options_cloud_step_device": {
+    "message": "Enter the name of this device",
+    "description": "The name of the first of three numbered steps. Beside other fields the same field is called options_device_name."
+  },
   "options_cloud_dropbox_access": {
-    "message": "Access to Dropbox",
-    "description": "The name over options_cloud_dropbox_steps, like the name of a field."
+    "message": "Open Dropbox's page and allow the connection",
+    "description": "The name of the second of three numbered steps, over options_cloud_dropbox_steps. The first is options_cloud_step_device, the third options_cloud_dropbox_code. Each tells the reader what to do."
   },
   "options_cloud_dropbox_steps": {
-    "message": "Allow the connection on Dropbox's page. re/read gets a folder of its own there and cannot see your other files. Dropbox then shows a code: copy it and come back here. The page opens in a new tab:",
-    "description": "Followed by the address of Dropbox's page, as a link. re/read's folder there is one Dropbox makes for it."
+    "message": "Press the button below. Dropbox's page opens in a new tab: sign in there and allow the connection. Dropbox may first warn you that the app has few users. re/read gets a folder of its own and cannot see your other files.",
+    "description": "Followed by the button options_cloud_dropbox_open. re/read's folder there is one Dropbox makes for it."
+  },
+  "options_cloud_dropbox_open": {
+    "message": "Open Dropbox's page",
+    "description": "The words on the button that opens Dropbox's page; the page's address stands under them."
   },
   "options_cloud_dropbox_code": {
-    "message": "Access code from Dropbox",
+    "message": "Paste the access code from Dropbox",
     "description": "The code Dropbox shows. Named so that it is not taken for options_cloud_code, which the same form may ask for next."
   },
   "options_cloud_dropbox_code_hint": {
-    "message": "Dropbox shows it when you allow the connection. It works only once, and only for a short time."
+    "message": "Dropbox shows it on its page when you allow the connection. Copy the code, come back to this tab, paste it here and press \"Connect\". The code works only once, and only for a short time."
   },
   "options_cloud_dropbox_code_other": {
     "message": "This is the code of the copy. Here you need the access code, which Dropbox shows when you allow the connection.",
@@ -3626,8 +3638,16 @@
     "description": "The label of the field for the code the copy is opened with, on a second device."
   },
   "options_cloud_code_hint": {
-    "message": "14 groups of four letters and digits. The device that made the copy shows it here, under \"Show code\".",
+    "message": "14 groups of four letters and digits. Any connected device shows it here, under \"Show code\".",
     "description": "The words in quotation marks are options_cloud_show_code."
+  },
+  "options_cloud_new": {
+    "message": "Start a new copy",
+    "description": "Button under the form that requests the code of the copy (D375), shown only while nothing has been sent to the copy in the folder."
+  },
+  "options_cloud_new_hint": {
+    "message": "No device has sent anything yet. If you do not have the code, you can start a new copy. Devices connected earlier will then have to be connected again.",
+    "description": "The sentence over the button options_cloud_new."
   },
   "options_cloud_code_other": {
     "message": "This is the access code from Dropbox. Here you need the code of the copy: 14 groups of four letters and digits.",
@@ -3714,7 +3734,7 @@
     "message": "Check the connection"
   },
   "options_cloud_check_empty": {
-    "message": "The connection works. There is no copy in the folder yet."
+    "message": "The connection works. Nothing has been sent to the folder yet."
   },
   "options_cloud_check_good": {
     "message": "The connection works, and this device's code opens the copy."
@@ -3722,11 +3742,15 @@
   "options_cloud_change": {
     "message": "Change the connection"
   },
+  "options_cloud_changing": {
+    "message": "The present connection works until you connect again, and \"Cancel\" keeps it. The copy it leads to stays where it is. If you enter the code of another copy, the present one is deleted from this device: save it first (\"Show code\").",
+    "description": "At the top of the form while a connection stands and is being changed. The words in quotation marks are action_cancel and options_cloud_show_code."
+  },
   "options_cloud_disconnect": {
     "message": "Disconnect"
   },
   "options_cloud_disconnect_what": {
-    "message": "This device will forget the details of this connection and the code of the copy. The copy stays in your cloud; to connect again you will need its code.",
+    "message": "This device will forget the details of this connection and the code of the copy. The copy stays in your cloud, but to connect again you will need its code. If you have not saved it, press \"Show code\" first. To keep the connection, press anywhere else.",
     "description": "After the first press on options_cloud_disconnect, which now reads options_delete_confirm."
   },
   "options_cloud_disconnected": {

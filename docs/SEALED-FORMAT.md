@@ -51,6 +51,7 @@ The copy in your cloud is a folder named `reread-copy`. Every file in it is seal
 
 | File | What it holds |
 |---|---|
+| `code-check` | nothing: an empty content. The first device writes it when it connects, and until a state is there another device tries your code on it |
 | `state-<device>` | what one device knows: a ZIP archive. `<device>` is a random number of 32 hexadecimal digits |
 | `content-<name>` | the text or the pictures of one document, or the first part of them |
 | `content-<name>-<n>` | the next parts, from `1`, when they do not fit in one file of 32 MiB |
