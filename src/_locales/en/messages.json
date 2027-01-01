@@ -2307,23 +2307,24 @@
   },
   "reader_percent_read": {
     "message": "$PERCENT$%\u00a0read",
-    "description": "The end of an unread row's detail line, shown once some of the document has been read and only where the time that is left is not said beside it (then reader_percent): how much of the whole has passed before the eyes, in percent.",
+    "description": "The end of an unread row's detail line, shown once some of the document has been read and only where the time that is left is not said beside it (then reader_percent_left): how much of the whole has passed before the eyes, in percent.",
     "placeholders": {
       "percent": { "content": "$1", "example": "34" }
     }
   },
   "reader_percent": {
     "message": "$PERCENT$%",
-    "description": "A bare percent of a whole document: how far into it a place stands (the contents of a book without chapter headings), how far the reading has come (the foot of a page over a long text, and a started document's row in the reading list, where reader_time_left stands right after it).",
+    "description": "A bare percent of a whole document: how far into it a place stands (the contents of a book without chapter headings), how far the reading has come (the foot of a page over a long text).",
     "placeholders": {
       "percent": { "content": "$1", "example": "12" }
     }
   },
-  "reader_time_left": {
-    "message": "$TIME$\u00a0left",
-    "description": "How much reading is left in a started document, on its row in the reading list, after the percent. $TIME$ is reader_time_minutes, reader_time_hours or reader_time_hours_minutes.",
+  "reader_percent_left": {
+    "message": "$PERCENT$%\u00a0·\u00a0$TIME$\u00a0left",
+    "description": "The end of a started document's detail line in the reading list: how much of it is read, in percent, and about how much reading is left. One fact, so that a narrow screen keeps the two together. $TIME$ is reader_time_minutes, reader_time_hours or reader_time_hours_minutes.",
     "placeholders": {
-      "time": { "content": "$1", "example": "about 40 min" }
+      "percent": { "content": "$1", "example": "34" },
+      "time": { "content": "$2", "example": "about 40 min" }
     }
   },
   "reader_book_earlier": {

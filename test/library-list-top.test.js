@@ -250,7 +250,7 @@ describe("a row of the reading list", () => {
     // each a box of its own, `row-facts.js`).
     // The reader's tags stand between the two (D331).
     assert.match(line, /detail\.append\(rowFacts\(facts, progress, entry\.tags\)\);/);
-    assert.match(file("src/reader/row-facts.js"), /fact\.className = "library-item-fact library-item-progress";\s*fact\.textContent = said;/);
+    assert.match(file("src/reader/row-facts.js"), /fact\.className = "library-item-fact library-item-progress";\s*fact\.textContent = progress;/);
     assert.match(ruleOf(".library-item-progress"), /color: var\(--page-fg\)/);
   });
 
@@ -262,7 +262,7 @@ describe("a row of the reading list", () => {
 
   it("names an article's site without its www., and leaves a book's author as written", () => {
     // One rule for every place that says what a document is (D369).
-    assert.match(file("src/reader/row-facts.js"), /facts: \[\.\.\.originFacts\(entry\), saved, length, pictures\],/);
+    assert.match(file("src/reader/row-facts.js"), /facts: \[\.\.\.originFacts\(entry\), saved, length, pictures\], progress/);
     assert.deepEqual(originFacts({ kind: "article", hostname: "www.example.com" }), ["example.com"]);
     assert.deepEqual(originFacts({ kind: "book", hostname: "www.Somebody" }), ["www.Somebody"]);
     // A file without an author says that it is one, and no row says "Book"

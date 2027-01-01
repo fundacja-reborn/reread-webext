@@ -1842,10 +1842,11 @@
       "percent": { "content": "$1", "example": "12" }
     }
   },
-  "reader_time_left": {
-    "message": "encore\u00a0$TIME$",
+  "reader_percent_left": {
+    "message": "$PERCENT$\u00a0%\u00a0·\u00a0encore\u00a0$TIME$",
     "placeholders": {
-      "time": { "content": "$1", "example": "about 40 min" }
+      "percent": { "content": "$1", "example": "34" },
+      "time": { "content": "$2", "example": "about 40 min" }
     }
   },
   "reader_book_earlier": { "message": "Texte précédent" },

@@ -308,7 +308,7 @@ describe("tags among a row's facts (D331)", () => {
 
   it("stand after what the document is and before how far the reading is, each a fact with its sign", async () => {
     const { rowFacts } = await import("../src/reader/row-facts.js");
-    const line = /** @type {any} */ (rowFacts(["wired.com", "about 4 min"], ["25% read"], ["ai", "to read"]));
+    const line = /** @type {any} */ (rowFacts(["wired.com", "about 4 min"], "25% read", ["ai", "to read"]));
     assert.deepEqual(
       line.children.map((/** @type {any} */ fact) => [fact.className, fact.textContent]),
       [
@@ -323,8 +323,8 @@ describe("tags among a row's facts (D331)", () => {
 
   it("leave a row without tags as it was", async () => {
     const { rowFacts } = await import("../src/reader/row-facts.js");
-    assert.equal(/** @type {any} */ (rowFacts(["wired.com"], ["25% read"])).children.length, 2);
-    assert.equal(/** @type {any} */ (rowFacts(["wired.com"], [], [])).children.length, 1);
+    assert.equal(/** @type {any} */ (rowFacts(["wired.com"], "25% read")).children.length, 2);
+    assert.equal(/** @type {any} */ (rowFacts(["wired.com"], "", [])).children.length, 1);
   });
 });
 
