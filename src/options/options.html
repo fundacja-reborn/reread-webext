@@ -242,7 +242,7 @@
     <p class="explain">
       <span data-i18n="options_intro_short"
         >Everything works on this device; the internet is needed only to download a translation
-        model or a dictionary, and for a copy in your own cloud if you set one up.</span
+        model or a dictionary, and for sync through your own cloud if you set it up.</span
       >
       <a href="#about" data-i18n="options_intro_more">More about privacy</a>
     </p>
@@ -1453,13 +1453,13 @@
         </p>
         <p class="row-note">
           <span data-i18n="options_device_name_hint"
-            >Optional, required only for the copy in your cloud. A short name for this device or
-            browser profile, for example mac. It is added to the backup file's name, so that you can
-            tell apart files written on different devices. The file's name keeps only the letters
-            a-z, digits, the hyphen and the underscore. Letters such as ó or ł are written as o and
-            l, and any other character as a hyphen. The name is not part of the settings in a backup
-            file. If you use the copy in your cloud, the name is written there in encrypted form, so
-            that your other devices can show it.</span
+            >Optional, required only for sync through your cloud. A short name for this device or
+            browser profile, for example mac. It is added to the backup file's name, so that you
+            can tell apart files written on different devices. The file's name keeps only the
+            letters a-z, digits, the hyphen and the underscore. Letters such as ó or ł are written
+            as o and l, and any other character as a hyphen. The name is not part of the settings
+            in a backup file. If you sync through your cloud, the name is written there in
+            encrypted form, so that your other devices can show it.</span
           >
           <span id="device-name-file"></span>
         </p>
@@ -1507,15 +1507,15 @@
          Dropbox on the page. -->
     <section aria-labelledby="cloud-copy" data-keywords="options_keywords_cloud">
     <header>
-      <h3 id="cloud-copy" data-i18n="cloud_title">Copy in your cloud</h3>
+      <h3 id="cloud-copy" data-i18n="cloud_title">Sync through your cloud</h3>
 
       <p class="explain" id="cloud-intro" data-i18n="options_cloud_intro">
-        Optional. re/read can keep an encrypted copy of your reading list, highlights and saved
-        phrases on a server of your own (WebDAV, for example Nextcloud). It connects only to that
-        server, and only when you press a button. The copy is encrypted on this device before it
-        is sent (end-to-end encryption). Without the key nobody can read it, not even someone with
-        access to the server. The key is the code you enter on your devices; re/read does not send
-        it anywhere.
+        Optional. Sync your reading list, highlights and saved phrases between your devices
+        through a server of your own (WebDAV, for example Nextcloud). Syncing is manual: you press
+        "Send" on one device and "Download" on another, and nothing happens in the background.
+        Only an encrypted copy is kept in your cloud: re/read encrypts it on this device before
+        sending (end-to-end encryption). Without the code of the copy nobody can read it, and
+        re/read does not send this code anywhere.
       </p>
     </header>
 
@@ -1669,8 +1669,8 @@
         <p id="cloud-sent" class="row-note"></p>
         <p id="cloud-received" class="row-note" hidden></p>
         <p class="row-note" data-i18n="options_cloud_where_to_send">
-          To send the copy, or to download what your other devices sent, go to the reading list and
-          choose "Copy in your cloud" from its menu.
+          To send the copy, or to download what your other devices sent, go to the reading list
+          and choose "Sync through your cloud" from its menu.
         </p>
         <!-- Disconnect below is for this device. The other end is at Dropbox,
              and is for all of them at once (D376). -->
@@ -1922,11 +1922,11 @@
     <div class="card">
       <p class="row-block">
         <span data-i18n="options_local_intro"
-          >Everything re/read does happens on this device (offline): translating, the dictionary, the
-          reading list, your saved phrases. What you read or select leaves it only if you set up a
-          copy in your own cloud and press Send yourself. Otherwise an internet connection is needed
-          only to download a new translation model or a dictionary - and only from the two addresses
-          given in the</span
+          >Everything re/read does happens on this device (offline): translating, the dictionary,
+          the reading list, your saved phrases. What you read or select leaves it only if you set
+          up sync through your own cloud and press Send yourself. Otherwise an internet connection
+          is needed only to download a new translation model or a dictionary - and only from the
+          two addresses given in the</span
         >
         <a href="#translation-models" data-i18n="options_models_heading">Translation models</a>
         <span data-i18n="options_local_intro_and">and</span>

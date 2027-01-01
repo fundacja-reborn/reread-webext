@@ -518,7 +518,7 @@ describe("what the public texts say of Dropbox", () => {
   });
 
   it("tells of the requests that are made to give the permission back", () => {
-    assert.ok(privacy.includes("when you press **Disconnect**, when you press **Cancel** after Dropbox has accepted your code, and when you connect the device to another place instead"));
+    assert.ok(privacy.includes("when you press **Disconnect**, when you press **Cancel** after Dropbox has accepted your code, and when you connect the device again, to the same Dropbox or to another place"));
     assert.match(readme, /\*\*Disconnect\*\* makes one more request to Dropbox/);
   });
 

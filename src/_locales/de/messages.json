@@ -1065,13 +1065,13 @@
     "message": "Seitdem ist nichts dazugekommen."
   },
   "reader_cloud_hint": {
-    "message": "„Senden“ speichert in Ihrer Cloud eine verschlüsselte Kopie der ganzen Leseliste mit den Markierungen, den Lesepositionen und dem gespeicherten Wortschatz. „Herunterladen“ fügt hier hinzu, was Ihre anderen Geräte gesendet haben. Dokumente, die schon auf der anderen Seite sind, werden nicht noch einmal übertragen. Die Kopie wird auf diesem Gerät verschlüsselt (Ende-zu-Ende-Verschlüsselung), und der Schlüssel wird nirgendwohin gesendet."
+    "message": "Um Ihre Geräte zu synchronisieren, drücken Sie „Senden“ auf einem Gerät und danach „Herunterladen“ auf einem anderen. „Senden“ speichert in Ihrer Cloud eine verschlüsselte Kopie der ganzen Leseliste mit den Markierungen, den Lesepositionen und dem gespeicherten Wortschatz. „Herunterladen“ zeigt, was es von Ihren anderen Geräten Neues gibt, und fügt es hier hinzu, wenn Sie bestätigen. Dokumente, die schon auf der anderen Seite sind, werden nicht noch einmal übertragen. Die Kopie wird auf diesem Gerät verschlüsselt (Ende-zu-Ende-Verschlüsselung), und der Schlüssel wird nirgendwohin gesendet."
   },
   "reader_cloud_elsewhere": {
-    "message": "Sie können die Leseliste auch in Ihre eigene Cloud senden und auf einem anderen Gerät herunterladen:"
+    "message": "Sie können die Leseliste auch zwischen Ihren Geräten synchronisieren:"
   },
   "reader_import_waits": {
-    "message": "Warten Sie mit dem Import, bis das Herunterladen auf der Seite „Kopie in Ihrer Cloud“ beendet ist."
+    "message": "Warten Sie mit dem Import, bis das Herunterladen auf der Seite „Synchronisierung über Ihre Cloud“ beendet ist."
   },
   "reader_cloud_waits": {
     "message": "Warten Sie, bis der Export oder Import einer Datei in der Leseliste beendet ist."
@@ -2194,7 +2194,7 @@
   "options_heading_named": { "message": "re/read-Einstellungen" },
   "back_to_reading": {"message": "Zurück zum Lesen"},
   "options_local_intro": {
-    "message": "Alles, was re/read tut, geschieht auf diesem Gerät (offline): das Übersetzen, das Wörterbuch, die Leseliste, der gespeicherte Wortschatz. Was Sie lesen oder auswählen, verlässt es nur, wenn Sie eine Kopie in Ihrer Cloud einrichten und selbst „Senden“ drücken. Sonst ist eine Internetverbindung nur zum Herunterladen eines neuen Übersetzungsmodells oder Wörterbuchs nötig - und nur von den zwei Adressen, die in den Abschnitten"
+    "message": "Alles, was re/read tut, geschieht auf diesem Gerät (offline): das Übersetzen, das Wörterbuch, die Leseliste, der gespeicherte Wortschatz. Was Sie lesen oder auswählen, verlässt es nur, wenn Sie die Synchronisierung über Ihre Cloud einrichten und selbst „Senden“ drücken. Sonst ist eine Internetverbindung nur zum Herunterladen eines neuen Übersetzungsmodells oder Wörterbuchs nötig - und nur von den zwei Adressen, die in den Abschnitten"
   },
 
   "options_local_intro_and": {
@@ -2208,7 +2208,7 @@
   },
 
   "options_intro_short": {
-    "message": "Alles läuft auf diesem Gerät; das Internet wird nur zum Herunterladen eines Übersetzungsmodells oder eines Wörterbuchs gebraucht und für eine Kopie in Ihrer Cloud, falls Sie eine einrichten.",
+    "message": "Alles läuft auf diesem Gerät; das Internet wird nur zum Herunterladen eines Übersetzungsmodells oder eines Wörterbuchs gebraucht und für die Synchronisierung über Ihre Cloud, falls Sie sie einrichten.",
     "description": "The one-line thesis under the settings title; the whole of it stands in the About section at the foot of the page."
   },
 
@@ -2501,7 +2501,7 @@
     "description": "Settings, Backups: the label of the field where the reader may name this device or browser profile (D310)."
   },
   "options_device_name_hint": {
-    "message": "Optional, nur für die Kopie in Ihrer Cloud erforderlich. Ein kurzer Name für dieses Gerät oder Browserprofil, zum Beispiel mac. Er wird an den Namen der Sicherungsdatei angehängt, damit sich Dateien von verschiedenen Geräten unterscheiden lassen. Im Dateinamen bleiben nur die Buchstaben a-z, Ziffern, Bindestrich und Unterstrich. Buchstaben wie ö oder ß werden als o und ss geschrieben, jedes andere Zeichen als Bindestrich. Der Name gehört nicht zu den Einstellungen in einer Sicherungsdatei. Wenn Sie die Kopie in Ihrer Cloud verwenden, steht er dort verschlüsselt, damit Ihre anderen Geräte ihn anzeigen können.",
+    "message": "Optional, nur für die Synchronisierung über Ihre Cloud erforderlich. Ein kurzer Name für dieses Gerät oder Browserprofil, zum Beispiel mac. Er wird an den Namen der Sicherungsdatei angehängt, damit sich Dateien von verschiedenen Geräten unterscheiden lassen. Im Dateinamen bleiben nur die Buchstaben a-z, Ziffern, Bindestrich und Unterstrich. Buchstaben wie ö oder ß werden als o und ss geschrieben, jedes andere Zeichen als Bindestrich. Der Name gehört nicht zu den Einstellungen in einer Sicherungsdatei. Wenn Sie Ihre Geräte über Ihre Cloud synchronisieren, steht er dort verschlüsselt, damit Ihre anderen Geräte ihn anzeigen können.",
     "description": "Under the device name field. 'mac' is an example of a name and stays as it is."
   },
   "options_device_name_file": {
@@ -2748,7 +2748,7 @@
     "description": "Words the settings search also finds this row by; never shown."
   },
   "cloud_title": {
-    "message": "Kopie in Ihrer Cloud"
+    "message": "Synchronisierung über Ihre Cloud"
   },
   "cloud_fault_address": {
     "message": "Das ist keine Ordneradresse: Sie muss mit https:// beginnen."
@@ -2853,10 +2853,10 @@
     "message": "Cloud, Server, WebDAV, Nextcloud, Dropbox, Synchronisierung, Verschlüsselung"
   },
   "options_cloud_intro": {
-    "message": "Optional. re/read kann eine verschlüsselte Kopie Ihrer Leseliste, Ihrer Markierungen und Ihres gespeicherten Wortschatzes auf Ihrem eigenen Server ablegen (WebDAV, zum Beispiel Nextcloud). Es verbindet sich nur mit diesem Server und nur, wenn Sie eine Schaltfläche drücken. Die Kopie wird auf diesem Gerät verschlüsselt, bevor sie gesendet wird (Ende-zu-Ende-Verschlüsselung). Ohne den Schlüssel kann niemand sie lesen, auch niemand mit Zugriff auf den Server. Der Schlüssel ist der Code, den Sie auf Ihren Geräten eingeben; re/read sendet ihn nirgendwohin."
+    "message": "Optional. Synchronisieren Sie Ihre Leseliste, Ihre Markierungen und Ihren gespeicherten Wortschatz zwischen Ihren Geräten über Ihren eigenen Server (WebDAV, zum Beispiel Nextcloud). Die Synchronisierung erfolgt von Hand: Sie drücken „Senden“ auf einem Gerät und „Herunterladen“ auf einem anderen, und im Hintergrund geschieht nichts. In Ihrer Cloud liegt nur eine verschlüsselte Kopie: re/read verschlüsselt sie auf diesem Gerät vor dem Senden (Ende-zu-Ende-Verschlüsselung). Ohne den Code der Kopie kann niemand sie lesen, und re/read sendet diesen Code nirgendwohin."
   },
   "options_cloud_intro_dropbox": {
-    "message": "Optional. re/read kann eine verschlüsselte Kopie Ihrer Leseliste, Ihrer Markierungen und Ihres gespeicherten Wortschatzes in Ihrer Dropbox oder auf Ihrem eigenen Server ablegen (WebDAV, zum Beispiel Nextcloud). Es verbindet sich nur mit dem, was Sie auswählen, und nur, wenn Sie eine Schaltfläche drücken. Die Kopie wird auf diesem Gerät verschlüsselt, bevor sie gesendet wird (Ende-zu-Ende-Verschlüsselung). Ohne den Schlüssel kann niemand sie lesen, auch niemand mit Zugriff auf Ihre Dropbox oder Ihren Server. Der Schlüssel ist der Code der Kopie, den Sie auf Ihren Geräten eingeben; re/read sendet ihn nirgendwohin."
+    "message": "Optional. Synchronisieren Sie Ihre Leseliste, Ihre Markierungen und Ihren gespeicherten Wortschatz zwischen Ihren Geräten über Ihre Dropbox oder Ihren eigenen Server (WebDAV, zum Beispiel Nextcloud). Die Synchronisierung erfolgt von Hand: Sie drücken „Senden“ auf einem Gerät und „Herunterladen“ auf einem anderen, und im Hintergrund geschieht nichts. In Ihrer Cloud liegt nur eine verschlüsselte Kopie: re/read verschlüsselt sie auf diesem Gerät vor dem Senden (Ende-zu-Ende-Verschlüsselung). Ohne den Code der Kopie kann niemand sie lesen, und re/read sendet diesen Code nirgendwohin."
   },
   "options_cloud_private": {
     "message": "In einem privaten Fenster lässt sich die Kopie nicht einrichten: Der Browser löscht alles, was re/read darin speichert."
@@ -2965,7 +2965,7 @@
     }
   },
   "options_cloud_where_to_send": {
-    "message": "Um die Kopie zu senden oder herunterzuladen, was andere Geräte gesendet haben, öffnen Sie die Leseliste und wählen Sie im Menü „Kopie in Ihrer Cloud“."
+    "message": "Um die Kopie zu senden oder herunterzuladen, was andere Geräte gesendet haben, öffnen Sie die Leseliste und wählen Sie im Menü „Synchronisierung über Ihre Cloud“."
   },
   "options_cloud_show_code": {
     "message": "Code anzeigen"

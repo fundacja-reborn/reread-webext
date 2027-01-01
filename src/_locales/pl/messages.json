@@ -1611,13 +1611,13 @@
     "message": "Od tamtej pory nic nie przybyło."
   },
   "reader_cloud_hint": {
-    "message": "„Wyślij” zapisuje w twojej chmurze zaszyfrowaną kopię całej czytelni, z zakreśleniami, miejscami czytania i zapisanymi frazami. „Pobierz” dodaje tutaj to, co wysłały twoje inne urządzenia. Dokumenty, które już są po drugiej stronie, nie są przesyłane ponownie. Kopia jest szyfrowana na tym urządzeniu (szyfrowanie end-to-end), a klucz nie jest nigdzie wysyłany."
+    "message": "Żeby zsynchronizować urządzenia, naciśnij „Wyślij” na jednym, a potem „Pobierz” na drugim. „Wyślij” zapisuje w twojej chmurze zaszyfrowaną kopię całej czytelni, z zakreśleniami, miejscami czytania i zapisanymi frazami. „Pobierz” pokazuje, co nowego jest z twoich innych urządzeń, i dodaje to tutaj, gdy potwierdzisz. Dokumenty, które już są po drugiej stronie, nie są przesyłane ponownie. Kopia jest szyfrowana na tym urządzeniu (szyfrowanie end-to-end), a klucz nie jest nigdzie wysyłany."
   },
   "reader_cloud_elsewhere": {
-    "message": "Czytelnię możesz też wysłać do swojej chmury i pobrać na innym urządzeniu:"
+    "message": "Czytelnię możesz też synchronizować między swoimi urządzeniami:"
   },
   "reader_import_waits": {
-    "message": "Poczekaj z importem, aż skończy się pobieranie na stronie „Kopia w twojej chmurze”."
+    "message": "Poczekaj z importem, aż skończy się pobieranie na stronie „Synchronizacja przez twoją chmurę”."
   },
   "reader_cloud_waits": {
     "message": "Poczekaj, aż w czytelni skończy się eksport albo import pliku."
@@ -3178,7 +3178,7 @@
   "options_heading_named": { "message": "Ustawienia re/read" },
   "back_to_reading": {"message": "Wróć do czytania"},
   "options_local_intro": {
-    "message": "Wszystko, co robi re/read, dzieje się na tym urządzeniu (offline): tłumaczenie, słownik, czytelnia, zapisane frazy. To, co czytasz i zaznaczasz, opuszcza je tylko wtedy, gdy skonfigurujesz kopię w swojej chmurze i naciśniesz „Wyślij”. Poza tym połączenie internetowe jest potrzebne tylko do pobrania nowego modelu tłumaczenia albo słownika – i tylko z dwóch adresów podanych w sekcjach"
+    "message": "Wszystko, co robi re/read, dzieje się na tym urządzeniu (offline): tłumaczenie, słownik, czytelnia, zapisane frazy. To, co czytasz i zaznaczasz, opuszcza je tylko wtedy, gdy skonfigurujesz synchronizację przez swoją chmurę i naciśniesz „Wyślij”. Poza tym połączenie internetowe jest potrzebne tylko do pobrania nowego modelu tłumaczenia albo słownika – i tylko z dwóch adresów podanych w sekcjach"
   },
 
   "options_local_intro_and": {
@@ -3192,7 +3192,7 @@
   },
 
   "options_intro_short": {
-    "message": "Wszystko działa na tym urządzeniu; internet jest potrzebny tylko do pobrania modelu tłumaczenia albo słownika i do kopii w twojej chmurze, jeśli ją skonfigurujesz.",
+    "message": "Wszystko działa na tym urządzeniu; internet jest potrzebny tylko do pobrania modelu tłumaczenia albo słownika i do synchronizacji przez twoją chmurę, jeśli ją skonfigurujesz.",
     "description": "The one-line thesis under the settings title; the whole of it stands in the About section at the foot of the page."
   },
 
@@ -3553,7 +3553,7 @@
     "description": "Settings, Backups: the label of the field where the reader may name this device or browser profile (D310)."
   },
   "options_device_name_hint": {
-    "message": "Pole opcjonalne, wymagane tylko przy kopii w twojej chmurze. Krótka nazwa tego urządzenia albo profilu przeglądarki, na przykład mac. Jest dodawana do nazwy pliku kopii, żeby dało się odróżnić pliki zapisane na różnych urządzeniach. W nazwie pliku zostają tylko litery a-z, cyfry, dywiz i podkreślenie. Litery takie jak ó albo ł są zapisywane jako o i l, a każdy inny znak jako dywiz. Nazwa nie wchodzi do ustawień w pliku kopii. Jeśli korzystasz z kopii w twojej chmurze, jest w niej zapisana w postaci zaszyfrowanej, żeby pozostałe urządzenia mogły ją pokazać.",
+    "message": "Pole opcjonalne, wymagane tylko przy synchronizacji przez twoją chmurę. Krótka nazwa tego urządzenia albo profilu przeglądarki, na przykład mac. Jest dodawana do nazwy pliku kopii, żeby dało się odróżnić pliki zapisane na różnych urządzeniach. W nazwie pliku zostają tylko litery a-z, cyfry, dywiz i podkreślenie. Litery takie jak ó albo ł są zapisywane jako o i l, a każdy inny znak jako dywiz. Nazwa nie wchodzi do ustawień w pliku kopii. Jeśli synchronizujesz urządzenia przez swoją chmurę, nazwa jest tam zapisana w postaci zaszyfrowanej, żeby pozostałe urządzenia mogły ją pokazać.",
     "description": "Under the device name field. 'mac' is an example of a name and stays as it is."
   },
   "options_device_name_file": {
@@ -3828,7 +3828,7 @@
     "description": "Words the settings search also finds this row by; never shown."
   },
   "cloud_title": {
-    "message": "Kopia w twojej chmurze"
+    "message": "Synchronizacja przez twoją chmurę"
   },
   "cloud_fault_address": {
     "message": "To nie jest adres folderu: musi zaczynać się od https://."
@@ -3933,10 +3933,10 @@
     "message": "chmura, serwer, WebDAV, Nextcloud, Dropbox, synchronizacja, szyfrowanie"
   },
   "options_cloud_intro": {
-    "message": "Opcjonalnie. re/read może trzymać zaszyfrowaną kopię twojej czytelni, zakreśleń i zapisanych fraz na twoim własnym serwerze (WebDAV, na przykład Nextcloud). Łączy się tylko z tym serwerem i tylko wtedy, gdy naciśniesz przycisk. Kopia jest szyfrowana na tym urządzeniu, zanim zostanie wysłana (szyfrowanie end-to-end). Bez klucza nie odczyta jej nikt, nawet ktoś z dostępem do serwera. Kluczem jest kod, który wpisujesz na swoich urządzeniach; re/read nigdzie go nie wysyła."
+    "message": "Opcjonalnie. Synchronizuj czytelnię, zakreślenia i zapisane frazy między swoimi urządzeniami przez własny serwer (WebDAV, na przykład Nextcloud). Synchronizacja jest ręczna: naciskasz „Wyślij” na jednym urządzeniu i „Pobierz” na drugim, a w tle nic się nie dzieje. W twojej chmurze jest tylko zaszyfrowana kopia: re/read szyfruje ją na tym urządzeniu przed wysłaniem (szyfrowanie end-to-end). Bez kodu kopii nikt jej nie odczyta, a re/read nigdzie tego kodu nie wysyła."
   },
   "options_cloud_intro_dropbox": {
-    "message": "Opcjonalnie. re/read może trzymać zaszyfrowaną kopię twojej czytelni, zakreśleń i zapisanych fraz w twoim Dropboksie albo na twoim własnym serwerze (WebDAV, na przykład Nextcloud). Łączy się tylko z tym, co wybierzesz, i tylko wtedy, gdy naciśniesz przycisk. Kopia jest szyfrowana na tym urządzeniu, zanim zostanie wysłana (szyfrowanie end-to-end). Bez klucza nie odczyta jej nikt, nawet ktoś z dostępem do twojego Dropboksa albo serwera. Kluczem jest kod kopii, który wpisujesz na swoich urządzeniach; re/read nigdzie go nie wysyła."
+    "message": "Opcjonalnie. Synchronizuj czytelnię, zakreślenia i zapisane frazy między swoimi urządzeniami przez swój Dropbox albo własny serwer (WebDAV, na przykład Nextcloud). Synchronizacja jest ręczna: naciskasz „Wyślij” na jednym urządzeniu i „Pobierz” na drugim, a w tle nic się nie dzieje. W twojej chmurze jest tylko zaszyfrowana kopia: re/read szyfruje ją na tym urządzeniu przed wysłaniem (szyfrowanie end-to-end). Bez kodu kopii nikt jej nie odczyta, a re/read nigdzie tego kodu nie wysyła."
   },
   "options_cloud_private": {
     "message": "Kopii nie można skonfigurować w oknie prywatnym: przeglądarka usuwa wszystko, co re/read w nim zapisze."
@@ -4045,7 +4045,7 @@
     }
   },
   "options_cloud_where_to_send": {
-    "message": "Żeby wysłać kopię albo pobrać to, co wysłały inne urządzenia, przejdź do czytelni i wybierz z menu „Kopia w twojej chmurze”."
+    "message": "Żeby wysłać kopię albo pobrać to, co wysłały inne urządzenia, przejdź do czytelni i wybierz z menu „Synchronizacja przez twoją chmurę”."
   },
   "options_cloud_show_code": {
     "message": "Pokaż kod"

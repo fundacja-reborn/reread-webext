@@ -1096,13 +1096,13 @@
     "message": "Rien de plus depuis."
   },
   "reader_cloud_hint": {
-    "message": "« Envoyer » enregistre dans votre cloud une copie chiffrée de toute la liste de lecture, avec les surlignages, les positions de lecture et les phrases enregistrées. « Télécharger » ajoute ici ce que vos autres appareils ont envoyé. Les documents qui sont déjà de l'autre côté ne sont pas transférés à nouveau. La copie est chiffrée sur cet appareil (chiffrement de bout en bout), et la clé n'est envoyée nulle part."
+    "message": "Pour synchroniser vos appareils, appuyez sur « Envoyer » sur l'un d'eux, puis sur « Télécharger » sur un autre. « Envoyer » enregistre dans votre cloud une copie chiffrée de toute la liste de lecture, avec les surlignages, les positions de lecture et les phrases enregistrées. « Télécharger » montre ce qu'il y a de nouveau sur vos autres appareils et l'ajoute ici quand vous confirmez. Les documents qui sont déjà de l'autre côté ne sont pas transférés à nouveau. La copie est chiffrée sur cet appareil (chiffrement de bout en bout), et la clé n'est envoyée nulle part."
   },
   "reader_cloud_elsewhere": {
-    "message": "Vous pouvez aussi envoyer la liste de lecture dans votre propre cloud et la télécharger sur un autre appareil :"
+    "message": "Vous pouvez aussi synchroniser la liste de lecture entre vos appareils :"
   },
   "reader_import_waits": {
-    "message": "Pour importer un fichier, attendez la fin du téléchargement sur la page « Copie dans votre cloud »."
+    "message": "Pour importer un fichier, attendez la fin du téléchargement sur la page « Synchronisation via votre cloud »."
   },
   "reader_cloud_waits": {
     "message": "Attendez la fin de l'exportation ou de l'importation d'un fichier dans la liste de lecture."
@@ -2268,7 +2268,7 @@
   "options_heading_named": { "message": "Paramètres de re/read" },
   "back_to_reading": {"message": "Retour à la lecture"},
   "options_local_intro": {
-    "message": "Tout ce que fait re/read se passe sur cet appareil (hors ligne) : la traduction, le dictionnaire, la liste de lecture, les phrases enregistrées. Ce que vous lisez ou sélectionnez ne le quitte que si vous configurez une copie dans votre cloud et appuyez vous-même sur « Envoyer ». Sinon, une connexion Internet n'est nécessaire que pour télécharger un nouveau modèle de traduction ou un dictionnaire - et seulement depuis les deux adresses indiquées dans les sections"
+    "message": "Tout ce que fait re/read se passe sur cet appareil (hors ligne) : la traduction, le dictionnaire, la liste de lecture, les phrases enregistrées. Ce que vous lisez ou sélectionnez ne le quitte que si vous configurez la synchronisation via votre cloud et appuyez vous-même sur « Envoyer ». Sinon, une connexion Internet n'est nécessaire que pour télécharger un nouveau modèle de traduction ou un dictionnaire - et seulement depuis les deux adresses indiquées dans les sections"
   },
 
   "options_local_intro_and": {
@@ -2282,7 +2282,7 @@
   },
 
   "options_intro_short": {
-    "message": "Tout fonctionne sur cet appareil ; Internet ne sert qu'à télécharger un modèle de traduction ou un dictionnaire, et à la copie dans votre cloud si vous en configurez une.",
+    "message": "Tout fonctionne sur cet appareil ; Internet ne sert qu'à télécharger un modèle de traduction ou un dictionnaire, et à la synchronisation via votre cloud si vous la configurez.",
     "description": "The one-line thesis under the settings title; the whole of it stands in the About section at the foot of the page."
   },
 
@@ -2609,7 +2609,7 @@
     "description": "Settings, Backups: the label of the field where the reader may name this device or browser profile (D310)."
   },
   "options_device_name_hint": {
-    "message": "Facultatif, obligatoire seulement pour la copie dans votre cloud. Un nom court pour cet appareil ou ce profil de navigateur, par exemple mac. Il est ajouté au nom du fichier de sauvegarde, pour distinguer les fichiers écrits sur des appareils différents. Le nom du fichier ne garde que les lettres a-z, les chiffres, le trait d'union et le tiret bas. Des lettres comme é ou œ sont écrites e et oe, et tout autre caractère devient un trait d'union. Le nom ne fait pas partie des paramètres d'un fichier de sauvegarde. Si vous utilisez la copie dans votre cloud, il y est écrit sous forme chiffrée, pour que vos autres appareils puissent l'afficher.",
+    "message": "Facultatif, obligatoire seulement pour la synchronisation via votre cloud. Un nom court pour cet appareil ou ce profil de navigateur, par exemple mac. Il est ajouté au nom du fichier de sauvegarde, pour distinguer les fichiers écrits sur des appareils différents. Le nom du fichier ne garde que les lettres a-z, les chiffres, le trait d'union et le tiret bas. Des lettres comme é ou œ sont écrites e et oe, et tout autre caractère devient un trait d'union. Le nom ne fait pas partie des paramètres d'un fichier de sauvegarde. Si vous synchronisez vos appareils via votre cloud, il y est écrit sous forme chiffrée, pour que vos autres appareils puissent l'afficher.",
     "description": "Under the device name field. 'mac' is an example of a name and stays as it is."
   },
   "options_device_name_file": {
@@ -2866,7 +2866,7 @@
     "description": "Words the settings search also finds this row by; never shown."
   },
   "cloud_title": {
-    "message": "Copie dans votre cloud"
+    "message": "Synchronisation via votre cloud"
   },
   "cloud_fault_address": {
     "message": "Ce n'est pas l'adresse d'un dossier : elle doit commencer par https://."
@@ -2971,10 +2971,10 @@
     "message": "cloud, serveur, WebDAV, Nextcloud, Dropbox, synchronisation, chiffrement"
   },
   "options_cloud_intro": {
-    "message": "Facultatif. re/read peut garder une copie chiffrée de votre liste de lecture, de vos surlignages et de vos phrases enregistrées sur votre propre serveur (WebDAV, par exemple Nextcloud). Il ne se connecte qu'à ce serveur, et seulement quand vous appuyez sur un bouton. La copie est chiffrée sur cet appareil avant d'être envoyée (chiffrement de bout en bout). Sans la clé, personne ne peut la lire, même avec un accès au serveur. La clé est le code que vous saisissez sur vos appareils ; re/read ne l'envoie nulle part."
+    "message": "Facultatif. Synchronisez votre liste de lecture, vos surlignages et vos phrases enregistrées entre vos appareils via votre propre serveur (WebDAV, par exemple Nextcloud). La synchronisation est manuelle : vous appuyez sur « Envoyer » sur un appareil et sur « Télécharger » sur un autre, et rien ne se passe en arrière-plan. Votre cloud ne contient qu'une copie chiffrée : re/read la chiffre sur cet appareil avant l'envoi (chiffrement de bout en bout). Sans le code de la copie, personne ne peut la lire, et re/read n'envoie ce code nulle part."
   },
   "options_cloud_intro_dropbox": {
-    "message": "Facultatif. re/read peut garder une copie chiffrée de votre liste de lecture, de vos surlignages et de vos phrases enregistrées dans votre Dropbox ou sur votre propre serveur (WebDAV, par exemple Nextcloud). Il ne se connecte qu'à ce que vous choisissez, et seulement quand vous appuyez sur un bouton. La copie est chiffrée sur cet appareil avant d'être envoyée (chiffrement de bout en bout). Sans la clé, personne ne peut la lire, même avec un accès à votre Dropbox ou à votre serveur. La clé est le code de la copie, que vous saisissez sur vos appareils ; re/read ne l'envoie nulle part."
+    "message": "Facultatif. Synchronisez votre liste de lecture, vos surlignages et vos phrases enregistrées entre vos appareils via votre Dropbox ou votre propre serveur (WebDAV, par exemple Nextcloud). La synchronisation est manuelle : vous appuyez sur « Envoyer » sur un appareil et sur « Télécharger » sur un autre, et rien ne se passe en arrière-plan. Votre cloud ne contient qu'une copie chiffrée : re/read la chiffre sur cet appareil avant l'envoi (chiffrement de bout en bout). Sans le code de la copie, personne ne peut la lire, et re/read n'envoie ce code nulle part."
   },
   "options_cloud_private": {
     "message": "La copie ne peut pas être configurée dans une fenêtre privée : le navigateur supprime tout ce que re/read y enregistre."
@@ -3083,7 +3083,7 @@
     }
   },
   "options_cloud_where_to_send": {
-    "message": "Pour envoyer la copie ou télécharger ce que vos autres appareils ont envoyé, ouvrez la liste de lecture et choisissez « Copie dans votre cloud » dans son menu."
+    "message": "Pour envoyer la copie ou télécharger ce que vos autres appareils ont envoyé, ouvrez la liste de lecture et choisissez « Synchronisation via votre cloud » dans son menu."
   },
   "options_cloud_show_code": {
     "message": "Afficher le code"
