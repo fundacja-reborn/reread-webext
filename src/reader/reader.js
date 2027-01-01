@@ -6171,6 +6171,31 @@ async function showPage(firstLoad = false) {
   // That is not an error, it is the reading list's whole cue (D-c).
   const source = await readReaderSource();
   if (turn !== epoch) return;
+  // Pressed in another tab, or in the popup, while the settings or the saved
+  // phrases stand over the reading (D397): the room goes first, by the step
+  // back that is its own way out, and this asks again where that step lands.
+  // Answered over the standing room, the view changed underneath it, and its
+  // entry was left in the middle of the history: Back opened the room again.
+  if (!firstLoad && roomShown !== null) {
+    if (roomGoing) {
+      // Its step back is under way, from a press a moment ago, and the source
+      // is read where it lands. A second step would leave the text too.
+      roomLeavingTo = "press";
+      return;
+    }
+    if (!roomAtWork()) {
+      roomLeavingTo = "press";
+      leaveRoom();
+      return;
+    }
+    // The room is in the middle of something its closing would cut short, so
+    // it stays, and the view asked for is what it is left for. A page to read
+    // is the one answer given at once, under the room: it writes no entry,
+    // and its tab may be gone by the time the room is left.
+    const waits = source === null || !("tabId" in source);
+    roomLeavingTo = waits ? "press" : null;
+    if (waits) return;
+  }
   // The press this visit stands on: the stamp the declines of the default
   // keep are filed under (D124), so a reload finds them and a new press
   // does not.
@@ -15700,9 +15725,17 @@ let roomPending = null;
 /** @type {HTMLElement | null} */
 let roomOpener = null;
 
-/** Where the standing room asked to be left for - read by the step back. */
-/** @type {import("../lib/room-frame.js").RoomView | null} */
+/**
+ * What the standing room is left for - read by the step back: a view its own
+ * menu named, or a press made outside it (D397), which `showPage` answers
+ * from the reader's source.
+ *
+ * @type {import("../lib/room-frame.js").RoomView | "press" | null}
+ */
 let roomLeavingTo = null;
+
+/** Whether the step back out of the standing room is taken and not landed yet. */
+let roomGoing = false;
 
 /**
  * How long a frame has to report for duty before the room gives up on it.
@@ -15756,6 +15789,7 @@ function openRoom(kind, section, fromHistory = false) {
   // focus ring nobody can see.
   dressRoomRest(true);
   roomEntry = fromHistory;
+  roomGoing = false;
   roomPending = null;
   window.clearTimeout(roomWatch);
   frame.focus();
@@ -15810,6 +15844,27 @@ function closeRoom() {
   if (opener !== null && opener.isConnected) opener.focus();
 }
 
+/**
+ * Whether closing the standing room now would cut short something it is in
+ * the middle of - a model on its way to the device, a dictionary being read
+ * in (D397). Asked with the browser's own question for a tab about to close:
+ * the settings already answer that one (`beforeunload` in `options.js`), and
+ * a second rule here would have to be kept in step with it.
+ *
+ * @returns {boolean}
+ */
+function roomAtWork() {
+  const frame = roomBox?.firstElementChild;
+  if (!(frame instanceof HTMLIFrameElement)) return false;
+  try {
+    return frame.contentWindow?.dispatchEvent(new Event("beforeunload", { cancelable: true })) === false;
+  } catch {
+    // A frame that never loaded is the browser's error page, and not ours
+    // to ask: nothing of ours is at work in it.
+    return false;
+  }
+}
+
 /** The width the page is laid out in: the window's, less its scrollbar. */
 function rootWidth() {
   return document.documentElement.getBoundingClientRect().width;
@@ -15854,6 +15909,7 @@ function dressRoomRest(away) {
  * yet there is nothing to step over, and the sheet is simply taken away.
  */
 function leaveRoom() {
+  roomGoing = roomEntry;
   if (roomEntry) {
     history.back();
     return;
@@ -15870,12 +15926,17 @@ function leaveRoom() {
 /**
  * What a room was left FOR, done once it is gone: nothing at all for the
  * plain way out, because the view underneath never left - and otherwise the
- * row its menu pressed, answered in the reader's own grammar (D108, D243).
+ * row its menu pressed, answered in the reader's own grammar (D108, D243),
+ * or the press made in another tab, answered as if no room had stood (D397).
  *
- * @param {import("../lib/room-frame.js").RoomView | null} leavingFor
+ * @param {import("../lib/room-frame.js").RoomView | "press" | null} leavingFor
  * @returns {boolean} whether the leaving was answered here
  */
 function afterRoom(leavingFor) {
+  if (leavingFor === "press") {
+    void showPage();
+    return true;
+  }
   if (leavingFor === "library") {
     leaveToList();
     return true;
