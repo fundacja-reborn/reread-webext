@@ -318,7 +318,7 @@ This is optional. re/read can keep an encrypted copy of your library in your Dro
 **Connecting to Dropbox.**
 
 1. **Enter the name of this device**, for example `mac` or `phone`.
-2. **Open Dropbox's page and allow the connection**: press the button **Open Dropbox's page**. The page, `www.dropbox.com/oauth2/authorize`, opens in a new tab. Sign in there if Dropbox requires it, and allow the connection. re/read gets a folder of its own and cannot see your other files. You enter your Dropbox password only on Dropbox's page, never in re/read.
+2. **Open Dropbox's page and allow the connection**: press the button **Open Dropbox's page**. The page, `www.dropbox.com/oauth2/authorize`, opens in a new tab. Sign in there if Dropbox requires it, and allow the connection. As long as few people connect re/read to Dropbox, Dropbox warns about it first, as it does with every such app, and asks whether you know and trust the app's maker. Its next page names the app, `reread`, and the one folder it will use. re/read gets a folder of its own and cannot see your other files. You enter your Dropbox password only on Dropbox's page, never in re/read.
 3. Dropbox shows a code. Copy it, go back to the tab with the settings, and paste it into the field under **Paste the access code from Dropbox**.
 4. Press **Connect**.
 
@@ -346,7 +346,7 @@ You never enter both at the same time. The form requests the access code first. 
 
 Press **Send** on the first device before you connect another one: until then the folder is empty, and the other device makes a new copy too, with a different code. If this has already happened, the device that did not send first tells you that the folder holds a copy already, and it sends and downloads nothing. On that device press **Change the connection**, fill in the form again, press **Connect**, and when the form requests the code of the copy, enter the code of the device that sent first.
 
-**Where the copy is.** In Dropbox it is the folder `reread/reread-copy`, inside the folder that Dropbox keeps for apps. That folder is named **Apps**; Dropbox may show its name in the language of your account. On your own server it is the folder `reread-copy`, in the folder whose address you entered. The names of the files in it say nothing about your documents, and the files cannot be opened without the code. Do not rename or change them.
+**Where the copy is.** In Dropbox it is the folder `reread/reread-copy`, inside the folder that Dropbox keeps for apps. That folder is named in the language of your account: **Apps** in English, **Aplikacje** in Polish. On your own server it is the folder `reread-copy`, in the folder whose address you entered. The names of the files in it say nothing about your documents, and the files cannot be opened without the code. Do not rename or change them.
 
 **The page.** Once a device is connected, the reader's menu has a **Copy in your cloud** row, and a link to the same page is at the end of **Import and export** under the reading list. The page has the **Send** and **Download** buttons and the dates of the last sending and the last download. The row and the link are shown only while the device is connected.
 

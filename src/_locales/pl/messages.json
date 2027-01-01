@@ -3954,7 +3954,7 @@
     "message": "Otwórz stronę Dropboksa i zezwól na połączenie"
   },
   "options_cloud_dropbox_steps": {
-    "message": "Naciśnij przycisk poniżej. Strona Dropboksa otworzy się w nowej karcie: zaloguj się tam i zezwól na połączenie. re/read dostanie własny folder i nie zobaczy twoich innych plików."
+    "message": "Naciśnij przycisk poniżej. Strona Dropboksa otworzy się w nowej karcie: zaloguj się tam i zezwól na połączenie. Dropbox może najpierw ostrzec, że aplikacja ma niewielu użytkowników. re/read dostanie własny folder i nie zobaczy twoich innych plików."
   },
   "options_cloud_dropbox_open": {
     "message": "Otwórz stronę Dropboksa"
@@ -4027,7 +4027,7 @@
     }
   },
   "options_cloud_where_dropbox": {
-    "message": "Połączono z Dropboksem. Kopia jest w folderze $FOLDER$, wewnątrz folderu Dropboksa na aplikacje („Apps”).",
+    "message": "Połączono z Dropboksem. Kopia jest w folderze $FOLDER$, wewnątrz folderu Dropboksa na aplikacje („Aplikacje”).",
     "placeholders": {
       "folder": { "content": "$1", "example": "reread/reread-copy" }
     }

@@ -3590,7 +3590,7 @@
     "description": "The name of the second of three numbered steps, over options_cloud_dropbox_steps. The first is options_cloud_step_device, the third options_cloud_dropbox_code. Each tells the reader what to do."
   },
   "options_cloud_dropbox_steps": {
-    "message": "Press the button below. Dropbox's page opens in a new tab: sign in there and allow the connection. re/read gets a folder of its own and cannot see your other files.",
+    "message": "Press the button below. Dropbox's page opens in a new tab: sign in there and allow the connection. Dropbox may first warn you that the app has few users. re/read gets a folder of its own and cannot see your other files.",
     "description": "Followed by the button options_cloud_dropbox_open. re/read's folder there is one Dropbox makes for it."
   },
   "options_cloud_dropbox_open": {

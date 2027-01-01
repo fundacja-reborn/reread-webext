@@ -2992,7 +2992,7 @@
     "message": "Ouvrez la page de Dropbox et autorisez la connexion"
   },
   "options_cloud_dropbox_steps": {
-    "message": "Appuyez sur le bouton ci-dessous. La page de Dropbox s'ouvre dans un nouvel onglet : connectez-vous à votre compte et autorisez la connexion. re/read reçoit son propre dossier et ne peut pas voir vos autres fichiers."
+    "message": "Appuyez sur le bouton ci-dessous. La page de Dropbox s'ouvre dans un nouvel onglet : connectez-vous à votre compte et autorisez la connexion. Dropbox peut d'abord vous avertir que l'application a peu d'utilisateurs. re/read reçoit son propre dossier et ne peut pas voir vos autres fichiers."
   },
   "options_cloud_dropbox_open": {
     "message": "Ouvrir la page de Dropbox"
@@ -3065,7 +3065,7 @@
     }
   },
   "options_cloud_where_dropbox": {
-    "message": "Connecté à Dropbox. La copie se trouve dans le dossier $FOLDER$, à l'intérieur du dossier de Dropbox pour les applications (« Apps »).",
+    "message": "Connecté à Dropbox. La copie se trouve dans le dossier $FOLDER$, à l'intérieur du dossier de Dropbox pour les applications.",
     "placeholders": {
       "folder": { "content": "$1", "example": "reread/reread-copy" }
     }

@@ -2874,7 +2874,7 @@
     "message": "Öffnen Sie die Seite von Dropbox und erlauben Sie die Verbindung"
   },
   "options_cloud_dropbox_steps": {
-    "message": "Drücken Sie die Schaltfläche unten. Die Seite von Dropbox öffnet sich in einem neuen Tab: Melden Sie sich dort an und erlauben Sie die Verbindung. re/read bekommt einen eigenen Ordner und kann Ihre anderen Dateien nicht sehen."
+    "message": "Drücken Sie die Schaltfläche unten. Die Seite von Dropbox öffnet sich in einem neuen Tab: Melden Sie sich dort an und erlauben Sie die Verbindung. Dropbox warnt Sie vielleicht zuerst, dass die App nur wenige Nutzer hat. re/read bekommt einen eigenen Ordner und kann Ihre anderen Dateien nicht sehen."
   },
   "options_cloud_dropbox_open": {
     "message": "Seite von Dropbox öffnen"
@@ -2947,7 +2947,7 @@
     }
   },
   "options_cloud_where_dropbox": {
-    "message": "Verbunden mit Dropbox. Die Kopie liegt im Ordner $FOLDER$, innerhalb des Dropbox-Ordners für Apps („Apps“).",
+    "message": "Verbunden mit Dropbox. Die Kopie liegt im Ordner $FOLDER$, innerhalb des Dropbox-Ordners für Apps.",
     "placeholders": {
       "folder": { "content": "$1", "example": "reread/reread-copy" }
     }
