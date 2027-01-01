@@ -82,7 +82,8 @@ describe("the reader's page over a book", () => {
     // whole book, and no longer "Part 5 of 63" beside it.
     const row = fn("detailLine", "refreshMarks");
     assert.doesNotMatch(row, /reader_book_part_of/);
-    assert.match(row, /const facts = \[\.\.\.originFacts\(entry\), saved, length, pictures\];/);
+    assert.match(row, /rowSays\(entry, \{ sort: libraryShown\.sort, time: timeLabel \}\)/);
+    assert.doesNotMatch(readFileSync(join(ROOT, "src/reader/row-facts.js"), "utf8"), /reader_book_part_of/);
     // And the steps are not the lists' pager in another dress.
     assert.doesNotMatch(page, /class="pager segment-nav"/);
   });

@@ -701,7 +701,7 @@
     }
   },
   "reader_page_book_percent": {
-    "message": "$PERCENT$% książki",
+    "message": "$PERCENT$% dokumentu",
     "placeholders": {
       "percent": { "content": "$1", "example": "12" }
     }
@@ -764,8 +764,8 @@
   },
   "reader_mark_read": { "message": "Oznacz jako przeczytany" },
   "reader_marked_read": { "message": "Przeczytany" },
-  "reader_mark_book_read": { "message": "Oznacz książkę jako przeczytaną" },
-  "reader_book_marked_read": { "message": "Książka przeczytana" },
+  "reader_mark_book_read": { "message": "Oznacz cały dokument jako przeczytany" },
+  "reader_book_marked_read": { "message": "Dokument przeczytany" },
   "reader_no_article": { "message": "Na tej stronie nie udało się znaleźć artykułu." },
   "reader_list_write_failed": { "message": "Nie udało się zapisać czytelni." },
   "reader_empty_none": {
@@ -790,7 +790,7 @@
   },
   "reader_how_title": { "message": "Jak to działa?" },
   "reader_library_note": {
-    "message": "Wszystko tutaj to tekstowe kopie artykułów ze stron www, które otworzyłeś w widoku czytania i świadomie zapisałeś w czytelni, oraz artykuły i pliki .epub, które zaimportowałeś opcją Importuj poniżej. Wszystkie te artykuły i książki otwierają się bez internetu i zostają na twoim urządzeniu, nawet gdy oryginalna strona zniknie."
+    "message": "Wszystko tutaj to tekstowe kopie artykułów ze stron www, które otworzyłeś w widoku czytania i świadomie zapisałeś w czytelni, oraz artykuły i pliki .epub i .md, które zaimportowałeś opcją Importuj poniżej. Wszystkie te dokumenty otwierają się bez internetu i zostają na twoim urządzeniu, nawet gdy oryginalna strona zniknie."
   },
   "reader_format_title": { "message": "Format pliku" },
   "reader_transfer_note": {
@@ -828,28 +828,28 @@
     }
   },
   "reader_export_books_one": {
-    "message": "Eksport z książkami ($COUNT$ książka · $SIZE$)",
+    "message": "Dołącz dokumenty EPUB i Markdown ($COUNT$ plik · $SIZE$)",
     "placeholders": {
       "count": { "content": "$1", "example": "1" },
       "size": { "content": "$2", "example": "6,6 MB" }
     }
   },
   "reader_export_books_few": {
-    "message": "Eksport z książkami ($COUNT$ książki · $SIZE$)",
+    "message": "Dołącz dokumenty EPUB i Markdown ($COUNT$ pliki · $SIZE$)",
     "placeholders": {
       "count": { "content": "$1", "example": "3" },
       "size": { "content": "$2", "example": "6,6 MB" }
     }
   },
   "reader_export_books_many": {
-    "message": "Eksport z książkami ($COUNT$ książek · $SIZE$)",
+    "message": "Dołącz dokumenty EPUB i Markdown ($COUNT$ plików · $SIZE$)",
     "placeholders": {
       "count": { "content": "$1", "example": "3" },
       "size": { "content": "$2", "example": "6,6 MB" }
     }
   },
   "reader_export_books_other": {
-    "message": "Eksport z książkami ($COUNT$ książki · $SIZE$)",
+    "message": "Dołącz dokumenty EPUB i Markdown ($COUNT$ pliku · $SIZE$)",
     "placeholders": {
       "count": { "content": "$1", "example": "3" },
       "size": { "content": "$2", "example": "6,6 MB" }
@@ -901,37 +901,37 @@
     "message": "format książki elektronicznej. Książka jest zapisywana jako tekst i obrazki, podzielona na części przy imporcie."
   },
   "reader_backup_scope": {
-    "message": "Kopia zawiera artykuły z zakreśleniami i pozycją czytania, zapisane frazy wszystkich par językowych oraz ustawienia. Zakreślenia z książek też w niej są."
+    "message": "Kopia zawiera artykuły z zakreśleniami i pozycją czytania, zapisane frazy wszystkich par językowych oraz ustawienia. Zakreślenia z dokumentów EPUB i Markdown też w niej są."
   },
   "reader_backup_books_note": {
-    "message": "Książki są w kopii tylko po zaznaczeniu pola „Eksport z książkami”; w przeciwnym razie zachowaj pliki .epub – po ponownym imporcie tej samej książki i kopii po niej jej zakreślenia wrócą."
+    "message": "Dokumenty EPUB i Markdown są w kopii tylko po zaznaczeniu pola „Dołącz dokumenty EPUB i Markdown”. W przeciwnym razie zachowaj ich pliki (.epub, .md): gdy ponownie zaimportujesz plik, a po nim kopię, jego zakreślenia wrócą."
   },
   "reader_export_marks": { "message": "Eksportuj zakreślenia" },
   "reader_marks_export_notes": { "message": "Eksportuj jako notatki (.md)" },
   "reader_marks_notes_hint": { "message": "Plik .md to tekstowa lista cytatów i notatek pogrupowana według dokumentów – do czytania i do własnych notatek. Import wczyta go tylko jako tekst do czytania, nie jako zakreślenia." },
   "reader_marks_import_books_one": {
-    "message": "Zakreślenia z $COUNT$ książki nie zostały jeszcze zaimportowane: $TITLES$. Zaimportuj tę książkę z jej pliku .epub, a potem jeszcze raz ten plik.",
+    "message": "Zakreślenia z $COUNT$ dokumentu nie zostały jeszcze zaimportowane: $TITLES$. Najpierw zaimportuj jego plik (.epub albo .md), a potem jeszcze raz ten.",
     "placeholders": {
       "count": { "content": "$1", "example": "1" },
       "titles": { "content": "$2", "example": "A Novel" }
     }
   },
   "reader_marks_import_books_few": {
-    "message": "Zakreślenia z $COUNT$ książek nie zostały jeszcze zaimportowane: $TITLES$. Zaimportuj te książki z ich plików .epub, a potem jeszcze raz ten plik.",
+    "message": "Zakreślenia z $COUNT$ dokumentów nie zostały jeszcze zaimportowane: $TITLES$. Najpierw zaimportuj ich pliki (.epub albo .md), a potem jeszcze raz ten.",
     "placeholders": {
       "count": { "content": "$1", "example": "2" },
       "titles": { "content": "$2", "example": "A Novel, Another Novel" }
     }
   },
   "reader_marks_import_books_many": {
-    "message": "Zakreślenia z $COUNT$ książek nie zostały jeszcze zaimportowane: $TITLES$. Zaimportuj te książki z ich plików .epub, a potem jeszcze raz ten plik.",
+    "message": "Zakreślenia z $COUNT$ dokumentów nie zostały jeszcze zaimportowane: $TITLES$. Najpierw zaimportuj ich pliki (.epub albo .md), a potem jeszcze raz ten.",
     "placeholders": {
       "count": { "content": "$1", "example": "2" },
       "titles": { "content": "$2", "example": "A Novel, Another Novel" }
     }
   },
   "reader_marks_import_books_other": {
-    "message": "Zakreślenia z $COUNT$ książki nie zostały jeszcze zaimportowane: $TITLES$. Zaimportuj te książki z ich plików .epub, a potem jeszcze raz ten plik.",
+    "message": "Zakreślenia z $COUNT$ dokumentu nie zostały jeszcze zaimportowane: $TITLES$. Najpierw zaimportuj ich pliki (.epub albo .md), a potem jeszcze raz ten.",
     "placeholders": {
       "count": { "content": "$1", "example": "2" },
       "titles": { "content": "$2", "example": "A Novel, Another Novel" }
@@ -966,28 +966,28 @@
     }
   },
   "reader_marks_import_missing_one": {
-    "message": "$COUNT$ dokumentu nie ma w czytelni: $TITLES$. Najpierw zaimportuj go – książkę z jej pliku .epub, artykuł z kopii zapasowej czytelni – a potem jeszcze raz ten plik.",
+    "message": "$COUNT$ dokumentu nie ma w czytelni: $TITLES$. Najpierw zaimportuj go – dokument EPUB lub Markdown z jego pliku, artykuł z kopii zapasowej czytelni – a potem jeszcze raz ten plik.",
     "placeholders": {
       "count": { "content": "$1", "example": "1" },
       "titles": { "content": "$2", "example": "Lalka" }
     }
   },
   "reader_marks_import_missing_few": {
-    "message": "$COUNT$ dokumentów nie ma w czytelni: $TITLES$. Najpierw zaimportuj je – książki z ich plików .epub, artykuły z kopii zapasowej czytelni – a potem jeszcze raz ten plik.",
+    "message": "$COUNT$ dokumentów nie ma w czytelni: $TITLES$. Najpierw zaimportuj je – dokumenty EPUB i Markdown z ich plików, artykuły z kopii zapasowej czytelni – a potem jeszcze raz ten plik.",
     "placeholders": {
       "count": { "content": "$1", "example": "2" },
       "titles": { "content": "$2", "example": "Lalka, Pewien artykuł" }
     }
   },
   "reader_marks_import_missing_many": {
-    "message": "$COUNT$ dokumentów nie ma w czytelni: $TITLES$. Najpierw zaimportuj je – książki z ich plików .epub, artykuły z kopii zapasowej czytelni – a potem jeszcze raz ten plik.",
+    "message": "$COUNT$ dokumentów nie ma w czytelni: $TITLES$. Najpierw zaimportuj je – dokumenty EPUB i Markdown z ich plików, artykuły z kopii zapasowej czytelni – a potem jeszcze raz ten plik.",
     "placeholders": {
       "count": { "content": "$1", "example": "12" },
       "titles": { "content": "$2", "example": "Lalka, Pewien artykuł, ..." }
     }
   },
   "reader_marks_import_missing_other": {
-    "message": "$COUNT$ dokumentów nie ma w czytelni: $TITLES$. Najpierw zaimportuj je – książki z ich plików .epub, artykuły z kopii zapasowej czytelni – a potem jeszcze raz ten plik.",
+    "message": "$COUNT$ dokumentów nie ma w czytelni: $TITLES$. Najpierw zaimportuj je – dokumenty EPUB i Markdown z ich plików, artykuły z kopii zapasowej czytelni – a potem jeszcze raz ten plik.",
     "placeholders": {
       "count": { "content": "$1", "example": "1,5" },
       "titles": { "content": "$2", "example": "Lalka" }
@@ -1058,7 +1058,7 @@
     "placeholders": { "count": { "content": "$1", "example": "1,5" } }
   },
   "reader_transfer_marks": {
-    "message": "tekst Markdown – notatka z innej aplikacji albo dokument wyeksportowany z menu czytnika – który Import dodaje do listy tak jak książkę. Strona Zakreślenia też zapisuje w nim swoje cytaty; po imporcie to tekst do czytania, nie zakreślenia."
+    "message": "tekst Markdown – notatka z innej aplikacji albo dokument wyeksportowany z menu czytnika – który Import dodaje do listy tak jak plik EPUB. Strona Zakreślenia też zapisuje w nim swoje cytaty; po imporcie to tekst do czytania, nie zakreślenia."
   },
   "reader_backup_done": {
     "message": "Kopia zapisana do $FILE$ ($SIZE$): $PARTS$.",
@@ -1880,7 +1880,7 @@
     }
   },
   "reader_marks_backup_elsewhere": {
-    "message": "Zakreślenia jadą w kopii wszystkiego, którą zapisuje i wczytuje czytelnia – także zakreślenia książek."
+    "message": "Zakreślenia są w kopii wszystkiego, którą zapisuje i wczytuje czytelnia – także te z dokumentów EPUB i Markdown."
   },
   "reader_backup_articles_one": {
     "message": "$COUNT$ artykuł",
@@ -1907,19 +1907,19 @@
     }
   },
   "reader_backup_books_one": {
-    "message": "$COUNT$ książka",
+    "message": "$COUNT$ dokument EPUB lub Markdown",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_books_few": {
-    "message": "$COUNT$ książki",
+    "message": "$COUNT$ dokumenty EPUB i Markdown",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_books_many": {
-    "message": "$COUNT$ książek",
+    "message": "$COUNT$ dokumentów EPUB i Markdown",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_books_other": {
-    "message": "$COUNT$ książki",
+    "message": "$COUNT$ dokumentu EPUB lub Markdown",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_highlights_one": {
@@ -1975,28 +1975,28 @@
     }
   },
   "reader_backup_part_books_one": {
-    "message": "$COUNT$ książka, w tym nowych: $NEW$",
+    "message": "$COUNT$ dokument EPUB lub Markdown, w tym nowych: $NEW$",
     "placeholders": {
       "count": { "content": "$1", "example": "1" },
       "new": { "content": "$2", "example": "2" }
     }
   },
   "reader_backup_part_books_few": {
-    "message": "$COUNT$ książki, w tym nowych: $NEW$",
+    "message": "$COUNT$ dokumenty EPUB i Markdown, w tym nowych: $NEW$",
     "placeholders": {
       "count": { "content": "$1", "example": "3" },
       "new": { "content": "$2", "example": "2" }
     }
   },
   "reader_backup_part_books_many": {
-    "message": "$COUNT$ książek, w tym nowych: $NEW$",
+    "message": "$COUNT$ dokumentów EPUB i Markdown, w tym nowych: $NEW$",
     "placeholders": {
       "count": { "content": "$1", "example": "3" },
       "new": { "content": "$2", "example": "2" }
     }
   },
   "reader_backup_part_books_other": {
-    "message": "$COUNT$ książki, w tym nowych: $NEW$",
+    "message": "$COUNT$ dokumentu EPUB lub Markdown, w tym nowych: $NEW$",
     "placeholders": {
       "count": { "content": "$1", "example": "3" },
       "new": { "content": "$2", "example": "2" }
@@ -2467,7 +2467,7 @@
   "reader_marks_title": { "message": "Zakreślenia" },
   "reader_marks_title_all": { "message": "Wszystkie zakreślenia" },
   "reader_marks_title_article": { "message": "Zakreślenia w tym artykule" },
-  "reader_marks_title_book": { "message": "Zakreślenia w tej książce" },
+  "reader_marks_title_book": { "message": "Zakreślenia w tym dokumencie" },
   "reader_marks_filter_label": { "message": "Filtruj zakreślenia" },
   "reader_marks_filter_placeholder": { "message": "Filtruj po cytacie lub tytule" },
   "reader_marks_empty": {
@@ -2589,7 +2589,7 @@
   },
   "reader_transfer_link": { "message": "Import i eksport (kopia lub EPUB)" },
   "reader_transfer_accepts": { "message": "Import rozpoznaje podany plik: kopię re/read (.zip – albo starsze pliki .json listy i zakreśleń), książkę (.epub) albo tekst Markdown (.md)." },
-  "reader_book_label": { "message": "Książka" },
+  "reader_file_label": { "message": "Plik" },
   "reader_words_one": {
     "message": "$COUNT$ słowo",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
@@ -2650,6 +2650,13 @@
       "percent": { "content": "$1", "example": "12" }
     }
   },
+  "reader_percent_left": {
+    "message": "$PERCENT$%\u00a0·\u00a0zostało\u00a0$TIME$",
+    "placeholders": {
+      "percent": { "content": "$1", "example": "34" },
+      "time": { "content": "$2", "example": "about 40 min" }
+    }
+  },
   "reader_book_earlier": { "message": "Wcześniejszy tekst" },
   "reader_book_onward": { "message": "Czytaj dalej" },
   "reader_book_toc": { "message": "Spis treści" },
@@ -2699,7 +2706,7 @@
     }
   },
   "reader_search_scanned": {
-    "message": "Przeszukano $PERCENT$% książki.",
+    "message": "Przeszukano $PERCENT$% dokumentu.",
     "placeholders": {
       "percent": { "content": "$1", "example": "19" }
     }
@@ -2755,7 +2762,7 @@
     }
   },
   "reader_import_progress_books": {
-    "message": "Książka $DONE$ z $TOTAL$",
+    "message": "Dokumenty EPUB i Markdown: $DONE$ z $TOTAL$",
     "placeholders": {
       "done": { "content": "$1", "example": "2" },
       "total": { "content": "$2", "example": "8" }
@@ -2839,7 +2846,7 @@
   },
   "reader_markdown_unreadable": { "message": "Nie udało się odczytać tego pliku jako tekstu Markdown." },
   "reader_book_pair_note": {
-    "message": "Język książki: $BOOK$; bieżąca para tłumaczy z: $PAIR$.",
+    "message": "Język dokumentu: $BOOK$; bieżąca para tłumaczy z: $PAIR$.",
     "placeholders": {
       "book": { "content": "$1", "example": "niemiecki" },
       "pair": { "content": "$2", "example": "angielski" }
@@ -2982,35 +2989,35 @@
     }
   },
   "reader_import_books_added_one": {
-    "message": "Dodano $COUNT$ nową książkę.",
+    "message": "Dodano $COUNT$ nowy dokument EPUB lub Markdown.",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_import_books_added_few": {
-    "message": "Dodano $COUNT$ nowe książki.",
+    "message": "Dodano $COUNT$ nowe dokumenty EPUB i Markdown.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_import_books_added_many": {
-    "message": "Dodano $COUNT$ nowych książek.",
+    "message": "Dodano $COUNT$ nowych dokumentów EPUB i Markdown.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_import_books_added_other": {
-    "message": "Dodano $COUNT$ nowej książki.",
+    "message": "Dodano $COUNT$ nowego dokumentu EPUB lub Markdown.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_import_books_skipped_one": {
-    "message": "Pominięto $COUNT$ książkę już obecną.",
+    "message": "Pominięto $COUNT$ dokument EPUB lub Markdown, który już tu jest.",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_import_books_skipped_few": {
-    "message": "Pominięto $COUNT$ książki już obecne.",
+    "message": "Pominięto $COUNT$ dokumenty EPUB i Markdown, które już tu są.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_import_books_skipped_many": {
-    "message": "Pominięto $COUNT$ książek już obecnych.",
+    "message": "Pominięto $COUNT$ dokumentów EPUB i Markdown, które już tu są.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_import_books_skipped_other": {
-    "message": "Pominięto $COUNT$ książki już obecnej.",
+    "message": "Pominięto $COUNT$ dokumentu EPUB lub Markdown, który już tu jest.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_import_unreadable_one": {

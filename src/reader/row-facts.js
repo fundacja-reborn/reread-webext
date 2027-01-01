@@ -19,21 +19,67 @@
  * breaks between two tags as it does between two facts.
  */
 
-import { t } from "../lib/i18n.js";
+import { megabytes, plural, t } from "../lib/i18n.js";
 import { shownHost } from "../lib/reader/source.js";
 import { tagLabel } from "../lib/store/tags.js";
 
 /**
  * What a document is, in the facts its line begins with wherever the line
  * stands - on its row in the list, under a search's result, in the import's
- * frame (D369): an article's site, or a book's author and the quiet word
- * "Book".
+ * frame (D369): an article's site, or the author of a document that came
+ * as a file. One with no author says that it is a file, so that no line
+ * begins with its length. The line said "Book" beside every author until
+ * D385, over Markdown notes too, and not every EPUB is a book (Michał,
+ * 2027-01-01): what kind of text it is, its title says.
  *
  * @param {{ kind: string, hostname: string }} entry `hostname` is a book's author (`bookEntry`)
  * @returns {string[]} an empty one where the document does not say
  */
 export function originFacts({ kind, hostname }) {
-  return kind === "book" ? [hostname, t("reader_book_label")] : [shownHost(hostname)];
+  if (kind === "book") return [hostname.length > 0 ? hostname : t("reader_file_label")];
+  return [shownHost(hostname)];
+}
+
+/**
+ * What a row of the reading list says under its title: where the document
+ * came from and when, how long the reading is, what it costs in pictures,
+ * and how far in the reading is.
+ *
+ * A document that was started and not finished says what is left to read
+ * instead of how long the whole is, and no date: the question over such a
+ * row is whether there is time to finish it (D385). The one thing the list
+ * is ordered by is said on every row, so that the order can be read off it.
+ *
+ * @param {import("./list-view.js").LibraryEntry} entry
+ * @param {{ sort: import("../lib/config.js").LibrarySort, time: (words: number) => string }} how
+ *   the list's order, and a length said in the reader's own pace
+ * @returns {{ facts: string[], progress: string }} what the document is,
+ *   and how far in it the reading is - nothing on a row never opened and
+ *   on one marked as read, whose mark says more. The percent and the time
+ *   left are one fact: as two, the tags pushed them onto two lines.
+ */
+export function rowSays(entry, { sort, time }) {
+  const percent = entry.readAt === null ? (entry.percentRead ?? 0) : 0;
+  const started = percent > 0;
+  const words = entry.words ?? 0;
+  const byLength = sort === "shortest" || sort === "longest";
+  const byDate = sort === "added" || sort === "added-oldest";
+  // The time says nothing at the end of a document, and nothing on a row
+  // from before the words were counted (D226) or a text of pictures alone.
+  const saysLeft = started && percent < 100 && words > 0 && !byLength;
+  // An article's date stands where a document that came as a file says its
+  // author; in the orders by date both say it.
+  const dated = byDate || (entry.kind !== "book" && !started);
+  const saved = dated && entry.savedAt > 0 ? new Date(entry.savedAt).toLocaleDateString() : "";
+  const length = words === 0 || saysLeft ? "" : time(words);
+  // The pictures kept with the document and what they take (D145, D183) -
+  // the one place the space a document costs is said before it is opened.
+  const pictures = entry.pictures === undefined ? "" : plural(entry.pictures.count, "library_pictures", [megabytes(entry.pictures.bytes)]);
+  const shown = percent.toLocaleString();
+  const progress = saysLeft
+    ? t("reader_percent_left", [shown, time(words * (1 - percent / 100))])
+    : t("reader_percent_read", shown);
+  return { facts: [...originFacts(entry), saved, length, pictures], progress: started ? progress : "" };
 }
 
 /**
