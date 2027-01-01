@@ -2356,10 +2356,24 @@ body.reader[data-view="cloud"] {
    there, what is done here. The tab in view is told by its shape and its
    ink, never by a bolder word (Michał, 2027-01-01).
 
-   A tab is a list control (D382): 36px drawn, 44px to the finger. */
+   A tab is a list control (D382): 36px drawn, 44px to the finger. Its word
+   is larger than theirs, because the tabs are this section's heading too:
+   the heading over them said the same two words (Michał, 2027-01-01). It
+   stays for a screen reader, which steps from heading to heading, and comes
+   into view in a selection, where it counts the documents and there are no
+   tabs. */
+#transfer:not([data-scope="selection"]) > h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .transfer-tabs {
   display: flex;
-  margin: 0.5rem 0 0;
 }
 
 .transfer-tabs button {
@@ -2372,7 +2386,7 @@ body.reader[data-view="cloud"] {
   border-radius: var(--ui-radius-m) var(--ui-radius-m) 0 0;
   background: none;
   color: var(--page-muted);
-  font-size: var(--list-control-text);
+  font-size: 1rem;
 }
 
 .transfer-tabs button:hover {

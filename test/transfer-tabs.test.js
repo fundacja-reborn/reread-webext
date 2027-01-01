@@ -198,6 +198,10 @@ describe("the tabs of Import and export (D387)", () => {
     assert.doesNotMatch(tab + inView, /font-weight/, "a tab is told by a bolder word");
     assert.match(rule(".transfer-panel"), /border: 1px solid var\(--ui-separator\);/, "the frame is drawn in another line than the tab");
     assert.match(rule("#transfer-import"), /border-start-start-radius: 0;/);
+    // The heading is out of sight, not out of the page: a screen reader
+    // steps from heading to heading, and a selection shows it.
+    assert.match(rule('#transfer:not([data-scope="selection"]) > h2'), /position: absolute;[\s\S]*clip-path: inset\(50%\);/);
+    assert.doesNotMatch(css, /#transfer-title[^{]*\{[^}]*display: none/);
   });
 
   it("have buttons under them as wide as the other sections'", () => {
