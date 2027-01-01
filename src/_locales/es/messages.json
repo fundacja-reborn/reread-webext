@@ -2987,7 +2987,10 @@
     "message": "Código de la copia"
   },
   "options_cloud_code_hint": {
-    "message": "14 grupos de cuatro letras y cifras. Cualquier dispositivo conectado lo muestra aquí, en «Mostrar código»."
+    "message": "14 grupos de cuatro letras y cifras."
+  },
+  "options_cloud_code_replaces": {
+    "message": "Este código sustituirá al código actual de este dispositivo. Si no has anotado el actual, pulsa primero «Cancelar» y después «Mostrar código»."
   },
   "options_cloud_new": {
     "message": "Crear una copia nueva"
@@ -3053,8 +3056,8 @@
   "options_cloud_device_wanted": {
     "message": "Escribe el nombre de este dispositivo."
   },
-  "options_cloud_fill_all": {
-    "message": "Rellena todos los campos."
+  "options_cloud_field_wanted": {
+    "message": "Rellena este campo."
   },
   "options_cloud_code_copy": {
     "message": "Copiar el código"
@@ -3078,16 +3081,22 @@
     "message": "Cambiar la conexión"
   },
   "options_cloud_changing": {
-    "message": "La conexión actual funciona hasta que vuelvas a conectarte, y «Cancelar» la conserva. La copia actual se queda donde está. Si escribes el código de otra copia, el actual se borra de este dispositivo: anótalo antes («Mostrar código»)."
+    "message": "La conexión actual funciona hasta que vuelvas a conectarte, y «Cancelar» la conserva. La copia actual se queda donde está."
   },
   "options_cloud_disconnect": {
     "message": "Desconectar"
   },
   "options_cloud_disconnect_what": {
-    "message": "Este dispositivo olvidará los datos de esta conexión y el código de la copia. La copia se queda en tu nube, pero para volver a conectarte necesitarás su código. Si no lo has anotado, pulsa antes «Mostrar código». Para conservar la conexión, pulsa en cualquier otro lugar."
+    "message": "Los datos de esta conexión y el código de la copia se borrarán de este dispositivo. La copia se queda en tu nube, pero para volver a conectarte necesitarás su código. Si no lo has anotado, pulsa antes «Mostrar código». Para conservar la conexión, pulsa en cualquier otro lugar."
   },
   "options_cloud_disconnected": {
     "message": "Desconectado. La copia de tu nube no se ha tocado."
+  },
+  "options_cloud_dropbox_apps": {
+    "message": "Puedes desconectar todos tus dispositivos a la vez en la página de Dropbox (la aplicación se llama $APP$):",
+    "placeholders": {
+      "app": { "content": "$1", "example": "reread" }
+    }
   },
   "options_cloud_dropbox_kept": {
     "message": "Sin embargo, no se ha podido retirar el acceso de re/read a Dropbox. Puedes retirarlo en la página de Dropbox, en la lista de aplicaciones conectadas (la aplicación se llama $APP$):",

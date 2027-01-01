@@ -3638,8 +3638,12 @@
     "description": "The label of the field for the code the copy is opened with, on a second device."
   },
   "options_cloud_code_hint": {
-    "message": "14 groups of four letters and digits. Any connected device shows it here, under \"Show code\".",
-    "description": "The words in quotation marks are options_cloud_show_code."
+    "message": "14 groups of four letters and digits.",
+    "description": "Under the field options_cloud_code."
+  },
+  "options_cloud_code_replaces": {
+    "message": "This code will replace the present code of this device. If you have not saved the present one, press \"Cancel\" first, and then \"Show code\".",
+    "description": "Under the field options_cloud_code when this device is connected already and its own code does not open the folder. The words in quotation marks are action_cancel and options_cloud_show_code."
   },
   "options_cloud_new": {
     "message": "Start a new copy",
@@ -3715,9 +3719,9 @@
   "options_cloud_device_wanted": {
     "message": "Enter the name of this device."
   },
-  "options_cloud_fill_all": {
-    "message": "Fill in all the fields.",
-    "description": "After a press on Connect with a field of the form still empty."
+  "options_cloud_field_wanted": {
+    "message": "Fill in this field.",
+    "description": "Beside each empty field of the form after a press on Connect."
   },
   "options_cloud_code_copy": {
     "message": "Copy the code",
@@ -3743,18 +3747,25 @@
     "message": "Change the connection"
   },
   "options_cloud_changing": {
-    "message": "The present connection works until you connect again, and \"Cancel\" keeps it. The copy it leads to stays where it is. If you enter the code of another copy, the present one is deleted from this device: save it first (\"Show code\").",
-    "description": "At the top of the form while a connection stands and is being changed. The words in quotation marks are action_cancel and options_cloud_show_code."
+    "message": "The present connection works until you connect again, and \"Cancel\" keeps it. The copy it leads to stays where it is.",
+    "description": "At the top of the form while a connection stands and is being changed. The words in quotation marks are action_cancel."
   },
   "options_cloud_disconnect": {
     "message": "Disconnect"
   },
   "options_cloud_disconnect_what": {
-    "message": "This device will forget the details of this connection and the code of the copy. The copy stays in your cloud, but to connect again you will need its code. If you have not saved it, press \"Show code\" first. To keep the connection, press anywhere else.",
+    "message": "The details of this connection and the code of the copy will be deleted from this device. The copy stays in your cloud, but to connect again you will need its code. If you have not saved it, press \"Show code\" first. To keep the connection, press anywhere else.",
     "description": "After the first press on options_cloud_disconnect, which now reads options_delete_confirm."
   },
   "options_cloud_disconnected": {
     "message": "Disconnected. The copy in your cloud was not touched."
+  },
+  "options_cloud_dropbox_apps": {
+    "message": "On Dropbox's page you can disconnect all your devices at once (the app's name is $APP$):",
+    "description": "On the card of a device connected to Dropbox, followed by the address of Dropbox's page with the connected apps, as a link.",
+    "placeholders": {
+      "app": { "content": "$1", "example": "reread" }
+    }
   },
   "options_cloud_dropbox_kept": {
     "message": "However, re/read's access to Dropbox could not be withdrawn. You can withdraw it on Dropbox's page, in the list of connected apps (the app's name is $APP$):",

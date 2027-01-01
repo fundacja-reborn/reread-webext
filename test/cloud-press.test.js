@@ -7,7 +7,7 @@ import { newDevice, putState } from "../src/lib/cloud/layout.js";
 import { stateEntries } from "../src/lib/cloud/state.js";
 import { sameDeviceName } from "../src/lib/config.js";
 import { packed } from "../src/reader/cloud-contents.js";
-import { EMPTY, asks, at, click, elements, empty, focused, freshPage, globals, heard, line, list, page, reading, reload, rows, settle, stored, submit, type as fill } from "./cloud-fake-page.js";
+import { EMPTY, asks, at, click, elements, empty, faults, focused, freshPage, globals, heard, line, list, page, reading, reload, rows, settle, stored, submit, type as fill } from "./cloud-fake-page.js";
 import { NOW, folder } from "./cloud-folder.js";
 
 /**
@@ -36,6 +36,26 @@ const type = (values) => {
 };
 
 describe("the form that connects a folder (D365)", () => {
+  it("is not on the page while a connection is checked, and nothing is said in it (D376)", async () => {
+    click("cloud-setup");
+    await settle();
+    heard.given = true;
+    heard.server = empty();
+    type(FULL);
+    submit("press");
+    await settle();
+    await settle();
+    heard.server = () => new Response(null, { status: 401 });
+    click("cloud-check");
+    await settle();
+    assert.deepEqual([line(), faults(), at("cloud-form").hidden], ["The server did not accept this user name or password.", {}, true]);
+    click("cloud-disconnect");
+    click("cloud-disconnect");
+    await settle();
+    delete stored["cloudCopy"];
+    delete stored["config"];
+  });
+
   it("is about the reader's own server alone while the package has no key of a Dropbox app (D373)", async (test) => {
     const { key } = DROPBOX_APP;
     test.after(() => void (DROPBOX_APP.key = key));
@@ -63,22 +83,27 @@ describe("the form that connects a folder (D365)", () => {
       page.activeElement = null;
       submit("enter");
       await settle();
-      assert.deepEqual([focused(), line()], [id, ""], "Enter on the way through the form is told off, or goes nowhere");
+      assert.deepEqual([focused(), line(), faults()], [id, "", {}], "Enter on the way through the form is told off, or goes nowhere");
+      page.activeElement = null;
+      heard.brought = [];
       submit("press");
       await settle();
-      const sentence = id === "cloud-device" ? "Enter the name of this device." : "Fill in all the fields.";
-      assert.deepEqual([focused(), line(), at("cloud-status").dataset["tone"]], [id, sentence, "error"]);
+      const sentence = id === "cloud-device" ? "Enter the name of this device." : "Fill in this field.";
+      // At the field itself (D376), and nothing under the card.
+      assert.deepEqual([focused(), faults(), line()], [id, { [id]: sentence }, ""]);
+      assert.deepEqual(heard.brought, [`${id}||nearest`]);
       at("cloud-form").dispatchEvent(new Event("input"));
-      assert.equal(line(), "");
+      assert.deepEqual(faults(), {});
     }
     assert.deepEqual([heard.asked, heard.requests], [0, []]);
-    // The first empty one of several; a password may be made of spaces.
+    // Each of several, and the focus in the first; a password may be made of spaces.
     type({ ...FULL, "cloud-user": "", "cloud-device": "" });
     submit("press");
-    assert.deepEqual([focused(), line()], ["cloud-user", "Fill in all the fields."]);
+    await settle();
+    assert.deepEqual([focused(), faults()], ["cloud-user", { "cloud-user": "Fill in this field.", "cloud-device": "Enter the name of this device." }]);
     type({ ...FULL, "cloud-password": "  " });
     submit("press");
-    assert.equal(heard.asked, 1);
+    assert.deepEqual([heard.asked, faults()], [1, {}]);
     heard.answer(false);
     await settle();
   });
@@ -104,10 +129,53 @@ describe("the form that connects a folder (D365)", () => {
     heard.answer(true);
     await settle();
     assert.equal(during[0], CONNECTING);
-    assert.match(line(), /did not accept/);
+    assert.deepEqual([line(), faults(), focused()], ["", { "cloud-password": "The server did not accept this user name or password." }, "cloud-password"]);
     // The verdict on what stood there goes with the first letter of what replaces it.
     at("cloud-form").dispatchEvent(new Event("input"));
-    assert.equal(line(), "");
+    assert.deepEqual(faults(), {});
+  });
+
+  it("says at the address what an address can put right, and under the card what no field can (D376)", async () => {
+    heard.given = true;
+    for (const [status, at_, text] of /** @type {[number, string, RegExp][]} */ ([[404, "cloud-address", /no such folder/], [403, "", /does not let this user write/], [500, "", /./]])) {
+      heard.server = () => new Response(null, { status });
+      type(FULL);
+      submit("press");
+      await settle();
+      if (status === 500) await new Promise((resolve) => setTimeout(resolve, 1100));
+      await settle();
+      const said = faults();
+      assert.deepEqual(Object.keys(said), at_ === "" ? [] : [at_], String(status));
+      assert.match(at_ === "" ? line() : (said[at_] ?? ""), text);
+      assert.equal(line() === "", at_ !== "");
+    }
+    type({ ...FULL, "cloud-address": "http://dav.example.com" });
+    submit("press");
+    await settle();
+    assert.deepEqual([faults(), line(), focused()], [{ "cloud-address": "This is not a folder address: it has to begin with https://." }, "", "cloud-address"]);
+    at("cloud-form").dispatchEvent(new Event("input"));
+  });
+
+  it("speaks of the browser's question only while the browser has one to ask (D376)", async () => {
+    for (const given of [false, true]) {
+      heard.given = given;
+      click("cloud-cancel");
+      click("cloud-setup");
+      await settle();
+      type(FULL);
+      assert.equal(at("cloud-browser-asks").hidden, given, String(given));
+    }
+    heard.given = false;
+    click("cloud-cancel");
+    click("cloud-setup");
+    await settle();
+    type(FULL);
+    submit("press");
+    await settle();
+    assert.equal(at("cloud-browser-asks").hidden, false);
+    heard.answer(true);
+    await settle();
+    assert.equal(at("cloud-browser-asks").hidden, true, "a question that has been answered is announced again");
   });
 
   it("does not speak of a window that is not there", async () => {

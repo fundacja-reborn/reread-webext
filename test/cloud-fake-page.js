@@ -73,7 +73,9 @@ class FakeProgress extends FakeElement {}
 export const elements = new Map();
 const INPUTS = ["cloud-address", "cloud-user", "cloud-password", "cloud-device", "cloud-dropbox-code", "cloud-code", "cloud-kind-dropbox", "cloud-kind-webdav"];
 const BUTTONS = ["cloud-setup", "cloud-connect", "cloud-new", "cloud-cancel", "cloud-check", "cloud-change", "cloud-code-toggle", "cloud-code-copy", "cloud-disconnect", "cloud-send", "cloud-receive", "cloud-stop"];
-const OTHERS = ["cloud-private", "cloud-offer", "cloud-form", "cloud-connected", "cloud-browser-asks", "cloud-where", "cloud-sent", "cloud-received", "cloud-code-row", "cloud-changing", "cloud-new-row", "cloud-code-text", "cloud-code-shown", "cloud-status", "cloud-copy", "cloud-progress", "cloud-stage", "cloud-keep-open", "cloud-last-sent", "cloud-last-received", "cloud-none", "cloud-waits", "nav-cloud", "library-cloud", "cloud-intro", "cloud-kind", "cloud-webdav", "cloud-device-row", "cloud-dropbox", "cloud-dropbox-link", "cloud-dropbox-address", "cloud-device-name"];
+const OTHERS = ["cloud-private", "cloud-offer", "cloud-form", "cloud-connected", "cloud-browser-asks", "cloud-where", "cloud-sent", "cloud-received", "cloud-code-row", "cloud-changing", "cloud-new-row", "cloud-code-text", "cloud-code-shown", "cloud-status", "cloud-copy", "cloud-progress", "cloud-stage", "cloud-keep-open", "cloud-last-sent", "cloud-last-received", "cloud-none", "cloud-waits", "nav-cloud", "library-cloud", "cloud-intro", "cloud-kind", "cloud-webdav", "cloud-device-row", "cloud-dropbox", "cloud-dropbox-link", "cloud-dropbox-address", "cloud-device-name", "cloud-code-why", "cloud-code-replaces", "cloud-apps", "cloud-apps-said", "cloud-apps-link"];
+/** The fields that are typed into, each with a place for what is wrong with it. */
+const TYPED = INPUTS.filter((id) => !id.startsWith("cloud-kind-"));
 
 export const page = Object.assign(new EventTarget(), {
   /** @type {FakeElement | null} */
@@ -89,6 +91,13 @@ export const at = (id) => {
   return found;
 };
 export const line = () => at("cloud-status").textContent;
+/** What is said at the fields: each that has something wrong with it, and what. */
+export const faults = () => {
+  const said = TYPED.filter((id) => !at(`${id}-fault`).hidden).map((id) => [id, at(`${id}-fault`).textContent]);
+  const marked = TYPED.filter((id) => at(id).attributes.get("aria-invalid") === "true");
+  assert.deepEqual(marked, said.map(([id]) => id), "a field is marked without a word, or the other way round");
+  return Object.fromEntries(said);
+};
 export const focused = () => page.activeElement?.id;
 /**
  * Until the page stands still. A count of turns and not of milliseconds
@@ -293,6 +302,7 @@ function build() {
   for (const id of INPUTS) elements.set(id, new FakeInput(id));
   for (const id of BUTTONS) elements.set(id, new FakeButton(id));
   for (const id of OTHERS) elements.set(id, new FakeElement(id));
+  for (const id of TYPED) elements.set(`${id}-fault`, new FakeElement(`${id}-fault`));
   elements.set("cloud-progress-bar", new FakeProgress("cloud-progress-bar"));
 }
 
