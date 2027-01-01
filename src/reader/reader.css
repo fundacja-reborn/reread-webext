@@ -746,7 +746,7 @@ html {
   /* Its far edge is the button's, which stands past the column by the air
      round its glyph (`.page-tools`, page.css). */
   .reader-chrome > .nav-menu {
-    inset-inline: auto calc((1.15 * 0.85rem - 2.6rem) / 2);
+    inset-inline: auto calc(-1 * var(--tool-overhang));
     width: 21rem;
     max-width: 100%;
     margin-top: 0.4rem;

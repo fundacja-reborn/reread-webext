@@ -844,12 +844,27 @@ button.page-mark:hover {
 
 /* The last tool's glyph ends where the column does (D382): its box stands
    past the edge by the air it has round the glyph - the floor below less
-   the glyph, halved - as the mark's does at the other end. */
+   the glyph, halved - as the mark's does at the other end. On e-ink the
+   tools wear frames, and there the frame is what ends with the column. A
+   token, because the reader's drop-down menu hangs from the same edge. */
+:root {
+  --tool-overhang: calc((2.6rem - 1.15 * 0.85rem) / 2);
+}
+
+@media (max-width: 30rem) {
+  :root {
+    --tool-overhang: calc((2.4rem - 1.15 * 0.85rem) / 2);
+  }
+}
+
+:root[data-reader-theme="eink"] {
+  --tool-overhang: 0px;
+}
+
 .page-tools {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  --tool-overhang: calc((2.6rem - 1.15 * 0.85rem) / 2);
   margin-inline-start: auto;
   margin-inline-end: calc(-1 * var(--tool-overhang));
 }
@@ -943,7 +958,6 @@ button.page-mark:hover {
 
   .page-tools {
     gap: 0.4rem;
-    --tool-overhang: calc((2.4rem - 1.15 * 0.85rem) / 2);
   }
 
   .page-tools > button {
