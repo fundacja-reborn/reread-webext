@@ -163,4 +163,13 @@ describe("the names of our own pages (D384)", () => {
     const edges = [...page.matchAll(/--ui-sheet-edge: ([^;]+);/g)].map((match) => match[1]);
     assert.deepEqual(edges, ["transparent", "var(--page-line)", "transparent", "var(--page-line)", "transparent"]);
   });
+
+  it("have a part's frame in the stronger line on dark paper, in both of its homes, and on e-ink", () => {
+    // Every theme says its own, in the order of the sheet: no theme chosen,
+    // the browser's dark, light, dark, sepia, e-ink. One left out would take
+    // the dark line from a dark browser.
+    const frames = [...page.matchAll(/--ui-frame: ([^;]+);/g)].map((match) => match[1]);
+    const [faint, strong] = ["var(--ui-separator)", "var(--page-line)"];
+    assert.deepEqual(frames, [faint, strong, faint, strong, faint, strong]);
+  });
 });

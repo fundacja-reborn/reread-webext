@@ -2395,14 +2395,14 @@ body.reader[data-view="cloud"] {
 }
 
 .transfer-tabs button[aria-pressed="true"] {
-  border-color: var(--ui-separator);
+  border-color: var(--ui-frame);
   background: var(--page-bg);
   color: var(--page-fg);
 }
 
 .transfer-panel {
   padding: 1rem;
-  border: 1px solid var(--ui-separator);
+  border: 1px solid var(--ui-frame);
   border-radius: var(--ui-radius-m);
 }
 

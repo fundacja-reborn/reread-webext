@@ -102,6 +102,13 @@
      two dark greys, and a shadow on the darker one is not seen, so there
      the edge is drawn. */
   --ui-sheet-edge: transparent;
+  /* The frame round a part of a page and the tab in view over it (D387,
+     D388): on light paper the separator's own line, which there draws a
+     shape well enough. On dark paper the same share of ink all but
+     vanishes, although it measures the same (1.36:1 against 1.29:1), and a
+     folder's tab that is told by its line alone had none to be told by
+     (Michał, 2027-01-01) - so there it is the line of the panel's edge. */
+  --ui-frame: var(--ui-separator);
   --ui-heading-weight: 600;
 }
 
@@ -129,6 +136,7 @@
     --ui-fill-solid: color-mix(in srgb, var(--page-fg) 9%, var(--page-bg));
     --ui-shadow-pop: 0 0 0 1px color-mix(in srgb, var(--page-fg) 24%, var(--page-bg)), 0 8px 28px rgb(0 0 0 / 0.5);
     --ui-sheet-edge: var(--page-line);
+    --ui-frame: var(--page-line);
   }
 }
 
@@ -158,6 +166,7 @@
   --ui-fill-solid: color-mix(in srgb, var(--page-fg) 6%, var(--page-bg));
   --ui-shadow-pop: 0 0 0 1px var(--ui-separator), 0 6px 24px rgb(0 0 0 / 0.16);
   --ui-sheet-edge: transparent;
+  --ui-frame: var(--ui-separator);
 }
 
 :root[data-reader-theme="dark"] {
@@ -177,6 +186,7 @@
   --ui-fill-solid: color-mix(in srgb, var(--page-fg) 9%, var(--page-bg));
   --ui-shadow-pop: 0 0 0 1px color-mix(in srgb, var(--page-fg) 24%, var(--page-bg)), 0 8px 28px rgb(0 0 0 / 0.5);
   --ui-sheet-edge: var(--page-line);
+  --ui-frame: var(--page-line);
 }
 
 /* Paper rather than a dimmed white: the point of sepia is less blue light at
@@ -199,6 +209,7 @@
   --ui-fill-solid: color-mix(in srgb, var(--page-fg) 6%, var(--page-bg));
   --ui-shadow-pop: 0 0 0 1px var(--ui-separator), 0 6px 24px rgb(0 0 0 / 0.16);
   --ui-sheet-edge: transparent;
+  --ui-frame: var(--ui-separator);
 }
 
 /* E-ink (D234): the light theme's shape in the sixteen greys an e-ink
@@ -245,6 +256,7 @@
   --ui-outline-hover: var(--page-accent);
   --ui-edge: var(--page-border);
   --ui-separator: var(--page-line);
+  --ui-frame: var(--page-line);
   --ui-shadow-pop: none;
 }
 

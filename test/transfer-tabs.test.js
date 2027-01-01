@@ -194,9 +194,9 @@ describe("the tabs of Import and export (D387)", () => {
     assert.match(tab, /border: 1px solid transparent;\s*border-bottom: none;/);
     assert.match(tab, /color: var\(--page-muted\);/);
     const inView = rule('.transfer-tabs button[aria-pressed="true"]');
-    assert.match(inView, /border-color: var\(--ui-separator\);\s*background: var\(--page-bg\);\s*color: var\(--page-fg\);/);
+    assert.match(inView, /border-color: var\(--ui-frame\);\s*background: var\(--page-bg\);\s*color: var\(--page-fg\);/);
     assert.doesNotMatch(tab + inView, /font-weight/, "a tab is told by a bolder word");
-    assert.match(rule(".transfer-panel"), /border: 1px solid var\(--ui-separator\);/, "the frame is drawn in another line than the tab");
+    assert.match(rule(".transfer-panel"), /border: 1px solid var\(--ui-frame\);/, "the frame is drawn in another line than the tab");
     assert.match(rule("#transfer-import"), /border-start-start-radius: 0;/);
     // The heading is out of sight, not out of the page: a screen reader
     // steps from heading to heading, and a selection shows it.
