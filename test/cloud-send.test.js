@@ -296,7 +296,7 @@ describeFolders("connecting a device (D364)", (folder) => {
     const device = newDevice();
     await joinFolder(at.storage, newKey(), "join");
     const report = await send(at, device, library());
-    assert.deepEqual([report.foreign, report.state, at.files.size], ["other", false, 1]);
+    assert.deepEqual([report.foreign, report.state, at.files.size], ["claimed", false, 1]);
     await joinFolder(at.storage, KEY, "anew");
     const sent = await send(at, device, library());
     assert.deepEqual([sent.foreign, sent.state, sent.cleared, at.files.has("code-check")], [null, true, 0, true]);

@@ -299,6 +299,13 @@ describe("the code of the copy (D365)", () => {
 });
 
 describe("Send and Download on the page of the copy (D365)", () => {
+  it("tell a device with another code to enter the right one, and speak of a copy only where there is one (D375)", () => {
+    const end = ' Nothing was sent. The connection is in the settings, under Data and copies: "Change the connection".';
+    const said = (/** @type {string} */ foreign) => list.sendingSaid(/** @type {any} */ ({ foreign }), "webdav");
+    assert.deepEqual(said("claimed"), { text: `Another device is already connected to this folder. Enter the code of the copy, which that device shows in its settings, under "Show code".${end}`, tone: "error" });
+    assert.deepEqual(said("other"), { text: `There is already a copy in this folder. Enter its code: the device that made it shows it in its settings, under "Show code".${end}`, tone: "error" });
+  });
+
   it("say that the browser is waited for, with no bar and no word of the server until it has answered", async () => {
     /** @type {unknown[]} */
     let during = [];

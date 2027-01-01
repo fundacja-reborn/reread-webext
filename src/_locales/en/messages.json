@@ -3507,8 +3507,12 @@
     "message": "There is already a copy in this folder. Enter its code: the device that made it shows it in its settings, under \"Show code\".",
     "description": "The folder already holds a copy made on another device, and this device has no code for it. The words in quotation marks are options_cloud_show_code."
   },
+  "cloud_folder_claimed": {
+    "message": "Another device is already connected to this folder. Enter the code of the copy, which that device shows in its settings, under \"Show code\".",
+    "description": "Instead of cloud_copy_wants_code while nothing has been sent to the folder (D375). The words in quotation marks are options_cloud_show_code."
+  },
   "cloud_copy_other_code": {
-    "message": "This code does not open the copy in this folder. It belongs to another copy."
+    "message": "This code is not the one for this folder. It belongs to another copy."
   },
   "cloud_copy_newer": {
     "message": "The copy in this folder was made by a newer version of re/read. Update re/read on this device."
@@ -3634,7 +3638,7 @@
     "description": "The label of the field for the code the copy is opened with, on a second device."
   },
   "options_cloud_code_hint": {
-    "message": "14 groups of four letters and digits. The device that made the copy shows it here, under \"Show code\".",
+    "message": "14 groups of four letters and digits. Any connected device shows it here, under \"Show code\".",
     "description": "The words in quotation marks are options_cloud_show_code."
   },
   "options_cloud_new": {
@@ -3642,7 +3646,7 @@
     "description": "Button under the form that requests the code of the copy (D375), shown only while nothing has been sent to the copy in the folder."
   },
   "options_cloud_new_hint": {
-    "message": "Nothing has been sent to this copy yet. If you do not have its code, you can start a new copy. Devices connected earlier will then have to be connected again.",
+    "message": "No device has sent anything yet. If you do not have the code, you can start a new copy. Devices connected earlier will then have to be connected again.",
     "description": "The sentence over the button options_cloud_new."
   },
   "options_cloud_code_other": {

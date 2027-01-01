@@ -239,12 +239,12 @@ describe("a connection to Dropbox (D373)", () => {
     await forget();
     await openForm();
     await connect(server, server.allow("Second"));
-    assert.match(line(), /^There is already a copy in this folder\. Enter its code/);
+    assert.equal(line(), 'Another device is already connected to this folder. Enter the code of the copy, which that device shows in its settings, under "Show code".');
     assert.deepEqual([standing().includes("cloud-code-row"), at("cloud-new-row").hidden, focused(), kept()], [true, false, "cloud-code", undefined]);
     type({ "cloud-code": first });
     submit("press");
     await settle();
-    assert.deepEqual([line(), at("cloud-new-row").hidden], ["This code does not open the copy in this folder. It belongs to another copy.", false]);
+    assert.deepEqual([line(), at("cloud-new-row").hidden], ["This code is not the one for this folder. It belongs to another copy.", false]);
     type({ "cloud-code": code });
     submit("press");
     await settle();

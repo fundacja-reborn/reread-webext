@@ -2801,8 +2801,11 @@
   "cloud_copy_wants_code": {
     "message": "In diesem Ordner liegt bereits eine Kopie. Geben Sie ihren Code ein: Das Gerät, das sie angelegt hat, zeigt ihn in den Einstellungen unter „Code anzeigen“."
   },
+  "cloud_folder_claimed": {
+    "message": "Mit diesem Ordner ist bereits ein anderes Gerät verbunden. Geben Sie den Code der Kopie ein, den es in den Einstellungen unter „Code anzeigen“ zeigt."
+  },
   "cloud_copy_other_code": {
-    "message": "Dieser Code öffnet die Kopie in diesem Ordner nicht. Er gehört zu einer anderen Kopie."
+    "message": "Das ist nicht der Code für diesen Ordner. Er gehört zu einer anderen Kopie."
   },
   "cloud_copy_newer": {
     "message": "Die Kopie in diesem Ordner stammt von einer neueren Version von re/read. Aktualisieren Sie re/read auf diesem Gerät."
@@ -2910,13 +2913,13 @@
     "message": "Code der Kopie"
   },
   "options_cloud_code_hint": {
-    "message": "14 Gruppen von je vier Buchstaben und Ziffern. Das Gerät, das die Kopie angelegt hat, zeigt ihn an dieser Stelle unter „Code anzeigen“."
+    "message": "14 Gruppen von je vier Buchstaben und Ziffern. Jedes verbundene Gerät zeigt ihn an dieser Stelle unter „Code anzeigen“."
   },
   "options_cloud_new": {
     "message": "Neue Kopie anlegen"
   },
   "options_cloud_new_hint": {
-    "message": "In diese Kopie wurde noch nichts gesendet. Wenn Sie ihren Code nicht haben, können Sie eine neue Kopie anlegen. Bereits verbundene Geräte müssen dann erneut verbunden werden."
+    "message": "Bisher hat kein Gerät etwas gesendet. Wenn Sie den Code nicht haben, können Sie eine neue Kopie anlegen. Bereits verbundene Geräte müssen dann erneut verbunden werden."
   },
   "options_cloud_code_other": {
     "message": "Das ist der Zugriffscode von Dropbox. Hier brauchen Sie den Code der Kopie: 14 Gruppen von je vier Buchstaben und Ziffern."

@@ -35,11 +35,11 @@ import { StorageError, StorageFault, openFolder } from "./storage.js";
  *   cleared: number,
  *   stopped: boolean,
  *   fault: import("./storage.js").StorageFaultCode | null,
- *   foreign: "other" | "newer" | "damaged" | null,
+ *   foreign: "other" | "claimed" | "newer" | "damaged" | null,
  * }} SendReport `state` says the device's own state arrived; `left` are the contents that are still
  *   not there and `lost` the ones this device could not read itself; `fault` is why it ended early,
  *   or why something is left; `foreign` says the folder holds a copy this device's key does not
- *   open, and that nothing was sent there
+ *   open, and that nothing was sent there; `claimed` is such a folder with nothing in it yet
  */
 
 /** The state's share of the bar: it is one request, whatever its size. */
@@ -76,7 +76,8 @@ export async function sendCopy({ storage, key, device, state, contents, read, na
     // there has been through this.
     const something = standing.states.length > 0 || standing.begun !== null;
     if (something && !standing.states.some((state) => state.device === device)) {
-      report.foreign = await whyNotOpening(storage, key, standing);
+      const why = await whyNotOpening(storage, key, standing);
+      report.foreign = why === "other" && standing.states.length === 0 ? "claimed" : why;
       if (report.foreign !== null) return report;
     }
 

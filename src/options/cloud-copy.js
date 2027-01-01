@@ -537,7 +537,7 @@ async function connect(pressed, how = "join") {
       // else's copy to this device - and the question is the same. It is no
       // mistake: every device but the first comes this way.
       const why = joined.why === "other" && !code.ok ? "code" : joined.why;
-      say(copySentence(why), why === "code" ? "idle" : "error");
+      say(copySentence(why === "code" && joined.states === 0 ? "claimed" : why), why === "code" ? "idle" : "error");
       askForCode(true, joined.states === 0);
       focusAfter("cloud-code");
       return;

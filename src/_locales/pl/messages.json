@@ -3881,8 +3881,11 @@
   "cloud_copy_wants_code": {
     "message": "W tym folderze jest już kopia. Wpisz jej kod: urządzenie, na którym powstała, pokazuje go w ustawieniach pod „Pokaż kod”."
   },
+  "cloud_folder_claimed": {
+    "message": "Z tym folderem jest już połączone inne urządzenie. Wpisz kod kopii, który ono pokazuje w ustawieniach pod „Pokaż kod”."
+  },
   "cloud_copy_other_code": {
-    "message": "Ten kod nie otwiera kopii w tym folderze. Należy do innej kopii."
+    "message": "To nie jest kod dla tego folderu. Należy do innej kopii."
   },
   "cloud_copy_newer": {
     "message": "Kopia w tym folderze powstała w nowszej wersji re/read. Zaktualizuj re/read na tym urządzeniu."
@@ -3990,13 +3993,13 @@
     "message": "Kod kopii"
   },
   "options_cloud_code_hint": {
-    "message": "14 grup po cztery litery i cyfry. Urządzenie, na którym powstała kopia, pokazuje go w tym miejscu, pod „Pokaż kod”."
+    "message": "14 grup po cztery litery i cyfry. Każde podłączone urządzenie pokazuje go w tym miejscu, pod „Pokaż kod”."
   },
   "options_cloud_new": {
     "message": "Zacznij nową kopię"
   },
   "options_cloud_new_hint": {
-    "message": "Do tej kopii jeszcze nic nie wysłano. Jeśli nie masz jej kodu, możesz zacząć nową kopię. Urządzenia podłączone wcześniej trzeba będzie wtedy podłączyć ponownie."
+    "message": "Żadne urządzenie jeszcze nic nie wysłało. Jeśli nie masz kodu, możesz zacząć nową kopię. Urządzenia podłączone wcześniej trzeba będzie wtedy podłączyć ponownie."
   },
   "options_cloud_code_other": {
     "message": "To jest kod dostępu z Dropboksa. Tutaj potrzebny jest kod kopii: 14 grup po cztery litery i cyfry."
