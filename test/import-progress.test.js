@@ -269,7 +269,7 @@ describe("the import's progress on the reading list page", () => {
 
   it("is promised in the user guide", async () => {
     const guide = await readFile(new URL("../docs/GUIDE.md", import.meta.url), "utf8");
-    assert.match(guide, /\*\*While a backup is imported\.\*\* After you pick the file, a line under the buttons says it is being read/, "the guide does not say the file's reading is shown");
+    assert.match(guide, /\*\*While a backup is imported\.\*\* After you pick the file, a line under the button says it is being read/, "the guide does not say the file's reading is shown");
     assert.match(guide, /the button reads \*\*Importing\.\.\.\*\* and takes no more presses, and a progress bar under it shows how far the import is, with a line naming the part being written and its count/, "the guide does not describe the press's answer and the bar");
     assert.match(guide, /The import cannot be stopped half way, so \*\*Cancel\*\* is not shown during that time; keep the page open until the report appears in place of the frame\./, "the guide does not say why Cancel is gone and what to wait for");
   });

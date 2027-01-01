@@ -631,9 +631,8 @@
   },
   "reader_how_title": { "message": "Cómo funciona" },
   "reader_library_note": {
-    "message": "Todo lo de aquí son copias de texto: artículos de la web abiertos en la vista de lectura y guardados a propósito, y los artículos y archivos .epub y .md importados con Importar más abajo. Todo se abre sin conexión y permanece en este dispositivo, aunque la página original desaparezca."
+    "message": "Todo lo de aquí son copias de texto: artículos de la web abiertos en la vista de lectura y guardados a propósito, y los artículos y archivos .epub y .md importados en la pestaña Importar más abajo. Todo se abre sin conexión y permanece en este dispositivo, aunque la página original desaparezca."
   },
-  "reader_format_title": { "message": "Formato del archivo" },
   "reader_transfer_note": {
     "message": "La importación solo añade lo que falta y nunca sobrescribe lo guardado: un artículo ya presente conserva su copia, una frase guardada conserva sus significados y toma solo una oración que le falte o un contador más alto, un resaltado ya presente se omite."
   },
@@ -697,13 +696,13 @@
     }
   },
   "reader_transfer_epub": {
-    "message": "el formato de los libros electrónicos. Un libro se guarda como texto e imágenes, dividido en partes al importar."
+    "message": "un libro electrónico u otro documento EPUB, con sus imágenes y su índice."
   },
   "reader_backup_scope": {
-    "message": "La copia de seguridad contiene tus artículos con sus resaltados y posiciones de lectura, las frases guardadas de cada par de idiomas y los ajustes. Los resaltados hechos en documentos EPUB y Markdown también están en ella."
+    "message": "La exportación escribe un archivo .zip con tus artículos, sus resaltados y posiciones de lectura, las frases guardadas de cada par de idiomas y los ajustes. Los resaltados hechos en documentos EPUB y Markdown también están en él. Guarda el archivo como copia de seguridad o impórtalo en otro dispositivo."
   },
   "reader_backup_books_note": {
-    "message": "Los documentos EPUB y Markdown están en la copia solo si marcas «Incluir los documentos EPUB y Markdown». Si no, conserva sus archivos (.epub, .md): cuando importes de nuevo el mismo archivo y después la copia, sus resaltados vuelven."
+    "message": "Si no marcas esta casilla, conserva los archivos .epub y .md: cuando importes de nuevo un archivo y después la copia, sus resaltados vuelven."
   },
   "reader_export_marks": { "message": "Exportar los resaltados" },
   "reader_marks_export_notes": { "message": "Exportar como notas (.md)" },
@@ -783,7 +782,7 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_transfer_marks": {
-    "message": "un texto Markdown - una nota de otra aplicación, o un documento exportado desde el menú del lector - que la importación añade a la lista como un archivo EPUB. La página Resaltados también escribe sus citas en uno; importado, es un texto para leer, no los resaltados."
+    "message": "un texto Markdown, por ejemplo una nota de otra aplicación o un documento exportado desde re/read."
   },
   "reader_backup_done": {
     "message": "Copia de seguridad escrita en $FILE$ ($SIZE$): $PARTS$.",
@@ -1782,7 +1781,28 @@
     "placeholders": { "title": { "content": "$1", "example": "Old Chinese" } }
   },
   "reader_transfer_link": { "message": "Importar y exportar (copia de seguridad o EPUB)" },
-  "reader_transfer_accepts": { "message": "La importación lee el archivo que se le da: una copia de seguridad de re/read (.zip - o los antiguos archivos .json de la lista y de los resaltados), un libro electrónico (.epub) o un texto Markdown (.md)." },
+  "reader_transfer_tab_import": {
+    "message": "Importar"
+  },
+  "reader_transfer_tab_export": {
+    "message": "Exportar"
+  },
+  "reader_transfer_choose": {
+    "message": "Elegir un archivo"
+  },
+  "reader_transfer_zip": {
+    "message": "una copia de seguridad de re/read: el archivo de la pestaña Exportar, escrito en este dispositivo o en otro."
+  },
+  "reader_transfer_json": {
+    "message": "archivos de versiones anteriores de re/read, con la lista de lectura o con los resaltados."
+  },
+  "reader_transfer_quotes": {
+    "message": "las citas exportadas en la página Resaltados también son un archivo así. Importado, es un texto para leer, no los resaltados."
+  },
+  "reader_transfer_details": {
+    "message": "Detalles de la importación"
+  },
+  "reader_transfer_accepts": { "message": "Puedes importar:" },
   "reader_file_label": { "message": "Archivo" },
   "reader_words_one": {
     "message": "$COUNT$ palabra",

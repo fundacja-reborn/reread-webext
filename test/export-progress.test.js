@@ -134,13 +134,13 @@ describe("the export's progress on the reading list page", () => {
   it("locks the backup before the first read, paints, and releases it whatever happens", async () => {
     const script = await source("reader/reader.js");
     const exporting = bodyOf(script, "exportList");
-    assert.match(exporting, /^\{\s*if \(exportBusy !== null\) return;\s*setExportBusy\("backup"\);\s*transferStatus\(""\);/, "a second press starts a second file, or the last report stands over the new export");
+    assert.match(exporting, /^\{\s*if \(exportBusy !== null\) return;\s*setExportBusy\("backup"\);\s*exportStatus\(""\);/, "a second press starts a second file, or the last report stands over the new export");
     const locked = exporting.indexOf('setExportBusy("backup");');
     const painted = exporting.indexOf("await nextPaint();");
     const selection = exporting.indexOf("await exportSelection();");
     const read = exporting.indexOf("allArticles(),");
     assert.ok(locked !== -1 && locked < painted && painted < selection && selection < read, "the databases are read before the press is answered");
-    assert.match(exporting, /\} catch \{\s*transferStatus\(describeError\(ErrorCode\.INTERNAL\), "error"\);\s*\} finally \{\s*setExportBusy\(null\);\s*\}/, "a failed export leaves the buttons locked");
+    assert.match(exporting, /\} catch \{\s*exportStatus\(describeError\(ErrorCode\.INTERNAL\), "error"\);\s*\} finally \{\s*setExportBusy\(null\);\s*\}/, "a failed export leaves the buttons locked");
   });
 
   it("counts the work off the stream's input and steps through every part", async () => {
@@ -166,7 +166,7 @@ describe("the export's progress on the reading list page", () => {
   it("shows the ticked documents one by one, the bar moving inside a long one", async () => {
     const script = await source("reader/reader.js");
     const exporting = bodyOf(script, "exportPickedDocuments");
-    assert.match(exporting, /^\{\s*if \(documentExport \|\| exportBusy !== null \|\| picked\.size === 0\) return;\s*documentExport = true;\s*setExportBusy\(format\);\s*transferStatus\(""\);/, "the files can be started twice, or the pressed button does not answer");
+    assert.match(exporting, /^\{\s*if \(documentExport \|\| exportBusy !== null \|\| picked\.size === 0\) return;\s*documentExport = true;\s*setExportBusy\(format\);\s*exportStatus\(""\);/, "the files can be started twice, or the pressed button does not answer");
     assert.match(exporting, /const meter = progressMeter\(keys\.length \* 100, paintExportProgress\);/, "the bar does not count in whole hundredths of a document");
     assert.match(exporting, /t\("reader_export_progress_documents", \[turn\.toLocaleString\(\), keys\.length\.toLocaleString\(\)\]\)/, "the line does not say which document is being written");
     assert.match(exporting, /turn \+= 1;\s*meter\.refresh\(\);\s*await nextPaint\(\);/, "the line does not name the document before it is read");
@@ -220,7 +220,7 @@ describe("a document's export reports how far it is", () => {
 describe("the export's progress in the user guide", () => {
   it("is promised in the user guide", async () => {
     const guide = await readFile(new URL("../docs/GUIDE.md", import.meta.url), "utf8");
-    assert.match(guide, /\*\*While a backup is exported\.\*\* After you press \*\*Export\*\*, the button reads \*\*Exporting\.\.\.\*\* and takes no more presses, and a progress bar under the buttons shows how far the file is, with a line naming the part being written and its count/, "the guide does not describe the press's answer and the bar");
+    assert.match(guide, /\*\*While a backup is exported\.\*\* After you press \*\*Export\*\*, the button reads \*\*Exporting\.\.\.\*\* and takes no more presses, and a progress bar under the button shows how far the file is, with a line naming the part being written and its count/, "the guide does not describe the press's answer and the bar");
     assert.match(guide, /if the page is closed earlier, no file is written and nothing is changed\./, "the guide does not say what closing the page does");
     assert.match(guide, /While a file is written, the line under the pressed row of the menu reads \*\*Exporting\.\.\.\*\* with the percent done/, "the guide does not describe the menu row's line");
   });

@@ -631,9 +631,8 @@
   },
   "reader_how_title": { "message": "Comment ça marche" },
   "reader_library_note": {
-    "message": "Tout ici est une copie texte : des articles du web ouverts dans la vue lecture et enregistrés volontairement, et les articles et fichiers .epub et .md importés avec Importer ci-dessous. Tout s'ouvre sans connexion et reste sur cet appareil, même si la page d'origine disparaît."
+    "message": "Tout ici est une copie texte : des articles du web ouverts dans la vue lecture et enregistrés volontairement, et les articles et fichiers .epub et .md importés dans l'onglet Import ci-dessous. Tout s'ouvre sans connexion et reste sur cet appareil, même si la page d'origine disparaît."
   },
-  "reader_format_title": { "message": "Format du fichier" },
   "reader_transfer_note": {
     "message": "L'import n'ajoute que ce qui manque et n'écrase jamais ce qui est enregistré : un article déjà présent garde sa copie, une phrase enregistrée garde ses sens et ne prend qu'une phrase d'exemple qui lui manque ou un compteur plus élevé, un surlignage déjà présent est laissé de côté."
   },
@@ -697,13 +696,13 @@
     }
   },
   "reader_transfer_epub": {
-    "message": "le format des livres numériques. Un livre est enregistré comme texte et images, découpé en parties à l'import."
+    "message": "un livre numérique ou un autre document EPUB, avec ses images et sa table des matières."
   },
   "reader_backup_scope": {
-    "message": "La sauvegarde contient vos articles avec leurs surlignages et leurs positions de lecture, les phrases enregistrées de chaque paire de langues et les paramètres. Les surlignages faits dans les documents EPUB et Markdown y sont aussi."
+    "message": "L'export écrit un fichier .zip avec vos articles, leurs surlignages et leurs positions de lecture, les phrases enregistrées de chaque paire de langues et les paramètres. Les surlignages faits dans les documents EPUB et Markdown y sont aussi. Gardez le fichier comme sauvegarde ou importez-le sur un autre appareil."
   },
   "reader_backup_books_note": {
-    "message": "Les documents EPUB et Markdown ne sont dans la sauvegarde que si vous cochez « Inclure les documents EPUB et Markdown ». Sinon, gardez leurs fichiers (.epub, .md) : quand vous importez à nouveau le même fichier, puis la sauvegarde, ses surlignages reviennent."
+    "message": "Si vous ne cochez pas cette case, gardez les fichiers .epub et .md : quand vous importez à nouveau un fichier, puis la sauvegarde, ses surlignages reviennent."
   },
   "reader_export_marks": { "message": "Exporter les surlignages" },
   "reader_marks_export_notes": { "message": "Exporter comme notes (.md)" },
@@ -783,7 +782,7 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_transfer_marks": {
-    "message": "un texte Markdown - une note d'une autre application, ou un document exporté depuis le menu du lecteur - que l'import ajoute à la liste comme un fichier EPUB. La page Surlignages y écrit aussi ses citations ; importé, c'est un texte à lire, pas les surlignages."
+    "message": "un texte Markdown, par exemple une note d'une autre application ou un document exporté depuis re/read."
   },
   "reader_backup_done": {
     "message": "Sauvegarde écrite dans $FILE$ ($SIZE$) : $PARTS$.",
@@ -1782,7 +1781,28 @@
     "placeholders": { "title": { "content": "$1", "example": "Old Chinese" } }
   },
   "reader_transfer_link": { "message": "Import et export (sauvegarde ou EPUB)" },
-  "reader_transfer_accepts": { "message": "L'import lit le fichier qu'on lui donne : une sauvegarde re/read (.zip - ou les anciens fichiers .json de la liste et des surlignages), un livre numérique (.epub) ou un texte Markdown (.md)." },
+  "reader_transfer_tab_import": {
+    "message": "Import"
+  },
+  "reader_transfer_tab_export": {
+    "message": "Export"
+  },
+  "reader_transfer_choose": {
+    "message": "Choisir un fichier"
+  },
+  "reader_transfer_zip": {
+    "message": "une sauvegarde re/read : le fichier de l'onglet Export, écrit sur cet appareil ou sur un autre."
+  },
+  "reader_transfer_json": {
+    "message": "les fichiers d'anciennes versions de re/read, avec la liste de lecture ou avec les surlignages."
+  },
+  "reader_transfer_quotes": {
+    "message": "les citations exportées depuis la page Surlignages sont aussi un fichier de ce type. Importé, c'est un texte à lire, pas les surlignages."
+  },
+  "reader_transfer_details": {
+    "message": "Détails de l'import"
+  },
+  "reader_transfer_accepts": { "message": "Vous pouvez importer :" },
   "reader_file_label": { "message": "Fichier" },
   "reader_words_one": {
     "message": "$COUNT$ mot",

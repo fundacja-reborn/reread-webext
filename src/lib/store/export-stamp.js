@@ -171,6 +171,26 @@ export async function writeExportStamp(stamp, deps = defaults()) {
 }
 
 /**
+ * Whether the reading list's section opens on the export by itself (D387).
+ * It opens on the import, which is what a list with little in it needs, and
+ * behind that tab the line about the last backup would be seen by nobody.
+ * So a line that presses brings its tab with it - where a file was written
+ * once, and, where none ever was, only once the oldest document has been
+ * here for as long as a backup takes to go stale: a first article saved
+ * today is nothing to press about.
+ *
+ * @param {boolean} due whether the line presses (`backupReminder`)
+ * @param {ExportStamp | null} stamp
+ * @param {number | null} oldest when the oldest document came, or nothing on an empty list
+ * @param {number} now
+ * @returns {boolean}
+ */
+export function exportFirst(due, stamp, oldest, now) {
+  if (!due) return false;
+  return stamp !== null || (oldest !== null && now - oldest >= STALE_AFTER_DAYS * DAY);
+}
+
+/**
  * How much more the device holds than it did when the file was written,
  * part by part and never below zero (growth, not additions - above).
  *

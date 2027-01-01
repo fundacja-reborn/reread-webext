@@ -2350,27 +2350,28 @@ body.reader[data-view="cloud"] {
 
 /* The three formats of a selection's export, abreast at any width: each
    button as wide as its name asks for, and no name on two lines. */
-#transfer[data-scope="selection"] > .transfer button {
+#transfer[data-scope="selection"] .transfer-panel > .transfer button {
   flex-basis: auto;
   white-space: nowrap;
 }
 
 /* While documents are being selected the section is the export of those
-   alone (D386, `renderExportControls`): no import, no date of the last
-   backup, and neither the description of the whole backup nor the sync,
-   which take no selection. */
-#transfer[data-scope="selection"] :is(#library-import, #library-import-waits, #library-last-backup, .transfer-everything),
+   alone (D386, `renderExportControls`; the import's tab is hidden by
+   script, D387): no date of the last backup, and neither the description of
+   the whole backup nor the sync, which take no selection. */
+#transfer[data-scope="selection"] :is(#library-last-backup, .transfer-everything),
 #transfer[data-scope="selection"] ~ #library-cloud,
 #transfer:not([data-scope="selection"]) .transfer-selection {
   display: none;
 }
 
-/* The transfer section's description as a list (Michał, 2026-09-13): the
-   four points under the pictures box, and the format fold's glossary in
-   the same dress. The indent of the settings page's "First steps" list;
-   the bullets in the text's own ink, not the hint's grey - on e-ink a grey
-   dot posterizes toward the paper, and a list without its bullets is a
-   paragraph with ragged edges. The words keep the hint's voice. */
+/* The transfer section's descriptions as lists (Michał, 2026-09-13): the
+   files the import takes, what a selection's formats are, and the glossary
+   in the import's fold, in one dress. The indent of the settings page's
+   "First steps" list; the bullets in the text's own ink, not the hint's
+   grey - on e-ink a grey dot posterizes toward the paper, and a list
+   without its bullets is a paragraph with ragged edges. The words keep the
+   hint's voice. */
 .transfer-notes {
   margin: 0.75rem 0 0;
   padding-left: 1.4rem;
@@ -3438,6 +3439,12 @@ a.marks-act {
   margin: 0.25rem 0 0;
 }
 
+/* What a box means, under it and in line with its words (D387). */
+.transfer-option-note {
+  margin: 0 0 0.25rem;
+  padding-inline-start: 1.6rem;
+}
+
 .transfer-option > label {
   display: inline-flex;
   align-items: flex-start;
@@ -3705,12 +3712,13 @@ a.quiet-link[href]:focus-visible {
    (`.library-head`): the anchor to the transfer section (D330), and after
    it the door to the sync (D383), a cloud that is struck through while
    none is connected - told by its shape, so that an e-ink panel tells it
-   too. From the wide breakpoint up (at this file's end) the anchor is its
-   words, a quiet link. Under it the name leaves the words no room - in
-   three of the six catalogues not even at an e-ink reader's width - so it
-   is a glyph in the quiet act's dress the site's line under a title wears
-   (D232): muted at rest, the frame under the pointer or the keyboard, no
-   underline. The words stay its name, out of sight.
+   too. At every width (D387, Michał's ask): on a phone the name leaves the
+   anchor's words no room - in three of the six catalogues not even at an
+   e-ink reader's width - and on a desk two glyphs side by side are a pair
+   where a sentence and a glyph were not. The quiet act's dress the site's
+   line under a title wears (D232): muted at rest, the frame under the
+   pointer or the keyboard, no underline. The words stay its name, out of
+   sight, and its tooltip.
 
    Drawn in the list controls' size with the finger's reach around it
    (D382), which is less than the name's line, so the glyphs take no height
@@ -4523,9 +4531,10 @@ a.quiet-link[href]:focus-visible {
   margin: 0.5rem 0 0;
 }
 
-/* On a phone the backup pair shares the line edge to edge, like every paired
-   row of buttons here; the media query below gives them their own width. */
-.transfer-section > .transfer button {
+/* On a phone a section's buttons take the line edge to edge, one or three
+   of them, as the tabs over them do (D387); the media query below gives them
+   their own width. */
+:is(.transfer-section, .transfer-panel) > .transfer button {
   flex: 1 1 0;
 }
 
@@ -5591,41 +5600,6 @@ body.reader:has(#mark-bar:not([hidden])) {
 /* --- the wide breakpoint: the same HTML, spread out for a desktop --- */
 
 @media (min-width: 600px) {
-  /* The reading list's anchor to its transfer section is its words again
-     (D330), as a quiet link is everywhere: beside the page's name there is
-     room. The name does not give way here; a long catalogue's words break
-     in two instead, set close enough that two lines are still one finger
-     of height. */
-  .library-head h1 {
-    flex: 1 0 auto;
-  }
-
-  .transfer-link,
-  .transfer-link:has(+ .cloud-door[hidden]) {
-    flex: 0 1 auto;
-    min-width: 0;
-    margin-inline-end: 0;
-    border: none;
-    border-radius: 0;
-    line-height: 1.3;
-    text-align: end;
-    text-decoration: underline;
-  }
-
-  .transfer-link .reader-icon {
-    display: none;
-  }
-
-  .transfer-link-word {
-    position: static;
-    width: auto;
-    height: auto;
-    margin: 0;
-    overflow: visible;
-    clip-path: none;
-    white-space: normal;
-  }
-
   /* The transport buttons say what they do in words again: at this width the
      four of them and their labels sit on one line with room to spare, gathered
      in the middle rather than pushed to the corners of a wide window. */
@@ -5682,7 +5656,7 @@ body.reader:has(#mark-bar:not([hidden])) {
     flex: none;
   }
 
-  .transfer-section > .transfer button,
+  :is(.transfer-section, .transfer-panel) > .transfer button,
   .cloud-copy > .transfer button {
     flex: none;
   }

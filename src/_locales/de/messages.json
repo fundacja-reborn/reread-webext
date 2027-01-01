@@ -600,9 +600,8 @@
   },
   "reader_how_title": { "message": "So funktioniert es" },
   "reader_library_note": {
-    "message": "Alles hier sind Textkopien: Webartikel, die in der Leseansicht geöffnet und bewusst gespeichert wurden, sowie Artikel, .epub- und .md-Dateien, die über „Importieren\" unten hereingeholt wurden. All das öffnet sich ohne Internet und bleibt auf diesem Gerät, auch wenn die ursprüngliche Seite verschwindet."
+    "message": "Alles hier sind Textkopien: Webartikel, die in der Leseansicht geöffnet und bewusst gespeichert wurden, sowie Artikel, .epub- und .md-Dateien, die unten im Tab „Import“ importiert wurden. All das öffnet sich ohne Internet und bleibt auf diesem Gerät, auch wenn die ursprüngliche Seite verschwindet."
   },
-  "reader_format_title": { "message": "Dateiformat" },
   "reader_transfer_note": {
     "message": "Der Import ergänzt nur, was fehlt, und überschreibt nie Gespeichertes: ein schon vorhandener Artikel behält seine Kopie, ein gespeicherter Eintrag behält seine Bedeutungen und übernimmt nur einen fehlenden Satz oder einen höheren Zähler, eine schon vorhandene Markierung wird ausgelassen."
   },
@@ -666,13 +665,13 @@
     }
   },
   "reader_transfer_epub": {
-    "message": "das Format elektronischer Bücher. Ein Buch wird als Text und Bilder gespeichert, beim Import in Teile geteilt."
+    "message": "ein elektronisches Buch oder ein anderes EPUB-Dokument, mit Bildern und Inhaltsverzeichnis."
   },
   "reader_backup_scope": {
-    "message": "Die Sicherung enthält Ihre Artikel mit ihren Markierungen und Lesepositionen, die gespeicherten Einträge jedes Sprachpaars und die Einstellungen. Markierungen in EPUB- und Markdown-Dokumenten sind ebenfalls enthalten."
+    "message": "Der Export schreibt eine .zip-Datei mit Ihren Artikeln, deren Markierungen und Lesepositionen, den gespeicherten Einträgen jedes Sprachpaars und den Einstellungen. Markierungen in EPUB- und Markdown-Dokumenten sind ebenfalls enthalten. Bewahren Sie die Datei als Sicherung auf oder importieren Sie sie auf einem anderen Gerät."
   },
   "reader_backup_books_note": {
-    "message": "EPUB- und Markdown-Dokumente sind nur dann in der Sicherung, wenn Sie „EPUB- und Markdown-Dokumente einschließen“ ankreuzen. Sonst bewahren Sie ihre Dateien (.epub, .md) auf: Wenn Sie dieselbe Datei erneut importieren und danach die Sicherung, kommen ihre Markierungen zurück."
+    "message": "Wenn Sie dieses Feld nicht ankreuzen, bewahren Sie die .epub- und .md-Dateien auf: Wenn Sie eine Datei erneut importieren und danach die Sicherung, kommen ihre Markierungen zurück."
   },
   "reader_export_marks": { "message": "Markierungen exportieren" },
   "reader_marks_export_notes": { "message": "Als Notizen exportieren (.md)" },
@@ -752,7 +751,7 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_transfer_marks": {
-    "message": "ein Markdown-Text - eine Notiz aus einer anderen App oder ein aus dem Menü des Readers exportiertes Dokument -, den der Import wie eine EPUB-Datei in die Liste aufnimmt. Auch die Markierungsseite schreibt ihre Zitate in eine solche Datei; importiert ist sie ein Text zum Lesen, nicht die Markierungen."
+    "message": "ein Markdown-Text, zum Beispiel eine Notiz aus einer anderen App oder ein aus re/read exportiertes Dokument."
   },
   "reader_backup_done": {
     "message": "Sicherung geschrieben nach $FILE$ ($SIZE$): $PARTS$.",
@@ -1728,7 +1727,28 @@
     "placeholders": { "title": { "content": "$1", "example": "Old Chinese" } }
   },
   "reader_transfer_link": { "message": "Import und Export (Sicherung oder EPUB)" },
-  "reader_transfer_accepts": { "message": "Der Import erkennt die übergebene Datei: eine re/read-Sicherung (.zip - oder die älteren .json-Dateien der Liste und der Markierungen), ein Buch (.epub) oder einen Markdown-Text (.md)." },
+  "reader_transfer_tab_import": {
+    "message": "Import"
+  },
+  "reader_transfer_tab_export": {
+    "message": "Export"
+  },
+  "reader_transfer_choose": {
+    "message": "Datei auswählen"
+  },
+  "reader_transfer_zip": {
+    "message": "eine re/read-Sicherung: die Datei aus dem Tab „Export“, von diesem oder einem anderen Gerät."
+  },
+  "reader_transfer_json": {
+    "message": "Dateien älterer Versionen von re/read, mit der Leseliste oder mit den Markierungen."
+  },
+  "reader_transfer_quotes": {
+    "message": "auch die auf der Seite „Markierungen“ exportierten Zitate sind eine solche Datei. Importiert ist sie ein Text zum Lesen, nicht die Markierungen."
+  },
+  "reader_transfer_details": {
+    "message": "Einzelheiten zum Import"
+  },
+  "reader_transfer_accepts": { "message": "Sie können importieren:" },
   "reader_file_label": { "message": "Datei" },
   "reader_words_one": {
     "message": "$COUNT$ Wort",

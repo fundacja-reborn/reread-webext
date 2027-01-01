@@ -790,9 +790,8 @@
   },
   "reader_how_title": { "message": "Jak to działa?" },
   "reader_library_note": {
-    "message": "Wszystko tutaj to tekstowe kopie artykułów ze stron www, które otworzyłeś w widoku czytania i świadomie zapisałeś w czytelni, oraz artykuły i pliki .epub i .md, które zaimportowałeś opcją Importuj poniżej. Wszystkie te dokumenty otwierają się bez internetu i zostają na twoim urządzeniu, nawet gdy oryginalna strona zniknie."
+    "message": "Wszystko tutaj to tekstowe kopie artykułów ze stron www, które otworzyłeś w widoku czytania i świadomie zapisałeś w czytelni, oraz artykuły i pliki .epub i .md, które zaimportowałeś w zakładce Import poniżej. Wszystkie te dokumenty otwierają się bez internetu i zostają na twoim urządzeniu, nawet gdy oryginalna strona zniknie."
   },
-  "reader_format_title": { "message": "Format pliku" },
   "reader_transfer_note": {
     "message": "Import tylko dodaje to, czego brakuje, i nigdy nie nadpisuje zapisanych danych: artykuł już obecny zachowuje swoją kopię, zapisana fraza zachowuje znaczenia i przyjmuje tylko brakujące zdanie lub wyższy licznik, obecne zakreślenie jest pomijane."
   },
@@ -898,13 +897,13 @@
     }
   },
   "reader_transfer_epub": {
-    "message": "format książki elektronicznej. Książka jest zapisywana jako tekst i obrazki, podzielona na części przy imporcie."
+    "message": "książka elektroniczna albo inny dokument EPUB, razem z obrazkami i spisem treści."
   },
   "reader_backup_scope": {
-    "message": "Kopia zawiera artykuły z zakreśleniami i pozycją czytania, zapisane frazy wszystkich par językowych oraz ustawienia. Zakreślenia z dokumentów EPUB i Markdown też w niej są."
+    "message": "Eksport zapisuje jeden plik .zip, a w nim artykuły z zakreśleniami i pozycją czytania, zapisane frazy wszystkich par językowych oraz ustawienia. Są w nim też zakreślenia z dokumentów EPUB i Markdown. Zachowaj plik jako kopię zapasową albo zaimportuj go na innym urządzeniu."
   },
   "reader_backup_books_note": {
-    "message": "Dokumenty EPUB i Markdown są w kopii tylko po zaznaczeniu pola „Dołącz dokumenty EPUB i Markdown”. W przeciwnym razie zachowaj ich pliki (.epub, .md): gdy ponownie zaimportujesz plik, a po nim kopię, jego zakreślenia wrócą."
+    "message": "Jeśli nie zaznaczysz tego pola, zachowaj pliki .epub i .md: gdy ponownie zaimportujesz plik, a po nim kopię, jego zakreślenia wrócą."
   },
   "reader_export_marks": { "message": "Eksportuj zakreślenia" },
   "reader_marks_export_notes": { "message": "Eksportuj jako notatki (.md)" },
@@ -1058,7 +1057,7 @@
     "placeholders": { "count": { "content": "$1", "example": "1,5" } }
   },
   "reader_transfer_marks": {
-    "message": "tekst Markdown – notatka z innej aplikacji albo dokument wyeksportowany z menu czytnika – który Import dodaje do listy tak jak plik EPUB. Strona Zakreślenia też zapisuje w nim swoje cytaty; po imporcie to tekst do czytania, nie zakreślenia."
+    "message": "tekst Markdown, na przykład notatka z innej aplikacji albo dokument wyeksportowany z re/read."
   },
   "reader_backup_done": {
     "message": "Kopia zapisana do $FILE$ ($SIZE$): $PARTS$.",
@@ -2582,7 +2581,28 @@
     "placeholders": { "title": { "content": "$1", "example": "Old Chinese" } }
   },
   "reader_transfer_link": { "message": "Import i eksport (kopia lub EPUB)" },
-  "reader_transfer_accepts": { "message": "Import rozpoznaje podany plik: kopię re/read (.zip – albo starsze pliki .json listy i zakreśleń), książkę (.epub) albo tekst Markdown (.md)." },
+  "reader_transfer_tab_import": {
+    "message": "Import"
+  },
+  "reader_transfer_tab_export": {
+    "message": "Eksport"
+  },
+  "reader_transfer_choose": {
+    "message": "Wybierz plik"
+  },
+  "reader_transfer_zip": {
+    "message": "kopia re/read, czyli plik z zakładki Eksport, zapisany na tym albo na innym urządzeniu."
+  },
+  "reader_transfer_json": {
+    "message": "pliki starszych wersji re/read, z listą czytelni albo z zakreśleniami."
+  },
+  "reader_transfer_quotes": {
+    "message": "cytaty wyeksportowane na stronie Zakreślenia to też taki plik. Po imporcie jest to tekst do czytania, a nie zakreślenia."
+  },
+  "reader_transfer_details": {
+    "message": "Szczegóły importu"
+  },
+  "reader_transfer_accepts": { "message": "Możesz zaimportować:" },
   "reader_file_label": { "message": "Plik" },
   "reader_words_one": {
     "message": "$COUNT$ słowo",
