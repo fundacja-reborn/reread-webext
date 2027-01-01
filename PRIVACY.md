@@ -1,6 +1,6 @@
 # Privacy policy for re/read
 
-Last updated: 31 December 2026. This document is kept in the extension's repository, so
+Last updated: 1 January 2027. This document is kept in the extension's repository, so
 every change to it is a commit anyone can read: [`PRIVACY.md`](https://github.com/fundacja-reborn/reread-webext/blob/main/PRIVACY.md).
 
 ## The short version

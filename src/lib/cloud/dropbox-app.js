@@ -13,7 +13,7 @@
  *
  * Not frozen: a test puts a key of its own here.
  */
-export const DROPBOX_APP = { key: "", folder: "reread" };
+export const DROPBOX_APP = { key: "b666uegg0ldaa6g", folder: "reread" };
 
 /** @returns {boolean} whether this package can connect to Dropbox at all */
 export const dropboxOffered = () => DROPBOX_APP.key !== "";
