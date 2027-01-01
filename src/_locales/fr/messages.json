@@ -1693,6 +1693,7 @@
   "reader_note_line": { "message": "Note :" },
   "reader_line_add": { "message": "ajouter" },
   "reader_list_notice": { "message": "La liste commence maintenant par le document ouvert ou ajouté en dernier. Vous pouvez changer l'ordre au-dessus de la liste. Les documents peuvent avoir des étiquettes : ajoutez-les sous le titre d'un document ouvert." },
+  "reader_cloud_notice": { "message": "Nouveau : synchronisation via votre cloud. Seul le bouton « Envoyer » y envoie vos données, et jamais à nous." },
   "reader_tags_change": { "message": "Modifier les étiquettes de ce document" },
   "reader_tags_filter_title": { "message": "Filtrer la liste par étiquettes" },
   "reader_tags_untagged": { "message": "Sans étiquette" },
@@ -2971,10 +2972,10 @@
     "message": "cloud, serveur, WebDAV, Nextcloud, Dropbox, synchronisation, chiffrement"
   },
   "options_cloud_intro": {
-    "message": "Facultatif. Synchronisez votre liste de lecture, vos surlignages et vos phrases enregistrées entre vos appareils via votre propre serveur (WebDAV, par exemple Nextcloud). La synchronisation est manuelle : vous appuyez sur « Envoyer » sur un appareil et sur « Télécharger » sur un autre, et rien ne se passe en arrière-plan. Votre cloud ne contient qu'une copie chiffrée : re/read la chiffre sur cet appareil avant l'envoi (chiffrement de bout en bout). Sans le code de la copie, personne ne peut la lire, et re/read n'envoie ce code nulle part."
+    "message": "Facultatif. Synchronisez votre liste de lecture, vos surlignages et vos phrases enregistrées entre vos appareils via votre propre serveur (WebDAV, par exemple Nextcloud). La synchronisation est manuelle : vous appuyez sur « Envoyer » sur un appareil et sur « Télécharger » sur un autre, et rien ne se passe en arrière-plan. Vos données restent sur cet appareil et ne nous sont jamais envoyées. Votre cloud ne contient qu'une copie chiffrée : re/read la chiffre sur cet appareil avant l'envoi (chiffrement de bout en bout). Sans le code de la copie, personne ne peut la lire, et re/read n'envoie ce code nulle part."
   },
   "options_cloud_intro_dropbox": {
-    "message": "Facultatif. Synchronisez votre liste de lecture, vos surlignages et vos phrases enregistrées entre vos appareils via votre Dropbox ou votre propre serveur (WebDAV, par exemple Nextcloud). La synchronisation est manuelle : vous appuyez sur « Envoyer » sur un appareil et sur « Télécharger » sur un autre, et rien ne se passe en arrière-plan. Votre cloud ne contient qu'une copie chiffrée : re/read la chiffre sur cet appareil avant l'envoi (chiffrement de bout en bout). Sans le code de la copie, personne ne peut la lire, et re/read n'envoie ce code nulle part."
+    "message": "Facultatif. Synchronisez votre liste de lecture, vos surlignages et vos phrases enregistrées entre vos appareils via votre Dropbox ou votre propre serveur (WebDAV, par exemple Nextcloud). La synchronisation est manuelle : vous appuyez sur « Envoyer » sur un appareil et sur « Télécharger » sur un autre, et rien ne se passe en arrière-plan. Vos données restent sur cet appareil et ne nous sont jamais envoyées. Votre cloud ne contient qu'une copie chiffrée : re/read la chiffre sur cet appareil avant l'envoi (chiffrement de bout en bout). Sans le code de la copie, personne ne peut la lire, et re/read n'envoie ce code nulle part."
   },
   "options_cloud_private": {
     "message": "La copie ne peut pas être configurée dans une fenêtre privée : le navigateur supprime tout ce que re/read y enregistre."

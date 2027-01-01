@@ -1639,6 +1639,7 @@
   "reader_note_line": { "message": "Notiz:" },
   "reader_line_add": { "message": "hinzufügen" },
   "reader_list_notice": { "message": "Die Liste beginnt jetzt mit dem Dokument, das Sie zuletzt geöffnet oder hinzugefügt haben. Die Reihenfolge ändern Sie über der Liste. Dokumente können Tags haben: Sie fügen sie unter dem Titel eines geöffneten Dokuments hinzu." },
+  "reader_cloud_notice": { "message": "Neu: Synchronisierung über Ihre Cloud. Daten verlassen das Gerät nur, wenn Sie „Senden“ drücken, und gehen nie an uns." },
   "reader_tags_change": { "message": "Tags dieses Dokuments ändern" },
   "reader_tags_filter_title": { "message": "Liste nach Tags filtern" },
   "reader_tags_untagged": { "message": "Ohne Tags" },
@@ -2853,10 +2854,10 @@
     "message": "Cloud, Server, WebDAV, Nextcloud, Dropbox, Synchronisierung, Verschlüsselung"
   },
   "options_cloud_intro": {
-    "message": "Optional. Synchronisieren Sie Ihre Leseliste, Ihre Markierungen und Ihren gespeicherten Wortschatz zwischen Ihren Geräten über Ihren eigenen Server (WebDAV, zum Beispiel Nextcloud). Die Synchronisierung erfolgt von Hand: Sie drücken „Senden“ auf einem Gerät und „Herunterladen“ auf einem anderen, und im Hintergrund geschieht nichts. In Ihrer Cloud liegt nur eine verschlüsselte Kopie: re/read verschlüsselt sie auf diesem Gerät vor dem Senden (Ende-zu-Ende-Verschlüsselung). Ohne den Code der Kopie kann niemand sie lesen, und re/read sendet diesen Code nirgendwohin."
+    "message": "Optional. Synchronisieren Sie Ihre Leseliste, Ihre Markierungen und Ihren gespeicherten Wortschatz zwischen Ihren Geräten über Ihren eigenen Server (WebDAV, zum Beispiel Nextcloud). Die Synchronisierung erfolgt von Hand: Sie drücken „Senden“ auf einem Gerät und „Herunterladen“ auf einem anderen, und im Hintergrund geschieht nichts. Ihre Daten bleiben auf diesem Gerät und werden nie an uns gesendet. In Ihrer Cloud liegt nur eine verschlüsselte Kopie: re/read verschlüsselt sie auf diesem Gerät vor dem Senden (Ende-zu-Ende-Verschlüsselung). Ohne den Code der Kopie kann niemand sie lesen, und re/read sendet diesen Code nirgendwohin."
   },
   "options_cloud_intro_dropbox": {
-    "message": "Optional. Synchronisieren Sie Ihre Leseliste, Ihre Markierungen und Ihren gespeicherten Wortschatz zwischen Ihren Geräten über Ihre Dropbox oder Ihren eigenen Server (WebDAV, zum Beispiel Nextcloud). Die Synchronisierung erfolgt von Hand: Sie drücken „Senden“ auf einem Gerät und „Herunterladen“ auf einem anderen, und im Hintergrund geschieht nichts. In Ihrer Cloud liegt nur eine verschlüsselte Kopie: re/read verschlüsselt sie auf diesem Gerät vor dem Senden (Ende-zu-Ende-Verschlüsselung). Ohne den Code der Kopie kann niemand sie lesen, und re/read sendet diesen Code nirgendwohin."
+    "message": "Optional. Synchronisieren Sie Ihre Leseliste, Ihre Markierungen und Ihren gespeicherten Wortschatz zwischen Ihren Geräten über Ihre Dropbox oder Ihren eigenen Server (WebDAV, zum Beispiel Nextcloud). Die Synchronisierung erfolgt von Hand: Sie drücken „Senden“ auf einem Gerät und „Herunterladen“ auf einem anderen, und im Hintergrund geschieht nichts. Ihre Daten bleiben auf diesem Gerät und werden nie an uns gesendet. In Ihrer Cloud liegt nur eine verschlüsselte Kopie: re/read verschlüsselt sie auf diesem Gerät vor dem Senden (Ende-zu-Ende-Verschlüsselung). Ohne den Code der Kopie kann niemand sie lesen, und re/read sendet diesen Code nirgendwohin."
   },
   "options_cloud_private": {
     "message": "In einem privaten Fenster lässt sich die Kopie nicht einrichten: Der Browser löscht alles, was re/read darin speichert."

@@ -332,12 +332,13 @@ function makeMenus() {
 
 webext().runtime.onInstalled.addListener((details) => {
   // A profile that starts with this version never knew the reading list in
-  // its earlier order (D335): the word about the change is not owed to it.
-  // An update leaves the setting alone - owed until the word is closed.
+  // its earlier order (D335), nor re/read without the sync (D381): the words
+  // about what changed are not owed to it. An update leaves the settings
+  // alone - each word is owed until it is closed.
   if (details?.reason === "install") {
-    void writeConfig({ libraryWordSaid: true }).catch(() => {
-      // Storage unreachable: the word is said once, to a reader it is not
-      // news for - a sentence with a close, and nothing else.
+    void writeConfig({ libraryWordSaid: true, cloudWordSaid: true }).catch(() => {
+      // Storage unreachable: the words are said once each, to a reader they
+      // are not news for - a sentence with a close, and nothing else.
     });
   }
   makeMenus();

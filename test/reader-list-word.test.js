@@ -42,7 +42,7 @@ describe("the word about the reading list (D335) - the setting", () => {
     const background = await source("src/background/index.js");
     assert.match(
       background,
-      /webext\(\)\.runtime\.onInstalled\.addListener\(\(details\) => \{\s*(?:\/\/[^\n]*\s*)*if \(details\?\.reason === "install"\) \{\s*void writeConfig\(\{ libraryWordSaid: true \}\)\.catch\(\(\) => \{/,
+      /webext\(\)\.runtime\.onInstalled\.addListener\(\(details\) => \{\s*(?:\/\/[^\n]*\s*)*if \(details\?\.reason === "install"\) \{\s*void writeConfig\(\{ libraryWordSaid: true, cloudWordSaid: true \}\)\.catch\(\(\) => \{/,
     );
     // The one write of the field outside the reader's page.
     assert.equal(background.split("libraryWordSaid").length - 1, 1);
@@ -69,7 +69,7 @@ describe("the word about the reading list (D335) - when it is said", () => {
 
   it("has no button, and takes the notice as its own", async () => {
     const offer = bodyOf(await source("src/reader/reader.js"), "offerListWord");
-    assert.match(offer, /noticeText\.textContent = t\("reader_list_notice"\);\s*offerMarkRemoval\(null\);\s*noticeOffer = "list";\s*notice\.hidden = false;/);
+    assert.match(offer, /noticeText\.textContent = t\("reader_list_notice"\);\s*offerMarkRemoval\(null\);\s*noticeOffer = "list";\s*listWordSaid = true;\s*notice\.hidden = false;/);
     assert.doesNotMatch(offer, /noticeAct/);
   });
 
@@ -81,7 +81,7 @@ describe("the word about the reading list (D335) - when it is said", () => {
 
   it("leaves with the list and comes back with it", async () => {
     const enter = bodyOf(await source("src/reader/reader.js"), "enterView");
-    assert.match(enter, /if \(noticeOffer === "list" && room !== "list"\) hideNotice\(\);/);
+    assert.match(enter, /if \(\(noticeOffer === "list" \|\| noticeOffer === "cloud"\) && room !== "list"\) hideNotice\(\);/);
   });
 });
 
@@ -98,7 +98,7 @@ describe("the word about the reading list (D335) - its answer", () => {
   it("is given up to any other sentence, with its offer", async () => {
     const reader = await source("src/reader/reader.js");
     assert.match(bodyOf(reader, "showNotice"), /noticeOffer = null;/, "a sentence about a failed write would store the answer on its close");
-    assert.match(reader, /@type \{"layout" \| "place" \| "pictures" \| "pair" \| "pair-back" \| "install" \| "pages" \| "list" \| null\}/);
+    assert.match(reader, /@type \{"layout" \| "place" \| "pictures" \| "pair" \| "pair-back" \| "install" \| "pages" \| "list" \| "cloud" \| null\}/);
   });
 });
 

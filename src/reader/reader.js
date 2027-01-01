@@ -793,6 +793,7 @@ const cloudCopy = armCloudCopy({
     transferStatus("");
   },
   offer: offerCloudCopy,
+  known: cloudKnown,
 });
 const navCloud = document.getElementById("nav-cloud");
 const libraryCloudLink = document.getElementById("library-cloud-link");
@@ -1582,9 +1583,10 @@ let noticeMark = null;
  * fetched (D326) - whose button stops it - the pair a document's own answer
  * made the reader take by itself (D327), with the way back, the word about
  * ordinary pages after the first pair (D329), the word about the reading
- * list (D335) - no button either - or nothing.
+ * list (D335) - no button either - the word about syncing (D381), whose
+ * button leads to its settings, or nothing.
  *
- * @type {"layout" | "place" | "pictures" | "pair" | "pair-back" | "install" | "pages" | "list" | null}
+ * @type {"layout" | "place" | "pictures" | "pair" | "pair-back" | "install" | "pages" | "list" | "cloud" | null}
  */
 let noticeOffer = null;
 
@@ -1751,6 +1753,7 @@ function offerListWord() {
   noticeText.textContent = t("reader_list_notice");
   offerMarkRemoval(null);
   noticeOffer = "list";
+  listWordSaid = true;
   notice.hidden = false;
 }
 
@@ -1764,6 +1767,71 @@ async function answerListWord() {
     adoptConfig(await writeConfig({ libraryWordSaid: true }));
   } catch {
     // Nothing to say: the list stands as it stood.
+  }
+}
+
+/** Whether this device is connected to a cloud - null until it has been asked, and for good in a private window. @type {boolean | null} */
+let cloudHere = null;
+
+/**
+ * Whether the list has had a word of its own said over it since it came on
+ * screen: one a visit, so closing the word about the list (D335) does not
+ * bring the word about syncing up in its place.
+ */
+let listWordSaid = false;
+
+/**
+ * The word about syncing through the reader's own cloud (D381), said once
+ * over the list of a profile from before there was any: the feature sits in
+ * the settings, where a reader who set re/read up once does not go again
+ * (Michał's rule of 2026-11-30: news a reader should have is said once,
+ * where they are). The sentence names what matters to a reader of a tool
+ * that promised no cloud: the cloud is theirs, only a press sends anything,
+ * and nothing goes to re/read's authors. The button leads to the settings.
+ *
+ * The terms of the word about the list (`offerListWord`), and three more:
+ * a list with a document in it, a device known to have no connection, and
+ * no other word said over the list during this visit. Closing it, its
+ * button and connecting (`options/cloud-copy.js`) each store the answer.
+ */
+function offerCloudWord() {
+  if (notice === null || noticeText === null || noticeAct === null) return;
+  if (!settingsAdopted || settings.cloudWordSaid || cloudHere !== false) return;
+  if (document.body.dataset["view"] !== "list" || !notice.hidden) return;
+  if (listDocuments === 0 || listWordSaid) return;
+  noticeText.textContent = t("reader_cloud_notice");
+  offerMarkRemoval(null);
+  noticeOffer = "cloud";
+  listWordSaid = true;
+  const label = t("options_cloud_setup");
+  noticeAct.removeAttribute("data-label");
+  noticeAct.removeAttribute("data-title");
+  noticeAct.style.removeProperty("min-width");
+  noticeAct.textContent = label;
+  noticeAct.setAttribute("aria-label", label);
+  noticeAct.hidden = false;
+  notice.hidden = false;
+}
+
+/**
+ * Whether this device has a connection, as `cloud-copy.js` has just read it:
+ * at the page's start, and when it is connected in the settings of another
+ * tab - the word then leaves, its news being old.
+ *
+ * @param {boolean} connected
+ */
+function cloudKnown(connected) {
+  cloudHere = connected;
+  if (noticeOffer === "cloud" && connected) hideNotice();
+  else offerCloudWord();
+}
+
+/** The answer to the word about syncing, on the terms of `answerListWord`. */
+async function answerCloudWord() {
+  try {
+    adoptConfig(await writeConfig({ cloudWordSaid: true }));
+  } catch {
+    // Nothing to say: it is owed still, and comes with the next visit.
   }
 }
 
@@ -7887,7 +7955,9 @@ function enterView(room) {
   document.body.dataset["view"] = room;
   followCloudCopy();
   // The word about the list (D335) is said over the list and leaves with it.
-  if (noticeOffer === "list" && room !== "list") hideNotice();
+  // So does the word about syncing (D381), and the next visit may have one.
+  if ((noticeOffer === "list" || noticeOffer === "cloud") && room !== "list") hideNotice();
+  if (room !== "list") listWordSaid = false;
   offerLists.close();
   closePanels();
 }
@@ -8287,6 +8357,8 @@ async function refreshLibrary() {
   // was just drawn.
   listDocuments = entries.length;
   offerListWord();
+  // And the word about syncing (D381), where that one is not owed.
+  offerCloudWord();
   renderLibraryPager(view);
   applyLibrarySearchVisibility();
   // The rows from before the count (D226), filled behind the list once it
@@ -13993,6 +14065,9 @@ function adoptConfig(config) {
   // before the stored settings arrived.
   if (noticeOffer === "list" && config.libraryWordSaid) hideNotice();
   else offerListWord();
+  // The word about syncing (D381) on the same terms.
+  if (noticeOffer === "cloud" && config.cloudWordSaid) hideNotice();
+  else offerCloudWord();
   dressPage(config.customCss);
   applyUnderline(config);
   applySpeech();
@@ -14690,6 +14765,7 @@ noticeClose?.addEventListener("click", () => {
   if (answered === "layout") void answerLayout("paged");
   else if (answered === "pictures") void answerPictures();
   else if (answered === "list") void answerListWord();
+  else if (answered === "cloud") void answerCloudWord();
 });
 
 noticeAct?.addEventListener("click", () => {
@@ -14727,6 +14803,14 @@ noticeAct?.addEventListener("click", () => {
     pagesOwed = false;
     hideNotice();
     void keepPagesToReader();
+    return;
+  }
+  // The settings of the sync (D381), at their own place on the page. The
+  // word has been heard by whoever pressed its button.
+  if (noticeOffer === "cloud") {
+    hideNotice();
+    void answerCloudWord();
+    openRoom("settings", "cloud-copy");
     return;
   }
   // Cancel under the progress of a fetch (D326): the road stops at its
