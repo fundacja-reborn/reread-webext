@@ -5,7 +5,7 @@
   },
 
   "extension_description": {
-    "message": "Read web articles and EPUB books offline - and learn the language you read them in. Nothing you read leaves your device."
+    "message": "Read web articles and EPUB books offline - and learn the language you read them in. None of it ever reaches us."
   },
 
   "pair_label": {
@@ -163,7 +163,7 @@
 
   "vocab_title": { "message": "re/read - saved phrases" },
   "vocab_intro": {
-    "message": "Every phrase you kept for this language pair, newest first - saved while reading, stored only on this device. $LEARNED$ moves a phrase to the Learned list and takes its underlines away; $EDIT$ rewrites what it means, one meaning per line. Several meanings at once: separate them with a semicolon. Beside a phrase, two counts - a magnifier and a book: how many times you checked it (opened its bubble), and how many times it occurred in the texts you finished - a part of a book you left through Next under its text, an article you marked as read. The list can be ordered by either.",
+    "message": "Every phrase you kept for this language pair, newest first - saved while reading, stored on this device. $LEARNED$ moves a phrase to the Learned list and takes its underlines away; $EDIT$ rewrites what it means, one meaning per line. Several meanings at once: separate them with a semicolon. Beside a phrase, two counts - a magnifier and a book: how many times you checked it (opened its bubble), and how many times it occurred in the texts you finished - a part of a book you left through Next under its text, an article you marked as read. The list can be ordered by either.",
     "description": "The buttons quoted are bubble_learned and bubble_edit, passed in so the three can never drift apart.",
     "placeholders": {
       "learned": { "content": "$1", "example": "Learned" },
@@ -3322,7 +3322,7 @@
   },
 
   "options_save_sentence_more": {
-    "message": "The sentence is then shown under the phrase on the saved phrases page. If a phrase was saved earlier without a sentence, the sentence around it is saved the next time you open its bubble on a page. Like the phrase, the sentence is kept only on this device. Switched off, no new sentence is saved, but the ones saved earlier are not deleted.",
+    "message": "The sentence is then shown under the phrase on the saved phrases page. If a phrase was saved earlier without a sentence, the sentence around it is saved the next time you open its bubble on a page. Like the phrase, the sentence is kept on this device. Switched off, no new sentence is saved, but the ones saved earlier are not deleted.",
     "description": "The rest of the options_save_sentence_hint description, behind the row's More button."
   },
   "options_no_translation": { "message": "Use without a translation model" },

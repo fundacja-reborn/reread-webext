@@ -2,7 +2,7 @@
   "locale_code": { "message": "pl" },
 
   "extension_description": {
-    "message": "Czytaj artykuły ze stron i książki EPUB offline – i ucz się języka, w którym je czytasz. Nic z tego nie opuszcza urządzenia."
+    "message": "Czytaj artykuły ze stron i książki EPUB offline – i ucz się języka, w którym je czytasz. Nic z tego do nas nie trafia."
   },
 
   "pair_label": {
@@ -100,7 +100,7 @@
 
   "vocab_title": { "message": "re/read – zapisane frazy" },
   "vocab_intro": {
-    "message": "Wszystkie frazy zachowane dla tej pary językowej, od najnowszych – zapisane podczas czytania i przechowywane tylko na tym urządzeniu. „$LEARNED$” przenosi frazę na listę „Nauczone” i zdejmuje jej podkreślenia; „$EDIT$” pozwala przepisać znaczenia, po jednym w linii. Kilka znaczeń naraz rozdziel średnikiem. Przy frazie dwie liczby – lupa i książka: ile razy ją sprawdzałeś (otwierałeś jej dymek) i ile razy wystąpiła w tekstach, które skończyłeś – w części książki, z której wyszedłeś przyciskiem „Następna” pod tekstem, albo w artykule oznaczonym jako przeczytany. Listę można uporządkować według każdej z nich.",
+    "message": "Wszystkie frazy zachowane dla tej pary językowej, od najnowszych – zapisane podczas czytania i przechowywane na tym urządzeniu. „$LEARNED$” przenosi frazę na listę „Nauczone” i zdejmuje jej podkreślenia; „$EDIT$” pozwala przepisać znaczenia, po jednym w linii. Kilka znaczeń naraz rozdziel średnikiem. Przy frazie dwie liczby – lupa i książka: ile razy ją sprawdzałeś (otwierałeś jej dymek) i ile razy wystąpiła w tekstach, które skończyłeś – w części książki, z której wyszedłeś przyciskiem „Następna” pod tekstem, albo w artykule oznaczonym jako przeczytany. Listę można uporządkować według każdej z nich.",
     "placeholders": {
       "learned": { "content": "$1", "example": "Znam to" },
       "edit": { "content": "$2", "example": "Edytuj" }
@@ -3686,7 +3686,7 @@
   },
 
   "options_save_sentence_more": {
-    "message": "Zdanie jest wyświetlane potem pod frazą na stronie zapisanych fraz. Jeśli fraza była zapisana wcześniej bez zdania, zdanie wokół niej jest zapisywane przy następnym otwarciu jej dymka na stronie. Tak jak fraza, zdanie jest przechowywane tylko na tym urządzeniu. Po wyłączeniu tej opcji nowe zdania nie są zapisywane, ale te zapisane wcześniej nie są usuwane.",
+    "message": "Zdanie jest wyświetlane potem pod frazą na stronie zapisanych fraz. Jeśli fraza była zapisana wcześniej bez zdania, zdanie wokół niej jest zapisywane przy następnym otwarciu jej dymka na stronie. Tak jak fraza, zdanie jest przechowywane na tym urządzeniu. Po wyłączeniu tej opcji nowe zdania nie są zapisywane, ale te zapisane wcześniej nie są usuwane.",
     "description": "The rest of the options_save_sentence_hint description, behind the row's More button."
   },
   "options_no_translation": { "message": "Używaj bez modelu tłumaczenia" },
