@@ -633,6 +633,12 @@
              document's own quotes; over the list, everybody's. Like the
              list row it hides in the room it names. -->
         <button id="nav-marks" type="button" data-group="text" data-i18n="reader_marks_title">Highlights</button>
+        <!-- The saved phrases beside the highlights (D395): the two things
+             a reader takes from a text, of one weight, and side by side in
+             the other pages' menus. They stood with the doors until then,
+             and over the reading list, where the highlights are everybody's,
+             a line and the full screen stood between the two. -->
+        <button id="nav-vocabulary" type="button" data-group="text" data-i18n="saved_phrases">Saved phrases</button>
         <!-- The reader's note on the whole document (D282): the dialog a
              highlight's note opens, over the document's title instead of a
              quote. The row's words say whether a note stands (Add / Edit);
@@ -742,15 +748,15 @@
           <span class="fullscreen-exit" data-i18n="reader_fullscreen_exit">Exit full screen</span>
         </button>
         <!-- The doors (D117, D235): the extension's own rooms first - the
-             phrases the reading feeds, the list this document came from -
-             and the one door out of the extension after them, the last row
-             before the settings. Each hides in the room it names. -->
-        <button id="nav-vocabulary" type="button" data-group="pages" data-i18n="saved_phrases">Saved phrases</button>
+             list this document came from, the page of the sync - and the one
+             door out of the extension after them, the last row before the
+             settings. Each hides in the room it names. The order is that of
+             the other pages' menus (D395). -->
+        <button id="nav-library" type="button" data-group="pages" data-i18n="reading_list" hidden>Offline reading list</button>
         <!-- The page of the copy in the reader's cloud (D370), on a device
              connected to a server in the settings and nowhere else
              (`cloud-copy.js`). -->
         <button id="nav-cloud" type="button" data-group="pages" data-i18n="cloud_title" hidden>Sync through your cloud</button>
-        <button id="nav-library" type="button" data-group="pages" data-i18n="reading_list" hidden>Offline reading list</button>
         <a id="original" data-group="pages" data-i18n="reader_open_original" hidden>Open the original</a>
         <button id="nav-settings" type="button" data-group="pages" data-i18n="settings">Settings</button>
       <!--
