@@ -43,6 +43,9 @@ describe("the reader's menu", () => {
       // a time - before the reader's own words on it.
       "nav-gallery",
       "nav-marks",
+      // The saved phrases beside the highlights (D395), here and in the
+      // menus of the other pages.
+      "nav-vocabulary",
       // The reader's own words on the whole document (D282), beside the
       // highlights they belong with.
       "nav-note",
@@ -61,14 +64,33 @@ describe("the reader's menu", () => {
       // The window.
       "nav-fullscreen",
       // The doors: the extension's own rooms, then the one out of it.
-      "nav-vocabulary",
+      "nav-library",
       // The copy in the reader's cloud (D370), on a connected device alone.
       "nav-cloud",
-      "nav-library",
       "original",
       // The door every menu keeps at the bottom.
       "nav-settings",
     ]);
+  });
+
+  it("names the rooms in the order of the other pages' menus, the highlights and the phrases side by side (D395)", async () => {
+    // Michał's question, 2027-01-01: over the reading list a line and the
+    // full screen stood between the two.
+    const ROOMS = ["nav-library", "nav-marks", "nav-vocabulary", "nav-cloud", "nav-settings"];
+    /** @param {string} page */
+    const rooms = async (page) => menuRows(await source(page)).filter((id) => ROOMS.includes(id));
+    // A page's own room is not in its menu.
+    assert.deepEqual(await rooms("options/options.html"), ROOMS.filter((id) => id !== "nav-settings"));
+    assert.deepEqual(await rooms("vocab/vocab.html"), ROOMS.filter((id) => id !== "nav-vocabulary"));
+    // The toolbar's popup names its rooms in the same order.
+    const popup = await source("popup/index.html");
+    const doors = Array.from(popup.matchAll(/<button [^>]*id="(open-(?:library|marks|vocabulary|settings))"/gu), (match) => match[1]);
+    assert.deepEqual(doors, ["open-library", "open-marks", "open-vocabulary", "open-settings"]);
+    // In the reader the two stand among the rows about the text, over the
+    // doors: over a document the highlights are that document's own.
+    assert.deepEqual(await rooms("reader/reader.html"), ["nav-marks", "nav-vocabulary", "nav-library", "nav-cloud", "nav-settings"]);
+    const markup = await source("reader/reader.html");
+    for (const id of ["nav-marks", "nav-vocabulary"]) assert.match(markup, new RegExp(`<button id="${id}" type="button" data-group="text"`), `a line stands between the two: ${id}`);
   });
 });
 
