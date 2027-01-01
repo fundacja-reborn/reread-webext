@@ -76,6 +76,15 @@ describe("the rows of the Aa panel", () => {
     }
   });
 
+  it("fit the five papers on a phone's one line, in both panels alike (D384)", () => {
+    for (const { what, css, choices } of PANELS) {
+      const fit = `@media (max-width: 30rem) {\n  :root:where(:not([data-reader-theme="eink"])) ${choices}:where(#theme-choices) button {\n    padding-inline: clamp(0.2rem, 0.2rem + (100vw - 360px) / 10, 0.6rem);\n  }\n}`;
+      assert.ok(css.includes(fit), what);
+      // After the fused group's own rules, which are as heavy.
+      assert.ok(css.indexOf(fit) > css.indexOf(`${choices} button::after`), what);
+    }
+  });
+
   it("keep the reader's foot strip across both columns", () => {
     assert.match(ruleOf(reader, ".panel-more"), /grid-column: 1 \/ -1;/);
   });

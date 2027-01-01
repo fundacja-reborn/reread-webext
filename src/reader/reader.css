@@ -720,8 +720,9 @@ html {
      (page.css), and the one this box cast from its own paper's edge before
      the panels became sheets. Not the line under the panel of 2026-09-01,
      which read as clutter: a shadow falls on the page, a line stood in the
-     panel. */
-  box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.35);
+     panel. On dark paper, where a shadow is not seen, the edge is drawn
+     (`--ui-sheet-edge`, page.css). */
+  box-shadow: 0 1px 0 var(--ui-sheet-edge), 0 10px 24px -8px rgb(0 0 0 / 0.35);
 }
 
 .reader-chrome > .nav-menu {
@@ -755,6 +756,10 @@ html {
     border: 1px solid var(--ui-outline);
     border-radius: var(--ui-radius-l);
     box-shadow: var(--ui-shadow-pop);
+    /* A layer over a page that is not dimmed: on the raised paper, and its
+       foot strip (`.panel-more`) with it. */
+    --panel-paper: var(--surface-raised);
+    background: var(--panel-paper);
   }
 
   body.reader:has(#menu-panel:not([hidden])) .panel-scrim {
@@ -812,7 +817,7 @@ html {
   padding: 0;
   border: 0;
   border-radius: 0;
-  background: var(--page-bg);
+  background: var(--panel-paper, var(--page-bg));
   color: var(--page-muted);
 }
 
@@ -965,6 +970,17 @@ html {
 
 :root:where(:not([data-reader-theme="eink"])) .reader-choices:where([id$="-choices"]:not(#marker-color-choices), :has(> output)) button:where(:hover:not(:disabled)) {
   background: var(--ui-fill-hover);
+}
+
+/* The five papers on one line from 360px up, in all six languages (D384):
+   the longest name of a setting leaves them 227px there, and their words
+   take 165 to 182. The air round a word grows with the window, a tenth of
+   every pixel it gains for each of its ten sides, back to the other rows'
+   air. Narrower than that they break in two lines, as every row may. */
+@media (max-width: 30rem) {
+  :root:where(:not([data-reader-theme="eink"])) .reader-choices:where(#theme-choices) button {
+    padding-inline: clamp(0.2rem, 0.2rem + (100vw - 360px) / 10, 0.6rem);
+  }
 }
 
 /* The one that is on, said with the bar's own wash (`.page-tools`,
@@ -1455,6 +1471,13 @@ body.reader[data-view="cloud"] .reader-setting:not(#theme-setting) {
    air in the title's own line. */
 body.reader:is([data-view="list"], [data-view="marks"], [data-view="cloud"]) #page {
   margin-top: 1rem;
+}
+
+/* The title and the headings of the text being read keep the bold a browser
+   gives them, which our own pages' names have set aside (page.css). No more
+   weight than that rule's, so a reader's own CSS has the last word. */
+:where(#article) :is(h1, h2, h3) {
+  font-weight: bold;
 }
 
 #article h1 {
@@ -2046,27 +2069,14 @@ body.reader[data-view="cloud"] {
    text color, so the label stays readable in all four themes. The wash is
    the bar's quarter of the accent (`.page-tools`, page.css) since D225's
    smoke: at 12% it rounded back into an e-ink panel's paper, and the tab
-   in view looked like the other one (Michał's Boox, 2026-09-15). The
-   weight says it a second way (D382): the wash stands 1.2:1 to 1.4:1 to
-   the fill around it, which is little for the one sign of a state. */
+   in view looked like the other one (Michał's Boox, 2026-09-15). The fill
+   says it alone: a bolder label said it a second time for one pull request
+   (D382), and two voices in one pair of tabs read as a mistake (Michał,
+   2027-01-01). */
 .library-segments button[aria-pressed="true"] {
   border-color: var(--page-pressed-frame);
   background: var(--page-pressed-bg);
   background-clip: padding-box;
-  font-weight: 600;
-}
-
-/* A tab is as wide as its label in the heavier weight, lit or not, so the
-   tabs hold their places when the choice moves: the label written again,
-   unseen and without height, off the attribute the script keeps beside the
-   text. */
-.library-segments button::before {
-  content: attr(data-label);
-  display: block;
-  height: 0;
-  overflow: hidden;
-  visibility: hidden;
-  font-weight: 600;
 }
 
 /* On a phone the two tabs were equal halves of the line, and the longer

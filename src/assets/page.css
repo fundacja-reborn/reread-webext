@@ -96,6 +96,13 @@
   --ui-radius-m: 8px;
   --ui-radius-l: 12px;
   --ui-shadow-pop: 0 0 0 1px var(--ui-separator), 0 6px 24px rgb(0 0 0 / 0.16);
+  /* The edge of a panel over the dimmed page (D384): on light paper the
+     panel is the one thing lit, and a line under it read as clutter
+     (Michał, 2026-09-01). On dark paper the panel and the dimmed page are
+     two dark greys, and a shadow on the darker one is not seen, so there
+     the edge is drawn. */
+  --ui-sheet-edge: transparent;
+  --ui-heading-weight: 600;
 }
 
 /* Dark ink is dimmed on purpose: near-white on near-black (#f2f4f8 measured
@@ -121,6 +128,7 @@
     --ui-fill-hover: color-mix(in srgb, var(--page-fg) 15%, transparent);
     --ui-fill-solid: color-mix(in srgb, var(--page-fg) 9%, var(--page-bg));
     --ui-shadow-pop: 0 0 0 1px color-mix(in srgb, var(--page-fg) 24%, var(--page-bg)), 0 8px 28px rgb(0 0 0 / 0.5);
+    --ui-sheet-edge: var(--page-line);
   }
 }
 
@@ -149,6 +157,7 @@
   --ui-fill-hover: color-mix(in srgb, var(--page-fg) 11%, transparent);
   --ui-fill-solid: color-mix(in srgb, var(--page-fg) 6%, var(--page-bg));
   --ui-shadow-pop: 0 0 0 1px var(--ui-separator), 0 6px 24px rgb(0 0 0 / 0.16);
+  --ui-sheet-edge: transparent;
 }
 
 :root[data-reader-theme="dark"] {
@@ -167,6 +176,7 @@
   --ui-fill-hover: color-mix(in srgb, var(--page-fg) 15%, transparent);
   --ui-fill-solid: color-mix(in srgb, var(--page-fg) 9%, var(--page-bg));
   --ui-shadow-pop: 0 0 0 1px color-mix(in srgb, var(--page-fg) 24%, var(--page-bg)), 0 8px 28px rgb(0 0 0 / 0.5);
+  --ui-sheet-edge: var(--page-line);
 }
 
 /* Paper rather than a dimmed white: the point of sepia is less blue light at
@@ -188,6 +198,7 @@
   --ui-fill-hover: color-mix(in srgb, var(--page-fg) 11%, transparent);
   --ui-fill-solid: color-mix(in srgb, var(--page-fg) 6%, var(--page-bg));
   --ui-shadow-pop: 0 0 0 1px var(--ui-separator), 0 6px 24px rgb(0 0 0 / 0.16);
+  --ui-sheet-edge: transparent;
 }
 
 /* E-ink (D234): the light theme's shape in the sixteen greys an e-ink
@@ -419,6 +430,17 @@ body {
   font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
   background: var(--page-bg);
   color: var(--page-fg);
+}
+
+/* The names of our own pages and of their parts are a step under bold
+   (Michał, 2027-01-01): at 1.5rem the full weight was the heaviest thing on
+   the screen, and it stands beside glyphs drawn in a hairline. A system
+   face with no such step answers with its bold. The text somebody reads
+   keeps the bold its page or its book gives a heading (reader.css). */
+h1,
+h2,
+h3 {
+  font-weight: var(--ui-heading-weight);
 }
 
 h1 {
@@ -1179,7 +1201,7 @@ body:not(.reader):has(.panel-scrim:not([hidden])) .page-chrome::before {
   inset: -100vh calc(50% - 50vw) 0;
   z-index: -1;
   background: var(--page-bg);
-  box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.35);
+  box-shadow: 0 1px 0 var(--ui-sheet-edge), 0 10px 24px -8px rgb(0 0 0 / 0.35);
 }
 
 :root:has(.panel-scrim:not([hidden])) {

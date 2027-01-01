@@ -349,7 +349,7 @@ describe("the bar stuck to the top of every page", () => {
     assert.match(sheets, /background: var\(--page-bg\);/, "the dimmed page shows through a sheet");
     // The shadow that says which layer the sheet is - the other pages' box
     // casts the same one on the dimmed page (page.css); e-ink paper drops it.
-    assert.match(sheets, /box-shadow: 0 10px 24px -8px rgb\(0 0 0 \/ 0\.35\);/, "the sheet casts no shadow on the dimmed page");
+    assert.match(sheets, /box-shadow: 0 1px 0 var\(--ui-sheet-edge\), 0 10px 24px -8px rgb\(0 0 0 \/ 0\.35\);/, "the sheet casts no shadow on the dimmed page");
     assert.match(styles, /:root\[data-reader-theme="eink"\] \.reader-chrome > :is\(\.reader-panel, \.nav-menu\) \{\s*box-shadow: none;/, "the sheet dithers a shadow on e-ink paper");
     // The curtains and the footer stand under the scrim: at zero, with the
     // pins and the badges, and never beside the scrim's 1 (a white strip

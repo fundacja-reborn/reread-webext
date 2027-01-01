@@ -350,9 +350,8 @@ describe("the settings page's type", () => {
     assert.deepEqual(
       heavy,
       [
-        "header h1",
-        "main h2",
-        "main h3",
+        // The title, the sections and the doors have every page's weight
+        // (`--ui-heading-weight`, page.css).
         // The two the lists brought (D263), which since D265 stand inside the
         // cards as their labels.
         "main h4",

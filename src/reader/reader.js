@@ -8303,9 +8303,6 @@ async function refreshLibrary() {
         ? t("reader_segment_read_count", view.read.toLocaleString())
         : t("reader_segment_unread_count", view.unread.toLocaleString());
     button.textContent = label;
-    // Once more for the stylesheet, which keeps the tab as wide as its
-    // label in the heavier weight of the tab in view.
-    button.setAttribute("data-label", label);
   }
 
   // "3 of 12 documents for …" while the filter narrows the segment down,
