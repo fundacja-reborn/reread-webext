@@ -241,6 +241,7 @@ import {
   setArticleMoments,
   setArticleTags,
   setArticleTitle,
+  setCredit,
   setPictures,
   setReadAt,
   setWords,
@@ -387,6 +388,7 @@ import {
   restoreMarks,
 } from "../lib/store/marks.js";
 import { keptTitles, readMarksBackup } from "../lib/store/marks-backup.js";
+import { asCredit, creditNames } from "../lib/store/credit.js";
 import { Segment, emptySentence, savedArticle } from "../lib/store/saved-article.js";
 import {
   commonTags,
@@ -935,8 +937,10 @@ const titleCloseButton = document.getElementById("title-close");
  * the list (null). A fresh object every time something renders, so a slow
  * answer can tell that the view it was fetched for is gone by identity alone.
  * For a book, `url` is its id - the same name it goes by everywhere else.
+ * An article carries the names under its title (D390), for the row a save of
+ * a live page writes.
  *
- * @type {{ origin: "live" | "saved", url: string }
+ * @type {{ origin: "live" | "saved", url: string, credit?: import("../lib/store/credit.js").Credit }
  *   | { origin: "book", url: string, segmentIndex: number, segmentCount: number }
  *   | null}
  */
@@ -2181,7 +2185,7 @@ function setBase(doc, url) {
  *   origin: "live" | "saved" | "book",
  *   url: string,
  *   title: string,
- *   credit: string[],
+ *   credit: import("../lib/store/credit.js").Credit,
  *   dir: string | null,
  *   lang: string | null,
  *   link: string | null,
@@ -2275,8 +2279,9 @@ function renderArticle(piece) {
 
   titleElement.textContent = piece.title;
   if (bylineElement !== null) {
-    bylineElement.textContent = piece.credit.join(" - ");
-    bylineElement.hidden = piece.credit.length === 0;
+    const names = creditNames(piece.credit);
+    bylineElement.textContent = names.join(" - ");
+    bylineElement.hidden = names.length === 0;
   }
   // A book wears its head once, at its beginning (D270, `bookFrame`): the
   // title, the author and the length over every stretch - sixty-three times
@@ -2410,7 +2415,7 @@ function renderArticle(piece) {
           segmentIndex: piece.segment?.index ?? 0,
           segmentCount: piece.segment?.count ?? 1,
         }
-      : { origin: piece.origin, url: piece.url };
+      : { origin: piece.origin, url: piece.url, credit: piece.credit };
   // The voice follows the article, not the pair: this one may be in another
   // language, and the select in the panel is about whatever is on screen.
   applySpeech();
@@ -2686,15 +2691,11 @@ function renderLive(page, kept) {
     return;
   }
 
-  const credit = /** @type {string[]} */ (
-    [found.byline, found.siteName].filter((one) => typeof one === "string" && one)
-  );
-
   renderArticle({
     origin: "live",
     url: page.url,
     title: liveTitle(typeof found.title === "string" && found.title !== "" ? found.title : page.title, kept),
-    credit,
+    credit: asCredit(found),
     dir: typeof found.dir === "string" && found.dir !== "" ? found.dir : null,
     lang: typeof found.lang === "string" && found.lang !== "" ? found.lang : null,
     link: page.url,
@@ -2726,7 +2727,7 @@ function renderSaved(saved, pictures) {
     origin: "saved",
     url: saved.url,
     title: saved.title,
-    credit: [],
+    credit: asCredit(saved),
     dir: saved.dir,
     lang: saved.lang,
     link: saved.url,
@@ -7653,7 +7654,7 @@ async function openBook(id, wanted, target) {
     origin: "book",
     url: id,
     title: book.title,
-    credit: book.author === null ? [] : [book.author],
+    credit: book.author === null ? {} : { byline: book.author },
     dir: null,
     lang: book.lang,
     link: null,
@@ -13133,12 +13134,15 @@ async function onKeepPress() {
 async function saveShownLive(target) {
   if (article === null || contentElement === null || titleElement === null) return false;
   const root = contentElement.firstElementChild;
+  const { byline, siteName } = ("credit" in target ? target.credit : undefined) ?? {};
   const record = savedArticle({
     url: target.url,
     title: titleElement.textContent ?? "",
     content: root === null ? "" : root.innerHTML,
     dir: article.getAttribute("dir"),
     lang: article.getAttribute("lang"),
+    byline,
+    siteName,
     savedAt: Date.now(),
   });
   if (record === null) return false;
@@ -13183,6 +13187,9 @@ async function windOpened(target) {
  * @param {NonNullable<typeof shown>} target
  */
 async function openLiveActions(target) {
+  // A row saved before the names under the title were kept (D390) gets them
+  // now, from the page that still says them; any other row is left alone.
+  if ("credit" in target && target.credit !== undefined) void setCredit(target.url, target.credit).catch(() => undefined);
   // A page the list already holds, opened again from its site, is the
   // document opened last (D330): its row's clock is wound, so the list
   // stands it first. Asked before the keep below - a row that keep writes

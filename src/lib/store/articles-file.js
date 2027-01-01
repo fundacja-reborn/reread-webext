@@ -29,6 +29,7 @@ import { MAX_PAGE_HTML } from "../protocol.js";
 import { asMark, compareMarks } from "../reader/marks.js";
 import { asPosition } from "../reader/position.js";
 import { DOC_PARTS, asChanged } from "./changed.js";
+import { asCredit } from "./credit.js";
 import { savedArticle } from "./saved-article.js";
 import { asTags } from "./tags.js";
 import { asOriginalTitle } from "./title.js";
@@ -92,6 +93,8 @@ export const ARTICLES_FILENAME = "reread-articles.json";
  *   url: string,
  *   title: string,
  *   originalTitle?: string,
+ *   byline?: string,
+ *   siteName?: string,
  *   savedAt: number,
  *   readAt: number | null,
  *   content: string,
@@ -114,7 +117,8 @@ export const ARTICLES_FILENAME = "reread-articles.json";
  * nothing - and a file from before positions travelled reads as it did.
  * A title the reader changed (D307) travels as the row's title, with the
  * page's own beside it; a row whose title nobody changed carries no such
- * field. The reader's tags (D331) travel the same way: they are the
+ * field. Who wrote the article and what the site calls itself (D390) travel
+ * where the page named them. The reader's tags (D331) travel the same way: they are the
  * reader's words about the document, as that title is, and a row without
  * tags carries no field. When the reader last changed the title, the tags
  * and the read mark (D356, `changed.js`) travels beside them, so that the
@@ -128,13 +132,15 @@ export const ARTICLES_FILENAME = "reread-articles.json";
  * @returns {FileRow[]}
  */
 export function fileRows(articles, marks = new Map(), positions = new Map()) {
-  return fileOrder(articles).map(({ url, title, originalTitle, savedAt, readAt, content, dir, lang, tags, changed }) => {
+  return fileOrder(articles).map((article) => {
+    const { url, title, originalTitle, savedAt, readAt, content, dir, lang, tags, changed } = article;
     const kept = marks.get(url);
     const where = positions.get(url);
     return {
       url,
       title,
       ...(originalTitle === undefined ? {} : { originalTitle }),
+      ...asCredit(article),
       savedAt,
       readAt,
       content,
@@ -258,7 +264,7 @@ export function fromArticlesFile(text) {
  */
 export function asFileArticle(value) {
   if (typeof value !== "object" || value === null) return null;
-  const { url, title, originalTitle, savedAt, readAt, content, dir, lang, marks, position, tags, changed } =
+  const { url, title, originalTitle, byline, siteName, savedAt, readAt, content, dir, lang, marks, position, tags, changed } =
     /** @type {Record<string, unknown>} */ (value);
 
   if (typeof url !== "string" || typeof content !== "string") return null;
@@ -271,6 +277,8 @@ export function asFileArticle(value) {
     content,
     dir: typeof dir === "string" ? dir : null,
     lang: typeof lang === "string" ? lang : null,
+    byline,
+    siteName,
     savedAt,
   });
   if (built === null) return null;

@@ -48,11 +48,18 @@
  * on a row whose reader changed none of them - every row from before the
  * field - and never empty.
  *
+ * `byline` and `siteName` are who wrote the article and what the site calls
+ * itself, as the page said it (D390, `credit.js`): the line under the title.
+ * Each is absent where the page named none, and both on a row from before
+ * the fields, until the article is opened from its site again.
+ *
  * @typedef {{
  *   url: string,
  *   hostname: string,
  *   title: string,
  *   originalTitle?: string,
+ *   byline?: string,
+ *   siteName?: string,
  *   savedAt: number,
  *   readAt: number | null,
  *   pictures?: import("../reader/pictures.js").PicturesSummary,
@@ -75,6 +82,7 @@ import { t } from "../i18n.js";
 import { asWordCount, wordsIn } from "../reader/length.js";
 import { asPicturesSummary } from "../reader/pictures.js";
 import { DOC_PARTS, asChanged } from "./changed.js";
+import { asCredit } from "./credit.js";
 import { asPairAnswer } from "./pair-answer.js";
 import { asTags } from "./tags.js";
 import { asOriginalTitle } from "./title.js";
@@ -114,11 +122,13 @@ const ARTICLE_SCHEMES = new Set(["http:", "https:", "file:"]);
  *   content: string,
  *   dir?: string | null,
  *   lang?: string | null,
+ *   byline?: unknown,
+ *   siteName?: unknown,
  *   savedAt: number,
  * }} input
  * @returns {SavedArticle | null}
  */
-export function savedArticle({ url, title, content, dir, lang, savedAt }) {
+export function savedArticle({ url, title, content, dir, lang, byline, siteName, savedAt }) {
   if (typeof url !== "string" || url.length === 0) return null;
   if (typeof content !== "string" || content.length === 0) return null;
   if (typeof savedAt !== "number" || !Number.isFinite(savedAt)) return null;
@@ -140,6 +150,7 @@ export function savedArticle({ url, title, content, dir, lang, savedAt }) {
     url,
     hostname,
     title: shown.length > 0 ? shown : hostname.length > 0 ? hostname : url,
+    ...asCredit({ byline, siteName }),
     savedAt,
     readAt: null,
     words: wordsIn(content),
@@ -174,7 +185,7 @@ function keptWord(value) {
  */
 export function asSavedMeta(value) {
   if (typeof value !== "object" || value === null) return null;
-  const { url, hostname, title, originalTitle, savedAt, readAt, pictures, words, pair, tags, changed } =
+  const { url, hostname, title, originalTitle, byline, siteName, savedAt, readAt, pictures, words, pair, tags, changed } =
     /** @type {Record<string, unknown>} */ (value);
   if (typeof url !== "string" || url.length === 0) return null;
 
@@ -194,6 +205,8 @@ export function asSavedMeta(value) {
     // Only where the reader changed the title (D307): every other row is
     // one shape with the rows from before the field.
     ...(original === undefined ? {} : { originalTitle: original }),
+    // Only what the page named (D390).
+    ...asCredit({ byline, siteName }),
     savedAt: typeof savedAt === "number" && Number.isFinite(savedAt) ? savedAt : 0,
     readAt: typeof readAt === "number" && Number.isFinite(readAt) ? readAt : null,
     // The field stands only where there are pictures: a row without it is
