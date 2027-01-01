@@ -2989,6 +2989,9 @@
   "options_cloud_code_hint": {
     "message": "14 grupos de cuatro letras y cifras."
   },
+  "options_cloud_code_then": {
+    "message": "Después, pulsa «Conectar»."
+  },
   "options_cloud_code_replaces": {
     "message": "Este código sustituirá al código actual de este dispositivo. Si no has anotado el actual, pulsa primero «Cancelar» y después «Mostrar código»."
   },

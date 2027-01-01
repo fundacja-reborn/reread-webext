@@ -121,12 +121,39 @@ function say(text, tone = "idle") {
  */
 function bringLine() {
   const line = $("cloud-status");
-  if (line !== null && line.textContent !== "") line.scrollIntoView({ block: "nearest" });
+  if (line !== null && line.textContent !== "") bring(line);
 }
 
-/** The card at the top of the window, with all the room under it for a form that has just come up. */
-function bringCard() {
-  $("cloud-form")?.closest(".card")?.scrollIntoView({ block: "start" });
+/** Told whenever the page has been moved from here, for the list of sections to follow. */
+let moved = () => {};
+
+/**
+ * The section's own name into the window, for a card that has changed its
+ * shape: at the top, with all the room under it, for a form that has just
+ * come up, and elsewhere only when it is out of sight. A card on its own
+ * does not say what it belongs to (Michał, 2027-01-01).
+ *
+ * @param {"start" | "nearest"} block
+ */
+function bringName(block) {
+  $("cloud-copy")?.scrollIntoView({ block });
+  moved();
+}
+
+/**
+ * A part of the card into the window, by no more than it takes. On the way
+ * up the section's name comes with it, where there is room for both.
+ *
+ * @param {Element} part
+ */
+function bring(part) {
+  const before = window.scrollY;
+  part.scrollIntoView({ block: "nearest" });
+  if (window.scrollY < before) {
+    bringName("nearest");
+    part.scrollIntoView({ block: "nearest" });
+  }
+  moved();
 }
 
 /**
@@ -171,8 +198,9 @@ function faultAt(id, text) {
  */
 function toField(id) {
   setTimeout(() => {
-    field(id)?.focus();
-    field(id)?.closest(".cloud-field")?.scrollIntoView({ block: "nearest" });
+    field(id)?.focus({ preventScroll: true });
+    const whole = field(id)?.closest(".cloud-field");
+    if (whole) bring(whole);
   }, 0);
 }
 
@@ -374,10 +402,12 @@ function openForm(begun = null) {
   });
   if (kind === "dropbox") beginSignIn(begun?.verifier);
   paint();
-  bringCard();
+  bringName("start");
   if (begun !== null) field("cloud-dropbox-code")?.focus();
   else if (dropboxOffered()) field(`cloud-kind-${kind ?? KINDS[0]}`)?.focus();
   else address?.focus();
+  // The focus may have moved it further, in a low window.
+  moved();
 }
 
 /** The form closed, and nothing typed left behind in it. */
@@ -395,6 +425,7 @@ function closeForm() {
   }
   clearFaults();
   paint();
+  bringName("nearest");
 }
 
 /**
@@ -564,7 +595,10 @@ async function connect(pressed, how = "join") {
   if (asking !== null || chosen === null) return;
   const lacks = how === "anew" ? [] : lacking(chosen);
   if (lacks[0] !== undefined) {
-    if (!pressed) return field(lacks[0])?.focus();
+    if (!pressed) {
+      field(lacks[0])?.focus();
+      return moved();
+    }
     say("");
     clearFaults();
     for (const id of lacks) markFault(id, id === "cloud-device" ? t("options_cloud_device_wanted") : t("options_cloud_field_wanted"));
@@ -608,10 +642,11 @@ async function connect(pressed, how = "join") {
       if (why === "newer" || why === "damaged") return say(copySentence(why), "error");
       const nothingSent = joined.states === 0;
       const came = question === null;
-      question = { why: copySentence(nothingSent ? "claimed" : "code"), anew: nothingSent };
+      // And what to do next: the sentence alone is the reader's page's too, where there is no Connect.
+      question = { why: `${copySentence(nothingSent ? "claimed" : "code")} ${t("options_cloud_code_then")}`, anew: nothingSent };
       if (why === "other") return faultAt("cloud-code", copySentence("other"));
       say("");
-      if (came) setTimeout(bringCard, 0);
+      if (came) setTimeout(bringName, 0, "start");
       toField("cloud-code");
       return;
     }
@@ -688,7 +723,9 @@ async function disconnect() {
   hideCode();
   paint();
   say(t("options_cloud_disconnected"));
+  bringName("nearest");
   button("cloud-setup")?.focus();
+  moved();
   if (account.kind === "dropbox") void leave(account);
 }
 
@@ -753,9 +790,11 @@ export function nameDropbox() {
 /**
  * The section, wired and drawn. Reads this device alone.
  *
+ * @param {() => void} onMoved told when the page was moved to a part of it
  * @returns {Promise<void>}
  */
-export async function armCloudCopy() {
+export async function armCloudCopy(onMoved) {
+  moved = onMoved;
   $("cloud-setup")?.addEventListener("click", () => openForm());
   $("cloud-change")?.addEventListener("click", () => openForm());
   for (const one of KINDS) field(`cloud-kind-${one}`)?.addEventListener("change", () => choose(one));
@@ -784,6 +823,7 @@ export async function armCloudCopy() {
     closeForm();
     say("");
     (button("cloud-setup")?.offsetParent ? button("cloud-setup") : button("cloud-change"))?.focus();
+    moved();
   });
   $("cloud-check")?.addEventListener("click", () => void check());
   onStorageChanged((changes, area) => {

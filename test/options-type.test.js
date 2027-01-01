@@ -203,7 +203,7 @@ describe("the settings page's type", () => {
     // (2026-09-19): with the same 12px above the first card and between the
     // cards, two frames a hair apart read as one double line, and a heading
     // read no closer to its own card than to the next one.
-    assert.ok(gap("section") > gap("h3-before"), "a section is no further off than a subsection");
+    assert.ok(gap("section") >= 2 * gap("h3-before"), "a section is hardly further off than a subsection");
     assert.ok(gap("h3-before") > gap("card"), "a subsection is no further off than two cards of one heading");
     assert.ok(gap("card") > gap("h2-after"), "a heading stands as far from its own first card as two cards do from each other");
     // A heading belongs to what stands under it: at least twice as far from

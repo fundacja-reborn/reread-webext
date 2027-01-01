@@ -99,7 +99,7 @@ import {
 } from "../lib/tts.js";
 import { hasToolbar, pinnedByBrowser, readSteps, stepsView, writeSteps } from "./first-steps.js";
 import { armSearch } from "./search.js";
-import { armSections, fillSectionSelect, land } from "./sections.js";
+import { armSections, fillSectionSelect, land, readingAt } from "./sections.js";
 import {
   dictionaryRows,
   filterActive,
@@ -4227,7 +4227,10 @@ window.addEventListener("beforeunload", (event) => {
 void render();
 // The copy in the reader's cloud (D364): a section of its own beside the
 // page's settings - it is none of them, and nothing of it is in the config.
-void armCloudCopy();
+void armCloudCopy(() => {
+  const name = document.getElementById("cloud-copy");
+  if (name !== null) readingAt(name);
+});
 
 // Standing inside the reader (D243), the frame reports for duty: the reader
 // writes the room's history entry on the strength of this one message, so a

@@ -3995,6 +3995,9 @@
   "options_cloud_code_hint": {
     "message": "14 grup po cztery litery i cyfry."
   },
+  "options_cloud_code_then": {
+    "message": "Następnie naciśnij „Połącz”."
+  },
   "options_cloud_code_replaces": {
     "message": "Ten kod zastąpi obecny kod tego urządzenia. Jeśli nie masz obecnego zapisanego, naciśnij najpierw „Anuluj”, a potem „Pokaż kod”."
   },
