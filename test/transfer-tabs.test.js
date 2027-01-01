@@ -168,6 +168,16 @@ describe("the tabs of Import and export (D387)", () => {
     assert.match(functionNamed("renderExportControls"), /renderTransferTab\(\);/, "entering the selection does not turn the section");
   });
 
+  it("take the report of one export away from the buttons of the other", () => {
+    assert.match(functionNamed("closePick"), /picking = false;[\s\S]*?exportStatus\(""\);/);
+    assert.match(listenerFrom('libraryPickToggle?.addEventListener("click"'), /picking = true;[\s\S]*?exportStatus\(""\);/);
+  });
+
+  it("are not landed on behind a notice: the anchor's landing counts its height", () => {
+    assert.match(read("assets/page.css"), /scroll-padding-top: calc\(var\(--header-h\) \+ var\(--notice-h, 0px\) \+ 0\.25rem\);/);
+    assert.match(script, /document\.documentElement\.style\.setProperty\("--notice-h", `\$\{Math\.round\(notice\.getBoundingClientRect\(\)\.height\)\}px`\);\s*\}\)\.observe\(notice\);/);
+  });
+
   it("are as wide as the list's tabs, and the buttons under them as the other sections'", () => {
     assert.match(css, /:is\(\.transfer-section, \.transfer-panel\) > \.transfer button \{\s*flex: 1 1 0;\s*\}/);
     const wide = css.slice(css.indexOf("@media (min-width: 600px)"));

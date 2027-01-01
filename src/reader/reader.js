@@ -4810,6 +4810,13 @@ document.addEventListener("scrollend", () => settlePage(), { capture: true, pass
 window.addEventListener("resize", () => settleLayout());
 window.visualViewport?.addEventListener("resize", () => settlePage());
 new ResizeObserver(() => settleLayout()).observe(document.body);
+// The notice's height for the lists' scroll padding (page.css): none while
+// it is hidden, which the observer reports as well.
+if (notice !== null) {
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty("--notice-h", `${Math.round(notice.getBoundingClientRect().height)}px`);
+  }).observe(notice);
+}
 // A bar standing up or down at the foot - the voice's, the pen's - shortens
 // or lengthens the band without touching the body's box: read by pages the
 // body keeps its own screen of padding whatever stands at the foot, so the
@@ -8853,6 +8860,8 @@ async function deletePicked() {
 function closePick() {
   picking = false;
   picked = new Set();
+  // What the selection's export said went with the selection (D387).
+  exportStatus("");
   void refreshLibrary().then(() => libraryPickToggle?.focus());
 }
 
@@ -14691,6 +14700,8 @@ libraryPickTags?.addEventListener("click", () => void onPickTagsPress());
 libraryPickToggle?.addEventListener("click", () => {
   picking = true;
   picked = new Set();
+  // The report of a backup would stand under the selection's own buttons.
+  exportStatus("");
   void refreshLibrary().then(() => libraryPickClose?.focus());
 });
 

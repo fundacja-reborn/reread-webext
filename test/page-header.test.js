@@ -235,7 +235,7 @@ describe("the bar stuck to the top of every page", () => {
   it("tells the browser where the visible page begins, so anchors, focus and the pages' own scrolls land under the bar, not behind it", async () => {
     const styles = await source("assets/page.css");
     const padding = ruleOf(styles, ":root:has(.page-chrome)");
-    assert.match(padding, /scroll-padding-top: calc\(var\(--header-h\) \+ 0\.25rem\);/, "the root's scroll padding is not the bar's reach and a breath");
+    assert.match(padding, /scroll-padding-top: calc\(var\(--header-h\) \+ var\(--notice-h, 0px\) \+ 0\.25rem\);/, "the root's scroll padding is not the bar's reach, the notice under it and a breath");
     // The landing pads every anchor keeps add their air on top of the
     // padding; none of them may have grown into the bar's own measure.
     for (const [path, selector] of /** @type {[string, string][]} */ ([

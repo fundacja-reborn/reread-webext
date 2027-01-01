@@ -1167,9 +1167,12 @@ body:has(> .page-chrome) {
    is (`:has`): the popup has no bar. The reader's article view stands
    this down for itself (reader.css): its scrolls do their own arithmetic
    against a bar that may be folded away or carrying a notice, which no
-   token knows. */
+   token knows. On the reading list a notice stands in the stuck bar too,
+   and the script says how tall it is (`--notice-h`, reader.js): without it
+   the way to Import and export landed with the section's name and its tabs
+   behind the notice (D387). */
 :root:has(.page-chrome) {
-  scroll-padding-top: calc(var(--header-h) + 0.25rem);
+  scroll-padding-top: calc(var(--header-h) + var(--notice-h, 0px) + 0.25rem);
 }
 
 /* One sheet of paper under the whole box while the page is dimmed, from one
