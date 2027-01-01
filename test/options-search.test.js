@@ -109,7 +109,7 @@ describe("searching the settings", () => {
     const script = await source("options/search.js");
     // What the index is built from is the rows and the headings - a section's
     // own blocks are shown or hidden whole, never searched into.
-    assert.match(script, /for \(const row of child\.querySelectorAll\(":scope > \.row"\)\)/, "the index is not built from the rows");
+    assert.match(script, /for \(const row of held\.querySelectorAll\(":scope > \.row"\)\)/, "the index is not built from the rows");
     assert.doesNotMatch(script, /dictionary-catalog|disabled-hosts|custom-css-text/, "the index reaches into the page's data");
   });
 
@@ -149,7 +149,7 @@ describe("searching the settings", () => {
 
   it("finds a row whose switch is off and says which switch brings it (Michał, 2026-09-18)", async () => {
     const script = await source("options/search.js");
-    assert.match(script, /block\(row, hit && dependent && off\)/, "a row behind a switched-off parent is lost to the search");
+    assert.match(script, /block\(row, hit && switchedOff\(row\)\)/, "a row behind a switched-off parent is lost to the search");
     assert.match(script, /t\("options_blocked_by"\)/, "nothing says why the row cannot be used");
     assert.match(script, /door\.href = `#\$\{parent\?\.id \?\? ""\}`/, "the row does not lead to the switch that brings it");
     assert.match(script, /if \(control\.disabled\) control\.dataset\["wasOff"\] = "";/, "a control the page itself disabled is handed back when the query clears");
