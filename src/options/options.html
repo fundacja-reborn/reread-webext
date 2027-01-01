@@ -1617,15 +1617,6 @@
             "Show code".
           </p>
         </div>
-        <!-- Only while nothing has been sent to that copy (D375): a reader who
-             did not keep its code has nothing to lose in it, and no other way on. -->
-        <div class="cloud-field" id="cloud-new-row" hidden>
-          <p class="row-note" id="cloud-new-note" data-i18n="options_cloud_new_hint">
-            Nothing has been sent to this copy yet. If you do not have its code, you can start a new
-            copy. Devices connected earlier will then have to be connected again.
-          </p>
-          <button type="button" id="cloud-new" aria-describedby="cloud-new-note" data-i18n="options_cloud_new">Start a new copy</button>
-        </div>
         <!-- What Firefox's own question is about, said before it comes up:
              the kinds of data it will name, and where they go. Shown only
              where the browser asks one. -->
@@ -1638,6 +1629,18 @@
           <button type="submit" id="cloud-connect" data-i18n="options_cloud_connect">Connect</button>
           <button type="button" id="cloud-cancel" data-i18n="action_cancel">Cancel</button>
         </p>
+        <!-- Only while nothing has been sent to that copy (D375): a reader who
+             did not keep its code has nothing to lose in it, and no other way on. After Connect: that is the way of a
+             reader who has the code. -->
+        <div class="cloud-field" id="cloud-new-row" hidden>
+          <p class="row-note" id="cloud-new-note" data-i18n="options_cloud_new_hint">
+            Nothing has been sent to this copy yet. If you do not have its code, you can start a new
+            copy. Devices connected earlier will then have to be connected again.
+          </p>
+          <p class="inline">
+            <button type="button" id="cloud-new" aria-describedby="cloud-new-note" data-i18n="options_cloud_new">Start a new copy</button>
+          </p>
+        </div>
       </form>
 
       <div id="cloud-connected" class="cloud-part" hidden>

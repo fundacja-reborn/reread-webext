@@ -91,7 +91,7 @@ function show(id, shown) {
 }
 
 /**
- * The field for the code of the copy, and under it the way on for a reader
+ * The field for the code of the copy, and under the form the way on for a reader
  * who does not have that code: there is one while nothing has been sent.
  *
  * @param {boolean} shown
