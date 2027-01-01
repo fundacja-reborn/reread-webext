@@ -115,7 +115,7 @@ describe("the first question of the form (D373)", () => {
     heard.brought = [];
     click("cloud-setup");
     await settle();
-    assert.deepEqual(heard.brought, ["cloud-form||start"], "the form does not come up at the top of the window");
+    assert.deepEqual(heard.brought, ["cloud-copy||start"], "the form does not come up under the section's name at the top of the window");
     assert.deepEqual(standing(), ["cloud-kind"]);
     assert.deepEqual([at("cloud-kind-dropbox").checked, at("cloud-kind-webdav").checked, focused()], [false, false, "cloud-kind-dropbox"]);
     submit("press");
@@ -204,10 +204,10 @@ describe("a connection to Dropbox (D373)", () => {
     const code = server.allow();
     heard.brought = [];
     await connect(server, code);
-    assert.equal(at("cloud-code-why").textContent, 'There is already a copy in this folder. Enter its code: the device that made it shows it in its settings, under "Show code".');
+    assert.equal(at("cloud-code-why").textContent, 'There is already a copy in this folder. Enter its code: the device that made it shows it in its settings, under "Show code". Then press "Connect".');
     // One question at a time: what has been answered, the used up code with it, is out of sight.
     assert.deepEqual([standing(), focused(), kept(), line(), faults()], [QUESTION, "cloud-code", undefined, "", {}]);
-    assert.deepEqual(heard.brought.slice(-2), ["cloud-form||start", "cloud-code||nearest"]);
+    assert.deepEqual(heard.brought.slice(-2), ["cloud-copy||start", "cloud-code||nearest"]);
     assert.equal(sessionStorage.length, 0);
     server.asked.length = 0;
     submit("press");
@@ -251,7 +251,7 @@ describe("a connection to Dropbox (D373)", () => {
     await forget();
     await openForm();
     await connect(server, server.allow("Second"));
-    assert.equal(at("cloud-code-why").textContent, 'Another device is already connected to this folder. Enter the code of the copy, which that device shows in its settings, under "Show code".');
+    assert.equal(at("cloud-code-why").textContent, 'Another device is already connected to this folder. Enter the code of the copy, which that device shows in its settings, under "Show code". Then press "Connect".');
     assert.deepEqual([standing(), at("cloud-new-row").hidden, focused(), kept()], [QUESTION, false, "cloud-code", undefined]);
     assert.equal(at("cloud-code-replaces").hidden, true, "there is no other code on this device");
     type({ "cloud-code": first });
@@ -476,7 +476,8 @@ describe("the answer to a press at the lower edge of a phone's window (D373)", (
     heard.server = () => { throw new TypeError("no network"); };
     heard.brought = [];
     await disconnect();
-    assert.deepEqual([heard.brought, line().includes("connected_apps")], [[], true]);
+    // The name of the section alone, for a card that is shorter now.
+    assert.deepEqual([heard.brought, line().includes("connected_apps")], [["cloud-copy||nearest"], true]);
     await openForm();
     heard.server = (_method, _url, { signal }) => new Promise((_resolve, reject) => signal?.addEventListener("abort", () => reject(signal.reason)));
     heard.brought = [];
@@ -485,7 +486,50 @@ describe("the answer to a press at the lower edge of a phone's window (D373)", (
     await settle();
     click("cloud-cancel");
     await settle();
-    assert.deepEqual([heard.brought, line()], [["cloud-status|Connecting...|nearest"], ""]);
+    assert.deepEqual([heard.brought, line()], [["cloud-status|Connecting...|nearest", "cloud-copy||nearest"], ""]);
+  });
+
+  it("keeps the section's name over the card in sight (Michał, 2027-01-01)", async () => {
+    const server = dropbox();
+    await withCopy(server);
+    await openForm();
+    heard.brought = [];
+    // A field over the window's upper edge: on the way up to it the name comes too.
+    heard.above.add("cloud-dropbox-code");
+    await connect(server, "Too-old");
+    assert.deepEqual(heard.brought.slice(1), ["cloud-dropbox-code||nearest", "cloud-copy||nearest", "cloud-dropbox-code||nearest"]);
+    await connect(server);
+    type({ "cloud-code": await codeOfKey(KEY) });
+    heard.brought = [];
+    submit("press");
+    await settle();
+    // Connected: another card, shorter than the form, and then what is said under it.
+    assert.deepEqual([line(), heard.brought.slice(1)], ["Connected.", ["cloud-copy||nearest", "cloud-status|Connected.|nearest"]]);
+  });
+
+  it("tells the list of sections last, whatever has moved the page", async () => {
+    const server = dropbox();
+    await withCopy(server);
+    /** @type {[string, () => unknown][]} */
+    const steps = [
+      ["the form", () => click("cloud-setup")],
+      ["the choice", () => choose("dropbox")],
+      ["an empty field", () => submit("press")],
+      ["Enter", () => (type({ "cloud-device": "Mac" }), submit("enter"))],
+      ["the question", () => connect(server)],
+      ["another code", () => (type({ "cloud-code": "ABCD" }), submit("press"))],
+      ["connected", async () => (type({ "cloud-code": await codeOfKey(KEY) }), submit("press"))],
+      ["a check", () => click("cloud-check")],
+      ["a change", () => click("cloud-change")],
+      ["Cancel", () => click("cloud-cancel")],
+      ["Disconnect", disconnect],
+    ];
+    for (const [step, take] of steps) {
+      heard.untold = false;
+      await take();
+      await settle();
+      assert.equal(heard.untold, false, step);
+    }
   });
 
   it("finds the way to Dropbox's page as tall as a button", () => {

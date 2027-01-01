@@ -2915,6 +2915,9 @@
   "options_cloud_code_hint": {
     "message": "14 Gruppen von je vier Buchstaben und Ziffern."
   },
+  "options_cloud_code_then": {
+    "message": "Drücken Sie dann „Verbinden“."
+  },
   "options_cloud_code_replaces": {
     "message": "Dieser Code ersetzt den jetzigen Code dieses Geräts. Wenn Sie den jetzigen nicht notiert haben, drücken Sie zuerst „Abbrechen“ und dann „Code anzeigen“."
   },

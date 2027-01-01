@@ -121,8 +121,10 @@
      have their own padding, so nothing here has to be measured against a
      line box's leading the way the flat page's rhythm was (D259). A section
      from the one above it, a subsection from what it follows, a heading from
-     its own first card, and one card from the next. */
-  --gap-section: 2.5rem;
+     its own first card, and one card from the next. The first is more than
+     twice the second: both open with a heading over a card, and how far off
+     it stands is what says where a section ends (Michał, 2027-01-01). */
+  --gap-section: 4rem;
   --gap-h2-after: 0.75rem;
   --gap-h3-before: 1.5rem;
   --gap-h3-after: 0.5rem;
@@ -2106,9 +2108,7 @@ button.model-delete {
   gap: 1rem;
 }
 
-/* Brought to the top of the window when the form comes up, and a field when
-   something is wrong with it (`bringCard`, `toField`). */
-.card.cloud,
+/* Brought into the window when something is wrong with it (`toField`). */
 .cloud-field {
   scroll-margin-block: 0.75rem;
 }

@@ -3641,6 +3641,10 @@
     "message": "14 groups of four letters and digits.",
     "description": "Under the field options_cloud_code."
   },
+  "options_cloud_code_then": {
+    "message": "Then press \"Connect\".",
+    "description": "After cloud_copy_wants_code or cloud_folder_claimed, where the code is typed in the settings. The word in quotation marks is options_cloud_connect."
+  },
   "options_cloud_code_replaces": {
     "message": "This code will replace the present code of this device. If you have not saved the present one, press \"Cancel\" first, and then \"Show code\".",
     "description": "Under the field options_cloud_code when this device is connected already and its own code does not open the folder. The words in quotation marks are action_cancel and options_cloud_show_code."

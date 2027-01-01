@@ -30,10 +30,13 @@ const PART = "sub";
 const STEP = String.fromCodePoint(0x2003);
 
 /**
- * Where the last press in the list landed, and where the page stood then.
- * Until the page moves, that is what is being read, whatever the headings
- * say: near the foot of the page a heading cannot reach the top of the
- * window, and two headings close to each other are both past the line.
+ * The section the reader is at by their own doing - pressed in the list,
+ * reached by an address, worked in on the page - and where in the window its
+ * heading stood then. Until the heading moves, that is what is being read,
+ * whatever the headings say: near the foot of the page a heading cannot reach
+ * the top of the window, and under a short section the next heading is past
+ * the line already. The heading's place and not the page's: what is loaded
+ * above it moves the page and leaves the reading where it was.
  *
  * @type {{ id: string, at: number } | null}
  */
@@ -137,8 +140,8 @@ function stepIn(select) {
 function readingNow(list) {
   const visible = list.filter(onPage);
   if (visible.length === 0) return null;
-  const landed = chosen;
-  if (landed !== null && landed.at === window.scrollY && visible.some(({ id }) => id === landed.id)) return landed.id;
+  const held = visible.find(({ id }) => id === chosen?.id);
+  if (held !== undefined && Math.abs(held.heading.getBoundingClientRect().top - (chosen?.at ?? 0)) < 1) return held.id;
   const foot = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
   if (foot) return String(visible[visible.length - 1]?.id);
 
@@ -201,6 +204,27 @@ function keepInColumn(link) {
 }
 
 /**
+ * The marker on the section an element stands in: the last heading of the
+ * list before it on the page. For a press, and for a page that has moved
+ * itself to what the press was about.
+ *
+ * @param {Element} element
+ */
+export function readingAt(element) {
+  const list = entries();
+  /** @type {(typeof list)[number] | null} */
+  let over = null;
+  for (const entry of list.filter(onPage)) {
+    const { heading } = entry;
+    if (heading !== element && (heading.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING) === 0) break;
+    over = entry;
+  }
+  if (over === null) return;
+  chosen = { id: over.id, at: over.heading.getBoundingClientRect().top };
+  markCurrent(list);
+}
+
+/**
  * A press in either shape of the list: the page goes there, and the marker
  * with it.
  *
@@ -209,8 +233,6 @@ function keepInColumn(link) {
 function choose(id) {
   history.replaceState(null, "", `#${id}`);
   land(id);
-  chosen = { id, at: window.scrollY };
-  markCurrent(entries());
 }
 
 /**
@@ -257,6 +279,7 @@ export function land(id) {
   if (!landed.hasAttribute("tabindex")) landed.setAttribute("tabindex", "-1");
   landed.scrollIntoView();
   landed.focus({ preventScroll: true });
+  readingAt(landed);
   clearMark();
   if (landed.classList.contains("row")) {
     landed.dataset["landed"] = "";
@@ -306,6 +329,17 @@ export function armSections() {
   // A window resized past the breakpoint changes which shape of the list is
   // on screen, and the line the verdict is measured against moves with it.
   window.addEventListener("resize", () => markCurrent(entries()));
+
+  // A section somebody works in is the one being read, though it be too short
+  // to keep the next heading under the line. Before the press is answered: a
+  // row may be gone from the page after it.
+  document.querySelector("main")?.addEventListener(
+    "click",
+    (event) => {
+      if (event.target instanceof Element) readingAt(event.target);
+    },
+    { capture: true },
+  );
 
   // A press in the column is a landing, not a navigation: the address still
   // goes into the bar, so the page can be shared and walked back to, but the

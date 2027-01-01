@@ -3033,6 +3033,9 @@
   "options_cloud_code_hint": {
     "message": "14 groupes de quatre lettres et chiffres."
   },
+  "options_cloud_code_then": {
+    "message": "Appuyez ensuite sur « Se connecter »."
+  },
   "options_cloud_code_replaces": {
     "message": "Ce code remplacera le code actuel de cet appareil. Si vous n'avez pas noté le code actuel, appuyez d'abord sur « Annuler », puis sur « Afficher le code »."
   },

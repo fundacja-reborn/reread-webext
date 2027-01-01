@@ -57,12 +57,19 @@ class FakeElement extends EventTarget {
   contains() {
     return false;
   }
-  focus() {
+  /** @param {{ preventScroll?: boolean }} [how] */
+  focus(how) {
     page.activeElement = this;
+    // A browser brings what it gives the focus to into the window.
+    if (how?.preventScroll === true) return;
+    heard.untold = true;
+    if (heard.above.delete(this.id)) globals.window.scrollY -= 100;
   }
   /** @param {{ block?: string }} how */
   scrollIntoView(how) {
     heard.brought.push([this.id, this.textContent, how.block ?? ""].join("|"));
+    heard.untold = true;
+    if (heard.above.delete(this.id)) globals.window.scrollY -= 100;
   }
 }
 class FakeInput extends FakeElement {}
@@ -133,6 +140,10 @@ export const heard = {
   changed: () => {},
   /** What the page moved for: the element, what it said by then, and how far. @type {string[]} */
   brought: [],
+  /** What is over the window's upper edge, and has the page go up for it. @type {Set<string>} */
+  above: new Set(),
+  /** Whether the page may have moved since the list of sections was last told. */
+  untold: false,
   clipboard: { copied: /** @type {string[]} */ ([]), refuses: false, selected: 0 },
 };
 
@@ -174,6 +185,7 @@ const fakeIndexedDB = {
 
 export const globals = /** @type {any} */ (globalThis);
 globals.document = page;
+globals.window = { scrollY: 1000 };
 globals.Node = FakeElement;
 globals.HTMLElement = FakeElement;
 globals.HTMLInputElement = FakeInput;
@@ -297,6 +309,7 @@ export const click = (id, more = {}) => at(id).dispatchEvent(Object.assign(new E
 setMaxListeners(0, page);
 
 let armed = false;
+const told = () => void (heard.untold = false);
 
 function build() {
   for (const id of INPUTS) elements.set(id, new FakeInput(id));
@@ -318,7 +331,7 @@ export async function reload() {
   build();
   page.activeElement = null;
   const again = await import(new URL(`../src/options/cloud-copy.js?${(loaded += 1)}`, import.meta.url).href);
-  await again.armCloudCopy();
+  await again.armCloudCopy(told);
   await settle();
   return again;
 }
@@ -327,12 +340,13 @@ export async function reload() {
 export async function freshPage() {
   if (!armed) {
     build();
-    await settings.armCloudCopy();
+    await settings.armCloudCopy(told);
     armed = true;
   }
   heard.requests = [];
   heard.signals = [];
   heard.asked = 0;
   heard.given = false;
+  heard.above.clear();
   heard.server = () => new Response(null, { status: 401 });
 }

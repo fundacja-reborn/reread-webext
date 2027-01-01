@@ -59,6 +59,10 @@ class Box extends EventTarget {
   closest() {
     return this;
   }
+  /** One after another down the sheet. @param {Box} other */
+  compareDocumentPosition(other) {
+    return other.top > this.top ? Node.DOCUMENT_POSITION_FOLLOWING : 2;
+  }
 }
 
 class Link extends Box {
@@ -108,13 +112,15 @@ let links = [];
 const column = Object.assign(new Box(), { id: "sections", scrollTop: 0, clientHeight: 400, scrollHeight: 300 });
 const select = new Select();
 const chrome = Object.assign(new Box(), { height: BAR });
+const main = new Box();
 const page = Object.assign(new EventTarget(), {
   body: new Box(),
   documentElement: { scrollHeight: 4200 },
   /** @param {string} id */
   getElementById: (id) => (id === "section-jump" ? select : id === "sections" ? column : (headings.get(id) ?? null)),
   querySelectorAll: () => links,
-  querySelector: () => chrome,
+  /** @param {string} what */
+  querySelector: (what) => (what === "main" ? main : chrome),
   createElement: () => new Option(),
 });
 Object.assign(globalThis, {
@@ -122,6 +128,7 @@ Object.assign(globalThis, {
   window: Object.assign(new EventTarget(), { scrollY: 0, innerHeight: WINDOW }),
   history: { replaceState: () => {} },
   location: { hash: "" },
+  Node: { DOCUMENT_POSITION_FOLLOWING: 4 },
   HTMLElement: Box,
   Element: Box,
   HTMLAnchorElement: Link,
@@ -143,6 +150,17 @@ const press = (id) => {
   Object.defineProperty(event, "target", { value: links.find((link) => link.hash === `#${id}`) });
   column.dispatchEvent(event);
   return event;
+};
+/** A press on the page itself, that far down the sheet. @param {number} top */
+const work = (top) => {
+  const event = new Event("click");
+  Object.defineProperty(event, "target", { value: Object.assign(new Box(), { top }) });
+  main.dispatchEvent(event);
+};
+/** Everything from there on stands lower, or higher. @param {number} from @param {number} by */
+const shift = (from, by) => {
+  for (const heading of headings.values()) if (heading.top >= from) heading.top += by;
+  window.dispatchEvent(new Event("resize"));
 };
 
 let armed = false;
@@ -193,6 +211,43 @@ describe("the list of sections with the parts under them (D378)", () => {
     press("custom-css");
     scroll(window.scrollY - 400);
     assert.deepEqual(said(), ["bubble-and-phrases", "saved-phrases"]);
+  });
+
+  it("marks the section that is worked in, until the reader moves the page", () => {
+    // Its heading under the bar, and the next one 100 px lower: past the line.
+    scroll(2400);
+    assert.deepEqual(said(), ["bubble-and-phrases", "bubble"]);
+    work(2550);
+    assert.deepEqual([said(), select.value], [["bubble-and-phrases"], "bubble-and-phrases"]);
+    // A card that gets shorter under the press.
+    shift(2600, -40);
+    assert.deepEqual(said(), ["bubble-and-phrases"]);
+    // What is loaded higher up, with the page kept where it was read.
+    window.scrollY += 300;
+    shift(500, 300);
+    assert.deepEqual(said(), ["bubble-and-phrases"]);
+    scroll(window.scrollY + 1);
+    assert.deepEqual(said(), ["bubble-and-phrases", "bubble"]);
+    // A part that is switched off is not on the page, and holds nothing of it.
+    const gone = headings.get("bubble");
+    assert.ok(gone !== undefined);
+    gone.gone = true;
+    scroll(3150);
+    assert.deepEqual(said(), ["bubble-and-phrases", "saved-phrases"]);
+    work(gone.top + 50);
+    assert.deepEqual(said(), ["bubble-and-phrases"]);
+    gone.gone = false;
+    scroll(2701);
+    // Over the first heading there is no section to mark.
+    work(50);
+    assert.deepEqual(said(), ["bubble-and-phrases", "bubble"]);
+  });
+
+  it("marks where an address leads", () => {
+    location.hash = "#custom-css";
+    window.dispatchEvent(new Event("hashchange"));
+    assert.deepEqual([said(), window.scrollY], [["custom-css"], 4200 - WINDOW]);
+    location.hash = "";
   });
 
   it("does not hold on to a pressed line whose section has left the page", () => {
