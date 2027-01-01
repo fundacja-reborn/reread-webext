@@ -26,7 +26,7 @@ import { archivePictures, asPictureRef, bookPictureEntryName, pictureEntries } f
 import { asFileArticle } from "../lib/store/articles-file.js";
 import { getArticle, getPictures } from "../lib/store/articles.js";
 import { BACKUP_ENTRIES, fromManifest, isNewerBackup } from "../lib/store/backup-file.js";
-import { MAX_BOOK_TEXT_BYTES, bookPictureRows, fromBookText, toBookText } from "../lib/store/books-file.js";
+import { MAX_BOOK_TEXT_BYTES, bookPictureRows, fromBookText, isLaterVersion, toBookText } from "../lib/store/books-file.js";
 import { allBookPictures, allBookSegments } from "../lib/store/books.js";
 import { fromMarksCopy } from "../lib/store/marks-copy.js";
 import { fromProgressFile } from "../lib/store/progress-file.js";
@@ -50,6 +50,13 @@ export const ARTICLE_ENTRY = "article.json";
 export const BOOK_ENTRY = "book.json";
 export const PICTURES_ENTRY = "pictures.json";
 
+/**
+ * The way these files are laid out, each of them with the number in it. To
+ * be raised by the change that an older re/read would misread: it then says
+ * of the document that it is waiting for an update, and leaves it alone.
+ */
+const CONTENT_VERSION = 1;
+
 /** What stands for a book's id in its text's file, whichever device wrote it. */
 export const ANY_BOOK = "book";
 
@@ -71,14 +78,14 @@ function jsonEntry(name, value) {
  * @param {PictureRef[]} pictures
  * @returns {ArchiveEntry}
  */
-const picturesJson = (pictures) => jsonEntry(PICTURES_ENTRY, { format: "reread-pictures", version: 1, pictures });
+const picturesJson = (pictures) => jsonEntry(PICTURES_ENTRY, { format: "reread-pictures", version: CONTENT_VERSION, pictures });
 
 /**
  * @param {{ content: string, dir: string | null, lang: string | null }} article
  * @returns {ArchiveEntry[]}
  */
 export function articleEntries({ content, dir, lang }) {
-  return [jsonEntry(ARTICLE_ENTRY, { format: "reread-article", version: 1, dir, lang, content })];
+  return [jsonEntry(ARTICLE_ENTRY, { format: "reread-article", version: CONTENT_VERSION, dir, lang, content })];
 }
 
 /**
@@ -295,17 +302,19 @@ export async function openState(state, lib) {
 /**
  * The pictures a content holds, by the references beside them, or null
  * when they are not as many as the document's row says: half of them would
- * stand on this device as all there are.
+ * stand on this device as all there are. `newer` for an account of them that
+ * a later version wrote.
  *
  * @param {Bytes} pictures
  * @param {number} promised
  * @param {(refs: PictureRef[], read: (name: string) => Uint8Array | null) => PictureRow[]} rowsOf
  * @param {Parameters<typeof entryReader>[1]} [lib]
- * @returns {Promise<PictureRow[] | null>}
+ * @returns {Promise<PictureRow[] | "newer" | null>}
  */
 async function picturesOf(pictures, promised, rowsOf, lib) {
   const read = await entryReader(pictures, lib);
-  const account = /** @type {{ pictures?: unknown }} */ (jsonOf(read(PICTURES_ENTRY, MAX_DOCUMENTS_BYTES)));
+  const account = /** @type {{ version?: unknown, pictures?: unknown }} */ (jsonOf(read(PICTURES_ENTRY, MAX_DOCUMENTS_BYTES)));
+  if (isLater(account)) return "newer";
   const refs = Array.isArray(account.pictures) ? account.pictures.map(asPictureRef).filter((ref) => ref !== null) : [];
   const rows = rowsOf(refs, (name) => read(name, MAX_DOWNLOAD_BYTES));
   return rows.length === promised ? rows : null;
@@ -322,26 +331,37 @@ function jsonOf(data) {
 }
 
 /**
+ * Whether a later version of re/read laid a content's file out (D392). Read
+ * as this version's own, it could come out as another text than the one
+ * that was sent, and nobody would be told.
+ *
+ * @param {{ version?: unknown }} file
+ * @returns {boolean}
+ */
+const isLater = ({ version }) => typeof version === "number" && version > CONTENT_VERSION;
+
+/**
  * An article put together again: the row another device has of it, and the
  * text and the pictures out of their files - through the gate every article
- * out of a file goes through (`asFileArticle`). Null when any of it is not
- * what it should be.
+ * out of a file goes through (`asFileArticle`). `newer` when a later version
+ * laid any of it out, and null when any of it is not what it should be.
  *
  * @param {FileArticle} article as `openState` gives it, without its text
  * @param {Bytes} text
  * @param {Bytes | null} pictures
  * @param {Parameters<typeof entryReader>[1]} [lib]
- * @returns {Promise<{ article: FileArticle, pictures: PictureRow[] } | null>}
+ * @returns {Promise<{ article: FileArticle, pictures: PictureRow[] } | "newer" | null>}
  */
 export async function articleOf(article, text, pictures, lib) {
   try {
     const stored = jsonOf((await entryReader(text, lib))(ARTICLE_ENTRY, MAX_ARTICLE_BYTES));
+    if (isLater(stored)) return "newer";
     const { content, dir, lang } = /** @type {Record<string, unknown>} */ (stored);
     const whole = asFileArticle({ ...article, content, dir, lang });
     if (whole === null) return null;
     if (article.pictures === undefined || pictures === null) return { article: whole, pictures: [] };
     const rows = await picturesOf(pictures, article.pictures.count, (refs, read) => archivePictures(article.url, refs, read), lib);
-    return rows === null ? null : { article: whole, pictures: rows };
+    return rows === null || rows === "newer" ? rows : { article: whole, pictures: rows };
   } catch {
     return null;
   }
@@ -355,16 +375,18 @@ export async function articleOf(article, text, pictures, lib) {
  * @param {Bytes} text
  * @param {Bytes | null} pictures
  * @param {Parameters<typeof entryReader>[1]} [lib]
- * @returns {Promise<{ segments: import("../lib/store/book.js").StoredSegment[], pictures: PictureRow[] } | null>}
+ * @returns {Promise<{ segments: import("../lib/store/book.js").StoredSegment[], pictures: PictureRow[] } | "newer" | null>}
  */
 export async function bookOf(book, text, pictures, lib) {
   try {
     const stored = (await entryReader(text, lib))(BOOK_ENTRY, MAX_BOOK_TEXT_BYTES);
     const segments = stored === null ? null : fromBookText(new TextDecoder().decode(stored), ANY_BOOK);
+    // Looked at only now: a book's text is large, and is read twice only when it does not open.
+    if (segments === null && isLaterVersion(jsonOf(stored))) return "newer";
     if (segments === null || segments.length !== book.meta.segmentCount) return null;
     if (book.meta.pictures === undefined || pictures === null) return { segments, pictures: [] };
     const rows = await picturesOf(pictures, book.meta.pictures.count, (refs, read) => bookPictureRows(book.meta.id, refs, read), lib);
-    return rows === null ? null : { segments, pictures: rows };
+    return rows === null || rows === "newer" ? rows : { segments, pictures: rows };
   } catch {
     return null;
   }

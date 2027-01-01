@@ -438,6 +438,11 @@ describe("what is written about the copy", async () => {
     assert.ok(security.includes("leave the device unencrypted, or go anywhere other than the cloud you connected, or without a press on **Send**"));
   });
 
+  it("says that Disconnect ends what is under way (D392)", async () => {
+    assert.ok((await read("PRIVACY.md")).includes("A sending or a download that is still under way in another tab ends."));
+    assert.ok((await read("docs/GUIDE.md")).includes("A sending or a download that is under way in another tab ends then"));
+  });
+
   it("is promised in the user guide, the README and the privacy policy", async () => {
     const guide = await read("docs/GUIDE.md");
     assert.ok(guide.includes("Syncing is manual: you press **Send** on one device and **Download** on another, and nothing is sent or downloaded on its own. re/read connects only to the cloud you choose, and only when you press a button."));

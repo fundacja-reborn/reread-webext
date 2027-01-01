@@ -245,11 +245,20 @@ export function toBookText(id, segments) {
 }
 
 /**
+ * Whether a later version of re/read laid this file out.
+ *
+ * @param {{ version?: unknown }} file
+ * @returns {boolean}
+ */
+export const isLaterVersion = ({ version }) => typeof version === "number" && version > VERSION;
+
+/**
  * Reads what `toBookText` writes - for the book the index named, and no
  * other: an entry that says another id is not this book's text. All or
  * nothing: a segment that will not render (`asSegment`) makes the whole
  * book unreadable, because a book with a hole is not a book anybody could
- * open, and the row would promise parts that are not there.
+ * open, and the row would promise parts that are not there. So does a later
+ * version's number (D392): what its parts mean, this one can only guess.
  *
  * @param {string} text
  * @param {string} id the book the entry was read for
@@ -259,6 +268,7 @@ export function fromBookText(text, id) {
   const file = parsed(text);
   const list = file?.["segments"];
   if (file?.["format"] !== TEXT_FORMAT || file["id"] !== id || !Array.isArray(list)) return null;
+  if (isLaterVersion(file)) return null;
   /** @type {StoredSegment[]} */
   const segments = [];
   for (const row of list) {

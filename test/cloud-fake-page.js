@@ -195,6 +195,8 @@ globals.HTMLProgressElement = FakeProgress;
 globals.indexedDB = fakeIndexedDB;
 globals.getSelection = () => ({ selectAllChildren: () => (heard.clipboard.selected += 1) });
 globals.fetch = async (/** @type {string} */ url, /** @type {RequestInit} */ init) => {
+  // As a browser does: nothing goes out for a request that was ended before it began.
+  if (init.signal?.aborted === true) throw init.signal.reason;
   heard.requests.push(init.method ?? "GET");
   heard.signals.push(init.signal);
   if (heard.held !== null && heard.requests.filter((method) => method === "GET").length > 1) await heard.held;
@@ -241,8 +243,9 @@ globals.browser = {
     local: {
       get: async () => structuredClone(stored),
       set: async (/** @type {object} */ items) => {
+        const changes = Object.entries(items).map(([key, newValue]) => [key, { oldValue: stored[key], newValue: structuredClone(newValue) }]);
         Object.assign(stored, structuredClone(items));
-        heard.changed(Object.fromEntries(Object.keys(items).map((key) => [key, {}])), "local");
+        heard.changed(Object.fromEntries(changes), "local");
       },
       remove: async (/** @type {string} */ key) => void delete stored[key],
     },

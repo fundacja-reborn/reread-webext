@@ -166,6 +166,7 @@ describeFolders("a document out of its files (D365)", (folder) => {
     assert.ok(row !== undefined);
     const text = await through(articleEntries({ content: "<p>x</p>", dir: null, lang: "en" }));
     const whole = await articleOf(row, text, null, fflate);
+    assert.ok(whole !== "newer");
     assert.deepEqual(
       [whole?.article.url, whole?.article.content, whole?.article.lang, whole?.article.title, whole?.article.originalTitle, whole?.article.tags, whole?.article.readAt, whole?.article.savedAt, whole?.pictures],
       [url, "<p>x</p>", "en", "Mine", "Theirs", ["work"], 9, 5, []],
@@ -181,6 +182,7 @@ describeFolders("a document out of its files (D365)", (folder) => {
     assert.ok(row !== undefined);
     const part = { blocks: ["<p>x</p>"], charCount: 1 };
     const whole = await bookOf(row, await through(bookEntries([part, part])), null, fflate);
+    assert.ok(whole !== "newer");
     assert.equal(whole?.segments.length, 2);
     assert.equal(await bookOf(row, await through(bookEntries([part])), null, fflate), null, "a book short of a part is taken for whole");
     assert.equal(await bookOf(row, await through(articleEntries({ content: "x", dir: null, lang: null })), null, fflate), null);
@@ -193,9 +195,39 @@ describeFolders("a document out of its files (D365)", (folder) => {
     const text = await through(articleEntries({ content: "<p>x</p>", dir: null, lang: null }));
     const [account, ...pictures] = articlePictureEntries([{ url, index: 0, src: "https://a.example/a.png", mime: "image/png", width: 5, height: 5, data: PNG.buffer }]);
     assert.ok(account !== undefined && pictures.length === 1);
-    assert.equal((await articleOf(row, text, await through([account, ...pictures]), fflate))?.pictures.length, 1);
+    const drawn = await articleOf(row, text, await through([account, ...pictures]), fflate);
+    assert.ok(drawn !== "newer");
+    assert.equal(drawn?.pictures.length, 1);
     assert.equal(await articleOf(row, text, await through([account]), fflate), null, "half the pictures would stand here as all of them");
     assert.equal(await articleOf(row, text, bytes("rubbish"), fflate), null);
+  });
+
+  it("is a later version's when any of its files says so, and is not read as this one's (D392)", async () => {
+    /** One file of a content with another version's number in it. @param {import("../src/lib/store/articles-archive.js").ArchiveEntry[]} entries @param {number} version */
+    const numbered = ([first, ...rest], version) => {
+      assert.ok(first !== undefined);
+      const file = JSON.parse(new TextDecoder().decode(first.data));
+      assert.equal(file.version, 1, "the file does not say which version laid it out");
+      return through([{ ...first, data: bytes(JSON.stringify({ ...file, version })) }, ...rest]);
+    };
+    const copy = await opened(library({ articles: [article(url), article(`${url}/drawn`, { pictures: { count: 1, bytes: PNG.length } })], books: [book("one", { pictures: { count: 1, bytes: PNG.length } })] }));
+    const [plain, drawn] = copy.articles.articles;
+    const [row] = copy.books.books;
+    assert.ok(plain !== undefined && drawn !== undefined && row !== undefined);
+    const text = articleEntries({ content: "<p>x</p>", dir: null, lang: null });
+    const picture = { index: 0, src: "https://a.example/a.png", mime: "image/png", width: 5, height: 5, data: PNG.buffer };
+    const pictures = articlePictureEntries([{ url, ...picture }]);
+    const part = { blocks: ["<p>x</p>"], charCount: 1 };
+    const parts = bookEntries([part, part]);
+    assert.equal(await articleOf(plain, await numbered(text, 2), null, fflate), "newer");
+    assert.equal(await articleOf(drawn, await through(text), await numbered(pictures, 2), fflate), "newer");
+    assert.equal(await bookOf(row, await numbered(parts, 2), null, fflate), "newer");
+    assert.equal(await bookOf(row, await through(parts), await numbered(pictures, 2), fflate), "newer");
+    // Its parts may be of another shape by then: the number is asked before they are.
+    const other = await through([{ name: "book.json", data: bytes('{"format":"reread-book-text","version":2,"id":"book","segments":[{"chapters":[]}]}'), deflate: true }]);
+    assert.equal(await bookOf(row, other, null, fflate), "newer");
+    const opens = await articleOf(plain, await numbered(text, 1), null, fflate);
+    assert.ok(opens !== null && opens !== "newer");
   });
 });
 
@@ -227,9 +259,9 @@ describeFolders("the documents of a download, one after another (D365)", (folder
       ...more,
     });
     const said = (/** @type {Doc[]} */ docs) => docs.map((document) => Number(document.title.slice(-1)));
-    return { ...report, written: said(report.written), missing: said(report.missing), damaged: said(report.damaged), removed: said(report.removed), log, asked: at.asked, standing };
+    return { ...report, written: said(report.written), missing: said(report.missing), damaged: said(report.damaged), newer: said(report.newer), removed: said(report.removed), log, asked: at.asked, standing };
   };
-  const clean = { missing: [], damaged: [], removed: [], stopped: false, fault: null, failed: false };
+  const clean = { missing: [], damaged: [], newer: [], removed: [], stopped: false, fault: null, failed: false };
 
   it("are each written before the next is asked for", async () => {
     const { log, asked, standing, ...report } = await receive();
@@ -254,6 +286,28 @@ describeFolders("the documents of a download, one after another (D365)", (folder
     // A document whose pictures nobody has a name for has not been sent whole.
     const bare = await receive({ documents: documents.map((document) => ({ ...document, pictured: true })) });
     assert.deepEqual([bare.missing, bare.written, bare.asked], [[1, 2, 3], [], []]);
+  });
+
+  it("wait for an update when a later version wrote them, and its files are left alone (D392)", async () => {
+    const [one = "", two = "", three = ""] = names;
+    /** What a later version's file looks like from here: the number in its header. @param {ReturnType<typeof folder>} at @param {string} name */
+    const later = (at, name) => {
+      const file = at.files.get(name);
+      assert.ok(file !== undefined);
+      at.files.set(name, { ...file, content: file.content.map((byte, n) => (n === 8 ? 2 : byte)) });
+    };
+    const sealed = await receive({}, (at) => later(at, one));
+    assert.deepEqual([sealed.newer, sealed.damaged, sealed.missing, sealed.written], [[1], [], [], [2, 3]]);
+    // The seal is this version's, and what is in it is not.
+    const laid = await receive({ open: async (document) => (document.text === two ? "newer" : document) });
+    assert.deepEqual([laid.newer, laid.damaged, laid.written], [[2], [], [1, 3]]);
+    for (const { asked } of [sealed, laid]) assert.deepEqual(asked.filter((line) => !line.startsWith("get")), [], "a file of theirs was touched");
+    // Said once, as what it waits for; what is damaged beside it goes, and a sending writes it again.
+    const both = await receive({ documents: [{ ...documents[0], title: "Document 1", text: one, pictures: three, pictured: true }] }, (at) => {
+      later(at, one);
+      at.files.set(three, { content: bytes("rubbish"), modified: NOW });
+    });
+    assert.deepEqual([both.newer, both.damaged, both.removed, both.asked.at(-1)], [[1], [], [], `remove ${three}`]);
   });
 
   it("lose their files on the server when those are damaged, and the download goes on (D367)", async () => {
@@ -301,7 +355,7 @@ describeFolders("the documents of a download, one after another (D365)", (folder
       const content = at.files.get(name)?.content ?? new Uint8Array();
       at.files.set(name, { content: content.map((byte, n) => (n === 8 ? 2 : byte)), modified: NOW });
     };
-    assert.deepEqual(await kept((at) => later(at)), [[1], [], null], "a later re/read wrote it");
+    assert.deepEqual(await kept((at) => later(at)), [[], [], null], "a later re/read wrote it, and it is called damaged");
     // Its seal is whole, and what is inside is not what this version writes.
     assert.deepEqual(await kept((at) => putContent(at.storage, KEYS, one, bytes("article.json, version 2"))), [[1], [], null]);
     assert.deepEqual(await kept((at) => void at.files.delete(one)), [[], [1], null]);
@@ -335,16 +389,16 @@ describeFolders("the documents of a download, one after another (D365)", (folder
       at.how.before = (act) => void (fetched = act === "get");
     });
     assert.deepEqual([stopped.stopped, stopped.damaged, stopped.asked], [true, [], [`get ${one}`]]);
-    // The text is damaged for certain, the pictures may be a later version's: one goes, nothing is promised.
+    // The text is damaged for certain, the pictures are a later version's: one goes, nothing is promised.
     const mixed = await receive({ documents: [{ title: "Document 1", text: one, pictures: two, pictured: true }] }, (at) => {
       at.files.set(one, { content: bytes("rubbish"), modified: NOW });
       later(at, two);
     });
-    assert.deepEqual([mixed.damaged, mixed.removed, mixed.asked.at(-1)], [[1], [], `remove ${one}`]);
+    assert.deepEqual([mixed.newer, mixed.damaged, mixed.removed, mixed.asked.at(-1)], [[1], [], [], `remove ${one}`]);
     // Half of a document that opens is not a document: neither the text without its pictures nor the other way round.
     for (const half of [one, two]) {
       const said = await receive({ documents: [{ title: "Document 1", text: one, pictures: two, pictured: true }] }, (at) => later(at, half));
-      assert.deepEqual([said.damaged, said.removed, said.log.filter((line) => !line.startsWith("step"))], [[1], [], []], half === one ? "the text" : "the pictures");
+      assert.deepEqual([said.newer, said.damaged, said.removed, said.log.filter((line) => !line.startsWith("step"))], [[1], [], [], []], half === one ? "the text" : "the pictures");
     }
   });
 
@@ -561,7 +615,7 @@ describe("what of a copy is news (D365)", () => {
 });
 
 describe("what a download says (D365)", () => {
-  const done = { written: [], missing: [], damaged: [], removed: [], stopped: false, fault: null, failed: false };
+  const done = { written: [], missing: [], damaged: [], newer: [], removed: [], stopped: false, fault: null, failed: false };
 
   it("begins with how it ended, then what it brought and what it could not", () => {
     const one = coming({ title: "One" });
@@ -594,6 +648,12 @@ describe("what a download says (D365)", () => {
     assert.equal(said({ damaged: [one] }).text, `Added 1 new article. ${damaged}: One.`, "a sending is promised to help, and will pass the file by");
     assert.equal(said({ damaged: [one, two], removed: [two] }).text, `Added 1 new article. ${damaged}: One. ${damaged}: Two. ${send}`);
     assert.deepEqual([said({ damaged: [one], removed: [one] }).tone, said({ damaged: [one], removed: [one] }).whole], ["error", true]);
+  });
+
+  it("sends the reader of a later version's documents to the update, and does not call them damaged (D392)", () => {
+    const [one, two] = [coming({ title: "One" }), coming({ title: "Two" })];
+    const said = receivingSaid({ ...done, written: [coming({})], newer: [one, two] }, ["Added 1 new article."], "dropbox");
+    assert.deepEqual([said.text, said.tone], ['Added 1 new article. These documents were sent by a newer version of re/read, so they were not added: One, Two. Update re/read on this device and press "Download" again.', "error"]);
   });
 
   it("is a paragraph for each device, and 'everything is here' only when all of it is", () => {
@@ -671,6 +731,10 @@ describe("the public texts about a download (D365)", () => {
     assert.ok(privacy.includes("a download deletes the files of a document on the server when they are damaged and cannot be opened"));
     assert.ok(guide.includes("When a document's files on the server are damaged, **Download** deletes them there"));
     assert.ok(format.includes("it deletes the parts of a content that is damaged"));
+    // A later version's documents wait for an update, and devices need not have the same one (D392).
+    assert.ok(guide.includes("Your devices do not have to have the same version of re/read"));
+    assert.ok(guide.includes("A file written by a newer version is never deleted."));
+    assert.ok(format.includes("leaves the document out and asks for an update"));
     // And so is what a copy without news leaves here with no question (D391).
     assert.ok(privacy.includes("re/read keeps one thing from it without asking: the one-way codes and dates, described above, of what you deleted on that device."));
     assert.ok(guide.includes("From a copy that brings nothing new re/read still remembers, without a question, what you deleted on that device"));
