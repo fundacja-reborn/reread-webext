@@ -36,7 +36,8 @@ export function browserAsks() {
 /**
  * Whether the browser has the reader's agreement by now. Asks the browser
  * and not the reader: for a request that is only worth making when it needs
- * no question.
+ * no question, and for the sentence that announces the question, which is
+ * shown only while there is one to come (D376).
  *
  * @returns {Promise<boolean>}
  */

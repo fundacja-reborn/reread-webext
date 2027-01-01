@@ -36,6 +36,26 @@ const type = (values) => {
 };
 
 describe("the form that connects a folder (D365)", () => {
+  it("is not on the page while a connection is checked, and nothing is said in it (D376)", async () => {
+    click("cloud-setup");
+    await settle();
+    heard.given = true;
+    heard.server = empty();
+    type(FULL);
+    submit("press");
+    await settle();
+    await settle();
+    heard.server = () => new Response(null, { status: 401 });
+    click("cloud-check");
+    await settle();
+    assert.deepEqual([line(), faults(), at("cloud-form").hidden], ["The server did not accept this user name or password.", {}, true]);
+    click("cloud-disconnect");
+    click("cloud-disconnect");
+    await settle();
+    delete stored["cloudCopy"];
+    delete stored["config"];
+  });
+
   it("is about the reader's own server alone while the package has no key of a Dropbox app (D373)", async (test) => {
     const { key } = DROPBOX_APP;
     test.after(() => void (DROPBOX_APP.key = key));

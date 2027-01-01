@@ -266,11 +266,18 @@ describe("a connection to Dropbox (D373)", () => {
     await forget();
     await openForm();
     await connect(server, server.allow("Third"));
-    // What is in the field is another copy's, and is not what the new one is sealed with.
-    type({ "cloud-code": first });
-    click("cloud-new");
-    await settle();
-    await settle();
+    // Nothing in the field is no fault, and neither is another copy's code: the new one is not sealed with it.
+    for (const text of ["", first]) {
+      type({ "cloud-code": text });
+      click("cloud-new");
+      await settle();
+      await settle();
+      if (text !== "") break;
+      assert.ok(kept() !== undefined, "a new copy wants a code");
+      await forget();
+      await openForm();
+      await connect(server, server.allow("Fourth"));
+    }
     const anew = await codeOfKey(kept().key);
     assert.equal(line(), "Connected. This is a new copy: write down its code.");
     assert.deepEqual([at("cloud-code-text").textContent, [first, code].includes(anew), at("cloud-new-row").hidden, files.size], [anew, false, true, 1]);
@@ -311,6 +318,16 @@ describe("a connection to Dropbox (D373)", () => {
     click("cloud-code-toggle");
     await settle();
     assert.deepEqual([kept(), at("cloud-code-text").textContent], [before, await codeOfKey(before.key)]);
+  });
+
+  it("asks for no code where no code would help: the file of the other device is damaged (D376)", async () => {
+    const server = await connected();
+    await withCopy(server);
+    for (const file of server.files.values()) file.content = file.content.slice(0, 20);
+    await openForm();
+    await connect(server, server.allow("Second"));
+    assert.deepEqual([standing().includes("cloud-code-row"), at("cloud-form").hidden, at("cloud-status").dataset["tone"]], [false, false, "error"]);
+    assert.match(line(), /damaged/);
   });
 
   it("offers no new copy where something has been sent (D375)", async () => {
