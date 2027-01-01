@@ -8990,11 +8990,12 @@ function openTransferTab(exportLeads) {
 }
 
 /**
- * The copy's page (D370), told whether it is the one on screen, and whether
- * a file is being written or read here, which Send and Download wait for.
+ * The copy's page (D370), told whether it is the one on screen, whether a
+ * room stands over it (D396), and whether a file is being written or read
+ * here, which Send and Download wait for.
  */
 function followCloudCopy() {
-  cloudCopy.follow({ here: cloudOnScreen(), busy: exportBusy !== null || importBusy });
+  cloudCopy.follow({ here: cloudOnScreen(), covered: roomShown !== null, busy: exportBusy !== null || importBusy });
 }
 
 /**
@@ -15541,7 +15542,13 @@ window.addEventListener("popstate", (event) => {
   if (roomShown !== null) {
     closeRoom();
     if (afterRoom(leavingFor)) return;
-    if (!unwindToList) return;
+    if (!unwindToList) {
+      // The page of the sync is seen again only when the reader stays on
+      // what the room stood over. Left for another view, it would count as
+      // seen for a blink, and a report nobody has read would go (D396).
+      followCloudCopy();
+      return;
+    }
   }
   const doc = asDocState(event.state);
   const quotes = asMarksState(event.state);
@@ -15743,6 +15750,7 @@ function openRoom(kind, section, fromHistory = false) {
   roomBox.hidden = false;
   if (columnBefore !== null) holdColumn(columnBefore);
   roomShown = kind;
+  followCloudCopy();
   // Nothing behind the room answers a key either: the sheet covers the
   // reading, and a Tab that walked into the article under it would move a
   // focus ring nobody can see.
@@ -15856,7 +15864,7 @@ function leaveRoom() {
   const leavingFor = roomLeavingTo;
   roomLeavingTo = null;
   closeRoom();
-  afterRoom(leavingFor);
+  if (!afterRoom(leavingFor)) followCloudCopy();
 }
 
 /**
@@ -15882,8 +15890,10 @@ function afterRoom(leavingFor) {
   if (leavingFor === "cloud") {
     // The room may have been opened over that very page, which never left -
     // but the connection may have been made or ended in the room meanwhile.
-    if (cloudOnScreen()) void cloudCopy.refresh();
-    else openCloud(menuButton);
+    if (cloudOnScreen()) {
+      followCloudCopy();
+      void cloudCopy.refresh();
+    } else openCloud(menuButton);
     return true;
   }
   return false;
