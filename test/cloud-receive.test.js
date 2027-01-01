@@ -274,6 +274,12 @@ describeFolders("the documents of a download, one after another (D365)", (folder
     assert.deepEqual([parts.removed, parts.asked], [[1], [`get ${one}`, `get ${two}`, `remove ${two}`, `remove ${two}-1`]]);
     const both = await receive({ documents: [drawn] }, (at) => ruin(at, one, two));
     assert.deepEqual([both.damaged, both.removed, both.asked], [[1], [1], [`get ${one}`, `get ${two}`, `remove ${one}`, `remove ${two}`]]);
+    // A further part gone from the folder: what is left of the content goes, so that a sending writes all of it (D391).
+    const short = await receive({ documents: documents.slice(0, 1) }, async (at) => {
+      at.files.set(`${one}-2`, { content: new Uint8Array(await seal(KEYS, `${one}-2`, new Uint8Array([3]))), modified: NOW });
+      await at.storage.put(one, await seal(KEYS, one, new Uint8Array([0, 3, 1])));
+    });
+    assert.deepEqual([short.damaged, short.removed, short.missing, short.asked], [[1], [1], [], [`get ${one}`, `get ${one}-1`, `remove ${one}`, `remove ${one}-2`]]);
     const { log: _, asked: refusedAsked, standing: left, ...refused } = await receive({}, (at) => {
       ruin(at, two);
       at.how.before = (act) => {
@@ -299,8 +305,21 @@ describeFolders("the documents of a download, one after another (D365)", (folder
     // Its seal is whole, and what is inside is not what this version writes.
     assert.deepEqual(await kept((at) => putContent(at.storage, KEYS, one, bytes("article.json, version 2"))), [[1], [], null]);
     assert.deepEqual(await kept((at) => void at.files.delete(one)), [[], [1], null]);
-    // A part that is not there: missing, and what is there is let be.
-    assert.deepEqual(await kept(async (at) => at.storage.put(one, await seal(KEYS, one, new Uint8Array([0, 2, 1])))), [[], [1], null]);
+    // A further part that the folder lists and the server does not give: the list is a moment old, and the next one tells.
+    const vanishing = async (/** @type {ReturnType<typeof folder>} */ at) => {
+      await at.storage.put(one, await seal(KEYS, one, new Uint8Array([0, 2, 1])));
+      await at.storage.put(`${one}-1`, await seal(KEYS, `${one}-1`, new Uint8Array([2])));
+      at.how.before = (act, name) => void (act === "get" && name === `${one}-1` && at.files.delete(name));
+    };
+    assert.deepEqual(await kept(vanishing), [[], [1], null]);
+    // Not on the list, and the server fails to answer for it: nothing is known of it.
+    const silent = async (/** @type {ReturnType<typeof folder>} */ at) => {
+      await at.storage.put(one, await seal(KEYS, one, new Uint8Array([0, 2, 1])));
+      at.how.before = (act, name) => {
+        if (act === "get" && name === `${one}-1`) throw new StorageError(StorageFault.UNEXPECTED);
+      };
+    };
+    assert.deepEqual(await kept(silent), [[], [], StorageFault.UNEXPECTED]);
     for (const fault of [StorageFault.UNREACHABLE, StorageFault.DENIED, StorageFault.UNEXPECTED]) {
       const failing = (/** @type {ReturnType<typeof folder>} */ at) => {
         at.how.before = (act) => {
@@ -613,7 +632,9 @@ describe("a download on the reading list page (D365)", () => {
       assert.doesNotMatch(bodyOf(script, name), /\b(?:importArticles|put\w+|set[A-Z]\w*(?:At|Tags|Title|Moments)|delete\w+|recordRemoved|sendMessage|writeConfig|receiveDocuments)\(/, `${name} writes`);
     }
     const parts = bodyOf(script, "offerParts");
-    assert.match(parts, /if \(cloud\.turn\.stopped\(\)\) return cloud\.settle\(\{ end: "cancelled" \}\);\s*if \(pendingImport !== null \|\| pendingBackup !== null \|\| importBusy\) return cloud\.settle\(\{ end: "gone" \}\);\s*if \(!bringsAnything\(news, progress\)\) \{\s*return cloud\.settle\(\{ end: "nothing"/);
+    assert.match(parts, /if \(cloud\.turn\.stopped\(\)\) return cloud\.settle\(\{ end: "cancelled" \}\);\s*if \(pendingImport !== null \|\| pendingBackup !== null \|\| importBusy\) return cloud\.settle\(\{ end: "gone" \}\);\s*if \(!bringsAnything\(news, progress\)\) \{\s*await keepDeletions\(removal, phraseRemoval\);\s*return cloud\.settle\(\{ end: "nothing"/);
+    // The one thing written without a press, and only where there is no frame to press in (D391, `cloud-third-device.test.js`).
+    assert.equal(script.split("keepDeletions(").length, 3);
     assert.match(parts, /pendingBackup\?\.cloud\?\.settle\(\{ end: "gone" \}\);\s*pendingImport = null;/, "a file's frame leaves the download waiting for ever");
     assert.match(bodyOf(script, "closeImportOffer"), /pendingBackup\?\.cloud\?\.settle\(\{ end: "gone" \}\);\s*pendingImport = null;\s*pendingBackup = null;/);
     assert.match(script, /importCancel\?\.addEventListener\("click", \(\) => \{[^}]*?pendingBackup\?\.cloud\?\.settle\(\{ end: "cancelled" \}\);\s*closeImportOffer\(\);/);
@@ -640,15 +661,18 @@ describe("a download on the reading list page (D365)", () => {
 describe("the public texts about a download (D365)", () => {
   it("promise the frame before any change, and name what the server still sees beside the encryption", async () => {
     const [guide = "", readme = "", privacy = "", format = ""] = await Promise.all(["docs/GUIDE.md", "README.md", "PRIVACY.md", "docs/SEALED-FORMAT.md"].map(source));
-    assert.ok(guide.includes("Nothing changes on this device until you press **Download** in the frame."));
+    assert.ok(guide.includes("Nothing in your library changes on this device until you press **Download** in the frame."));
     assert.ok(guide.includes("End-to-end encryption hides what is in the files, not that they are there. The server sees how many files there are, how large they are, when they were written and how many devices write there."));
     assert.doesNotMatch(guide, /it does not read it back/);
     assert.ok(readme.includes("Dropbox or your server sees the number, the sizes and the times of the files and how many devices write there, not what is in them"));
-    assert.ok(privacy.includes("Nothing is written until you confirm it in the frame that shows what is new."));
+    assert.ok(privacy.includes("Nothing in your library is added, changed or deleted until you confirm it in the frame that shows what is new."));
     assert.ok(format.includes("A device that downloads reads the states of the others and never its own."));
     // What a download deletes on the reader's server is theirs to know (D367).
     assert.ok(privacy.includes("a download deletes the files of a document on the server when they are damaged and cannot be opened"));
     assert.ok(guide.includes("When a document's files on the server are damaged, **Download** deletes them there"));
     assert.ok(format.includes("it deletes the parts of a content that is damaged"));
+    // And so is what a copy without news leaves here with no question (D391).
+    assert.ok(privacy.includes("re/read keeps one thing from it without asking: the one-way codes and dates, described above, of what you deleted on that device."));
+    assert.ok(guide.includes("From a copy that brings nothing new re/read still remembers, without a question, what you deleted on that device"));
   });
 });

@@ -10819,6 +10819,30 @@ async function cloudNews(copy, turn, { metas, shelf, removal, phraseRemoval }) {
 }
 
 /**
+ * The deletions of a copy that brings nothing else, kept without a question
+ * (D391). Such a copy has no frame and so no press to write them, and what
+ * was deleted on that device came back from the older copy of a third one,
+ * offered here as new.
+ *
+ * All of them are of things that are not here: the deletion of one that is
+ * would be news, and a frame would ask about it. So nothing the reader has
+ * changes - a code and a date are kept, as they are after a press.
+ *
+ * @param {Awaited<ReturnType<typeof removalsOf>>} removal
+ * @param {Awaited<ReturnType<typeof phraseRemovalsOf>>} phraseRemoval
+ */
+async function keepDeletions(removal, phraseRemoval) {
+  await recordRemoved(removal?.toRecord ?? []);
+  const phrases = phraseRemoval?.toRecord ?? [];
+  if (phrases.length === 0) return;
+  // The vocabulary is the background's to write, its deletions with it (D361).
+  const answer = asResult(
+    await webext().runtime.sendMessage({ kind: Message.RESTORE_VOCABULARY, rows: [], newer: true, removed: phrases }),
+  );
+  if (!answer.ok) throw new Error(`The deletions of phrases were not kept: ${answer.code}`);
+}
+
+/**
  * The archive with a manifest (D213): every part read by its own reader
  * before the offer - no picture entry is opened before the consent, and
  * nothing is written. A file from a newer re/read is refused whole: the
@@ -11038,6 +11062,7 @@ async function offerParts(name, parts) {
     if (cloud.turn.stopped()) return cloud.settle({ end: "cancelled" });
     if (pendingImport !== null || pendingBackup !== null || importBusy) return cloud.settle({ end: "gone" });
     if (!bringsAnything(news, progress)) {
+      await keepDeletions(removal, phraseRemoval);
       return cloud.settle({ end: "nothing", missing: news.missing.map(({ title }) => title) });
     }
   }

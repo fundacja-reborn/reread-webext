@@ -79,7 +79,7 @@ describe("the word about syncing (D381) - the setting", () => {
     const background = await source("src/background/index.js");
     assert.match(background, /if \(details\?\.reason === "install"\) \{\s*void writeConfig\(\{ libraryWordSaid: true, cloudWordSaid: true \}\)/);
     assert.equal(background.split("cloudWordSaid").length - 1, 1, "an update answers for it too");
-    assert.match(await source("src/options/cloud-copy.js"), /await writeConfig\(\{ deviceName, cloudWordSaid: true \}\);\s*await keepConnection\(/);
+    assert.match(await source("src/options/cloud-copy.js"), /await writeConfig\(\{ deviceName, cloudWordSaid: true \}\);\s*if \(stop\.aborted\) return;\s*await keepConnection\(/);
   });
 });
 

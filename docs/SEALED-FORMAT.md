@@ -58,7 +58,7 @@ The copy in your cloud is a folder named `reread-copy`. Every file in it is seal
 
 `<name>` is HMAC-SHA-256 with the naming key, 64 hexadecimal digits. The same document has the same name on each of your devices.
 
-**A state** is a backup of everything without the texts and the pictures, with the same files in it as the `.zip` that **Export** writes: `manifest.json`, `vocabulary.json`, `highlights.json`, `progress.json`, `removed.json`. One file is its own, `documents.json`: every article and book with its title, tags and reading position, and the names of the `content-` files that hold its text and its pictures.
+**A state** is a backup of everything without the texts and the pictures, with the same files in it as the `.zip` that **Export** writes: `manifest.json`, `vocabulary.json`, `highlights.json`, `progress.json`, `removed.json`. One file is its own, `documents.json`: every article and book with its address or its author, its title (and the original one, if it was changed), the name of its site, its language, length, table of contents, tags and dates, its reading position, and the names of the `content-` files that hold its text and its pictures.
 
 **A content** begins with two bytes: the number of its parts. What follows, joined with the further parts in order, is a ZIP archive:
 
@@ -72,7 +72,7 @@ Some programs that open ZIP archives warn about the two extra bytes at the begin
 
 The state is written before the contents it names, so a name in a state is not yet a promise that the file is there. The first part of a content is written last: when it is there, the content is whole.
 
-A device that downloads reads the states of the others and never its own. It fetches a content only for a document it does not have, and leaves out a document whose contents are not all there or do not open. One thing it changes in the folder: it deletes the parts of a content that is damaged - cut short, changed, or another file under that name - so that a device that has the document writes them again. It never deletes a state, a file with a later version in its header, or a file that did not arrive as long as the server's list says it is.
+A device that downloads reads the states of the others and never its own. It fetches a content only for a document it does not have, and leaves out a document whose contents are not all there or do not open. One thing it changes in the folder: it deletes the parts of a content that is damaged - cut short, changed, another file under that name, or without one of its further parts - so that a device that has the document writes them again. It never deletes a state, a file with a later version in its header, or a file that did not arrive as long as the server's list says it is.
 
 ## What this does not protect against
 

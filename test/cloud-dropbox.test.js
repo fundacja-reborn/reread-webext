@@ -535,7 +535,7 @@ describe("the hosts of a copy in the cloud (D372)", () => {
   it("are Dropbox's two and the server the reader typed, and the page to allow the connection is only a link", () => {
     /** @type {Map<string, string[]>} */
     const found = new Map();
-    for (const file of readdirSync(new URL("../src/lib/cloud/", import.meta.url))) {
+    for (const file of readdirSync(new URL("../src/lib/cloud/", import.meta.url)).filter((name) => name.endsWith(".js"))) {
       const hosts = [...source(`src/lib/cloud/${file}`).matchAll(/https?:\/\/[\w.-]+/g)].map(([host]) => host);
       if (hosts.length > 0) found.set(file, hosts);
     }
