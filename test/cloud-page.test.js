@@ -77,6 +77,7 @@ function tab(entries = [null]) {
     history, window, document, said, doors,
     t: (/** @type {string} */ key) => key,
     cloudCopy: { refresh: async () => void said.push("asked") },
+    followCloudCopy: () => void said.push("followed"),
     readReaderSource: async () => pointed.at,
     menuButton: doors.menu,
     galleryOpen: () => false,
@@ -234,7 +235,7 @@ describe("the copy's page as a view of the reader (D370)", () => {
     assert.deepEqual([page.view, page.depth()], ["cloud", 1]);
     page.said.length = 0;
     assert.equal(page.afterRoom("cloud"), true);
-    assert.deepEqual([page.view, page.depth(), page.said], ["cloud", 1, ["asked"]], "a connection ended in the room is not heard of");
+    assert.deepEqual([page.view, page.depth(), page.said], ["cloud", 1, ["followed", "asked"]], "a connection ended in the room is not heard of");
   });
 
   it("reads back its own entry and no other", () => {
@@ -247,8 +248,15 @@ describe("the copy's page as a view of the reader (D370)", () => {
 
   it("follows the view, and the files being written or read - and no selection", () => {
     assert.match(bodyOf(reader, "enterView"), /document\.body\.dataset\["view"\] = room;\s*followCloudCopy\(\);/);
-    assert.match(bodyOf(reader, "followCloudCopy"), /cloudCopy\.follow\(\{ here: cloudOnScreen\(\), busy: exportBusy !== null \|\| importBusy \}\);/);
+    assert.match(bodyOf(reader, "followCloudCopy"), /cloudCopy\.follow\(\{ here: cloudOnScreen\(\), covered: roomShown !== null, busy: exportBusy !== null \|\| importBusy \}\);/);
     assert.match(bodyOf(reader, "setImportBusy"), /followCloudCopy\(\);/);
+    // The settings and the saved phrases stand over the page without turning it (D396).
+    assert.match(bodyOf(reader, "openRoom"), /roomShown = kind;\s*followCloudCopy\(\);/);
+    // Closed, they uncover it only where the reader stays on it: on the way
+    // to another view it would count as seen, and its report would go unread.
+    assert.doesNotMatch(bodyOf(reader, "closeRoom"), /followCloudCopy/);
+    assert.match(bodyOf(reader, "leaveRoom"), /closeRoom\(\);\s*if \(!afterRoom\(leavingFor\)\) followCloudCopy\(\);/);
+    assert.match(reader, /closeRoom\(\);\s*if \(afterRoom\(leavingFor\)\) return;\s*if \(!unwindToList\) \{\s*(?:\/\/[^\n]*\n\s*)*followCloudCopy\(\);\s*return;/);
     assert.match(bodyOf(reader, "renderExportControls"), /followCloudCopy\(\);/);
   });
 

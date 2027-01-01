@@ -512,6 +512,62 @@ describe("the page of the copy and its doors (D370, D383)", () => {
     assert.deepEqual([running(), line()], [[false, true, "Send"], said], "the report does not wait for the reader");
   });
 
+  it("says how a press ended until the page is left, and not again when the reader is back (D396)", async () => {
+    await join([]);
+    const shown = reading();
+    const away = [{ here: false, busy: false }, { here: true, covered: true, busy: false }];
+    for (const elsewhere of away) {
+      shown.follow({ here: true, busy: false });
+      for (const fails of [false, true]) {
+        asks.gather = async () => {
+          if (fails) throw new Error("no library");
+          return EMPTY;
+        };
+        click("cloud-send");
+        await settle();
+        await settle();
+        assert.match(line(), fails ? /\S/ : /^Sent/);
+        // A file written here repaints the page, and is no step away from it.
+        shown.follow({ here: true, busy: true });
+        shown.follow({ here: true, busy: false });
+        assert.notEqual(line(), "", "the report goes under the reader's eyes");
+        const days = at("cloud-last-sent").textContent;
+        shown.follow(elsewhere);
+        shown.follow({ here: true, busy: false });
+        assert.deepEqual([line(), at("cloud-status").dataset["tone"]], ["", undefined], "an old report reads as news");
+        assert.equal(at("cloud-last-sent").textContent, days);
+        assert.notEqual(days, "");
+      }
+    }
+  });
+
+  it("keeps the report of a press that ended while the reader was elsewhere, until they have seen it (D396)", async () => {
+    for (const elsewhere of [{ here: false, busy: false }, { here: true, covered: true, busy: false }]) {
+      await join([]);
+      const shown = reading();
+      shown.follow({ here: true, busy: false });
+      /** @type {() => void} */
+      let go = () => {};
+      asks.gather = async () => {
+        await new Promise((resolve) => (go = () => resolve(undefined)));
+        return EMPTY;
+      };
+      click("cloud-send");
+      await settle();
+      shown.follow(elsewhere);
+      go();
+      await settle();
+      await settle();
+      // From one place elsewhere to another.
+      shown.follow({ here: false, busy: false });
+      shown.follow({ here: true, covered: true, busy: false });
+      shown.follow({ here: true, busy: false });
+      assert.match(line(), /^Sent/, "the report was gone before anybody saw it");
+      shown.follow({ here: false, busy: false });
+      assert.equal(line(), "");
+    }
+  });
+
   it("sends nothing more once the connection has ended in another tab, and leaves no day behind (D392)", async () => {
     // Before anything is sent, and with this device's state arriving in the folder at that very moment.
     for (const [change, held] of /** @type {const} */ ([[{ connected: false }, "PROPFIND"], [{ connected: false }, "PUT"], [{}, "PROPFIND"], [{}, "PUT"]])) {

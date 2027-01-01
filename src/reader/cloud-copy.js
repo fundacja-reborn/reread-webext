@@ -173,10 +173,11 @@ export function endingsSaid(endings, faults) {
  *   copy brings, writes it when the reader says so, and answers when that is over;
  *   `known` is told whether this device has a connection, each time it has been asked - and never in
  *   a private window, where nothing can be connected
- * @returns {{ refresh: () => Promise<void>, follow: (page: { here: boolean, busy: boolean }) => void }}
+ * @returns {{ refresh: () => Promise<void>, follow: (page: { here: boolean, covered?: boolean, busy: boolean }) => void }}
  *   `refresh` asks this device whether it has a connection and when it last sent and downloaded;
- *   `follow` is told whether this page is the one on screen, and whether the reader is writing a
- *   file or reading one, which holds the two buttons
+ *   `follow` is told whether this page is the one on screen, whether the settings or the saved
+ *   phrases stand over it, and whether the reader is writing a file or reading one, which holds
+ *   the two buttons
  */
 export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
   const section = document.getElementById("cloud-copy");
@@ -205,6 +206,8 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
   /** What it has written down about the copy. @type {Awaited<ReturnType<typeof readCloudMark>>} */
   let mark = null;
   let here = false;
+  /** On screen with nothing over it: what is said here is read. */
+  let seen = false;
   let busy = false;
   /**
    * The press being answered. A download stands still while its frame waits
@@ -493,7 +496,16 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
   return {
     refresh,
     follow(page) {
+      const left = seen;
       ({ here, busy } = page);
+      seen = here && page.covered !== true;
+      // The report is about one press. Still standing when the reader comes
+      // back to this page, it read as news of something done just now
+      // (Michał, 2027-01-01, D396); what lasts is in the days over it. So a
+      // report that was on screen goes as the page is left. One that ended
+      // while the reader was elsewhere waits for them, and while a round is
+      // on, the line is that round's.
+      if (left && !seen && round === null) say("");
       paint();
     },
   };
