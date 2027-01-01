@@ -8274,10 +8274,14 @@ async function refreshLibrary() {
   for (const button of librarySegments?.querySelectorAll("button[data-segment]") ?? []) {
     const which = button.getAttribute("data-segment");
     button.setAttribute("aria-pressed", String(which === segment));
-    button.textContent =
+    const label =
       which === Segment.READ
         ? t("reader_segment_read_count", view.read.toLocaleString())
         : t("reader_segment_unread_count", view.unread.toLocaleString());
+    button.textContent = label;
+    // Once more for the stylesheet, which keeps the tab as wide as its
+    // label in the heavier weight of the tab in view.
+    button.setAttribute("data-label", label);
   }
 
   // "3 of 12 documents for …" while the filter narrows the segment down,
@@ -8999,10 +9003,10 @@ function applyLibrarySearchVisibility() {
 }
 
 /**
- * The Search button beside the field (D173): always there, since nothing
- * narrows the list without a press; greyed while a press would do nothing,
- * lit while the list stands behind the field's words - the cue that a press
- * is wanted. The rule itself lives in `list-view.js`, under test.
+ * The Search button beside the field (D173), there once the field has been
+ * entered (`showSearchOptions`): greyed while a press would do nothing, lit
+ * while the list stands behind the field's words - the cue that a press is
+ * wanted. The rule itself lives in `list-view.js`, under test.
  */
 function updateSearchControls() {
   if (librarySearchGo === null || librarySearchToggle === null) return;
@@ -9018,19 +9022,23 @@ function updateSearchControls() {
 }
 
 /**
- * The line with the box for the saved texts, standing or not (D315; the
- * rule is `searchOptionsShown` in list-view.js, under test). Called by
- * everything that moves one of the rule's four hands: the field entered,
- * its words, the box, the texts' results.
+ * The line with the box for the saved texts, and the Search button at the
+ * field's end, standing or not (D315, D382; the rule is
+ * `searchOptionsShown` in list-view.js, under test). Called by everything
+ * that moves one of the rule's four hands: the field entered, its words,
+ * the box, the texts' results. One rule for both, so that the field gives
+ * up the button's width in the same moment the line arrives, and never
+ * while words are typed (D173).
  */
 function showSearchOptions() {
-  if (librarySearchOptions === null) return;
-  librarySearchOptions.hidden = !searchOptionsShown({
+  const standing = searchOptionsShown({
     entered: searchEntered,
     query: libraryFilter?.value ?? "",
     texts: librarySearchToggle?.checked === true,
     results: librarySearchShown(),
   });
+  if (librarySearchOptions !== null) librarySearchOptions.hidden = !standing;
+  if (librarySearchGo !== null) librarySearchGo.hidden = !standing;
 }
 
 /**

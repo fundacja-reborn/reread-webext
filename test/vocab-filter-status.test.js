@@ -66,7 +66,7 @@ describe("the filter's state over the list", () => {
     assert.match(bodyOf(script, "showInList"), /filterInput\.value = phrase\.text;\s*filterClear\?\.refresh\(\);/, "the cross does not follow Show in list");
     assert.match(bodyOf(script, "clearFilter"), /filterInput\.value = "";\s*filterClear\?\.refresh\(\);/, "the cross does not follow Clear filter");
     // The field leaves the cross its room at the end.
-    assert.match(await source("vocab/vocab.css"), /\.filter-line input \{[\s\S]*?padding: 0\.35rem 2\.6rem 0\.35rem 0\.6rem;/, "the filter's text runs under the cross");
+    assert.match(await source("vocab/vocab.css"), /\.filter-line input \{[\s\S]*?padding: 0\.15rem 2\.6rem 0\.15rem 0\.6rem;/, "the filter's text runs under the cross");
   });
 
   it("lights a match in a row with a line the e-ink keeps, in ink that keeps its contrast", async () => {

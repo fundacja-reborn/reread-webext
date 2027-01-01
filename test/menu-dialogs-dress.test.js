@@ -112,7 +112,9 @@ describe("the reader's menu on a wide window (D342)", () => {
     const menu = /\.reader-chrome > \.nav-menu \{([^}]*)\}/.exec(wide);
     assert.ok(menu !== null);
     const dress = String(menu?.[1]);
-    assert.match(dress, /inset-inline: auto 0;\s*width: 21rem;\s*max-width: 100%;/);
+    // Its far edge is its button's, past the column by the air the button
+    // has round its glyph (D382): the same sum page.css gives the tools.
+    assert.match(dress, /inset-inline: auto calc\(\(1\.15 \* 0\.85rem - 2\.6rem\) \/ 2\);\s*width: 21rem;\s*max-width: 100%;/);
     assert.match(dress, /border: 1px solid var\(--ui-outline\);\s*border-radius: var\(--ui-radius-l\);\s*box-shadow: var\(--ui-shadow-pop\);/);
     // Still scrolling within itself in a low window, a step shorter for
     // the gap it hangs by.

@@ -51,8 +51,13 @@ describe("the line with the box for the saved texts", () => {
     const show = bodyOf(script, "showSearchOptions");
     assert.match(
       show,
-      /librarySearchOptions\.hidden = !searchOptionsShown\(\{\s*entered: searchEntered,\s*query: libraryFilter\?\.value \?\? "",\s*texts: librarySearchToggle\?\.checked === true,\s*results: librarySearchShown\(\),\s*\}\);/,
+      /const standing = searchOptionsShown\(\{\s*entered: searchEntered,\s*query: libraryFilter\?\.value \?\? "",\s*texts: librarySearchToggle\?\.checked === true,\s*results: librarySearchShown\(\),\s*\}\);/,
     );
+    // The line and the Search button come and go together (D382), and the
+    // button is written into the page hidden, as the line is.
+    assert.match(show, /librarySearchOptions\.hidden = !standing;/);
+    assert.match(show, /librarySearchGo\.hidden = !standing;/);
+    assert.match(page, /<button type="button" id="library-search-go" data-i18n="reader_search_go" disabled hidden>/);
     // Every road that moves the field's words, the box or the results ends
     // in the controls' refresh, which ends in the rule.
     assert.match(bodyOf(script, "updateSearchControls"), /showSearchOptions\(\);\s*\}$/);

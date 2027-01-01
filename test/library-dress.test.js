@@ -74,9 +74,10 @@ describe("the reading list's dress (D339)", () => {
     assert.match(String(group), /background: var\(--ui-fill\);/, "the group has no fill of its own");
 
     const [tab] = rulesOf(reader, ".library-segments button");
-    // 44px to the finger, as before; the 3px the group shows round the tab
-    // in view are the tab's own border, so the target loses nothing.
-    assert.match(String(tab), /min-height: 44px;/);
+    // A list control (D382): 36px drawn, 44px to the finger, which
+    // test/list-controls.test.js holds. The 3px the group shows round the
+    // tab in view are the tab's own border, so the target loses nothing.
+    assert.match(String(tab), /min-height: var\(--list-control\);/);
     assert.match(String(tab), /border-width: 3px;/);
     assert.match(String(tab), /background: none;/, "a tab at rest wears a fill over the group's");
 
@@ -93,7 +94,7 @@ describe("the reading list's dress (D339)", () => {
     // tall at 360px; grown from their labels they hold one line in all six
     // languages (measured in Chrome, 2026-12-30).
     const phone = mediaOf(reader, "(max-width: 30rem)");
-    assert.match(phone, /\.library-segments button \{\s*flex: 1 1 auto;\s*padding-inline: 0\.35rem;\s*font-size: 0\.95rem;\s*\}/);
+    assert.match(phone, /\.library-segments button \{\s*flex: 1 1 auto;\s*padding-inline: 0\.35rem;\s*\}/);
 
     const wide = mediaOf(reader, "(min-width: 600px)");
     assert.match(wide, /\.library-segments \{\s*width: fit-content;\s*\}/, "the group's fill runs the whole line");

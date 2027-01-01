@@ -70,7 +70,9 @@ describe("the boxes of the reader page", () => {
   });
 
   it("stand with their words as one target a finger of height", () => {
-    assert.match(ruleOf(reader, ".search-toggle"), /min-height: 44px/);
+    // Drawn in the list controls' size since D382, with the reach of a
+    // finger around it (test/list-controls.test.js).
+    assert.match(ruleOf(reader, ".search-toggle"), /min-height: var\(--list-control\)/);
     assert.match(ruleOf(reader, ".transfer-option > label"), /min-height: 44px/);
   });
 

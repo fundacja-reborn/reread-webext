@@ -910,14 +910,17 @@
              (Michał's screenshots). A button beside a field reads as that
              field's own - the document dialog's form is the same shape -
              which is also why Select stays off this line (D152). The button
-             is lit while the field holds words the list was not narrowed by
-             and greyed while a press would do nothing; an emptied field
-             brings the whole list back by itself, and the cross at the
-             field's end (D306, `lib/clear-field.js` - reader.js wraps the
-             field with it) empties it in one press. Adding a book used to
-             have its own button here (O19); it lives in the Import button
-             below now (Michał's call, 2026-08-16) - one door for every file,
-             and the file itself says which kind it is. -->
+             comes with the line below it, when the field is entered (D382):
+             before that the field has the whole line, where a greyed button
+             stood over every list. It is lit while the field holds words
+             the list was not narrowed by and greyed while a press would do
+             nothing; an emptied field brings the whole list back by itself,
+             and the cross at the field's end (D306, `lib/clear-field.js` -
+             reader.js wraps the field with it) empties it in one press.
+             Adding a book used to have its own button here (O19); it lives
+             in the Import button below now (Michał's call, 2026-08-16) - one
+             door for every file, and the file itself says which kind it
+             is. -->
         <div class="filter-line">
           <label for="library-filter" class="visually-hidden" data-i18n="reader_filter_label">
             Search the reading list
@@ -928,7 +931,7 @@
             placeholder="Title, site, note, tag"
             data-i18n-placeholder="reader_filter_placeholder"
           />
-          <button type="button" id="library-search-go" data-i18n="reader_search_go" disabled>
+          <button type="button" id="library-search-go" data-i18n="reader_search_go" disabled hidden>
             Search
           </button>
         </div>
