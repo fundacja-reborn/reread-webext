@@ -54,7 +54,7 @@ describe("the saved phrases' two shelves (D344)", () => {
     const group = bodyOf(phrases, ".phrase-segments");
     assert.match(group, /border-radius: calc\(var\(--ui-radius-m\) \+ 3px\);\s*background: var\(--ui-fill\);/, "the group has no fill of its own");
     const shelf = bodyOf(phrases, ".phrase-segments button");
-    assert.match(shelf, /min-height: 44px;/, "a shelf is under the touch floor");
+    assert.match(shelf, /min-height: var\(--list-control\);/, "a shelf is not in the list controls' size (D382)");
     assert.match(shelf, /border-width: 3px;[\s\S]*background: none;/, "a shelf keeps a fill of its own inside the group's");
     assert.match(bodyOf(phrases, ".phrase-segments button:hover"), /background: var\(--ui-fill-hover\) padding-box;/, "the pointer's wash runs under the shelf's edge");
     // The lit shelf stops at its own transparent edge, so the group's fill

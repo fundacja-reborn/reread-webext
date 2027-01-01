@@ -213,7 +213,7 @@ summary {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 1rem;
-  margin: 2rem 0 0;
+  margin: 1rem 0 0;
 }
 
 .head-row h1 {
@@ -221,12 +221,13 @@ summary {
   flex: 1 1 auto;
 }
 
-/* Full width under the title on a phone - 44px is the touch floor for every
-   control on this page; the media query below pulls the select up onto the
-   title's line. */
+/* Full width under the title on a phone, in the list controls' size (D382,
+   page.css); the media query below pulls the select up onto the title's
+   line. */
 .head-row select {
   flex: 1 1 100%;
-  min-height: 44px;
+  min-height: var(--list-control);
+  font-size: var(--list-field-text);
 }
 
 /* --- the two shelves (D224): the reading list's segment buttons, here --- */
@@ -246,12 +247,14 @@ summary {
   background: var(--ui-fill);
 }
 
-/* 44px to the finger as before; the 3px the group shows round the shelf in
-   view are the button's own border, transparent. */
+/* A list control (D382, page.css): 36px drawn, 44px to the finger. The 3px
+   the group shows round the shelf in view are the button's own border,
+   transparent. */
 .phrase-segments button {
   flex: 1 1 0;
-  min-height: 44px;
-  padding: 0.35rem calc(1rem - 2px);
+  min-height: var(--list-control);
+  padding: 0.15rem calc(0.9rem - 2px);
+  font-size: var(--list-control-text);
   border-width: 3px;
   border-radius: calc(var(--ui-radius-m) + 3px);
   background: none;
@@ -283,7 +286,6 @@ summary {
   .phrase-segments button {
     flex: 1 1 auto;
     padding-inline: 0.35rem;
-    font-size: 0.95rem;
   }
 }
 
@@ -291,11 +293,56 @@ summary {
    own text color, so the label stays readable in all four themes. The
    reading list's tabs' quarter of the accent (reader.css) since D225's
    smoke: 12% rounded back into an e-ink panel's paper (Michał's Boox,
-   2026-09-15). */
+   2026-09-15). The weight and the room kept for it are the reading list's
+   too (D382). */
 .phrase-segments button[aria-pressed="true"] {
   border-color: var(--page-pressed-frame);
   background: var(--page-pressed-bg);
   background-clip: padding-box;
+  font-weight: 600;
+}
+
+.phrase-segments button::before {
+  content: attr(data-label);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 600;
+}
+
+/* The reach of a press on the page's list controls: 44px, whatever is drawn
+   (D382, the tokens in page.css). */
+:is(.phrase-segments, .transfer) > button,
+.lookup-fold .lookup-go {
+  position: relative;
+}
+
+:is(.phrase-segments, .transfer) > button::after,
+.lookup-fold .lookup-go::after,
+:is(.filter-line, .lookup-fold) .clear-field-x::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((100% - 44px) / 2));
+}
+
+/* The cross stands in a field of the controls' height. */
+:is(.filter-line, .lookup-fold) .clear-field-x {
+  min-height: 0;
+}
+
+/* The look-up field in the fold is the filter's twin on this page; the
+   popup keeps its own size (page.css). */
+.lookup-fold .lookup-input {
+  min-height: var(--list-control);
+  padding-block: 0.15rem;
+  font-size: var(--list-field-text);
+}
+
+.lookup-fold .lookup-go {
+  min-height: var(--list-control);
+  padding-block: 0.15rem;
+  font-size: var(--list-control-text);
 }
 
 /* --- disclosure lines: the intro and the file-format note, folded --- */
@@ -376,10 +423,11 @@ summary {
    look and behave the same; the end padding is the cross's room. */
 .filter-line input {
   flex: 1 1 auto;
-  min-height: 44px;
+  min-height: var(--list-control);
   min-width: 0;
   font: inherit;
-  padding: 0.35rem 2.6rem 0.35rem 0.6rem;
+  font-size: var(--list-field-text);
+  padding: 0.15rem 2.6rem 0.15rem 0.6rem;
   border-radius: var(--ui-radius-m);
   border: 1px solid var(--ui-edge);
   background: transparent;
@@ -392,8 +440,9 @@ summary {
 .filter-line select {
   flex: 0 0 auto;
   margin-inline-start: 0.5rem;
-  min-height: 44px;
+  min-height: var(--list-control);
   max-width: 45%;
+  font-size: var(--list-field-text);
 }
 
 /* Under a phone's width the two stack, each the whole line: side by side
@@ -543,8 +592,9 @@ summary {
 }
 
 .transfer button {
-  min-height: 44px;
-  padding: 0.35rem 1rem;
+  min-height: var(--list-control);
+  padding: 0.2rem 0.9rem;
+  font-size: var(--list-control-text);
 }
 
 /* --- the filter's state over the list --- */
@@ -1114,7 +1164,7 @@ button.quiet-speak[aria-pressed="true"] {
    the state line above, which says so and offers the way out. */
 
 /* The pager is the shared one (`.pager`, page.css): the chevrons with their
-   words, the words stepping aside under a phone's width, the 44px floor -
+   words, the words stepping aside under a phone's width, the 44px reach -
    nothing of its own here. */
 
 /* --- the transfer section: import and export, under the list --- */

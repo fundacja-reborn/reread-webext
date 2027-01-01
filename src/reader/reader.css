@@ -304,9 +304,10 @@ summary {
   width: max-content;
   max-width: 100%;
   margin-top: 0.5rem;
-  min-height: 44px;
-  padding: 0.35rem 0.8rem;
+  min-height: var(--list-control);
+  padding: 0.2rem 0.8rem;
   font: inherit;
+  font-size: var(--list-control-text);
   white-space: nowrap;
 }
 
@@ -331,7 +332,9 @@ summary {
 .notice p:empty + .notice-act {
   margin-block: -0.6rem;
   margin-inline-start: -0.6rem;
+  min-height: 44px;
   padding: 0.35rem 0.6rem;
+  font-size: inherit;
   border-color: transparent;
   color: var(--page-fg);
   text-align: start;
@@ -740,8 +743,10 @@ html {
    chrome: the voice parks no line under it and the bubble does not stand
    beneath it, which holds for a drop-down as it did for the sheet. */
 @media (min-width: 48rem) {
+  /* Its far edge is the button's, which stands past the column by the air
+     round its glyph (`.page-tools`, page.css). */
   .reader-chrome > .nav-menu {
-    inset-inline: auto 0;
+    inset-inline: auto calc(-1 * var(--tool-overhang));
     width: 21rem;
     max-width: 100%;
     margin-top: 0.4rem;
@@ -1446,6 +1451,12 @@ body.reader[data-view="cloud"] .reader-setting:not(#theme-setting) {
   margin-top: 2rem;
 }
 
+/* A list starts closer under the bar than a text does (D382): 1rem and the
+   air in the title's own line. */
+body.reader:is([data-view="list"], [data-view="marks"], [data-view="cloud"]) #page {
+  margin-top: 1rem;
+}
+
 #article h1 {
   font-size: 1.7em;
   line-height: 1.25;
@@ -2006,14 +2017,16 @@ body.reader[data-view="cloud"] {
 }
 
 /* Two equal halves of the line on a phone; their own width on a desktop.
-   A tab is 44px to the finger as before; its own fill stops 3px inside,
-   at the padding's edge, so the group's fill shows around the tab in view
-   - the 3px is the tab's border, transparent, which is also why the radius
-   is three more than a control's. */
+   A tab is a list control (D382, page.css): 36px drawn, 44px to the finger.
+   Its own fill stops 3px inside, at the padding's edge, so the group's
+   fill shows around the tab in view - the 3px is the tab's border,
+   transparent, which is also why the radius is three more than a
+   control's. */
 .library-segments button {
   flex: 1 1 0;
-  min-height: 44px;
-  padding: 0.35rem calc(1rem - 2px);
+  min-height: var(--list-control);
+  padding: 0.15rem calc(0.9rem - 2px);
+  font-size: var(--list-control-text);
   border-width: 3px;
   border-radius: calc(var(--ui-radius-m) + 3px);
   background: none;
@@ -2033,23 +2046,38 @@ body.reader[data-view="cloud"] {
    text color, so the label stays readable in all four themes. The wash is
    the bar's quarter of the accent (`.page-tools`, page.css) since D225's
    smoke: at 12% it rounded back into an e-ink panel's paper, and the tab
-   in view looked like the other one (Michał's Boox, 2026-09-15). */
+   in view looked like the other one (Michał's Boox, 2026-09-15). The
+   weight says it a second way (D382): the wash stands 1.2:1 to 1.4:1 to
+   the fill around it, which is little for the one sign of a state. */
 .library-segments button[aria-pressed="true"] {
   border-color: var(--page-pressed-frame);
   background: var(--page-pressed-bg);
   background-clip: padding-box;
+  font-weight: 600;
+}
+
+/* A tab is as wide as its label in the heavier weight, lit or not, so the
+   tabs hold their places when the choice moves: the label written again,
+   unseen and without height, off the attribute the script keeps beside the
+   text. */
+.library-segments button::before {
+  content: attr(data-label);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 600;
 }
 
 /* On a phone the two tabs were equal halves of the line, and the longer
    label broke into two lines in its half: the tabs stood 64px tall, and
    the reading list's first row 20px lower than it needs to be. Each tab
-   now grows from its own label's width, a step smaller and closer to its
-   edges, so both labels keep one line at 360px. */
+   now grows from its own label's width, closer to its edges, so both
+   labels keep one line at 360px. */
 @media (max-width: 30rem) {
   .library-segments button {
     flex: 1 1 auto;
     padding-inline: 0.35rem;
-    font-size: 0.95rem;
   }
 }
 
@@ -2109,10 +2137,11 @@ body.reader[data-view="cloud"] {
    room: the words stop before it rather than running under it. */
 .filter-line input {
   flex: 1 1 auto;
-  min-height: 44px;
+  min-height: var(--list-control);
   min-width: 0;
   font: inherit;
-  padding: 0.35rem 2.6rem 0.35rem 0.6rem;
+  font-size: var(--list-field-text);
+  padding: 0.15rem 2.6rem 0.15rem 0.6rem;
   border-radius: var(--ui-radius-m);
   border: 1px solid var(--ui-edge);
   background: transparent;
@@ -2123,16 +2152,30 @@ body.reader[data-view="cloud"] {
   text-overflow: ellipsis;
 }
 
+/* The cross stands in a field of the list controls' height (D382). */
+.filter-line .clear-field-x {
+  min-height: 0;
+}
+
+.filter-line .clear-field-x::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((100% - 44px) / 2));
+}
+
 /* The Search button at the field's end (D119, D173): the document dialog's
    form shape - the field and its button on one line, the button as tall as
-   the field by the row's stretch. Always there, since nothing narrows the
-   list without it; greyed while a press would do nothing, and lit with the
-   accent - the note dialog's Save, the page's word for "this is the one
-   press" - while the field holds words the list on screen was not narrowed
-   by. Its word never breaks. The line's own child alone: the cross inside
+   the field by the row's stretch. It comes with the line of the saved
+   texts' box, when the field is entered (D382; until then it stood greyed
+   over every list, a control that could not be pressed), and the field has
+   the whole line before that. Greyed while a press would do nothing, and
+   lit with the accent - the note dialog's Save, the page's word for "this
+   is the one press" - while the field holds words the list on screen was
+   not narrowed by. Its word never breaks. The line's own child alone: the cross inside
    the field (D306) is a button too, and keeps the dress page.css gives it. */
 .filter-line > button {
-  padding: 0.35rem 1rem;
+  padding: 0.15rem 0.9rem;
+  font-size: var(--list-control-text);
   white-space: nowrap;
 }
 
@@ -2281,8 +2324,9 @@ body.reader[data-view="cloud"] {
 }
 
 .transfer button {
-  min-height: 44px;
-  padding: 0.35rem 1rem;
+  min-height: var(--list-control);
+  padding: 0.2rem 0.9rem;
+  font-size: var(--list-control-text);
 }
 
 /* The last backup's line (D288): the hint's grey while nothing presses, the
@@ -2360,8 +2404,9 @@ body.reader[data-view="cloud"] {
 }
 
 #library-empty button {
-  min-height: 44px;
-  padding: 0.35rem 1rem;
+  min-height: var(--list-control);
+  padding: 0.2rem 0.9rem;
+  font-size: var(--list-control-text);
 }
 
 /* --- the rows: the whole row one target --- */
@@ -3331,15 +3376,18 @@ a.marks-act {
 .search-line {
   display: flex;
   align-items: center;
+  /* The reach of the press on the box (D382) ends where the field does:
+     any closer, the foot of the field would tick it. */
+  margin: 0.25rem 0 0;
 }
 
-/* A finger of height for the checkbox and its words, like every touch
-   target on this page. */
+/* The checkbox and its words as one target, in the list controls' size. */
 .search-toggle {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  min-height: 44px;
+  min-height: var(--list-control);
+  font-size: var(--list-control-text);
 }
 
 /* One size of box on this page: the rows of the selection wear 1.15rem
@@ -3384,15 +3432,15 @@ a.marks-act {
    the door into the selection on the right. A line of its own, apart from
    the search line - beside the field the button read as the search's own
    (Michał's smoke, 2026-08-29). The floor is the selection's bar's own
-   height - its controls' 44px and its frame - so the bar can stand in this
+   height - its controls' and its frame's - so the bar can stand in this
    line's place without moving a row (D313). The margin is the step between
    the lines of controls (`.filter-line`) less the pixel the floor leaves
-   over the 44px controls, so the boxes on screen stand the step apart. */
+   over the controls, so the boxes on screen stand the step apart. */
 .list-tools {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 46px;
+  min-height: calc(var(--list-control) + 2px);
   margin: calc(0.5rem - 1px) 0 0;
 }
 
@@ -3410,27 +3458,28 @@ a.marks-act {
   min-width: 0;
 }
 
-/* The order as a native select in the page's own frame, a finger high. It
-   gives way before it pushes the door off the line: on a narrow screen a
-   long name is cut at the select's edge, and the system's picker shows it
-   whole. */
+/* The order as a native select in the page's own frame. It gives way
+   before it pushes the door off the line: on a narrow screen a long name
+   is cut at the select's edge, and the system's picker shows it whole. */
 .list-sort {
   flex: 0 1 auto;
   min-width: 0;
   max-width: 100%;
-  min-height: 44px;
-  padding: 0.35rem 0.6rem;
+  min-height: var(--list-control);
+  padding: 0.15rem 0.5rem;
+  font-size: var(--list-field-text);
   text-overflow: ellipsis;
 }
 
 /* The door to the filter by tags (D332), after the order: a word in the
-   page's own button, a finger high. Pressed while its list is open; with
-   the list shut and a filter on, the accent's frame alone says that the
-   reading list is narrowed from here. */
+   page's own button. Pressed while its list is open; with the list shut
+   and a filter on, the accent's frame alone says that the reading list is
+   narrowed from here. */
 .list-tags {
   flex: none;
-  min-height: 44px;
-  padding: 0.35rem 0.8rem;
+  min-height: var(--list-control);
+  padding: 0.15rem 0.75rem;
+  font-size: var(--list-control-text);
 }
 
 .list-tags[aria-expanded="true"] {
@@ -3537,8 +3586,8 @@ a.marks-act {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem 0.75rem;
-  margin: 0.25rem 0 0;
+  gap: 0.5rem 0.75rem;
+  margin: 0.5rem 0 0;
 }
 
 /* The chosen tags are the line's own items, so they wrap one by one. */
@@ -3547,19 +3596,19 @@ a.marks-act {
 }
 
 /* A chosen tag: the pressed button of the panel with a cross after the
-   name - what is on, and the press that takes it off. A finger high, so
-   the line is taller while a tag is chosen; it stands over a list the
-   filter has already made shorter. */
+   name - what is on, and the press that takes it off. In the list
+   controls' size, so the line is taller while a tag is chosen; it stands
+   over a list the filter has already made shorter. */
 .chosen-tag {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  min-height: 44px;
+  min-height: var(--list-control);
   max-width: 100%;
-  padding: 0.35rem 0.55rem 0.35rem 0.8rem;
+  padding: 0.15rem 0.5rem 0.15rem 0.75rem;
   border-color: var(--page-pressed-frame);
   background: var(--page-pressed-bg);
-  font-size: 0.95rem;
+  font-size: var(--list-control-text);
   text-align: start;
   overflow-wrap: anywhere;
 }
@@ -3575,6 +3624,12 @@ a.marks-act {
    end that the class gives its other bearers. */
 .list-narrowed > .quiet-link {
   margin-inline-start: 0;
+}
+
+/* On the lists' own lines a quiet link stands in the controls' height. */
+:is(.list-tools, .list-narrowed, .pick-acts) > .quiet-link {
+  min-height: var(--list-control);
+  font-size: var(--list-control-text);
 }
 
 .list-narrowed .hint {
@@ -3665,8 +3720,8 @@ a.quiet-link[href]:focus-visible {
   white-space: nowrap;
 }
 
-/* The door into the selection: its glyph alone (D330), a finger square at
-   the line's right end - the very spot the cross that closes the selection
+/* The door into the selection: its glyph alone (D330), a square at the
+   line's right end - the very spot the cross that closes the selection
    holds inside it, so the way out is where the way in was. */
 .pick-toggle {
   display: inline-flex;
@@ -3674,14 +3729,14 @@ a.quiet-link[href]:focus-visible {
   justify-content: center;
   flex: none;
   margin-inline-start: auto;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0.35rem;
+  min-width: var(--list-control);
+  min-height: var(--list-control);
+  padding: 0.15rem;
 }
 
 .pick-toggle .reader-icon {
-  width: 1.4em;
-  height: 1.4em;
+  width: 1.15rem;
+  height: 1.15rem;
 }
 
 /* Inside the selection, its bar: Select all with the number it covers,
@@ -3704,12 +3759,13 @@ a.quiet-link[href]:focus-visible {
    one line holds them in all six languages, one line. Until D332 the bar
    wrapped wherever its words ran out: one line in English and two in
    Polish on the same screen, with the cross carried down to the second
-   line's end. */
+   line's end. The two lines stand the controls' step apart (D382), so the
+   reaches of two presses meet and do not overlap. */
 .pick-bar {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 0 0.75rem;
+  gap: 0.5rem 0.75rem;
   margin: calc(0.5rem - 1px) 0 0;
   padding: 0 0.25rem 0 0.6rem;
   border: 1px solid var(--page-line);
@@ -3732,7 +3788,7 @@ a.quiet-link[href]:focus-visible {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 0.75rem;
+  gap: 0.5rem 0.75rem;
   min-width: 0;
 }
 
@@ -3765,18 +3821,18 @@ a.quiet-link[href]:focus-visible {
 /* The two acts over what is ticked (D313), at the bar's far end before
    the cross. The way down to the export is a quiet link (`.quiet-link`
    pushes itself and what follows to the end); Delete is a quiet button -
-   no resting frame, the muted ink, a 44px hit box - whose word never
+   no resting frame, the muted ink, a 44px reach - whose word never
    breaks, so "Sure?" lands where the first press did. Neither is taken
    away with nothing ticked: greyed in the theme's disabled ink, without
    the link's underline, which would still say "press me". */
 .pick-tags,
 .pick-delete {
-  min-height: 44px;
+  min-height: var(--list-control);
   min-width: 44px;
-  padding: 0.35rem 0.6rem;
+  padding: 0.15rem 0.6rem;
   border-color: transparent;
   color: var(--page-muted);
-  font-size: 0.9rem;
+  font-size: var(--list-control-text);
   white-space: nowrap;
   background: none;
 }
@@ -3797,7 +3853,7 @@ a.quiet-link[href]:focus-visible {
   text-decoration: none;
 }
 
-/* The cross in the note's dress: quiet at rest, a 44px hit box, the page's
+/* The cross in the note's dress: quiet at rest, a 44px reach, the page's
    ink on hover and on the keyboard. On the narrow bar it ends the first
    line, whatever stands before it in the markup. */
 .pick-close {
@@ -3805,9 +3861,9 @@ a.quiet-link[href]:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0.35rem;
+  min-width: var(--list-control);
+  min-height: var(--list-control);
+  padding: 0.15rem;
   border-color: transparent;
   color: var(--page-muted);
   background: none;
@@ -3818,6 +3874,38 @@ a.quiet-link[href]:focus-visible {
   border-color: var(--ui-outline);
   color: var(--page-fg);
   background: var(--ui-fill-hover);
+}
+
+/* The reach of a press on the list's controls, and on the notice's over
+   them (D382, the tokens in page.css): 44px, whatever is drawn - sideways
+   too where a control is a glyph. Counted from the control's own box
+   inside its border. */
+:is(.library-segments, .filter-line, .transfer) > button,
+.list-tags,
+.pick-toggle,
+.pick-act,
+.pick-close,
+.search-toggle,
+.chosen-tag,
+:is(.list-tools, .list-narrowed) > .quiet-link,
+#library-empty button,
+.notice-act {
+  position: relative;
+}
+
+:is(.library-segments, .filter-line, .transfer) > button::after,
+.list-tags::after,
+.pick-toggle::after,
+.pick-act::after,
+.pick-close::after,
+.search-toggle::after,
+.chosen-tag::after,
+:is(.list-tools, .list-narrowed) > .quiet-link::after,
+#library-empty button::after,
+.notice-act::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((100% - 44px) / 2));
 }
 
 /* A row in the selection: box | text, the Delete column gone with the act

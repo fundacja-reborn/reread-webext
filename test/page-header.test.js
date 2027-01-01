@@ -186,6 +186,23 @@ describe("the bar stuck to the top of every page", () => {
     assert.match(styles, /@media \(max-width: 30rem\) \{\s*\.page-bar \{\s*gap: 0\.5rem;\s*\}\s*\.page-tools \{\s*gap: 0\.4rem;/, "the bar has no tight dress under a phone's width shared by every page");
   });
 
+  it("ends with the column: by the last tool's glyph, and on e-ink by its frame (D382)", async () => {
+    const styles = (await source("assets/page.css")).replace(/\/\*[\s\S]*?\*\//g, "");
+    assert.match(ruleOf(styles, ".page-tools"), /margin-inline-end: calc\(-1 \* var\(--tool-overhang\)\);/);
+    // Half of what a tool's floor has over its glyph, on a wide window and
+    // under a phone's width; the glyph is 1.15em of the bar's 0.85rem.
+    const steps = [...styles.matchAll(/--tool-overhang: ([^;]+);/g)].map((match) => match[1]);
+    assert.deepEqual(steps, ["calc((2.6rem - 1.15 * 0.85rem) / 2)", "calc((2.4rem - 1.15 * 0.85rem) / 2)", "0px"]);
+    assert.match(ruleOf(styles, ".page-tools > button"), /min-width: 2\.6rem;/);
+    assert.match(styles, /\.page-tools > button \{\s*min-width: 2\.4rem;/);
+    // The frames came out 11px past the line under them (found in Chrome).
+    assert.match(styles, /:root\[data-reader-theme="eink"\] \{\s*--tool-overhang: 0px;\s*\}/);
+    // The settings' bar runs the window's width: past it there is nothing.
+    const settings = await source("options/options.css");
+    assert.match(settings, /\.page-tools \{\s*margin-inline-end: calc\(-1 \* min\(var\(--tool-overhang\), var\(--settings-side\)\)\);/);
+    assert.match(settings, /\.page-tools \{[^}]*margin-inline: 0;\s*padding-inline-end: calc\(var\(--settings-side\) - var\(--tool-overhang\)\);/);
+  });
+
   it("says a tool in hand by a real wash alone, so that 16 greys keep it and the bar stays quiet, on every page's bar", async () => {
     const styles = await source("assets/page.css");
     const lit = ruleOf(styles, '.page-tools > button[aria-pressed="true"],\n.page-tools > button[aria-expanded="true"]');

@@ -134,10 +134,10 @@ describe("the lines over the reading list's rows", () => {
   it("stand the three lines of controls one step apart (D330)", () => {
     // The tabs, the search and the list's line: the step that parts two
     // controls on a line. The list's line gives back the pixel its floor
-    // leaves over the 44px controls.
+    // leaves over the controls.
     assert.match(ruleOf(".library-segments"), /gap: 0\.5rem/);
     assert.match(ruleOf(".filter-line"), /gap: 0\.5rem;\s*margin: 0\.5rem 0 0/);
-    assert.match(ruleOf(".list-tools"), /min-height: 46px;\s*margin: calc\(0\.5rem - 1px\) 0 0/);
+    assert.match(ruleOf(".list-tools"), /min-height: calc\(var\(--list-control\) \+ 2px\);\s*margin: calc\(0\.5rem - 1px\) 0 0/);
   });
 
   it("hold the list's order and the door into the selection on the list's line (D330)", () => {
@@ -160,8 +160,8 @@ describe("the lines over the reading list's rows", () => {
     const door = tools.slice(pick);
     assert.match(door, /title="Select"\s+data-i18n-title="reader_pick_start"\s+aria-label="Select"\s+data-i18n-aria-label="reader_pick_start"/);
     assert.doesNotMatch(door, /<span/, "the door wears its word again");
-    assert.match(ruleOf(".pick-toggle"), /min-width: 44px;\s*min-height: 44px/);
-    assert.match(ruleOf(".list-sort"), /min-width: 0;[\s\S]*min-height: 44px/);
+    assert.match(ruleOf(".pick-toggle"), /min-width: var\(--list-control\);\s*min-height: var\(--list-control\)/);
+    assert.match(ruleOf(".list-sort"), /min-width: 0;[\s\S]*min-height: var\(--list-control\)/);
   });
 
   it("stand the list in the order the settings hold, read fresh before the page's own copy arrives", () => {
@@ -297,12 +297,12 @@ describe("the selection's bar", () => {
     const tools = ruleOf(".list-tools");
     const pickBar = ruleOf(".pick-bar");
     assert.equal(/margin: ([^;]+);/.exec(tools)?.[1], /margin: ([^;]+);/.exec(pickBar)?.[1], "the two boxes start at different heights");
-    // The bar is its 44px controls inside a one-pixel frame; the line's
+    // The bar is the list's controls inside a one-pixel frame; the line's
     // floor is the same sum.
     assert.match(pickBar, /border: 1px solid/);
-    assert.match(tools, /min-height: 46px/);
-    assert.match(ruleOf(".pick-delete"), /min-height: 44px/);
-    assert.match(ruleOf(".pick-close"), /min-height: 44px/);
+    assert.match(tools, /min-height: calc\(var\(--list-control\) \+ 2px\)/);
+    assert.match(ruleOf(".pick-delete"), /min-height: var\(--list-control\)/);
+    assert.match(ruleOf(".pick-close"), /min-height: var\(--list-control\)/);
     // The deep search's results take the whole line away, and bring it back.
     const visible = bodyOf(script, "applyLibrarySearchVisibility");
     assert.match(

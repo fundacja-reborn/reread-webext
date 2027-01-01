@@ -294,6 +294,35 @@
   --reader-font-stack: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
+/* The controls over and under a list (D382): the tabs, the search, the
+   order, the tags, the selection, the pager, the transfer buttons - on the
+   reading list, the highlights and the saved phrases. They stood 44px tall
+   in the page's 16px, and over titles of 18px they were the heaviest thing
+   on the page, on a phone and on an e-ink reader alike (Michał,
+   2027-01-01). Now 36px and 14px on every screen, asked of no media query:
+   a Boox answers `pointer: fine` and is pressed with a finger.
+
+   The finger keeps its 44px. What is drawn is 36px, and the press reaches
+   4px past it above and below - an unseen `::after` over the control, each
+   sheet's own rule - so the lines of controls stand 8px apart: two reaches
+   meet there and do not overlap. A field and a select have no `::after`
+   and answer on their 36px.
+
+   `--list-field-text` is the same size, except on iOS: Safari on an iPhone
+   zooms the page into a focused field, a select too, whose text is under
+   16px. `-webkit-touch-callout` is a property iOS alone knows. */
+:root {
+  --list-control: 2.25rem;
+  --list-control-text: 0.875rem;
+  --list-field-text: var(--list-control-text);
+}
+
+@supports (-webkit-touch-callout: none) {
+  :root {
+    --list-field-text: max(1rem, 16px);
+  }
+}
+
 /* The bar's box, as numbers the pages can lean on (D219): the paper the
    stuck box keeps over the bar, the bar itself - its tools' floor (the
    2.1rem every drawn button and the serif "Aa" stand on), the air under
@@ -593,7 +622,7 @@ input[type="radio"] {
 /* One pager for every long list (saved phrases, the reading list, the
    highlights) and for a book's parts: Previous and Next at the ends, the
    count between them. Each end is a drawn chevron with its word beside it,
-   at the page's touch floor. */
+   in the list controls' size (D382). */
 .pager {
   display: flex;
   align-items: center;
@@ -603,14 +632,23 @@ input[type="radio"] {
 }
 
 .pager button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
-  min-height: 44px;
+  min-height: var(--list-control);
   min-width: 44px;
-  padding: 0.35rem 0.9rem;
+  padding: 0.2rem 0.8rem;
+  font-size: var(--list-control-text);
   white-space: nowrap;
+}
+
+/* The press reaches to a finger's height (D382, the tokens above). */
+.pager button::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((100% - 44px) / 2));
 }
 
 /* The end that leads nowhere steps back whole: its frame in the separators'
@@ -635,6 +673,7 @@ input[type="radio"] {
 
 .pager-label {
   color: var(--page-muted);
+  font-size: var(--list-control-text);
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
@@ -646,7 +685,7 @@ input[type="radio"] {
    Polish, wanted 380px of a 350px column, and the book's "Part 1 of 26"
    wrapped into the Next button (Michał's screenshot, 2026-09-03). Clipped
    rather than removed, because the word IS the button's name: a screen
-   reader still hears "Previous". The 44px floor is untouched; the glyph
+   reader still hears "Previous". The 44px reach is untouched; the glyph
    steps up, since icon-only means the icon is the button. The limit is in
    rem on purpose: the overflow arrives with the text zoom, and an em-based
    query grows with the same zoom, so the tight dress comes exactly to the
@@ -803,11 +842,31 @@ button.page-mark:hover {
   text-decoration: underline;
 }
 
+/* The last tool's glyph ends where the column does (D382): its box stands
+   past the edge by the air it has round the glyph - the floor below less
+   the glyph, halved - as the mark's does at the other end. On e-ink the
+   tools wear frames, and there the frame is what ends with the column. A
+   token, because the reader's drop-down menu hangs from the same edge. */
+:root {
+  --tool-overhang: calc((2.6rem - 1.15 * 0.85rem) / 2);
+}
+
+@media (max-width: 30rem) {
+  :root {
+    --tool-overhang: calc((2.4rem - 1.15 * 0.85rem) / 2);
+  }
+}
+
+:root[data-reader-theme="eink"] {
+  --tool-overhang: 0px;
+}
+
 .page-tools {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   margin-inline-start: auto;
+  margin-inline-end: calc(-1 * var(--tool-overhang));
 }
 
 /* Drawn button glyphs follow the text around them (`em`), the reader bar's

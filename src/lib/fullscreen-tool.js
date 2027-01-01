@@ -86,12 +86,18 @@ export function armFullscreenTool(tool, closePanels) {
   armViewportFit();
   if (tool === null) return () => {};
   const bar = tool.closest(".page-bar");
+  const tools = tool.parentElement;
 
   const update = () => {
     const offered = document.fullscreenEnabled === true;
     if (tool.hidden !== !offered) tool.hidden = !offered;
-    if (offered && bar instanceof HTMLElement && bar.clientWidth > 0 && bar.scrollWidth > bar.clientWidth) {
-      tool.hidden = true;
+    if (offered && bar instanceof HTMLElement && bar.clientWidth > 0) {
+      // The tools stand past the row's end by the air round the last glyph,
+      // on purpose (`.page-tools`, page.css): that much past the edge is the
+      // row as it is meant to be, not a row out of room. Rounded up, as the
+      // two widths are whole pixels and the margin is not.
+      const meant = tools === null ? 0 : Math.ceil(Math.max(0, -parseFloat(getComputedStyle(tools).marginInlineEnd) || 0));
+      if (bar.scrollWidth > bar.clientWidth + meant) tool.hidden = true;
     }
     const label = document.fullscreenElement !== null ? t("reader_fullscreen_exit") : t("reader_fullscreen");
     tool.title = label;

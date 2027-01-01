@@ -104,10 +104,10 @@ describe("the reading list's search, taken back", () => {
 
   it("leaves the cross its room in the field and its own dress", async () => {
     const styles = await source("reader/reader.css");
-    assert.match(styles, /\n\.filter-line input \{[^}]*?padding: 0\.35rem 2\.6rem 0\.35rem 0\.6rem;/, "the search's words run under the cross");
+    assert.match(styles, /\n\.filter-line input \{[^}]*?padding: 0\.15rem 2\.6rem 0\.15rem 0\.6rem;/, "the search's words run under the cross");
     // The Search button's rule must not reach the cross inside the field:
     // a descendant selector would give it the button's side padding.
-    assert.match(styles, /\n\.filter-line > button \{\s*padding: 0\.35rem 1rem;/, "the Search button lost its dress");
+    assert.match(styles, /\n\.filter-line > button \{\s*padding: 0\.15rem 0\.9rem;/, "the Search button lost its dress");
     assert.match(styles, /\n\.filter-line > button\[data-stale\] \{/, "the lit Search button lost its dress");
     assert.doesNotMatch(styles, /\n\.filter-line button/, "the Search button's dress reaches the cross");
   });

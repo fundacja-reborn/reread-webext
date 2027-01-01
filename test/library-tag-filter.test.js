@@ -264,7 +264,7 @@ describe("the filter by tags (D332) - the page", () => {
       tools,
       /id="library-tags"\s+class="list-tags"\s+aria-expanded="false"\s+aria-controls="library-tag-panel"\s+title="Filter the list by tags"\s+data-i18n-title="reader_tags_filter_title"\s+data-i18n="reader_tags"\s+hidden\s*>Tags<\/button>/,
     );
-    assert.match(css, /\.list-tags \{[^}]*min-height: 44px;/);
+    assert.match(css, /\.list-tags \{[^}]*min-height: var\(--list-control\);/);
     assert.match(css, /\.list-tags\[aria-expanded="true"\] \{\s*border-color: var\(--page-pressed-frame\);\s*background: var\(--page-pressed-bg\);/);
     assert.match(css, /\.list-tags\[data-on\] \{\s*border-color: var\(--page-pressed-frame\);/);
   });
@@ -289,11 +289,11 @@ describe("the filter by tags (D332) - the page", () => {
     assert.doesNotMatch(css, /\.tag-chip|\.tag-panel-buttons/);
   });
 
-  it("says the chosen tags on the narrowed line, each a finger high, with the press that takes them all", () => {
+  it("says the chosen tags on the narrowed line, each in the list controls' size, with the press that takes them all", () => {
     const line = page.slice(page.indexOf('id="library-narrowed"'), page.indexOf('id="library-empty"'));
     assert.match(line, /<span class="chosen-tags" id="library-chosen"><\/span>\s*<button type="button" id="library-tags-clear" class="quiet-link" data-i18n="reader_tags_filter_clear" hidden>\s*Clear the filter\s*<\/button>/);
     assert.match(css, /\.list-narrowed \{[^}]*display: flex;[^}]*flex-wrap: wrap;/);
-    assert.match(css, /\.chosen-tag \{[^}]*min-height: 44px;[^}]*border-color: var\(--page-pressed-frame\);\s*background: var\(--page-pressed-bg\);/);
+    assert.match(css, /\.chosen-tag \{[^}]*min-height: var\(--list-control\);[^}]*border-color: var\(--page-pressed-frame\);\s*background: var\(--page-pressed-bg\);/);
   });
 
   it("gives the selection's bar two shapes by rule: two lines on a narrow screen, one on a wide", () => {
