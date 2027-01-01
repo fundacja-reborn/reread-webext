@@ -5,12 +5,14 @@
  * every link shows the address it opens, so that the reader can tell where a
  * press leads before pressing (D192).
  *
- * Three of them. The answer on the re/read page that lists the dictionary
+ * Four of them. The answer on the re/read page that lists the dictionary
  * sources we know of, each with its licence - the settings page links it
  * twice and the bubble once (D192); the page exists in two languages, and a
  * Polish interface is sent to the Polish one. The review page of the store
- * this browser installed re/read from (D290). And the page of Dropbox's where
- * a reader takes back what they allowed an app (D373).
+ * this browser installed re/read from (D290). The page of Dropbox's where a
+ * reader takes back what they allowed an app (D373). And the article on our
+ * blog about the sync through the reader's own cloud (D389), in the same two
+ * languages.
  */
 
 /** The English page, and the one every interface but Polish opens. */
@@ -70,4 +72,22 @@ export function storeReviewLink(scheme) {
 export function dropboxAppsLink() {
   const label = "www.dropbox.com/account/connected_apps";
   return { href: `https://${label}`, label };
+}
+
+/** The article about the sync: the English one, for every interface but Polish. */
+const SYNC_ARTICLE = "reapps.eu/blog/sync-your-library-through-your-own-cloud";
+
+/** The Polish one, for a Polish interface. */
+const SYNC_ARTICLE_PL = "reapps.eu/pl/blog/synchronizacja-czytelni-przez-twoja-chmure";
+
+/**
+ * How the sync through the reader's own cloud works, who sees what, and what
+ * to do about a lost code, at the length of an article.
+ *
+ * @param {string} locale the interface language, as `uiLocale` names it
+ * @returns {{ href: string, label: string }}
+ */
+export function syncArticleLink(locale) {
+  const label = locale.toLowerCase().startsWith("pl") ? SYNC_ARTICLE_PL : SYNC_ARTICLE;
+  return { href: `https://${label}/`, label };
 }

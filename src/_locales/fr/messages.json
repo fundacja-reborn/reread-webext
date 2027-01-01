@@ -1095,7 +1095,7 @@
     "message": "Rien de plus depuis."
   },
   "reader_cloud_hint": {
-    "message": "Pour synchroniser vos appareils, appuyez sur « Envoyer » sur l'un d'eux, puis sur « Télécharger » sur un autre. « Envoyer » enregistre dans votre cloud une copie chiffrée de toute la liste de lecture, avec les surlignages, les positions de lecture et les phrases enregistrées. « Télécharger » montre ce qu'il y a de nouveau sur vos autres appareils et l'ajoute ici quand vous confirmez. Les documents qui sont déjà de l'autre côté ne sont pas transférés à nouveau. La copie est chiffrée sur cet appareil (chiffrement de bout en bout), et la clé n'est envoyée nulle part."
+    "message": "Pour synchroniser vos appareils, appuyez sur « Envoyer » sur l'un d'eux, puis sur « Télécharger » sur un autre. « Envoyer » enregistre dans votre cloud une copie chiffrée de toute la liste de lecture, avec les surlignages, les positions de lecture et les phrases enregistrées. « Télécharger » montre ce qu'il y a de nouveau sur vos autres appareils et l'ajoute ici quand vous confirmez. Les documents qui sont déjà de l'autre côté ne sont pas transférés à nouveau."
   },
   "reader_cloud_about": {
     "message": "Vous pouvez synchroniser votre liste de lecture, vos surlignages et vos phrases enregistrées entre vos appareils via votre propre cloud avec WebDAV (par exemple Nextcloud)."
@@ -3009,6 +3009,9 @@
   },
   "options_cloud_intro_dropbox": {
     "message": "Facultatif. Synchronisez votre liste de lecture, vos surlignages et vos phrases enregistrées entre vos appareils via votre Dropbox ou votre propre serveur (WebDAV, par exemple Nextcloud). La synchronisation est manuelle : vous appuyez sur « Envoyer » sur un appareil et sur « Télécharger » sur un autre, et rien ne se passe en arrière-plan. Vos données restent sur cet appareil et ne nous sont jamais envoyées. Votre cloud ne contient qu'une copie chiffrée : re/read la chiffre sur cet appareil avant l'envoi (chiffrement de bout en bout). Sans le code de la copie, personne ne peut la lire, et re/read n'envoie ce code nulle part."
+  },
+  "options_cloud_article": {
+    "message": "Un article de notre blog (en anglais) explique comment fonctionne la synchronisation, ce qui est envoyé, qui peut voir quoi et que faire si vous perdez le code :"
   },
   "options_cloud_private": {
     "message": "La copie ne peut pas être configurée dans une fenêtre privée : le navigateur supprime tout ce que re/read y enregistre."

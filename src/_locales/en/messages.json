@@ -1378,7 +1378,7 @@
     "description": "After reader_last_backup when no part has grown since the last backup."
   },
   "reader_cloud_hint": {
-    "message": "To sync your devices, press \"Send\" on one of them, and then \"Download\" on another. \"Send\" writes an encrypted copy of the whole reading list to your cloud, with the highlights, the reading positions and the saved phrases. \"Download\" shows what is new from your other devices, and adds it here when you confirm. Documents that are already on the other side are not transferred again. The copy is encrypted on this device (end-to-end encryption), and the key is not sent anywhere.",
+    "message": "To sync your devices, press \"Send\" on one of them, and then \"Download\" on another. \"Send\" writes an encrypted copy of the whole reading list to your cloud, with the highlights, the reading positions and the saved phrases. \"Download\" shows what is new from your other devices, and adds it here when you confirm. Documents that are already on the other side are not transferred again.",
     "description": "Under the heading of the page cloud_title in the reader, on a device connected to the reader's server."
   },
   "reader_cloud_about": {
@@ -1391,7 +1391,7 @@
   },
   "reader_cloud_safe": {
     "message": "Your data is encrypted on this device before it is sent (end-to-end encryption). When you press \"Send\", the encrypted files are sent only to your own cloud and nowhere else. The encryption key stays on your devices and is not sent anywhere. We receive neither the data nor the key.",
-    "description": "The second paragraph of the part \"Sync through your cloud\" under the reading list (D383): where the data is encrypted, where the encrypted files go, and that the key and the data never reach re/read's authors. Names the button reader_cloud_send."
+    "description": "The second paragraph of the part \"Sync through your cloud\" under the reading list (D383), and the last one of the page cloud_title, under Send and Download (D389): where the data is encrypted, where the encrypted files go, and that the key and the data never reach re/read's authors. Names the button reader_cloud_send."
   },
   "reader_cloud_open": {
     "message": "Go to sync",
@@ -3621,6 +3621,10 @@
   "options_cloud_intro_dropbox": {
     "message": "Optional. Sync your reading list, highlights and saved phrases between your devices through your Dropbox or a server of your own (WebDAV, for example Nextcloud). Syncing is manual: you press \"Send\" on one device and \"Download\" on another, and nothing happens in the background. Your data stays on this device and is never sent to us. Only an encrypted copy is kept in your cloud: re/read encrypts it on this device before sending (end-to-end encryption). Without the code of the copy nobody can read it, and re/read does not send this code anywhere.",
     "description": "options_cloud_intro in a package that can connect to Dropbox (D373). \"The code of the copy\" is options_cloud_code, named in full because Dropbox gives a code of its own."
+  },
+  "options_cloud_article": {
+    "message": "An article on our blog explains how the sync works, what is sent, who can see what, and what to do if you lose the code:",
+    "description": "Under the opening words of the section cloud_title in the settings. The address of the article follows the colon, as a link; the article is in English and in Polish, so the other languages say that it is in English. \"The code\" is the code of the copy, options_cloud_code."
   },
   "options_cloud_private": {
     "message": "The copy cannot be set up in a private window: the browser deletes everything re/read stores in one."

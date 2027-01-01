@@ -264,6 +264,16 @@ describe("where the copy stands on the page (D370)", () => {
     assert.ok(page.indexOf('id="cloud-none"') < page.indexOf('id="cloud-send"') && page.indexOf('id="cloud-waits"') < page.indexOf('id="cloud-send"'));
   });
 
+  it("says under the buttons how the data is protected, in the words of the part under the list, and once (D389)", async () => {
+    const page = section("cloud-copy");
+    assert.match(page, /<p id="cloud-status"[^>]*><\/p>\s*<!--[^>]*-->\s*<p class="hint cloud-safe" data-i18n="reader_cloud_safe">[^<]*<\/p>\s*$/);
+    for (const [locale, sealed] of Object.entries({ en: "end-to-end", pl: "end-to-end", de: "Ende-zu-Ende", fr: "de bout en bout", es: "de extremo a extremo", uk: "наскрізне" })) {
+      const catalog = JSON.parse(await source(`src/_locales/${locale}/messages.json`));
+      assert.ok(catalog.reader_cloud_safe.message.includes(sealed) && !catalog.reader_cloud_hint.message.includes(sealed), `${locale}: the page says it twice`);
+    }
+    assert.match(guide, /and under them a paragraph on how your data is protected\./);
+  });
+
   it("leaves the list its two doors and nothing of the page: a cloud beside the title, and a part after Import and export (D383)", () => {
     const list = section("library");
     assert.doesNotMatch(section("transfer"), / id="[^"]*cloud/, "the files' part still holds a door of the sync");

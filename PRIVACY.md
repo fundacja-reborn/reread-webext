@@ -147,7 +147,7 @@ is refused - so it cannot add another address either.
 
 A few ordinary links leave the extension's own pages: on the Settings page, under
 **Support**, the foundation's site, its donation page and the review page of the add-on
-store your browser installed re/read from; under **Sync through your cloud**, the two pages of Dropbox
+store your browser installed re/read from; under **Sync through your cloud**, an article on our blog and the two pages of Dropbox
 where you allow the connection and where you can withdraw it; in the popup, the foundation's support page; at
 the foot of the Settings page, the source code on GitHub. They are links, not requests:
 nothing is fetched until you press one, a press opens that site in a new tab the way any

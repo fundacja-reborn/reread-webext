@@ -1095,7 +1095,7 @@
     "message": "Nada más desde entonces."
   },
   "reader_cloud_hint": {
-    "message": "Para sincronizar tus dispositivos, pulsa «Enviar» en uno de ellos y después «Descargar» en otro. «Enviar» guarda en tu nube una copia cifrada de toda la lista de lectura, con los resaltados, las posiciones de lectura y las frases guardadas. «Descargar» muestra lo nuevo de tus otros dispositivos y lo añade aquí cuando lo confirmas. Los documentos que ya están al otro lado no se transfieren de nuevo. La copia se cifra en este dispositivo (cifrado de extremo a extremo) y la clave no se envía a ninguna parte."
+    "message": "Para sincronizar tus dispositivos, pulsa «Enviar» en uno de ellos y después «Descargar» en otro. «Enviar» guarda en tu nube una copia cifrada de toda la lista de lectura, con los resaltados, las posiciones de lectura y las frases guardadas. «Descargar» muestra lo nuevo de tus otros dispositivos y lo añade aquí cuando lo confirmas. Los documentos que ya están al otro lado no se transfieren de nuevo."
   },
   "reader_cloud_about": {
     "message": "Puedes sincronizar tu lista de lectura, tus resaltados y tus frases guardadas entre tus dispositivos a través de tu propia nube con WebDAV (por ejemplo Nextcloud)."
@@ -2965,6 +2965,9 @@
   },
   "options_cloud_intro_dropbox": {
     "message": "Opcional. Sincroniza tu lista de lectura, tus resaltados y tus frases guardadas entre tus dispositivos a través de tu Dropbox o tu propio servidor (WebDAV, por ejemplo Nextcloud). La sincronización es manual: pulsas «Enviar» en un dispositivo y «Descargar» en otro, y en segundo plano no ocurre nada. Tus datos se quedan en este dispositivo y nunca se nos envían. En tu nube solo hay una copia cifrada: re/read la cifra en este dispositivo antes de enviarla (cifrado de extremo a extremo). Sin el código de la copia nadie puede leerla, y re/read no envía ese código a ninguna parte."
+  },
+  "options_cloud_article": {
+    "message": "Un artículo de nuestro blog (en inglés) explica cómo funciona la sincronización, qué se envía, quién puede ver qué y qué hacer si pierdes el código:"
   },
   "options_cloud_private": {
     "message": "La copia no se puede configurar en una ventana privada: el navegador borra todo lo que re/read guarda en ella."

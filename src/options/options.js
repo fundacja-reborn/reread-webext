@@ -46,7 +46,7 @@ import { catalogDictionaries, catalogSource } from "../lib/dict/catalog.js";
 import { describeLinkProblem, parseDictionaryLink } from "../lib/dict/link.js";
 import { describeHostProblem, parseHostname } from "../lib/host.js";
 import { sameSite } from "../lib/site.js";
-import { dictionarySourcesLink, storeReviewLink } from "../lib/sources.js";
+import { dictionarySourcesLink, storeReviewLink, syncArticleLink } from "../lib/sources.js";
 import { readLiveDictionaries, refreshLiveDictionaries } from "../lib/dict/live.js";
 import { sourceOf, updateFor } from "../lib/dict/updates.js";
 import { classifyDictionaryFiles, describeImportProblem, openDictionary } from "../lib/dict/import.js";
@@ -620,6 +620,18 @@ function linkDictionarySources() {
     anchor.href = href;
     anchor.textContent = label;
   }
+}
+
+/**
+ * The link to the article about the sync (D389), pointed at the one in the
+ * interface's language, like the two above.
+ */
+function linkSyncArticle() {
+  const { href, label } = syncArticleLink(uiLocale());
+  const anchor = document.getElementById("cloud-article-link");
+  if (!(anchor instanceof HTMLAnchorElement)) return;
+  anchor.href = href;
+  anchor.textContent = label;
 }
 
 /**
@@ -3589,6 +3601,7 @@ async function render() {
   renderLanguageChoices("link-from", config.sourceLang ?? "");
   renderLanguageChoices("link-to", config.targetLang ?? "");
   linkDictionarySources();
+  linkSyncArticle();
   linkStoreReview();
 
   const { source } = registrySource();
