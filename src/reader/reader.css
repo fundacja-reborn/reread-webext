@@ -3376,6 +3376,9 @@ a.marks-act {
 .search-line {
   display: flex;
   align-items: center;
+  /* The reach of the press on the box (D382) ends where the field does:
+     any closer, the foot of the field would tick it. */
+  margin: 0.25rem 0 0;
 }
 
 /* The checkbox and its words as one target, in the list controls' size. */

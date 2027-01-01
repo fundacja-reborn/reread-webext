@@ -114,6 +114,10 @@ describe("the size of a list's controls (D382)", () => {
     // 44px around 36px is 4px on each side: two lines need 8.
     assert.match(rulesOf(reader, ".filter-line"), /margin: 0\.5rem 0 0/);
     assert.match(rulesOf(reader, ".list-tools"), /margin: calc\(0\.5rem - 1px\) 0 0/);
+    // The saved texts' box stands closer under the field, which has no reach
+    // of its own: by the 4px of the box's, or a press on the foot of the
+    // field ticks it (found in Chrome).
+    assert.match(rulesOf(reader, ".search-line"), /margin: 0\.25rem 0 0;/);
     for (const wrapping of [".list-narrowed", ".pick-bar", ".pick-acts"]) {
       assert.match(rulesOf(reader, wrapping), /gap: 0\.5rem 0\.75rem;/, `${wrapping} wraps its controls closer than their reach`);
     }
