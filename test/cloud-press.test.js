@@ -416,10 +416,18 @@ describe("Send and Download on the page of the copy (D365)", () => {
   });
 });
 
-describe("the page of the copy and its two doors (D370)", () => {
-  /** What stands: the page, the menu's row, the list's line, and on the page the two sentences about grey buttons. */
+describe("the page of the copy and its doors (D370, D383)", () => {
+  /** What stands: the page, the menu's row, and on the page the two sentences about grey buttons. */
   const standing = () =>
-    ["cloud-copy", "nav-cloud", "library-cloud", ...(at("cloud-copy").hidden ? [] : ["cloud-none", "cloud-waits"])].filter((id) => !at(id).hidden);
+    ["cloud-copy", "nav-cloud", ...(at("cloud-copy").hidden ? [] : ["cloud-none", "cloud-waits"])].filter((id) => !at(id).hidden);
+  /** The list's two doors: whether they stand, the glyph, the glyph's name, the button's word. */
+  const doors = () => {
+    const door = at("library-cloud-door");
+    assert.equal(door.title, door.attributes.get("aria-label"), "the cloud is named twice, differently");
+    return [!door.hidden, door.dataset["cloud"], door.title, !at("library-cloud").hidden, at("library-cloud-link").textContent];
+  };
+  const ON = [true, "on", "Sync through your cloud", true, "Go to sync"];
+  const OFF = [true, "off", "Sync through your cloud: set up", true, "Set up"];
   const held = () => [at("cloud-send").disabled, at("cloud-receive").disabled];
   const mark = () => /** @type {any} */ (stored["cloudCopy"]);
   const connect = async (/** @type {boolean} */ connected) => {
@@ -427,23 +435,23 @@ describe("the page of the copy and its two doors (D370)", () => {
     await settle();
   };
 
-  it("has its doors on a connected device alone, and they come and go without a reload", async () => {
+  it("has its row in the menu on a connected device alone, and the list's two doors on every one, which say which it is without a reload", async () => {
     const shown = reading();
     shown.follow({ here: false, busy: false });
     await connect(false);
-    assert.deepEqual(standing(), []);
+    assert.deepEqual([standing(), doors()], [[], OFF]);
     assert.equal(asks.known.at(-1), false);
     await connect(true);
     assert.equal(asks.known.at(-1), true);
-    assert.deepEqual(standing(), ["nav-cloud", "library-cloud"], "a connection made in the settings waits for a reload");
+    assert.deepEqual([standing(), doors()], [["nav-cloud"], ON], "a connection made in the settings waits for a reload");
     shown.follow({ here: true, busy: false });
-    assert.deepEqual([standing(), held()], [["cloud-copy", "library-cloud"], [false, false]], "the menu lists the page it stands in");
+    assert.deepEqual([standing(), held()], [["cloud-copy"], [false, false]], "the menu lists the page it stands in");
     // Another key of the storage asks for nothing.
     stored["cloudCopy"] = { ...mark(), connected: false };
     heard.changed({ config: {} }, "local");
     heard.changed({ cloudCopy: {} }, "session");
     await settle();
-    assert.deepEqual(standing(), ["cloud-copy", "library-cloud"]);
+    assert.deepEqual([standing(), doors()], [["cloud-copy"], ON]);
     await connect(true);
   });
 
@@ -453,12 +461,12 @@ describe("the page of the copy and its two doors (D370)", () => {
     assert.deepEqual([standing(), held()], [["cloud-copy", "cloud-none"], [true, true]]);
     await connect(true);
     shown.follow({ here: true, busy: true });
-    assert.deepEqual([standing(), held()], [["cloud-copy", "library-cloud", "cloud-waits"], [true, true]]);
+    assert.deepEqual([standing(), held()], [["cloud-copy", "cloud-waits"], [true, true]]);
     heard.asked = 0;
     click("cloud-send");
     assert.equal(heard.asked, 0);
     shown.follow({ here: true, busy: false });
-    assert.deepEqual([standing(), held()], [["cloud-copy", "library-cloud"], [false, false]]);
+    assert.deepEqual([standing(), held()], [["cloud-copy"], [false, false]]);
   });
 
   it("has no doors in a private window", async () => {
@@ -467,11 +475,11 @@ describe("the page of the copy and its two doors (D370)", () => {
     asks.known.length = 0;
     await shown.refresh();
     assert.deepEqual(asks.known, [], "a private window offers a sync it cannot have (D381)");
-    const here = standing();
+    const here = [standing().includes("nav-cloud"), !at("library-cloud-door").hidden, !at("library-cloud").hidden];
     delete globals.browser.extension;
     await shown.refresh();
-    assert.deepEqual([here.includes("nav-cloud"), here.includes("library-cloud")], [false, false]);
-    assert.ok(standing().includes("library-cloud"));
+    assert.deepEqual(here, [false, false, false]);
+    assert.deepEqual(doors(), ON);
   });
 
   it("goes on with a sending the reader has walked away from, and shows it with Stop when they are back", async () => {
@@ -800,8 +808,12 @@ describe("the page of the copy and its two doors (D370)", () => {
     fresh.follow({ here: true, busy: false });
     assert.deepEqual([standing(), held()], [["cloud-copy"], [true, true]]);
     assert.deepEqual(told, [], "the reader was told before the device was asked");
+    // The cloud keeps its place and shows neither glyph, the part waits (D383).
+    const [door, part] = [at("library-cloud-door"), at("library-cloud")];
+    assert.deepEqual([door.hidden, "cloud" in door.dataset, part.hidden], [false, false, true], "a connected device starts with a cloud struck through");
     await settle();
     assert.deepEqual(told, [true]);
-    assert.deepEqual([standing(), held()], [["cloud-copy", "library-cloud"], [false, false]], "the page does not ask by itself");
+    assert.deepEqual([standing(), held()], [["cloud-copy"], [false, false]], "the page does not ask by itself");
+    assert.deepEqual([door.hidden, door.dataset["cloud"], part.hidden], [false, "on", false]);
   });
 });

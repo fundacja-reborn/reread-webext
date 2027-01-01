@@ -1613,8 +1613,17 @@
   "reader_cloud_hint": {
     "message": "Żeby zsynchronizować urządzenia, naciśnij „Wyślij” na jednym, a potem „Pobierz” na drugim. „Wyślij” zapisuje w twojej chmurze zaszyfrowaną kopię całej czytelni, z zakreśleniami, miejscami czytania i zapisanymi frazami. „Pobierz” pokazuje, co nowego jest z twoich innych urządzeń, i dodaje to tutaj, gdy potwierdzisz. Dokumenty, które już są po drugiej stronie, nie są przesyłane ponownie. Kopia jest szyfrowana na tym urządzeniu (szyfrowanie end-to-end), a klucz nie jest nigdzie wysyłany."
   },
-  "reader_cloud_elsewhere": {
-    "message": "Czytelnię możesz też synchronizować między swoimi urządzeniami:"
+  "reader_cloud_about": {
+    "message": "Czytelnię, zakreślenia i zapisane frazy możesz synchronizować między swoimi urządzeniami przez własną chmurę z WebDAV (na przykład Nextcloud). Dane wysyłasz tam tylko ty, przyciskiem „Wyślij”. My ich nie otrzymujemy."
+  },
+  "reader_cloud_about_dropbox": {
+    "message": "Czytelnię, zakreślenia i zapisane frazy możesz synchronizować między swoimi urządzeniami przez swój Dropbox albo inną chmurę z WebDAV (na przykład Nextcloud). Dane wysyłasz tam tylko ty, przyciskiem „Wyślij”. My ich nie otrzymujemy."
+  },
+  "reader_cloud_open": {
+    "message": "Przejdź do synchronizacji"
+  },
+  "reader_cloud_off": {
+    "message": "Synchronizacja przez twoją chmurę: skonfiguruj"
   },
   "reader_import_waits": {
     "message": "Poczekaj z importem, aż skończy się pobieranie na stronie „Synchronizacja przez twoją chmurę”."

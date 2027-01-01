@@ -107,20 +107,26 @@ describe("the lines over the reading list's rows", () => {
     assert.match(ruleOf(".library-head"), /display: flex;\s*align-items: center/);
     assert.doesNotMatch(ruleOf(".library-head"), /flex-wrap/);
     assert.match(ruleOf(".library-head h1"), /flex: 1 1 auto;\s*min-width: 0;\s*margin: 0/);
-    // Narrow: the quiet act's dress - a finger square with no frame at rest,
-    // which takes no height from the page and stands flush with the column's edge.
-    const narrow = ruleOf(".transfer-link");
-    assert.match(narrow, /flex: none;\s*min-width: 44px/);
-    assert.match(narrow, /margin-block: calc\(\(2\.4rem - 44px\) \/ 2\)/);
-    assert.match(narrow, /margin-inline-end: calc\(\(1\.55em - 44px\) \/ 2\)/);
-    assert.match(narrow, /border: 1px solid transparent/);
-    assert.match(ruleOf(".transfer-link:hover"), /border-color: var\(--ui-outline\);\s*background: var\(--ui-fill-hover\);/);
-    assert.match(ruleOf(".transfer-link .reader-icon"), /width: 1\.55em/);
+    // Narrow: the quiet act's dress, in the list controls' size with no frame
+    // at rest, and after it the door to the sync in the same dress (D383).
+    // Lower than the name's line, so neither takes height from the page.
+    for (const glyph of [".transfer-link", ".cloud-door"]) {
+      const narrow = ruleOf(glyph);
+      assert.match(narrow, /flex: none;\s*min-width: var\(--list-control\);\s*min-height: var\(--list-control\);/, glyph);
+      assert.match(narrow, /border: 1px solid transparent/, glyph);
+      assert.match(ruleOf(`${glyph}:hover`), /border-color: var\(--ui-outline\);\s*color: var\(--page-accent\);\s*background: var\(--ui-fill-hover\);/, glyph);
+      assert.match(ruleOf(`${glyph} .reader-icon`), /width: 1\.25rem;\s*height: 1\.25rem/, glyph);
+    }
+    assert.match(head, /<\/a>\s*<button\s+type="button"\s+id="library-cloud-door"\s+class="cloud-door"[\s\S]*<\/button>\s*<\/div>\s*<!--|<\/button>\s*<\/div>/);
+    // The last glyph stands flush with the column's edge, and the last one
+    // is the anchor where the door does not stand: in a private window.
+    assert.match(bare, /\.cloud-door \{\s*display: inline-flex;\s*align-items: center;\s*margin-inline: -0\.25rem calc\(\(1\.25rem - var\(--list-control\)\) \/ 2\);/);
+    assert.match(bare, /\.transfer-link:has\(\+ \.cloud-door\[hidden\]\) \{\s*margin-inline-end: calc\(\(1\.25rem - var\(--list-control\)\) \/ 2\);/);
     assert.match(ruleOf(".transfer-link-word"), /clip-path: inset\(50%\)/);
     // Wide: the words back, the glyph and the frame gone; the name does not give way.
     const wide = bare.slice(bare.indexOf("@media (min-width: 600px)"));
     assert.match(wide, /\.library-head h1 \{\s*flex: 1 0 auto;\s*\}/);
-    assert.match(wide, /\.transfer-link \{[^}]*flex: 0 1 auto;[^}]*margin-inline-end: 0;[^}]*border: none;[^}]*text-decoration: underline;[^}]*\}/);
+    assert.match(wide, /\.transfer-link,\s*\.transfer-link:has\(\+ \.cloud-door\[hidden\]\) \{[^}]*flex: 0 1 auto;[^}]*margin-inline-end: 0;[^}]*border: none;[^}]*text-decoration: underline;[^}]*\}/);
     assert.match(wide, /\.transfer-link \.reader-icon \{\s*display: none;\s*\}/);
     assert.match(wide, /\.transfer-link-word \{[^}]*position: static;[^}]*clip-path: none;[^}]*\}/);
     // The anchor stands whatever the list is narrowed to: nothing takes its place now.

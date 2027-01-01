@@ -3674,40 +3674,71 @@ a.quiet-link[href]:focus-visible {
   color: var(--page-accent);
 }
 
-/* The reading list's anchor to its transfer section (D330), at the far end
-   of the line that names the page (`.library-head`). From the wide
-   breakpoint up (at this file's end) it is its words, a quiet link. Under
-   it the name leaves the words no room - in three of the six catalogues
-   not even at an e-ink reader's width - so it is a glyph in the quiet
-   act's dress the site's line under a title wears (D232): the 44px box,
-   muted at rest, the frame under the pointer or the keyboard, no
+/* The two glyphs at the far end of the line that names the page
+   (`.library-head`): the anchor to the transfer section (D330), and after
+   it the door to the sync (D383), a cloud that is struck through while
+   none is connected - told by its shape, so that an e-ink panel tells it
+   too. From the wide breakpoint up (at this file's end) the anchor is its
+   words, a quiet link. Under it the name leaves the words no room - in
+   three of the six catalogues not even at an e-ink reader's width - so it
+   is a glyph in the quiet act's dress the site's line under a title wears
+   (D232): muted at rest, the frame under the pointer or the keyboard, no
    underline. The words stay its name, out of sight.
 
-   The box takes nothing from the page for its finger of height: the block
-   margins are negative by half of what it stands taller than the name's
-   line (1.5rem at the page's 1.6), and the trailing one draws the glyph
-   out flush with the column's edge. */
-.transfer-link {
+   Drawn in the list controls' size with the finger's reach around it
+   (D382), which is less than the name's line, so the glyphs take no height
+   from the page; the line's end is drawn out by the air round the last
+   glyph, flush with the column's edge. Until D383 the tray was the
+   heaviest thing beside the name: 22px, in a line of 1.8px (Michał,
+   2027-01-01). Both are 20px now, in a line of 1.25. */
+.transfer-link,
+.cloud-door {
   justify-content: center;
   flex: none;
-  min-width: 44px;
-  margin-block: calc((2.4rem - 44px) / 2);
-  margin-inline-end: calc((1.55em - 44px) / 2);
+  min-width: var(--list-control);
+  min-height: var(--list-control);
+  padding: 0;
   border: 1px solid transparent;
   border-radius: 6px;
+  color: var(--page-muted);
   text-decoration: none;
   background: none;
 }
 
+.cloud-door {
+  display: inline-flex;
+  align-items: center;
+  /* 8px from the anchor: the line's own gap is the name's. */
+  margin-inline: -0.25rem calc((1.25rem - var(--list-control)) / 2);
+}
+
+.transfer-link:has(+ .cloud-door[hidden]) {
+  margin-inline-end: calc((1.25rem - var(--list-control)) / 2);
+}
+
 .transfer-link:hover,
-.transfer-link:focus-visible {
+.transfer-link:focus-visible,
+.cloud-door:hover,
+.cloud-door:focus-visible {
   border-color: var(--ui-outline);
+  color: var(--page-accent);
   background: var(--ui-fill-hover);
 }
 
-.transfer-link .reader-icon {
-  width: 1.55em;
-  height: 1.55em;
+.transfer-link .reader-icon,
+.cloud-door .reader-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* Before the device has been asked whether it is connected. */
+.cloud-door:not([data-cloud]) {
+  visibility: hidden;
+}
+
+.cloud-door[data-cloud="on"] > .cloud-off,
+.cloud-door[data-cloud="off"] > .cloud-on {
+  display: none;
 }
 
 .transfer-link-word {
@@ -3887,6 +3918,8 @@ a.quiet-link[href]:focus-visible {
 .pick-close,
 .search-toggle,
 .chosen-tag,
+.transfer-link,
+.cloud-door,
 :is(.list-tools, .list-narrowed) > .quiet-link,
 #library-empty button,
 .notice-act {
@@ -3900,6 +3933,8 @@ a.quiet-link[href]:focus-visible {
 .pick-close::after,
 .search-toggle::after,
 .chosen-tag::after,
+.transfer-link::after,
+.cloud-door::after,
 :is(.list-tools, .list-narrowed) > .quiet-link::after,
 #library-empty button::after,
 .notice-act::after {
@@ -4429,30 +4464,10 @@ a.quiet-link[href]:focus-visible {
   font-size: 1.05rem;
 }
 
-/* The line that ends the section on a device with a copy in the reader's
-   cloud (D370): the hint's voice, a step further from the files than they
-   stand from each other, and in it the page's name as a quiet link of the
-   line's own height - a 44px box in the middle of a sentence would push its
-   lines apart. The finger gets its height from the reach drawn around the
-   words, which takes no room. */
-.library-cloud {
-  margin-top: 1.25rem;
-}
-
-.library-cloud > .quiet-link {
-  position: relative;
-  display: inline-block;
-  margin: 0;
-  min-height: 0;
-  font-size: inherit;
-  line-height: inherit;
-  text-align: start;
-}
-
-.library-cloud > .quiet-link::after {
-  content: "";
-  position: absolute;
-  inset: calc((1.6em - 44px) / 2) 0;
+/* The part about the sync under it (D383): one button, in its own width on
+   a phone too - edge to edge it would read as the pair above it. */
+.library-cloud > .transfer button {
+  flex: none;
 }
 
 /* --- the page of the copy in the reader's cloud (D364, D370) --- */
@@ -5564,7 +5579,8 @@ body.reader:has(#mark-bar:not([hidden])) {
     flex: 1 0 auto;
   }
 
-  .transfer-link {
+  .transfer-link,
+  .transfer-link:has(+ .cloud-door[hidden]) {
     flex: 0 1 auto;
     min-width: 0;
     margin-inline-end: 0;

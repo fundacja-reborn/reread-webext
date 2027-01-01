@@ -857,7 +857,7 @@
              with one arrow into it and one out - and the words are its
              name. It stood on the list's line until D330, and there, beside
              the order, it read as one of the list's own controls (Michał,
-             2026-12-30). -->
+             2026-12-30). The door to the sync stands after it (D383). -->
         <div class="library-head">
           <h1 id="library-title" data-i18n="reading_list">Offline reading list</h1>
           <a
@@ -869,16 +869,56 @@
           >
             <svg class="reader-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
               <path
-                d="M2 11v2.5h12V11M5.5 2.5V9M3.25 6.75L5.5 9l2.25-2.25M10.5 9V2.5M8.25 4.75L10.5 2.5l2.25 2.25"
+                d="M2.5 10.75v1.75a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1.75M5.75 2.75v6.5M4 7.5l1.75 1.75L7.5 7.5M10.25 9.25v-6.5M8.5 4.5l1.75-1.75L12 4.5"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="1.3"
                 stroke-linecap="round"
                 stroke-linejoin="round"
               />
             </svg>
             <span class="transfer-link-word" data-i18n="reader_transfer_link">Import and export (backup or EPUB)</span>
           </a>
+          <!-- The sync through the reader's own cloud, said where everybody
+               sees it (D383, Michał's ask): a cloud on a device that is
+               connected, and the same cloud struck through on one that is
+               not. The first opens the page of the copy, the second the
+               settings where a cloud is connected. Both glyphs are in the
+               markup and the script says which is true (`cloud-copy.js`),
+               with the button's name; until the device has been asked the
+               button keeps its place unseen, and in a private window, which
+               can have no sync, it does not stand. -->
+          <button
+            type="button"
+            id="library-cloud-door"
+            class="cloud-door"
+            title="Sync through your cloud"
+            data-i18n-title="cloud_title"
+            aria-label="Sync through your cloud"
+            data-i18n-aria-label="cloud_title"
+          >
+            <svg class="reader-icon cloud-on" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path
+                d="M4.75 12.5h6.5a2.75 2.75 0 0 0 .42-5.47 3.75 3.75 0 0 0-7.22-.62A3.06 3.06 0 0 0 4.75 12.5z"
+                fill="none"
+                stroke="currentColor"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <svg class="reader-icon cloud-off" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <mask id="cloud-off-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16">
+                <path d="M0 0h16v16H0z" fill="#fff" />
+                <path d="M3.75 2.25l10.5 10.5" stroke="#000" stroke-width="2" />
+              </mask>
+              <path
+                d="M4.75 12.5h6.5a2.75 2.75 0 0 0 .42-5.47 3.75 3.75 0 0 0-7.22-.62A3.06 3.06 0 0 0 4.75 12.5z"
+                fill="none"
+                stroke="currentColor"
+                stroke-linejoin="round"
+                mask="url(#cloud-off-gap)"
+              />
+              <path d="M2.75 2.75l10.5 10.5" fill="none" stroke="currentColor" stroke-linecap="round" />
+            </svg>
+          </button>
         </div>
         <!-- Two halves of one list, said with pressed buttons rather than
              tabs: the pattern the page already speaks (`aria-pressed`), and
@@ -1458,16 +1498,23 @@
             accept=".json,application/json,.zip,application/zip,.epub,application/epub+zip,.md,.markdown,text/markdown"
             hidden
           />
-          <!-- The way to the page of the copy in the reader's cloud (D370):
-               one sentence at the end of the files' part, because it is the
-               same errand by another road, and nothing of that page itself -
-               no press that sends, no date, no progress. Shown by script
-               (`cloud-copy.js`) with the menu's row, on a device connected
-               to a cloud in the settings; it says the same inside a
-               selection. -->
-          <p id="library-cloud" class="hint library-cloud" hidden>
-            <span data-i18n="reader_cloud_elsewhere">You can also sync the reading list between your devices:</span>
-            <button type="button" id="library-cloud-link" class="quiet-link" data-i18n="cloud_title">Sync through your cloud</button>
+        </section>
+        <!-- The same errand by another road: what the sync is and whose cloud
+             it goes to, and the one press that leads on - to the settings
+             while no cloud is connected, to the page of the copy (D370)
+             after that. A part of its own since D383; until then it was one
+             line, on a connected device alone, and nobody else learned here
+             that there is a sync. Nothing of that page itself: no press that
+             sends, no date, no progress. Shown by script (`cloud-copy.js`)
+             everywhere but in a private window; it says the same inside a
+             selection. -->
+        <section id="library-cloud" class="transfer-section library-cloud" aria-labelledby="library-cloud-title" hidden>
+          <h2 id="library-cloud-title" data-i18n="cloud_title">Sync through your cloud</h2>
+          <p class="hint" id="library-cloud-about" data-i18n="reader_cloud_about">
+            You can sync your reading list, highlights and saved phrases between your devices through your own cloud with WebDAV (for example Nextcloud). Your data goes there only when you press "Send", and it never goes to us.
+          </p>
+          <p class="transfer">
+            <button type="button" id="library-cloud-link" aria-labelledby="library-cloud-title library-cloud-link" data-i18n="options_cloud_setup">Set up</button>
           </p>
         </section>
       </section>

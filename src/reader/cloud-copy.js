@@ -1,10 +1,11 @@
 /**
  * The page of the copy in the reader's cloud (D364, a page of its own since
- * D370): Send and Download, and the two doors to them - a row of the
- * reader's menu and a line at the end of Import and export in the reading
- * list. The doors stand on a device that has a connection
- * (`options/cloud-copy.js`) and nowhere else: a reader who never set one up
- * sees no trace of it.
+ * D370): Send and Download, and the doors to them - a row of the reader's
+ * menu, on a device that has a connection (`options/cloud-copy.js`), and
+ * two in the reading list that stand with one and without (D383): a cloud
+ * beside the page's name, struck through while there is no connection, and
+ * a part of its own under Import and export. Without a connection those two
+ * lead to the settings. A private window can have no sync and has no door.
  *
  * The page is a view of the reader, so what a press started goes on while
  * the reader is back at the list or in a document of the same tab, and
@@ -24,6 +25,7 @@
 import { storageOf } from "../lib/cloud/account.js";
 import { connectionHere } from "../lib/cloud/connection.js";
 import { agreedToSend } from "../lib/cloud/consent.js";
+import { dropboxOffered } from "../lib/cloud/dropbox-app.js";
 import { keysOf } from "../lib/cloud/key.js";
 import { CLOUD_MARK_KEY, changeCloudMark, readCloudMark } from "../lib/cloud/mark.js";
 import { whyNone } from "../lib/cloud/join.js";
@@ -179,7 +181,12 @@ export function endingsSaid(endings, faults) {
 export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
   const section = document.getElementById("cloud-copy");
   const row = document.getElementById("nav-cloud");
-  const word = document.getElementById("library-cloud");
+  const listPart = document.getElementById("library-cloud");
+  const listLink = document.getElementById("library-cloud-link");
+  // The markup's sentence is the one that is true of every package.
+  const about = document.getElementById("library-cloud-about");
+  if (about !== null && dropboxOffered()) about.textContent = t("reader_cloud_about_dropbox");
+  const door = document.getElementById("library-cloud-door");
   const none = document.getElementById("cloud-none");
   const waits = document.getElementById("cloud-waits");
   const send = document.getElementById("cloud-send");
@@ -207,12 +214,30 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
    */
   let round = null;
 
+  /** The list's two doors: what each says and shows, off the connection. */
+  const paintDoors = () => {
+    const offered = !inPrivateContext();
+    if (door !== null) {
+      door.hidden = !offered;
+      // Unasked, the button has no glyph to show and keeps its place unseen
+      // (reader.css): a cloud struck through for a blink on a connected
+      // device would be news, and false.
+      if (connected === null) delete door.dataset["cloud"];
+      else door.dataset["cloud"] = connected ? "on" : "off";
+      const name = connected === false ? t("reader_cloud_off") : t("cloud_title");
+      door.title = name;
+      door.setAttribute("aria-label", name);
+    }
+    if (listPart !== null) listPart.hidden = !offered || connected === null;
+    if (listLink !== null) listLink.textContent = connected === true ? t("reader_cloud_open") : t("options_cloud_setup");
+  };
+
   const paint = () => {
     if (section !== null) section.hidden = !here;
-    // The menu does not list the page it stands in; the list's line is on
-    // another page than this one whenever it can be seen at all.
+    // The menu does not list the page it stands in; the list's doors are on
+    // another page than this one whenever they can be seen at all.
     if (row !== null) row.hidden = connected !== true || here;
-    if (word !== null) word.hidden = connected !== true;
+    paintDoors();
     // A reload or a step forward can land here after the connection is gone.
     if (none !== null) none.hidden = connected !== false || round !== null;
     // Said, because the file being written or read is on another page.

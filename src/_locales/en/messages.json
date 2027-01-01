@@ -1382,9 +1382,21 @@
     "message": "To sync your devices, press \"Send\" on one of them, and then \"Download\" on another. \"Send\" writes an encrypted copy of the whole reading list to your cloud, with the highlights, the reading positions and the saved phrases. \"Download\" shows what is new from your other devices, and adds it here when you confirm. Documents that are already on the other side are not transferred again. The copy is encrypted on this device (end-to-end encryption), and the key is not sent anywhere.",
     "description": "Under the heading of the page cloud_title in the reader, on a device connected to the reader's server."
   },
-  "reader_cloud_elsewhere": {
-    "message": "You can also sync the reading list between your devices:",
-    "description": "The last line of Import and export in the reading list, on a device connected to the reader's server (D370). cloud_title follows it as a link to that page."
+  "reader_cloud_about": {
+    "message": "You can sync your reading list, highlights and saved phrases between your devices through your own cloud with WebDAV (for example Nextcloud). Your data goes there only when you press \"Send\", and it never goes to us.",
+    "description": "The sentence of the part \"Sync through your cloud\" under Import and export in the reading list (D383), in a package without Dropbox. The button under it is options_cloud_setup, or reader_cloud_open once a cloud is connected."
+  },
+  "reader_cloud_about_dropbox": {
+    "message": "You can sync your reading list, highlights and saved phrases between your devices through your Dropbox or another cloud with WebDAV (for example Nextcloud). Your data goes there only when you press \"Send\", and it never goes to us.",
+    "description": "reader_cloud_about in a package that can connect to Dropbox."
+  },
+  "reader_cloud_open": {
+    "message": "Go to sync",
+    "description": "The button of the part \"Sync through your cloud\" in the reading list on a device connected to a cloud: it opens the page with Send and Download."
+  },
+  "reader_cloud_off": {
+    "message": "Sync through your cloud: set up",
+    "description": "The name of the struck-through cloud beside the reading list's title, on a device with no cloud connected: cloud_title, and what a press does. A press opens the settings of the sync."
   },
   "reader_import_waits": {
     "message": "Wait with the import until the download on the page \"Sync through your cloud\" ends.",
@@ -3450,7 +3462,7 @@
   },
   "cloud_title": {
     "message": "Sync through your cloud",
-    "description": "Heading of the encrypted copy in the reader's own cloud (D364): in the settings, and on its own page in the reader (D370); also that page's row in the reader's menu, and the link after reader_cloud_elsewhere."
+    "description": "Heading of the encrypted copy in the reader's own cloud (D364): in the settings, and on its own page in the reader (D370); also that page's row in the reader's menu, the heading of the part under Import and export in the reading list, and the cloud beside the list's title (D383)."
   },
   "cloud_fault_address": {
     "message": "This is not a folder address: it has to begin with https://."
