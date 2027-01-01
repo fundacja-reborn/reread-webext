@@ -19,6 +19,7 @@ class FakeElement extends EventTarget {
   value = "";
   checked = false;
   textContent = "";
+  title = "";
   offsetParent = null;
   /** @type {Record<string, string | undefined>} */
   dataset = {};
@@ -79,8 +80,8 @@ class FakeProgress extends FakeElement {}
 /** @type {Map<string, FakeElement>} */
 export const elements = new Map();
 const INPUTS = ["cloud-address", "cloud-user", "cloud-password", "cloud-device", "cloud-dropbox-code", "cloud-code", "cloud-kind-dropbox", "cloud-kind-webdav"];
-const BUTTONS = ["cloud-setup", "cloud-connect", "cloud-new", "cloud-cancel", "cloud-check", "cloud-change", "cloud-code-toggle", "cloud-code-copy", "cloud-disconnect", "cloud-send", "cloud-receive", "cloud-stop"];
-const OTHERS = ["cloud-private", "cloud-offer", "cloud-form", "cloud-connected", "cloud-browser-asks", "cloud-where", "cloud-sent", "cloud-received", "cloud-code-row", "cloud-changing", "cloud-new-row", "cloud-code-text", "cloud-code-shown", "cloud-status", "cloud-copy", "cloud-progress", "cloud-stage", "cloud-keep-open", "cloud-last-sent", "cloud-last-received", "cloud-none", "cloud-waits", "nav-cloud", "library-cloud", "cloud-intro", "cloud-kind", "cloud-webdav", "cloud-device-row", "cloud-dropbox", "cloud-dropbox-link", "cloud-dropbox-address", "cloud-device-name", "cloud-code-why", "cloud-code-replaces", "cloud-apps", "cloud-apps-said", "cloud-apps-link"];
+const BUTTONS = ["cloud-setup", "cloud-connect", "cloud-new", "cloud-cancel", "cloud-check", "cloud-change", "cloud-code-toggle", "cloud-code-copy", "cloud-disconnect", "cloud-send", "cloud-receive", "cloud-stop", "library-cloud-door", "library-cloud-link"];
+const OTHERS = ["cloud-private", "cloud-offer", "cloud-form", "cloud-connected", "cloud-browser-asks", "cloud-where", "cloud-sent", "cloud-received", "cloud-code-row", "cloud-changing", "cloud-new-row", "cloud-code-text", "cloud-code-shown", "cloud-status", "cloud-copy", "cloud-progress", "cloud-stage", "cloud-keep-open", "cloud-last-sent", "cloud-last-received", "cloud-none", "cloud-waits", "nav-cloud", "library-cloud", "library-cloud-about", "cloud-intro", "cloud-kind", "cloud-webdav", "cloud-device-row", "cloud-dropbox", "cloud-dropbox-link", "cloud-dropbox-address", "cloud-device-name", "cloud-code-why", "cloud-code-replaces", "cloud-apps", "cloud-apps-said", "cloud-apps-link"];
 /** The fields that are typed into, each with a place for what is wrong with it. */
 const TYPED = INPUTS.filter((id) => !id.startsWith("cloud-kind-"));
 

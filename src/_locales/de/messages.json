@@ -1067,8 +1067,20 @@
   "reader_cloud_hint": {
     "message": "Um Ihre Geräte zu synchronisieren, drücken Sie „Senden“ auf einem Gerät und danach „Herunterladen“ auf einem anderen. „Senden“ speichert in Ihrer Cloud eine verschlüsselte Kopie der ganzen Leseliste mit den Markierungen, den Lesepositionen und dem gespeicherten Wortschatz. „Herunterladen“ zeigt, was es von Ihren anderen Geräten Neues gibt, und fügt es hier hinzu, wenn Sie bestätigen. Dokumente, die schon auf der anderen Seite sind, werden nicht noch einmal übertragen. Die Kopie wird auf diesem Gerät verschlüsselt (Ende-zu-Ende-Verschlüsselung), und der Schlüssel wird nirgendwohin gesendet."
   },
-  "reader_cloud_elsewhere": {
-    "message": "Sie können die Leseliste auch zwischen Ihren Geräten synchronisieren:"
+  "reader_cloud_about": {
+    "message": "Sie können Ihre Leseliste, Ihre Markierungen und Ihren gespeicherten Wortschatz zwischen Ihren Geräten über Ihre eigene Cloud mit WebDAV (zum Beispiel Nextcloud) synchronisieren."
+  },
+  "reader_cloud_about_dropbox": {
+    "message": "Sie können Ihre Leseliste, Ihre Markierungen und Ihren gespeicherten Wortschatz zwischen Ihren Geräten über Ihre Dropbox oder eine andere Cloud mit WebDAV (zum Beispiel Nextcloud) synchronisieren."
+  },
+  "reader_cloud_safe": {
+    "message": "Ihre Daten werden auf diesem Gerät verschlüsselt, bevor sie gesendet werden (Ende-zu-Ende-Verschlüsselung). Wenn Sie „Senden“ drücken, werden die verschlüsselten Dateien nur in Ihre eigene Cloud gesendet und nirgendwo anders hin. Der Schlüssel bleibt auf Ihren Geräten und wird nirgendwohin gesendet. Wir erhalten weder die Daten noch den Schlüssel."
+  },
+  "reader_cloud_open": {
+    "message": "Zur Synchronisierung"
+  },
+  "reader_cloud_off": {
+    "message": "Synchronisierung über Ihre Cloud: einrichten"
   },
   "reader_import_waits": {
     "message": "Warten Sie mit dem Import, bis das Herunterladen auf der Seite „Synchronisierung über Ihre Cloud“ beendet ist."
