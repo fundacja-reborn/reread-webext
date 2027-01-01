@@ -1383,12 +1383,16 @@
     "description": "Under the heading of the page cloud_title in the reader, on a device connected to the reader's server."
   },
   "reader_cloud_about": {
-    "message": "You can sync your reading list, highlights and saved phrases between your devices through your own cloud with WebDAV (for example Nextcloud). Your data goes there only when you press \"Send\", and it never goes to us.",
+    "message": "You can sync your reading list, highlights and saved phrases between your devices through your own cloud with WebDAV (for example Nextcloud).",
     "description": "The sentence of the part \"Sync through your cloud\" under Import and export in the reading list (D383), in a package without Dropbox. The button under it is options_cloud_setup, or reader_cloud_open once a cloud is connected."
   },
   "reader_cloud_about_dropbox": {
-    "message": "You can sync your reading list, highlights and saved phrases between your devices through your Dropbox or another cloud with WebDAV (for example Nextcloud). Your data goes there only when you press \"Send\", and it never goes to us.",
+    "message": "You can sync your reading list, highlights and saved phrases between your devices through your Dropbox or another cloud with WebDAV (for example Nextcloud).",
     "description": "reader_cloud_about in a package that can connect to Dropbox."
+  },
+  "reader_cloud_safe": {
+    "message": "Your data is encrypted on this device before it is sent (end-to-end encryption). When you press \"Send\", the encrypted files are sent only to your own cloud and nowhere else. The encryption key stays on your devices and is not sent anywhere. We receive neither the data nor the key.",
+    "description": "The second paragraph of the part \"Sync through your cloud\" under the reading list (D383): where the data is encrypted, where the encrypted files go, and that the key and the data never reach re/read's authors. Names the button reader_cloud_send."
   },
   "reader_cloud_open": {
     "message": "Go to sync",

@@ -1099,10 +1099,13 @@
     "message": "Para sincronizar tus dispositivos, pulsa «Enviar» en uno de ellos y después «Descargar» en otro. «Enviar» guarda en tu nube una copia cifrada de toda la lista de lectura, con los resaltados, las posiciones de lectura y las frases guardadas. «Descargar» muestra lo nuevo de tus otros dispositivos y lo añade aquí cuando lo confirmas. Los documentos que ya están al otro lado no se transfieren de nuevo. La copia se cifra en este dispositivo (cifrado de extremo a extremo) y la clave no se envía a ninguna parte."
   },
   "reader_cloud_about": {
-    "message": "Puedes sincronizar tu lista de lectura, tus resaltados y tus frases guardadas entre tus dispositivos a través de tu propia nube con WebDAV (por ejemplo Nextcloud). Tus datos solo van allí si pulsas «Enviar», y nunca nos llegan."
+    "message": "Puedes sincronizar tu lista de lectura, tus resaltados y tus frases guardadas entre tus dispositivos a través de tu propia nube con WebDAV (por ejemplo Nextcloud)."
   },
   "reader_cloud_about_dropbox": {
-    "message": "Puedes sincronizar tu lista de lectura, tus resaltados y tus frases guardadas entre tus dispositivos a través de tu Dropbox u otra nube con WebDAV (por ejemplo Nextcloud). Tus datos solo van allí si pulsas «Enviar», y nunca nos llegan."
+    "message": "Puedes sincronizar tu lista de lectura, tus resaltados y tus frases guardadas entre tus dispositivos a través de tu Dropbox u otra nube con WebDAV (por ejemplo Nextcloud)."
+  },
+  "reader_cloud_safe": {
+    "message": "Tus datos se cifran en este dispositivo antes de enviarse (cifrado de extremo a extremo). Cuando pulsas «Enviar», los archivos cifrados se envían solo a tu propia nube y a ningún otro sitio. La clave de cifrado se queda en tus dispositivos y no se envía a ninguna parte. Nosotros no recibimos ni los datos ni la clave."
   },
   "reader_cloud_open": {
     "message": "Ir a la sincronización"

@@ -1614,10 +1614,13 @@
     "message": "Żeby zsynchronizować urządzenia, naciśnij „Wyślij” na jednym, a potem „Pobierz” na drugim. „Wyślij” zapisuje w twojej chmurze zaszyfrowaną kopię całej czytelni, z zakreśleniami, miejscami czytania i zapisanymi frazami. „Pobierz” pokazuje, co nowego jest z twoich innych urządzeń, i dodaje to tutaj, gdy potwierdzisz. Dokumenty, które już są po drugiej stronie, nie są przesyłane ponownie. Kopia jest szyfrowana na tym urządzeniu (szyfrowanie end-to-end), a klucz nie jest nigdzie wysyłany."
   },
   "reader_cloud_about": {
-    "message": "Czytelnię, zakreślenia i zapisane frazy możesz synchronizować między swoimi urządzeniami przez własną chmurę z WebDAV (na przykład Nextcloud). Dane wysyłasz tam tylko ty, przyciskiem „Wyślij”. My ich nie otrzymujemy."
+    "message": "Czytelnię, zakreślenia i zapisane frazy możesz synchronizować między swoimi urządzeniami przez własną chmurę z WebDAV (na przykład Nextcloud)."
   },
   "reader_cloud_about_dropbox": {
-    "message": "Czytelnię, zakreślenia i zapisane frazy możesz synchronizować między swoimi urządzeniami przez swój Dropbox albo inną chmurę z WebDAV (na przykład Nextcloud). Dane wysyłasz tam tylko ty, przyciskiem „Wyślij”. My ich nie otrzymujemy."
+    "message": "Czytelnię, zakreślenia i zapisane frazy możesz synchronizować między swoimi urządzeniami przez swój Dropbox albo inną chmurę z WebDAV (na przykład Nextcloud)."
+  },
+  "reader_cloud_safe": {
+    "message": "Dane są szyfrowane na tym urządzeniu przed wysłaniem (szyfrowanie end-to-end). Gdy naciśniesz „Wyślij”, zaszyfrowane pliki są wysyłane tylko do twojej własnej chmury i nigdzie indziej. Klucz szyfrowania zostaje na twoich urządzeniach i nie jest nigdzie wysyłany. My nie otrzymujemy ani danych, ani klucza."
   },
   "reader_cloud_open": {
     "message": "Przejdź do synchronizacji"

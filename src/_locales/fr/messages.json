@@ -1099,10 +1099,13 @@
     "message": "Pour synchroniser vos appareils, appuyez sur « Envoyer » sur l'un d'eux, puis sur « Télécharger » sur un autre. « Envoyer » enregistre dans votre cloud une copie chiffrée de toute la liste de lecture, avec les surlignages, les positions de lecture et les phrases enregistrées. « Télécharger » montre ce qu'il y a de nouveau sur vos autres appareils et l'ajoute ici quand vous confirmez. Les documents qui sont déjà de l'autre côté ne sont pas transférés à nouveau. La copie est chiffrée sur cet appareil (chiffrement de bout en bout), et la clé n'est envoyée nulle part."
   },
   "reader_cloud_about": {
-    "message": "Vous pouvez synchroniser votre liste de lecture, vos surlignages et vos phrases enregistrées entre vos appareils via votre propre cloud avec WebDAV (par exemple Nextcloud). Seul le bouton « Envoyer » y envoie vos données, et jamais à nous."
+    "message": "Vous pouvez synchroniser votre liste de lecture, vos surlignages et vos phrases enregistrées entre vos appareils via votre propre cloud avec WebDAV (par exemple Nextcloud)."
   },
   "reader_cloud_about_dropbox": {
-    "message": "Vous pouvez synchroniser votre liste de lecture, vos surlignages et vos phrases enregistrées entre vos appareils via votre Dropbox ou un autre cloud avec WebDAV (par exemple Nextcloud). Seul le bouton « Envoyer » y envoie vos données, et jamais à nous."
+    "message": "Vous pouvez synchroniser votre liste de lecture, vos surlignages et vos phrases enregistrées entre vos appareils via votre Dropbox ou un autre cloud avec WebDAV (par exemple Nextcloud)."
+  },
+  "reader_cloud_safe": {
+    "message": "Vos données sont chiffrées sur cet appareil avant l'envoi (chiffrement de bout en bout). Quand vous appuyez sur « Envoyer », les fichiers chiffrés sont envoyés uniquement à votre propre cloud, et nulle part ailleurs. La clé de chiffrement reste sur vos appareils et n'est envoyée nulle part. Nous ne recevons ni les données ni la clé."
   },
   "reader_cloud_open": {
     "message": "Aller à la synchronisation"

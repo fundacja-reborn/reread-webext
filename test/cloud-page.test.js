@@ -269,7 +269,7 @@ describe("where the copy stands on the page (D370)", () => {
     assert.doesNotMatch(section("transfer"), / id="[^"]*cloud/, "the files' part still holds a door of the sync");
     assert.match(
       section("library-cloud"),
-      /^<section id="library-cloud" class="transfer-section library-cloud" aria-labelledby="library-cloud-title" hidden>\s*<h2 id="library-cloud-title" data-i18n="cloud_title">[^<]*<\/h2>\s*<p class="hint" id="library-cloud-about" data-i18n="reader_cloud_about">[^<]*<\/p>\s*<p class="transfer">\s*<button type="button" id="library-cloud-link" aria-labelledby="library-cloud-title library-cloud-link" data-i18n="options_cloud_setup">[^<]*<\/button>\s*<\/p>\s*$/,
+      /^<section id="library-cloud" class="transfer-section library-cloud" aria-labelledby="library-cloud-title" hidden>\s*<h2 id="library-cloud-title" data-i18n="cloud_title">[^<]*<\/h2>\s*<p class="hint" id="library-cloud-about" data-i18n="reader_cloud_about">[^<]*<\/p>\s*<p class="hint" data-i18n="reader_cloud_safe">[^<]*<\/p>\s*<p class="transfer">\s*<button type="button" id="library-cloud-link" aria-labelledby="library-cloud-title library-cloud-link" data-i18n="options_cloud_setup">[^<]*<\/button>\s*<\/p>\s*$/,
     );
     assert.ok(list.indexOf('id="transfer"') < list.indexOf('id="library-cloud"'));
     assert.deepEqual(
@@ -307,10 +307,13 @@ describe("where the copy stands on the page (D370)", () => {
       assert.ok(!catalog.options_cloud_where_to_send.message.includes(catalog.transfer_heading.message), locale);
       // The struck-through cloud is named as the sync is, and then what a press does.
       assert.ok(catalog.reader_cloud_off.message.startsWith(title) && catalog.reader_cloud_off.message.length > title.length + 3, locale);
-      // Both sentences name Send as its button does, and differ only in the cloud.
-      for (const key of ["reader_cloud_about", "reader_cloud_about_dropbox"]) {
-        assert.ok(catalog[key].message.includes(catalog.reader_cloud_send.message) && catalog[key].message.includes("WebDAV"), `${locale} ${key}`);
-      }
+      for (const key of ["reader_cloud_about", "reader_cloud_about_dropbox"]) assert.ok(catalog[key].message.includes("WebDAV"), `${locale} ${key}`);
+      // What is done to the data before Send, by the button's own name, and
+      // the settings' own words for the encryption.
+      const safe = catalog.reader_cloud_safe.message;
+      const sealed = /** @type {Record<string, string>} */ ({ en: "end-to-end", pl: "end-to-end", de: "Ende-zu-Ende", fr: "de bout en bout", es: "de extremo a extremo", uk: "наскрізне" })[locale] ?? "";
+      assert.ok(sealed.length > 0 && safe.includes(sealed) && catalog.options_cloud_intro.message.includes(sealed), `${locale}: the encryption is called otherwise than in the settings`);
+      assert.ok(safe.includes(catalog.reader_cloud_send.message), `${locale}: Send is not named`);
     }
     assert.match(guide, /\*\*Where to find it\.\*\* At the end of the line with the reading list's title there is a cloud icon\. While no cloud is connected the cloud is struck through, and pressing it opens the settings described above\. Once the device is connected the cloud is whole, and pressing it opens the page with \*\*Send\*\* and \*\*Download\*\*\./);
     assert.match(guide, /\*\*The page\.\*\* Once a device is connected, the reader's menu also has a \*\*Sync through your cloud\*\* row, which opens the same page\./);
