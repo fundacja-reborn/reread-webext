@@ -2348,10 +2348,83 @@ body.reader[data-view="cloud"] {
   color: var(--page-fg);
 }
 
+/* The section's two tabs, and the frame round what the one in view holds
+   (D387, Michał's ask, after the tabs on reapps.eu): a folder's tab, drawn
+   in the frame's own line, with no line between it and its contents. The
+   other is its word alone, muted, on that line. Told apart from the list's
+   own two tabs by their shape, as the two choices are - what is in view
+   there, what is done here. The tab in view is told by its shape and its
+   ink, never by a bolder word (Michał, 2027-01-01).
+
+   A tab is a list control (D382): 36px drawn, 44px to the finger. */
+.transfer-tabs {
+  display: flex;
+  margin: 0.5rem 0 0;
+}
+
+.transfer-tabs button {
+  /* Over the frame's top line by its width: the tab in view covers it. */
+  margin-bottom: -1px;
+  min-height: var(--list-control);
+  padding: 0.15rem 1rem;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: var(--ui-radius-m) var(--ui-radius-m) 0 0;
+  background: none;
+  color: var(--page-muted);
+  font-size: var(--list-control-text);
+}
+
+.transfer-tabs button:hover {
+  border-color: transparent;
+  color: var(--page-fg);
+}
+
+.transfer-tabs button[aria-pressed="true"] {
+  border-color: var(--ui-separator);
+  background: var(--page-bg);
+  color: var(--page-fg);
+}
+
+.transfer-panel {
+  padding: 1rem;
+  border: 1px solid var(--ui-separator);
+  border-radius: var(--ui-radius-m);
+}
+
+/* Under the first tab in view the frame has no corner of its own: the tab's
+   side runs on into the frame's. */
+#transfer-import {
+  border-start-start-radius: 0;
+}
+
+/* The line's own air is the frame's: what stands first and last in it adds
+   none. The fold's summary keeps its finger of height, which is air enough
+   under it. */
+.transfer-panel > .hint:first-child {
+  margin-top: 0;
+}
+
+.transfer-panel:has(> .fold-line) {
+  padding-bottom: 0.3rem;
+}
+
+/* In a selection the line of buttons may stand first, with its own air. */
+#transfer[data-scope="selection"] .transfer-panel {
+  padding-top: 0.25rem;
+}
+
+/* The heading names the selection there and has no tabs under it. */
+#transfer[data-scope="selection"] > h2 {
+  margin-bottom: 0.75rem;
+}
+
 /* The three formats of a selection's export, abreast at any width: each
-   button as wide as its name asks for, and no name on two lines. */
+   button as wide as its name asks for, and no name on two lines. Closer to
+   their edges, so that the three share a phone's line inside the frame. */
 #transfer[data-scope="selection"] .transfer-panel > .transfer button {
   flex-basis: auto;
+  padding-inline: 0.6rem;
   white-space: nowrap;
 }
 
@@ -3954,7 +4027,7 @@ a.quiet-link[href]:focus-visible {
    them (D382, the tokens in page.css): 44px, whatever is drawn - sideways
    too where a control is a glyph. Counted from the control's own box
    inside its border. */
-:is(.library-segments, .filter-line, .transfer) > button,
+:is(.library-segments, .transfer-tabs, .filter-line, .transfer) > button,
 .list-tags,
 .pick-toggle,
 .pick-act,
@@ -3969,7 +4042,7 @@ a.quiet-link[href]:focus-visible {
   position: relative;
 }
 
-:is(.library-segments, .filter-line, .transfer) > button::after,
+:is(.library-segments, .transfer-tabs, .filter-line, .transfer) > button::after,
 .list-tags::after,
 .pick-toggle::after,
 .pick-act::after,
@@ -4540,8 +4613,7 @@ a.quiet-link[href]:focus-visible {
 }
 
 /* On a phone a section's buttons take the line edge to edge, one or three
-   of them, as the tabs over them do (D387); the media query below gives them
-   their own width. */
+   of them; the media query below gives them their own width. */
 :is(.transfer-section, .transfer-panel) > .transfer button {
   flex: 1 1 0;
 }
@@ -5667,6 +5739,11 @@ body.reader:has(#mark-bar:not([hidden])) {
   :is(.transfer-section, .transfer-panel) > .transfer button,
   .cloud-copy > .transfer button {
     flex: none;
+  }
+
+  /* Room for it here: the text stands further from the frame. */
+  .transfer-panel {
+    padding-inline: 1.25rem;
   }
 }
 

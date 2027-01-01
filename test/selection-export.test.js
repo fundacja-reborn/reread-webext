@@ -61,7 +61,7 @@ describe("the export of a selection (D386)", () => {
     for (const label of ['picking ? "re/read (.zip)" : t("action_export")', ': "EPUB"', ': "Markdown"']) assert.ok(controls.includes(label), label);
     assert.match(controls, /if \(picking\) exportButton\.setAttribute\("aria-labelledby", "transfer-title library-export"\);\s*else exportButton\.removeAttribute\("aria-labelledby"\);/);
     for (const id of ["library-export-epub", "library-export-markdown"]) assert.ok(section.includes(`id="${id}" aria-labelledby="transfer-title ${id}" hidden`), id);
-    assert.match(css, /#transfer\[data-scope="selection"\] \.transfer-panel > \.transfer button \{\s*flex-basis: auto;\s*white-space: nowrap;\s*\}/);
+    assert.match(css, /#transfer\[data-scope="selection"\] \.transfer-panel > \.transfer button \{\s*flex-basis: auto;\s*padding-inline: 0\.6rem;\s*white-space: nowrap;\s*\}/);
   });
 
   it("counts the documents in its heading in every language", () => {

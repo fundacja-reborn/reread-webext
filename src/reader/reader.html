@@ -1242,12 +1242,14 @@
           <h2 id="transfer-title" data-i18n="transfer_heading">Import and export</h2>
           <!-- Two acts, two tabs (D387, Michał's ask): until then the two
                boxes about the export stood under both buttons for good, and
-               what Import takes was said only inside a fold. The dress of
-               the list's own tabs. Import first, which is what an almost
-               empty list needs; Export by itself when a backup is overdue
+               what Import takes was said only inside a fold. Not the dress of
+               the list's own tabs, which are another choice: these two are
+               the tabs of a folder, one line round the tab in view and all
+               it holds. Import first, which is what an almost empty list
+               needs; Export by itself when a backup is overdue
                (`exportFirst`) and while documents are being selected, where
                the heading says it and the tabs leave (`renderTransferTab`). -->
-          <div class="library-segments" id="transfer-tabs" role="group" aria-labelledby="transfer-title">
+          <div class="transfer-tabs" id="transfer-tabs" role="group" aria-labelledby="transfer-title">
             <button type="button" data-transfer="import" aria-pressed="true" data-i18n="reader_transfer_tab_import">Import</button>
             <button type="button" data-transfer="export" aria-pressed="false" data-i18n="reader_transfer_tab_export">Export</button>
           </div>

@@ -88,10 +88,10 @@ function section() {
 }
 
 describe("the tabs of Import and export (D387)", () => {
-  it("stand under the heading in the list's own dress, the import first", () => {
+  it("stand under the heading, the import first", () => {
     assert.match(
       page,
-      /<h2 id="transfer-title"[^>]*>[^<]*<\/h2>\s*<!--(?:(?!-->)[\s\S])*-->\s*<div class="library-segments" id="transfer-tabs" role="group" aria-labelledby="transfer-title">\s*<button type="button" data-transfer="import" aria-pressed="true" data-i18n="reader_transfer_tab_import">[^<]*<\/button>\s*<button type="button" data-transfer="export" aria-pressed="false" data-i18n="reader_transfer_tab_export">[^<]*<\/button>\s*<\/div>\s*<div id="transfer-import" class="transfer-panel">/,
+      /<h2 id="transfer-title"[^>]*>[^<]*<\/h2>\s*<!--(?:(?!-->)[\s\S])*-->\s*<div class="transfer-tabs" id="transfer-tabs" role="group" aria-labelledby="transfer-title">\s*<button type="button" data-transfer="import" aria-pressed="true" data-i18n="reader_transfer_tab_import">[^<]*<\/button>\s*<button type="button" data-transfer="export" aria-pressed="false" data-i18n="reader_transfer_tab_export">[^<]*<\/button>\s*<\/div>\s*<div id="transfer-import" class="transfer-panel">/,
     );
     assert.match(page, /<div id="transfer-export" class="transfer-panel" hidden>/);
     for (const locale of LOCALES) {
@@ -183,7 +183,24 @@ describe("the tabs of Import and export (D387)", () => {
     assert.match(css, /\.transfer-option:has\(\+ \.transfer-option-note\) > label \{\s*position: relative;\s*\}/);
   });
 
-  it("are as wide as the list's tabs, and the buttons under them as the other sections'", () => {
+  it("are a folder's: one line round the tab in view and what it holds, the other tab a muted word", () => {
+    const rule = (/** @type {string} */ selector) => {
+      const from = css.indexOf(`\n${selector} {`);
+      assert.ok(from !== -1, selector);
+      return css.slice(from, css.indexOf("}", from));
+    };
+    const tab = rule(".transfer-tabs button");
+    assert.match(tab, /margin-bottom: -1px;/, "the tab does not reach over the frame's line");
+    assert.match(tab, /border: 1px solid transparent;\s*border-bottom: none;/);
+    assert.match(tab, /color: var\(--page-muted\);/);
+    const inView = rule('.transfer-tabs button[aria-pressed="true"]');
+    assert.match(inView, /border-color: var\(--ui-separator\);\s*background: var\(--page-bg\);\s*color: var\(--page-fg\);/);
+    assert.doesNotMatch(tab + inView, /font-weight/, "a tab is told by a bolder word");
+    assert.match(rule(".transfer-panel"), /border: 1px solid var\(--ui-separator\);/, "the frame is drawn in another line than the tab");
+    assert.match(rule("#transfer-import"), /border-start-start-radius: 0;/);
+  });
+
+  it("have buttons under them as wide as the other sections'", () => {
     assert.match(css, /:is\(\.transfer-section, \.transfer-panel\) > \.transfer button \{\s*flex: 1 1 0;\s*\}/);
     const wide = css.slice(css.indexOf("@media (min-width: 600px)"));
     assert.match(wide, /:is\(\.transfer-section, \.transfer-panel\) > \.transfer button,\s*\.cloud-copy > \.transfer button \{\s*flex: none;\s*\}/);

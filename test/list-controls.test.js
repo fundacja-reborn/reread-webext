@@ -87,8 +87,9 @@ describe("the size of a list's controls (D382)", () => {
     /** @type {[string, string, string][]} the sheet, the control, the reach as it is written */
     const controls = [
       [page, ".pager button", ".pager button::after"],
-      [reader, ".library-segments button", ":is(.library-segments, .filter-line, .transfer) > button::after"],
-      [reader, ".transfer button", ":is(.library-segments, .filter-line, .transfer) > button::after"],
+      [reader, ".library-segments button", ":is(.library-segments, .transfer-tabs, .filter-line, .transfer) > button::after"],
+      [reader, ".transfer-tabs button", ":is(.library-segments, .transfer-tabs, .filter-line, .transfer) > button::after"],
+      [reader, ".transfer button", ":is(.library-segments, .transfer-tabs, .filter-line, .transfer) > button::after"],
       [reader, ".list-tags", ".list-tags::after"],
       [reader, ".pick-toggle", ".pick-toggle::after"],
       [reader, ".pick-tags", ".pick-act::after"],
