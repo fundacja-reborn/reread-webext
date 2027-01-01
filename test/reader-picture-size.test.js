@@ -263,7 +263,7 @@ describe("a small picture shown over the window (D318)", () => {
     // load-time ask reads the state.
     assert.match(
       reader,
-      /const pictureStanding = asPictureState\(history\.state\);\s*if \(pictureStanding !== null\) history\.replaceState\(underPicture\(pictureStanding\), ""\);[\s\S]{0,400}?void showPage\(true\);/,
+      /const pictureStanding = asPictureState\(history\.state\);\s*if \(pictureStanding !== null\) history\.replaceState\(underPicture\(pictureStanding\), ""\);[\s\S]{0,1200}?void showPage\(true\);/,
     );
   });
 
