@@ -641,14 +641,14 @@
     "message": "Los ajustes se restauran solo si marcas «Restaurar también los ajustes»."
   },
   "reader_export_pictures_one": {
-    "message": "Exportar con imágenes ($COUNT$ imagen · $SIZE$)",
+    "message": "Incluir las imágenes de los artículos ($COUNT$ imagen · $SIZE$)",
     "placeholders": {
       "count": { "content": "$1", "example": "1" },
       "size": { "content": "$2", "example": "12,4 MB" }
     }
   },
   "reader_export_pictures_other": {
-    "message": "Exportar con imágenes ($COUNT$ imágenes · $SIZE$)",
+    "message": "Incluir las imágenes de los artículos ($COUNT$ imágenes · $SIZE$)",
     "placeholders": {
       "count": { "content": "$1", "example": "34" },
       "size": { "content": "$2", "example": "12,4 MB" }
@@ -1572,18 +1572,6 @@
   "reader_export_markdown_hint": {
     "message": "Un archivo de texto con encabezados y enlaces - para notas y otras aplicaciones."
   },
-  "reader_export_epub_selected": {
-    "message": "Exportar como EPUB ($COUNT$)",
-    "placeholders": {
-      "count": { "content": "$1", "example": "3" }
-    }
-  },
-  "reader_export_markdown_selected": {
-    "message": "Exportar como Markdown ($COUNT$)",
-    "placeholders": {
-      "count": { "content": "$1", "example": "3" }
-    }
-  },
   "reader_export_doc_done": {
     "message": "Exportado a $FILE$ ($SIZE$).",
     "placeholders": {
@@ -1619,10 +1607,16 @@
     }
   },
   "reader_export_selected": {
-    "message": "Exportar seleccionados ($COUNT$)",
+    "message": "Exportación de la selección ($COUNT$)",
     "placeholders": {
       "count": { "content": "$1", "example": "3" }
     }
+  },
+  "reader_export_selected_note": {
+    "message": "«Exportar» escribe un archivo .zip con los documentos seleccionados y sus resaltados, notas, etiquetas y posiciones de lectura. Puedes importarlo en re/read en otro dispositivo. Las frases guardadas y los ajustes no están en él."
+  },
+  "reader_export_selected_files": {
+    "message": "Los otros dos botones escriben cada documento seleccionado en un archivo propio, .epub o .md."
   },
   "reader_export_done_one": {
     "message": "$COUNT$ documento exportado a $FILE$ ($SIZE$).",

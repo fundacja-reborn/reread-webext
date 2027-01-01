@@ -800,28 +800,28 @@
     "message": "Ustawienia są przywracane tylko po zaznaczeniu pola „Przywróć też ustawienia”."
   },
   "reader_export_pictures_one": {
-    "message": "Eksport z obrazkami ($COUNT$ obrazek · $SIZE$)",
+    "message": "Dołącz obrazki z artykułów ($COUNT$ obrazek · $SIZE$)",
     "placeholders": {
       "count": { "content": "$1", "example": "1" },
       "size": { "content": "$2", "example": "12,4 MB" }
     }
   },
   "reader_export_pictures_few": {
-    "message": "Eksport z obrazkami ($COUNT$ obrazki · $SIZE$)",
+    "message": "Dołącz obrazki z artykułów ($COUNT$ obrazki · $SIZE$)",
     "placeholders": {
       "count": { "content": "$1", "example": "34" },
       "size": { "content": "$2", "example": "12,4 MB" }
     }
   },
   "reader_export_pictures_many": {
-    "message": "Eksport z obrazkami ($COUNT$ obrazków · $SIZE$)",
+    "message": "Dołącz obrazki z artykułów ($COUNT$ obrazków · $SIZE$)",
     "placeholders": {
       "count": { "content": "$1", "example": "34" },
       "size": { "content": "$2", "example": "12,4 MB" }
     }
   },
   "reader_export_pictures_other": {
-    "message": "Eksport z obrazkami ($COUNT$ obrazka · $SIZE$)",
+    "message": "Dołącz obrazki z artykułów ($COUNT$ obrazka · $SIZE$)",
     "placeholders": {
       "count": { "content": "$1", "example": "34" },
       "size": { "content": "$2", "example": "12,4 MB" }
@@ -2290,18 +2290,6 @@
   "reader_export_markdown_hint": {
     "message": "Plik tekstowy z nagłówkami i linkami – do notatek i innych aplikacji."
   },
-  "reader_export_epub_selected": {
-    "message": "Eksportuj jako EPUB ($COUNT$)",
-    "placeholders": {
-      "count": { "content": "$1", "example": "3" }
-    }
-  },
-  "reader_export_markdown_selected": {
-    "message": "Eksportuj jako Markdown ($COUNT$)",
-    "placeholders": {
-      "count": { "content": "$1", "example": "3" }
-    }
-  },
   "reader_export_doc_done": {
     "message": "Wyeksportowano do $FILE$ ($SIZE$).",
     "placeholders": {
@@ -2363,10 +2351,16 @@
     }
   },
   "reader_export_selected": {
-    "message": "Eksportuj zaznaczone ($COUNT$)",
+    "message": "Eksport zaznaczonych ($COUNT$)",
     "placeholders": {
       "count": { "content": "$1", "example": "3" }
     }
+  },
+  "reader_export_selected_note": {
+    "message": "„Eksportuj” zapisuje jeden plik .zip z zaznaczonymi dokumentami oraz ich zakreśleniami, notatkami, tagami i pozycją czytania. Możesz go zaimportować w re/read na innym urządzeniu. Nie ma w nim zapisanych fraz ani ustawień."
+  },
+  "reader_export_selected_files": {
+    "message": "Pozostałe dwa przyciski zapisują każdy zaznaczony dokument w osobnym pliku .epub albo .md."
   },
   "reader_export_done_one": {
     "message": "Wyeksportowano $COUNT$ dokument do $FILE$ ($SIZE$).",
