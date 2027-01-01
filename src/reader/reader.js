@@ -8849,7 +8849,9 @@ function renderExportControls() {
   const going = picking ? metas.filter((meta) => picked.has(meta.url)) : metas;
   // Inside the selection the section is about the ticked documents alone
   // (D386): its heading says so and how many they are, and the stylesheet
-  // leaves out what speaks of the whole list (`data-scope`).
+  // leaves out what speaks of the whole list (`data-scope`). Under that
+  // heading the buttons say the formats alone, names no language changes:
+  // "Export as Markdown (.md)" three abreast took four lines on a phone.
   if (transferSection !== null) transferSection.dataset["scope"] = picking ? "selection" : "everything";
   if (transferTitle !== null) {
     transferTitle.textContent = picking ? t("reader_export_selected", picked.size.toLocaleString()) : t("transfer_heading");
@@ -8858,7 +8860,9 @@ function renderExportControls() {
     // Outside the selection the export is the backup of everything (D213),
     // which always has something to write - the settings at the least.
     exportButton.disabled = exportBusy !== null || (picking && picked.size === 0);
-    exportButton.textContent = exportBusy === "backup" ? t("action_exporting") : t("action_export");
+    exportButton.textContent = exportBusy === "backup" ? t("action_exporting") : picking ? "re/read (.zip)" : t("action_export");
+    if (picking) exportButton.setAttribute("aria-labelledby", "transfer-title library-export");
+    else exportButton.removeAttribute("aria-labelledby");
   }
   // The selection's own two buttons (D229): every ticked document as a
   // file of its own - the book file, or the text page; greyed with nothing
@@ -8868,12 +8872,12 @@ function renderExportControls() {
   if (exportEpubButton !== null) {
     exportEpubButton.hidden = !picking;
     exportEpubButton.disabled = picked.size === 0 || documentExport || exportBusy !== null;
-    exportEpubButton.textContent = exportBusy === "epub" ? t("action_exporting") : t("reader_export_epub");
+    exportEpubButton.textContent = exportBusy === "epub" ? t("action_exporting") : "EPUB";
   }
   if (exportMarkdownButton !== null) {
     exportMarkdownButton.hidden = !picking;
     exportMarkdownButton.disabled = picked.size === 0 || documentExport || exportBusy !== null;
-    exportMarkdownButton.textContent = exportBusy === "markdown" ? t("action_exporting") : t("reader_export_markdown");
+    exportMarkdownButton.textContent = exportBusy === "markdown" ? t("action_exporting") : "Markdown";
   }
   const kept = going.reduce(
     (sum, meta) =>

@@ -1613,10 +1613,10 @@
     }
   },
   "reader_export_selected_note": {
-    "message": "« Exporter » écrit un fichier .zip avec les documents sélectionnés et leurs surlignages, notes, étiquettes et positions de lecture. Vous pouvez l'importer dans re/read sur un autre appareil. Les phrases enregistrées et les paramètres n'y sont pas."
+    "message": "un fichier avec les documents sélectionnés et leurs surlignages, notes, étiquettes et positions de lecture, à importer dans re/read sur un autre appareil. Les phrases enregistrées et les paramètres n'y sont pas."
   },
   "reader_export_selected_files": {
-    "message": "Les deux autres boutons écrivent chaque document sélectionné dans un fichier séparé, .epub ou .md."
+    "message": "chaque document sélectionné dans un fichier séparé."
   },
   "reader_export_done_one": {
     "message": "$COUNT$ document exporté vers $FILE$ ($SIZE$).",

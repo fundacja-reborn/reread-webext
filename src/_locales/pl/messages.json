@@ -2357,10 +2357,10 @@
     }
   },
   "reader_export_selected_note": {
-    "message": "„Eksportuj” zapisuje jeden plik .zip z zaznaczonymi dokumentami oraz ich zakreśleniami, notatkami, tagami i pozycją czytania. Możesz go zaimportować w re/read na innym urządzeniu. Nie ma w nim zapisanych fraz ani ustawień."
+    "message": "jeden plik z zaznaczonymi dokumentami oraz ich zakreśleniami, notatkami, tagami i pozycją czytania, do zaimportowania w re/read na innym urządzeniu. Nie ma w nim zapisanych fraz ani ustawień."
   },
   "reader_export_selected_files": {
-    "message": "Pozostałe dwa przyciski zapisują każdy zaznaczony dokument w osobnym pliku .epub albo .md."
+    "message": "każdy zaznaczony dokument w osobnym pliku."
   },
   "reader_export_done_one": {
     "message": "Wyeksportowano $COUNT$ dokument do $FILE$ ($SIZE$).",

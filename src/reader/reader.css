@@ -2348,6 +2348,13 @@ body.reader[data-view="cloud"] {
   color: var(--page-fg);
 }
 
+/* The three formats of a selection's export, abreast at any width: each
+   button as wide as its name asks for, and no name on two lines. */
+#transfer[data-scope="selection"] > .transfer button {
+  flex-basis: auto;
+  white-space: nowrap;
+}
+
 /* While documents are being selected the section is the export of those
    alone (D386, `renderExportControls`): no import, no date of the last
    backup, and neither the description of the whole backup nor the sync,

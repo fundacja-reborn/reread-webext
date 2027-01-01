@@ -191,7 +191,7 @@ describe("the export's progress on the reading list page", () => {
     const markup = await source("reader/reader.html");
     assert.match(
       markup,
-      /<button type="button" id="library-export-markdown" data-i18n="reader_export_markdown" hidden>[^<]*<\/button>\s*(?:<!--[\s\S]*?-->\s*)?<\/p>\s*(?:<!--[\s\S]*?-->\s*)?<div id="library-export-progress" class="export-progress" hidden>\s*<progress\s+id="library-export-bar"\s+class="export-progress-bar"\s+max="1"\s+value="0"\s+aria-label="Export progress"\s+data-i18n-aria-label="reader_export_progress_label"\s*><\/progress>\s*<p id="library-export-stage" class="export-stage"><\/p>\s*<p class="hint" data-i18n="reader_export_keep_open">/,
+      /<button type="button" id="library-export-markdown" aria-labelledby="transfer-title library-export-markdown" hidden><\/button>\s*(?:<!--[\s\S]*?-->\s*)?<\/p>\s*(?:<!--[\s\S]*?-->\s*)?<div id="library-export-progress" class="export-progress" hidden>\s*<progress\s+id="library-export-bar"\s+class="export-progress-bar"\s+max="1"\s+value="0"\s+aria-label="Export progress"\s+data-i18n-aria-label="reader_export_progress_label"\s*><\/progress>\s*<p id="library-export-stage" class="export-stage"><\/p>\s*<p class="hint" data-i18n="reader_export_keep_open">/,
       "the progress is not under the export buttons, or the bar has no value to stand on",
     );
     assert.match(bodyOf(await source("reader/reader.js"), "paintExportProgress"), /if \(exportBar !== null\) exportBar\.value = fraction;\s*if \(exportStage !== null\) exportStage\.textContent = label;/, "the bar and the line are not painted together");

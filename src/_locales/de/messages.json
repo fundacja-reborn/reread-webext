@@ -1559,10 +1559,10 @@
     }
   },
   "reader_export_selected_note": {
-    "message": "„Exportieren“ schreibt eine .zip-Datei mit den ausgewählten Dokumenten und ihren Markierungen, Notizen, Tags und Lesepositionen. Sie können sie in re/read auf einem anderen Gerät importieren. Gespeicherte Einträge und Einstellungen sind nicht darin."
+    "message": "eine Datei mit den ausgewählten Dokumenten und ihren Markierungen, Notizen, Tags und Lesepositionen, zum Importieren in re/read auf einem anderen Gerät. Gespeicherte Einträge und Einstellungen sind nicht darin."
   },
   "reader_export_selected_files": {
-    "message": "Die beiden anderen Schaltflächen schreiben jedes ausgewählte Dokument in eine eigene Datei, .epub oder .md."
+    "message": "jedes ausgewählte Dokument in einer eigenen Datei."
   },
   "reader_export_done_one": {
     "message": "$COUNT$ Dokument nach $FILE$ exportiert ($SIZE$).",

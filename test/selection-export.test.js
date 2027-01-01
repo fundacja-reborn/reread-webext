@@ -44,7 +44,7 @@ describe("the export of a selection (D386)", () => {
     // Each of the two descriptions in its own list, the fold about the
     // files Import takes with the whole backup's.
     assert.match(section, /<ul class="hint transfer-notes transfer-everything">\s*<li data-i18n="reader_backup_scope">/);
-    assert.match(section, /<ul class="hint transfer-notes transfer-selection">\s*<li data-i18n="reader_export_selected_note">[\s\S]*?<li data-i18n="reader_export_selected_files">/);
+    assert.match(section, /<ul class="hint transfer-notes transfer-selection">\s*<li>\s*<strong>re\/read \(\.zip\)<\/strong> -\s*<span data-i18n="reader_export_selected_note">[\s\S]*?<strong>EPUB<\/strong>, <strong>Markdown<\/strong> -\s*<span data-i18n="reader_export_selected_files">/);
     assert.match(section, /<details class="fold-line transfer-everything">\s*<summary data-i18n="reader_format_title">/);
     // The sync stands after the part, where the rule finds it.
     assert.ok(page.indexOf('id="library-cloud"') > page.indexOf('<section id="transfer"'));
@@ -58,13 +58,14 @@ describe("the export of a selection (D386)", () => {
     }
   });
 
-  it("names the buttons as they are labelled, in every language", () => {
-    for (const locale of LOCALES) {
-      const words = catalogue(locale);
-      assert.ok(words.reader_export_selected_note.message.includes(words.action_export.message), `${locale}: the note quotes another label`);
-      assert.match(words.reader_export_selected_note.message, /\.zip/, locale);
-      assert.match(words.reader_export_selected_files.message, /\.epub[\s\S]*\.md/, locale);
-      assert.match(words.reader_export_selected.message, /\(\$COUNT\$\)/, locale);
-    }
+  it("says the formats alone on the buttons, and the whole act in their names for a screen reader", () => {
+    for (const label of ['picking ? "re/read (.zip)" : t("action_export")', ': "EPUB"', ': "Markdown"']) assert.ok(controls.includes(label), label);
+    assert.match(controls, /if \(picking\) exportButton\.setAttribute\("aria-labelledby", "transfer-title library-export"\);\s*else exportButton\.removeAttribute\("aria-labelledby"\);/);
+    for (const id of ["library-export-epub", "library-export-markdown"]) assert.ok(section.includes(`id="${id}" aria-labelledby="transfer-title ${id}" hidden`), id);
+    assert.match(css, /#transfer\[data-scope="selection"\] > \.transfer button \{\s*flex-basis: auto;\s*white-space: nowrap;\s*\}/);
+  });
+
+  it("counts the documents in its heading in every language", () => {
+    for (const locale of LOCALES) assert.match(catalogue(locale).reader_export_selected.message, /\(\$COUNT\$\)/, locale);
   });
 });

@@ -1972,12 +1972,12 @@
     }
   },
   "reader_export_selected_note": {
-    "message": "\"Export\" writes one .zip file with the selected documents and their highlights, notes, tags and reading positions. You can import it into re/read on another device. Saved phrases and settings are not in it.",
-    "description": "Under the export buttons while documents are being selected, in place of reader_backup_scope: what the .zip file holds and what it does not. Names the first button by its own label (action_export)."
+    "message": "one file with the selected documents and their highlights, notes, tags and reading positions, to import into re/read on another device. Saved phrases and settings are not in it.",
+    "description": "Under the export buttons while documents are being selected, in place of reader_backup_scope: what the .zip file holds and what it does not. Follows the button's own name and a dash: \"re/read (.zip) - one file with...\"."
   },
   "reader_export_selected_files": {
-    "message": "The other two buttons write each selected document as a file of its own, .epub or .md.",
-    "description": "The second point of the same list: what \"Export as EPUB\" and \"Export as Markdown\" do with the ticked documents."
+    "message": "each selected document as a file of its own.",
+    "description": "The second point of the same list: follows the names of the other two buttons and a dash, \"EPUB, Markdown - each selected document...\"."
   },
   "reader_export_done_one": {
     "message": "Exported $COUNT$ document to $FILE$ ($SIZE$).",
