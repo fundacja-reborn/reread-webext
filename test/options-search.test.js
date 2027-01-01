@@ -168,6 +168,9 @@ describe("searching the settings", () => {
     const script = await source("options/search.js");
     assert.match(script, /steps\.hidden = true;/, "the first-steps card stands over the results");
     assert.match(script, /link\.setAttribute\("aria-disabled", String\(empty\)\)/, "an empty section is offered as if it had something");
+    // Asked of the heading and of all it stands in (D378): a part of a section
+    // may have nothing to show while the section has.
+    assert.match(script, /const empty = searching && \(heading === null \|\| heading\.closest\("\[hidden\]"\) !== null\);/, "a part with nothing to show is offered as if it had something");
     assert.match(script, /opened = new Set\(\);/, "the folds the reader opened are not remembered");
     assert.match(script, /row\.more\.hidden = !open;/, "clearing the query does not put the folds back");
   });
