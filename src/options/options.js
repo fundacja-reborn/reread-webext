@@ -4241,6 +4241,8 @@ document.addEventListener("visibilitychange", () => {
 
 // A download or an import in flight is the one thing on this page that a reload
 // would leave half-finished, and the browser will not warn about it by itself.
+// The reader asks the same question before it takes this page away for a press
+// made in another tab (`roomAtWork` in `reader.js`).
 window.addEventListener("beforeunload", (event) => {
   if (running === null && !importing) return;
   event.preventDefault();

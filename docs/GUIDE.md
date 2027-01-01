@@ -110,7 +110,7 @@ Where the bar has room for it (a desktop, a tablet or an e-reader; a phone held 
 
 The name **re/read** at the start of the bar opens the offline reading list from every page; on the list itself it scrolls back to the top. The settings page shows the name only in a wide window. The settings are in the menu.
 
-The settings and the saved phrases opened from the reader's own menu keep the full screen: they are shown inside the reader's own page, so nothing is reloaded and the browser's bars stay hidden. Back, the back gesture or the arrow in their bar brings the reading back exactly where it was. Opened any other way (from the toolbar popup, from the bubble on a web page, or from the browser's own add-ons manager) they are pages of their own.
+The settings and the saved phrases opened from the reader's own menu keep the full screen: they are shown inside the reader's own page, so nothing is reloaded and the browser's bars stay hidden. Back, the back gesture or the arrow in their bar brings the reading back exactly where it was. Opening the reading list, the highlights, the sync page or a page to read from another tab or from the toolbar popup closes them and shows what you opened. While a translation model or a dictionary is being downloaded or imported in the settings, they stay open so that it can finish, and what you opened is there when you leave them. Opened any other way (from the toolbar popup, from the bubble on a web page, or from the browser's own add-ons manager) they are pages of their own.
 
 On Android see also [Full screen on a phone](#full-screen-on-a-phone).
 
