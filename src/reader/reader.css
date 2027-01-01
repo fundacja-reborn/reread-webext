@@ -4464,12 +4464,6 @@ a.quiet-link[href]:focus-visible {
   font-size: 1.05rem;
 }
 
-/* The part about the sync under it (D383): one button, in its own width on
-   a phone too - edge to edge it would read as the pair above it. */
-.library-cloud > .transfer button {
-  flex: none;
-}
-
 /* --- the page of the copy in the reader's cloud (D364, D370) --- */
 
 /* The heading takes the focus when the page is opened, so that a screen
