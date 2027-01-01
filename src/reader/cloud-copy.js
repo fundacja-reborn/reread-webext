@@ -27,7 +27,7 @@ import { connectionHere } from "../lib/cloud/connection.js";
 import { agreedToSend } from "../lib/cloud/consent.js";
 import { dropboxOffered } from "../lib/cloud/dropbox-app.js";
 import { keysOf } from "../lib/cloud/key.js";
-import { CLOUD_MARK_KEY, changeCloudMark, readCloudMark } from "../lib/cloud/mark.js";
+import { CLOUD_MARK_KEY, asCloudMark, changeCloudMark, readCloudMark } from "../lib/cloud/mark.js";
 import { whyNone } from "../lib/cloud/join.js";
 import { otherCopies } from "../lib/cloud/receive.js";
 import { sendCopy } from "../lib/cloud/send.js";
@@ -210,7 +210,9 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
    * The press being answered. A download stands still while its frame waits
    * for the reader: no bar, and nothing to stop.
    *
-   * @type {{ act: "send" | "receive", stop: AbortController, moving: boolean } | null}
+   * `parted` once the connection it goes by is no longer the device's.
+   *
+   * @type {{ act: "send" | "receive", stop: AbortController, moving: boolean, parted: boolean } | null}
    */
   let round = null;
 
@@ -308,6 +310,17 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
   };
 
   /**
+   * The days a round leaves behind it. Not once its connection has ended:
+   * they would stand beside no connection, or beside another folder's.
+   *
+   * @param {NonNullable<typeof round>} mine
+   * @param {Parameters<typeof changeCloudMark>[0]} days
+   */
+  const note = async (mine, days) => {
+    if (!mine.parted) await changeCloudMark(days);
+  };
+
+  /**
    * @param {Connected} connection
    * @param {NonNullable<typeof round>} mine
    */
@@ -331,11 +344,11 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
         // Written down as soon as the state is there and again with every
         // file: a page closed in the middle has sent what it has sent, and
         // the settings, which may stand open beside it, say the same.
-        if (step.stage === "content") counted = counted.then(() => changeCloudMark({ sentAt: now, left: step.left }));
+        if (step.stage === "content") counted = counted.then(() => note(mine, { sentAt: now, left: step.left }));
       },
     });
     await counted;
-    if (report.state) await changeCloudMark({ sentAt: now, left: report.left.length });
+    if (report.state) await note(mine, { sentAt: now, left: report.left.length });
     return sendingSaid(report, connection.account.kind);
   };
 
@@ -389,7 +402,7 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
       });
       endings.push(ending);
       const whole = ending.end === "written" ? ending.whole : ending.end === "nothing" && ending.missing.length === 0;
-      if (whole) await changeCloudMark({ receivedAt: Date.now() });
+      if (whole) await note(mine, { receivedAt: Date.now() });
       if (ending.end === "gone" || (ending.end === "written" && ending.last)) break;
       // What came of this device is said while the next one's frame stands.
       const { text, tone } = endingsSaid(endings.filter(({ end }) => end === "written"), []);
@@ -419,7 +432,7 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
       bringLine();
     });
     // Nothing moves until the browser has its answer: no bar, and no word of the server.
-    const mine = { act, stop: new AbortController(), moving: false };
+    const mine = { act, stop: new AbortController(), moving: false, parted: false };
     round = mine;
     say("");
     if (act === "receive") makeWay();
@@ -463,7 +476,17 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
   // Connected or disconnected in the settings of another tab, and the day of
   // this very sending: the lines are redrawn from what is written down.
   onStorageChanged((changes, area) => {
-    if (area === "local" && CLOUD_MARK_KEY in changes) void refresh();
+    if (area !== "local" || !(CLOUD_MARK_KEY in changes)) return;
+    // The round holds the address and the key it began with, and would go on
+    // sending from a device the reader has just disconnected, to the end
+    // (D392). A mark with neither day on it is what Disconnect writes, and
+    // what connecting another folder does; a round only ever adds a day.
+    const now = asCloudMark(changes[CLOUD_MARK_KEY]?.newValue);
+    if (round !== null && (now === null || (now.sentAt === null && now.receivedAt === null))) {
+      round.parted = true;
+      round.stop.abort();
+    }
+    void refresh();
   });
   void refresh();
 

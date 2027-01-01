@@ -512,6 +512,53 @@ describe("the page of the copy and its doors (D370, D383)", () => {
     assert.deepEqual([running(), line()], [[false, true, "Send"], said], "the report does not wait for the reader");
   });
 
+  it("sends nothing more once the connection has ended in another tab, and leaves no day behind (D392)", async () => {
+    // Before anything is sent, and with this device's state arriving in the folder at that very moment.
+    for (const [change, held] of /** @type {const} */ ([[{ connected: false }, "PROPFIND"], [{ connected: false }, "PUT"], [{}, "PROPFIND"], [{}, "PUT"]])) {
+      await join([]);
+      reading().follow({ here: true, busy: false });
+      asks.gather = async () => EMPTY;
+      const serve = heard.server;
+      /** @type {() => void} */
+      let go = () => {};
+      heard.server = (...asked) => (asked[0] === held ? new Promise((resolve) => (go = () => resolve(serve(...asked)))) : serve(...asked));
+      click("cloud-send");
+      await settle();
+      assert.deepEqual([heard.requests.at(-1), heard.signals.at(-1)?.aborted], [held, false], "nothing is on its way");
+      const sent = heard.requests.length;
+      // What `forgetConnection` writes, and then `keepConnection` of another folder.
+      await globals.browser.storage.local.set({ cloudCopy: { ...mark(), ...change, sentAt: null, left: 0, receivedAt: null } });
+      assert.equal(heard.signals.at(-1)?.aborted, true, "the request on its way was not ended");
+      heard.server = serve;
+      go();
+      await settle();
+      await settle();
+      assert.equal(heard.requests.length, sent, "a device that is not connected goes on sending");
+      assert.equal(mark().sentAt, null, "the day of a sending stands beside no connection, or another folder's");
+      assert.deepEqual([at("cloud-progress").hidden, at("cloud-none").hidden], [true, !("connected" in change)]);
+    }
+  });
+
+  it("goes on when a day is written down, by itself or by another tab (D392)", async () => {
+    await join([]);
+    reading().follow({ here: true, busy: false });
+    /** @type {() => void} */
+    let go = () => {};
+    asks.gather = async () => {
+      await new Promise((resolve) => (go = () => resolve(undefined)));
+      return EMPTY;
+    };
+    click("cloud-send");
+    await settle();
+    await globals.browser.storage.local.set({ cloudCopy: { ...mark(), receivedAt: NOW } });
+    await globals.browser.storage.local.set({ config: { deviceName: "mac" } });
+    go();
+    await settle();
+    await settle();
+    assert.match(line(), /Sent/);
+    assert.ok(mark().sentAt > 0);
+  });
+
   it("brings the answer to a press into the window, once, with the page settled around it (D373)", async () => {
     await join([]);
     const shown = reading();

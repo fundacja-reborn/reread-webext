@@ -118,14 +118,15 @@ export function sizeOf(standing, { text, pictures, pictured }) {
  *   written: D[],
  *   missing: D[],
  *   damaged: D[],
+ *   newer: D[],
  *   removed: D[],
  *   stopped: boolean,
  *   fault: import("./storage.js").StorageFaultCode | null,
  *   failed: boolean,
  * }} ReceiveReport `missing` are the documents whose files are gone from the server, `damaged` the
  *   ones that do not open, and `removed` those of them whose files were deleted there, so that a
- *   sending writes them again; `fault` is why the server ended it early, and `failed` that this device
- *   could not write
+ *   sending writes them again; `newer` are the ones a later version of re/read wrote; `fault` is why
+ *   the server ended it early, and `failed` that this device could not write
  */
 
 /**
@@ -141,17 +142,18 @@ export function sizeOf(standing, { text, pictures, pictured }) {
  *   key: Bytes,
  *   standing: Standing,
  *   documents: D[],
- *   open: (document: D, text: Bytes, pictures: Bytes | null) => Promise<V | null>,
+ *   open: (document: D, text: Bytes, pictures: Bytes | null) => Promise<V | "newer" | null>,
  *   write: (value: V, document: D) => Promise<boolean>,
  *   stopped?: () => boolean,
  *   onStep?: (at: number, document: D) => void | Promise<void>,
  * }} receiving `standing` is the folder as it was listed, and loses what is deleted from it; `open`
- *   gives a document out of its bytes, or null when they are not one; `write` whether it is here now
+ *   gives a document out of its bytes, `newer` when a later version laid them out, or null when they
+ *   are not one; `write` whether it is here now
  * @returns {Promise<ReceiveReport<D>>}
  */
 export async function receiveDocuments({ storage, key, standing, documents, open, write, stopped = () => false, onStep = () => {} }) {
   /** @type {ReceiveReport<D>} */
-  const report = { written: [], missing: [], damaged: [], removed: [], stopped: false, fault: null, failed: false };
+  const report = { written: [], missing: [], damaged: [], newer: [], removed: [], stopped: false, fault: null, failed: false };
   const keys = await keysOf(key);
   for (const [at, document] of documents.entries()) {
     if (stopped()) {
@@ -160,15 +162,20 @@ export async function receiveDocuments({ storage, key, standing, documents, open
     }
     await onStep(at + 1, document);
     try {
-      const { texts, damaged, unsure } = await fetched(storage, keys, standing, document);
+      const { texts, damaged, newer, unsure } = await fetched(storage, keys, standing, document);
       const [text, pictures = null] = texts;
       const whole = damaged.length === 0 && !unsure && text !== undefined;
-      const value = whole ? await open(document, text, pictures) : null;
+      const value = newer ? "newer" : whole ? await open(document, text, pictures) : null;
       if (stopped()) {
         report.stopped = true;
         return report;
       }
-      if (value === null) {
+      if (value === "newer") {
+        report.newer.push(document);
+        // What is damaged beside it goes all the same: a sending writes it
+        // again while this device waits for its update.
+        await clearDamaged(storage, standing, damaged);
+      } else if (value === null) {
         report.damaged.push(document);
         const cleared = await clearDamaged(storage, standing, damaged);
         if (cleared && !unsure) report.removed.push(document);
@@ -203,17 +210,19 @@ export async function receiveDocuments({ storage, key, standing, documents, open
  * @param {import("./key.js").CloudKeys} keys
  * @param {Standing} standing
  * @param {Named} document
- * @returns {Promise<{ texts: Bytes[], damaged: string[], unsure: boolean }>} the names of the
- *   contents that are damaged on the server, and whether one did not open for another reason
+ * @returns {Promise<{ texts: Bytes[], damaged: string[], newer: boolean, unsure: boolean }>} the
+ *   names of the contents that are damaged on the server, whether a later version wrote one, and
+ *   whether one did not open for another reason
  */
 async function fetched(storage, keys, standing, { text, pictures, pictured }) {
   if (text === null || (pictured && pictures === null)) throw new StorageError(StorageFault.MISSING);
   /** @type {Awaited<ReturnType<typeof fetched>>} */
-  const read = { texts: [], damaged: [], unsure: false };
+  const read = { texts: [], damaged: [], newer: false, unsure: false };
   for (const name of pictured && pictures !== null ? [text, pictures] : [text]) {
     const content = await getContent(storage, keys, name, standing.contents.get(name)?.files);
     if (content.ok) read.texts.push(content.content);
     else if (content.fault === "damaged") read.damaged.push(name);
+    else if (content.fault === "newer") read.newer = true;
     else read.unsure = true;
   }
   return read;

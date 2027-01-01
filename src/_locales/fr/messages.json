@@ -1269,6 +1269,12 @@
   "reader_cloud_receive_send_again": {
     "message": "Appuyez sur « Envoyer » sur l'appareil où ils se trouvent."
   },
+  "reader_cloud_receive_newer": {
+    "message": "Ces documents ont été envoyés par une version plus récente de re/read et n'ont donc pas été ajoutés : $TITLES$. Mettez re/read à jour sur cet appareil, puis appuyez de nouveau sur « Télécharger ».",
+    "placeholders": {
+      "titles": { "content": "$1", "example": "The Title of the Article" }
+    }
+  },
   "reader_cloud_receive_unopened": {
     "message": "Copies d'autres appareils qui n'ont pas pu être ouvertes : $COUNT$.",
     "placeholders": {

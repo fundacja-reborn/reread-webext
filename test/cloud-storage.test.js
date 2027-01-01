@@ -231,7 +231,8 @@ describe("the files of a copy (D363)", () => {
     assert.equal(await said(flipped(0)), "damaged", "not a sealed file at all");
     assert.equal(await said(new Uint8Array(await seal(KEYS, "content-of-another", bytes("x")))), "damaged", "another file under this one's name");
     // The version's byte: written by a later re/read, or changed on the server.
-    assert.equal(await said(flipped(8)), "unsure");
+    assert.equal(await said(flipped(8)), "newer");
+    assert.equal(await said(flipped(8), whole.length + 1), "newer", "the version is in the first bytes, whatever became of the last");
     // Not what the server's list says it keeps: a page of a proxy's, a file cut off on its way.
     assert.equal(await said(bytes("<html>Sign in</html>"), whole.length), "unsure");
     assert.equal(await said(whole.slice(0, -1), whole.length), "unsure");

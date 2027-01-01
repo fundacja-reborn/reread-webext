@@ -171,12 +171,12 @@ export function bringsAnything(news, progress) {
  * What a written copy came to: how it ended, what it brought - the import's
  * own sentences - and the documents it could not bring, by name and reason.
  *
- * @param {Pick<import("../lib/cloud/receive.js").ReceiveReport<Coming>, "written" | "missing" | "damaged" | "removed" | "stopped" | "fault" | "failed">} report
+ * @param {Pick<import("../lib/cloud/receive.js").ReceiveReport<Coming>, "written" | "missing" | "damaged" | "newer" | "removed" | "stopped" | "fault" | "failed">} report
  * @param {string[]} sentences
  * @param {Turn["kind"]} kind
  * @returns {Extract<Ending, { end: "written" }>}
  */
-export function receivingSaid({ written, missing, damaged, removed, stopped, fault, failed }, sentences, kind) {
+export function receivingSaid({ written, missing, damaged, newer, removed, stopped, fault, failed }, sentences, kind) {
   const some = written.length > 0 || sentences.length > 0;
   const cut = fault !== null || failed;
   /** @type {string[]} */
@@ -195,10 +195,11 @@ export function receivingSaid({ written, missing, damaged, removed, stopped, fau
   const left = damaged.filter((document) => !removed.includes(document));
   if (left.length > 0) said.push(t("reader_cloud_receive_damaged", titles(left)));
   if (removed.length > 0) said.push(t("reader_cloud_receive_damaged", titles(removed)), t("reader_cloud_receive_send_again"));
+  if (newer.length > 0) said.push(t("reader_cloud_receive_newer", titles(newer)));
   return {
     end: "written",
     text: said.join(" "),
-    ...(cut || damaged.length > 0 ? { tone: /** @type {const} */ ("error") } : {}),
+    ...(cut || damaged.length + newer.length > 0 ? { tone: /** @type {const} */ ("error") } : {}),
     whole: some && !cut && !stopped,
     last: cut || stopped,
   };

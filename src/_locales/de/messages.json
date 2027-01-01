@@ -1238,6 +1238,12 @@
   "reader_cloud_receive_send_again": {
     "message": "Drücken Sie „Senden“ auf dem Gerät, auf dem sie sind."
   },
+  "reader_cloud_receive_newer": {
+    "message": "Diese Dokumente wurden von einer neueren Version von re/read gesendet und deshalb nicht hinzugefügt: $TITLES$. Aktualisieren Sie re/read auf diesem Gerät und drücken Sie noch einmal „Herunterladen“.",
+    "placeholders": {
+      "titles": { "content": "$1", "example": "The Title of the Article" }
+    }
+  },
   "reader_cloud_receive_unopened": {
     "message": "Kopien von anderen Geräten, die sich nicht öffnen ließen: $COUNT$.",
     "placeholders": {

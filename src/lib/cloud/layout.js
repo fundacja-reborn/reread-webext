@@ -234,13 +234,14 @@ export async function putContent(storage, keys, name, content) {
  * can be nothing else as it stands on the server: cut short, changed,
  * another file under this one's name, or the first part of a content whose
  * further part is gone (`getFurther`). No device will ever open it, and a
- * sending passes it by, because its name is there. `unsure` is the rest: a
- * later version of re/read wrote it, or what arrived is not as long as the
- * server's own list says the file is, and then it may be the answer that is
- * wrong - a page of a proxy's, a file cut off on its way, one that another
- * device is still writing - and not the file.
+ * sending passes it by, because its name is there. `newer` is a file that a
+ * later version of re/read wrote (D392): nothing is wrong with it, and it
+ * waits for this device's update. `unsure` is the rest: what arrived is not
+ * as long as the server's own list says the file is, and then it may be the
+ * answer that is wrong - a page of a proxy's, a file cut off on its way, one
+ * that another device is still writing - and not the file.
  *
- * @typedef {"damaged" | "unsure"} ContentFault
+ * @typedef {"damaged" | "newer" | "unsure"} ContentFault
  */
 
 /**
@@ -260,7 +261,8 @@ async function getPart(storage, keys, file, listed) {
   const sealed = await storage.get(file, size);
   const opened = await unseal(keys, file, sealed);
   if (opened.ok) return opened;
-  return { ok: false, fault: opened.fault !== "newer" && sealed.length === size ? "damaged" : "unsure" };
+  if (opened.fault === "newer") return { ok: false, fault: "newer" };
+  return { ok: false, fault: sealed.length === size ? "damaged" : "unsure" };
 }
 
 /**
