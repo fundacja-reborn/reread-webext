@@ -31,15 +31,16 @@ export const VOCAB_TAB_KEY = "vocabTabId";
 export const SETTINGS_TAB_KEY = "settingsTabId";
 
 /**
- * What the reader was last pointed at, and when: a tab to read, or the
- * highlights page (the menu's row on the pages that are not the reader). The
+ * What the reader was last pointed at, and when: a tab to read, the
+ * highlights page or the page of the sync (rows of the menu on the pages that
+ * are not the reader). The
  * timestamp is not decoration: pressing the button twice on the same page has
  * to reach the reader, and a value that did not change is a
  * `storage.onChanged` that never fires.
  */
 export const READER_SOURCE_KEY = "readerSource";
 
-/** @typedef {{ tabId: number, at: number } | { marks: true, at: number }} ReaderSource */
+/** @typedef {{ tabId: number, at: number } | { marks: true, at: number } | { cloud: true, at: number }} ReaderSource */
 
 /**
  * Whether the copy of the vocabulary has been looked for in this browser
@@ -147,9 +148,10 @@ export async function readReaderSource(session = webext().storage.session) {
   const stored = await session.get(READER_SOURCE_KEY);
   const source = stored[READER_SOURCE_KEY];
   if (typeof source !== "object" || source === null) return null;
-  const { tabId, at, marks } = /** @type {Record<string, unknown>} */ (source);
+  const { tabId, at, marks, cloud } = /** @type {Record<string, unknown>} */ (source);
   if (typeof at !== "number") return null;
   if (marks === true) return { marks: true, at };
+  if (cloud === true) return { cloud: true, at };
   if (typeof tabId !== "number") return null;
   return { tabId, at };
 }
@@ -191,6 +193,18 @@ export async function clearReaderSource(now = Date.now, session = webext().stora
  */
 export async function writeMarksSource(now = Date.now, session = webext().storage.session) {
   await session.set({ [READER_SOURCE_KEY]: { marks: true, at: now() } });
+}
+
+/**
+ * Points the reader at the page of the sync (D393), on the terms of
+ * `writeMarksSource`.
+ *
+ * @param {() => number} [now]
+ * @param {WebExtBrowser["storage"]["session"]} [session]
+ * @returns {Promise<void>}
+ */
+export async function writeCloudSource(now = Date.now, session = webext().storage.session) {
+  await session.set({ [READER_SOURCE_KEY]: { cloud: true, at: now() } });
 }
 
 /**

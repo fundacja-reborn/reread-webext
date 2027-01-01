@@ -32,6 +32,7 @@ export const Message = Object.freeze({
   OPEN_READER: "open-reader",
   OPEN_LIBRARY: "open-library",
   OPEN_MARKS: "open-marks",
+  OPEN_CLOUD: "open-cloud",
   OPEN_VOCABULARY: "open-vocabulary",
   OPEN_SETTINGS: "open-settings",
   SAVE_PHRASE: "save-phrase",
@@ -262,6 +263,11 @@ export const ErrorCode = Object.freeze({
  * not about any tab, and its scoped variant (one document's quotes) exists
  * only inside the reader, which needs no message to turn its own view.
  *
+ * `open-cloud` turns it to the page of the sync through the reader's own
+ * cloud (D393), for the menus of the settings and of the saved phrases. It
+ * carries nothing for the same reason, and starts nothing: sending and
+ * downloading are presses on that page.
+ *
  * `open-vocabulary` brings the saved-phrases page forward, one tab like the
  * reader. It carries no tab and no pair for the same reason `open-library`
  * carries nothing: which pair the page shows is the page's to work out, from
@@ -306,6 +312,7 @@ export const ErrorCode = Object.freeze({
  * @typedef {{ kind: typeof Message.OPEN_READER, sourceTabId?: number }} OpenReaderRequest
  * @typedef {{ kind: typeof Message.OPEN_LIBRARY }} OpenLibraryRequest
  * @typedef {{ kind: typeof Message.OPEN_MARKS }} OpenMarksRequest
+ * @typedef {{ kind: typeof Message.OPEN_CLOUD }} OpenCloudRequest
  * @typedef {{ kind: typeof Message.OPEN_VOCABULARY, text?: string }} OpenVocabularyRequest
  * @typedef {{ kind: typeof Message.OPEN_SETTINGS, section?: SettingsSection }} OpenSettingsRequest
  * @typedef {{ langFrom?: string, langTo?: string }} NamedPair both or neither (`asNamedPair`)
@@ -358,6 +365,7 @@ export const ErrorCode = Object.freeze({
  *   | OpenReaderRequest
  *   | OpenLibraryRequest
  *   | OpenMarksRequest
+ *   | OpenCloudRequest
  *   | OpenVocabularyRequest
  *   | OpenSettingsRequest
  *   | SavePhraseRequest
@@ -676,6 +684,7 @@ export function asRequest(message) {
 
   if (kind === Message.OPEN_LIBRARY) return { kind: Message.OPEN_LIBRARY };
   if (kind === Message.OPEN_MARKS) return { kind: Message.OPEN_MARKS };
+  if (kind === Message.OPEN_CLOUD) return { kind: Message.OPEN_CLOUD };
   if (kind === Message.OPEN_VOCABULARY) {
     // The phrase to look up on arrival (D197) is an extra like the settings'
     // section: kept when it is a string with something in it, dropped

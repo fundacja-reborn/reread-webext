@@ -250,6 +250,8 @@ function paint() {
   show("cloud-offer", !secret && here === null && !editing);
   show("cloud-form", !secret && editing);
   show("cloud-connected", !secret && here !== null && !editing);
+  // The menu's row to the page with Send and Download (D393).
+  show("nav-cloud", !secret && here !== null);
   const first = question === null;
   show("cloud-changing", here !== null && first);
   show("cloud-kind", dropboxOffered() && first);

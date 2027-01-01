@@ -626,6 +626,28 @@ describe("a tab put away while the reader is on Dropbox's page (D373)", () => {
     }
   });
 
+  it("has the menu's row to the page of the sync while there is a connection, also when it is being changed (D393)", async () => {
+    await settle();
+    if (kept() !== undefined) {
+      click("cloud-disconnect");
+      click("cloud-disconnect");
+      await settle();
+    }
+    const row = () => !at("nav-cloud").hidden;
+    const server = dropbox();
+    await openForm();
+    assert.equal(row(), false, "the row leads to a page that has nothing to send to");
+    await connect(server);
+    assert.equal(row(), true, "a connection made here waits for a reload");
+    await openForm();
+    assert.equal(row(), true);
+    click("cloud-cancel");
+    click("cloud-disconnect");
+    click("cloud-disconnect");
+    await settle();
+    assert.equal(row(), false, "the row outlives the connection");
+  });
+
   it("comes back over a connection that was being changed, too", async () => {
     const server = dropbox();
     await openForm();

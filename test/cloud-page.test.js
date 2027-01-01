@@ -36,6 +36,8 @@ function tab(entries = [null]) {
   function node(name) {
     return { hidden: false, title: "", name, focus: () => void said.push(`focus ${name}`), setAttribute() {}, querySelector: () => null };
   }
+  /** What the background points the reader at; nothing is the list. @type {{ at: unknown }} */
+  const pointed = { at: null };
   const stack = [...entries];
   let at = stack.length - 1;
   /** @type {(event: { state: unknown }) => void} */
@@ -63,7 +65,7 @@ function tab(entries = [null]) {
   const document = { body: { dataset: /** @type {Record<string, string>} */ ({}) }, title: "" };
   const stepping = reader.slice(reader.indexOf('window.addEventListener("popstate"'));
   const popstate = stepping.slice(0, stepping.indexOf("\n});\n") + 5);
-  const cut = ["ownEntry", "onBackPress", "walkToList", "leaveToList", "showCloud", "openCloud", "keepListPlace", "showPage", "setBackDoor"]
+  const cut = ["ownEntry", "onBackPress", "walkToList", "leaveToList", "showCloud", "openCloud", "keepListPlace", "showPage", "setBackDoor", "afterRoom"]
     .map((name) => {
       const from = reader.search(new RegExp(`\\n(?:async )?function ${name}\\(`));
       assert.ok(from > 0, name);
@@ -75,7 +77,8 @@ function tab(entries = [null]) {
     history, window, document, said, doors,
     t: (/** @type {string} */ key) => key,
     cloudCopy: { refresh: async () => void said.push("asked") },
-    readReaderSource: async () => null,
+    readReaderSource: async () => pointed.at,
+    menuButton: doors.menu,
     galleryOpen: () => false,
     closePicture() {},
     openRoom() {},
@@ -98,7 +101,7 @@ function tab(entries = [null]) {
     ${cut}
     ${popstate}
     return {
-      showPage, onBackPress, leaveToList, openCloud, showMarks, openSaved, showLibrary,
+      showPage, onBackPress, leaveToList, afterRoom, openCloud, showMarks, openSaved, showLibrary,
       live: () => { enterView("doc"); shown = { url: "live", origin: "live" }; library.hidden = true; },
       scroll: (y) => { scrollY = y; },
       get view() { return document.body.dataset.view; },
@@ -109,7 +112,7 @@ function tab(entries = [null]) {
     };`,
   )(...Object.values(names));
   const settle = () => new Promise((resolve) => setTimeout(resolve, 25));
-  return Object.assign(page, { said, doors, history, document, settle, depth: () => at });
+  return Object.assign(page, { said, doors, pointed, history, document, settle, depth: () => at });
 }
 
 const DOC = "https://example.com/a";
@@ -198,6 +201,40 @@ describe("the copy's page as a view of the reader (D370)", () => {
     await page.showPage();
     await page.settle();
     assert.deepEqual([page.view, page.depth()], ["list", 0]);
+  });
+
+  it("is opened by the menus of the settings and the saved phrases, one step over what stood there (D393)", async () => {
+    // A reader opened by the press, and one that stands over a document.
+    for (const over of ["list", "doc"]) {
+      const page = tab();
+      if (over === "doc") {
+        await page.showPage(true);
+        page.history.pushState(docState("article", DOC));
+        await page.openSaved(DOC);
+      }
+      const depth = page.depth();
+      page.pointed.at = { cloud: true, at: 1 };
+      await page.showPage(over === "list");
+      assert.deepEqual([page.view, page.depth()], ["cloud", depth + 1], over);
+      // Pressed again, and after a reload: the same page, not a second one over it.
+      await page.showPage();
+      await page.showPage(true);
+      assert.deepEqual([page.view, page.depth()], ["cloud", depth + 1], `${over}, pressed again`);
+      page.onBackPress();
+      await page.settle();
+      assert.equal(page.view, over);
+    }
+  });
+
+  it("is opened when a room over the reading is left for it, and not twice when the room stood over it (D393)", async () => {
+    const page = tab();
+    await page.showPage(true);
+    assert.equal(page.afterRoom(null), false);
+    assert.equal(page.afterRoom("cloud"), true);
+    assert.deepEqual([page.view, page.depth()], ["cloud", 1]);
+    page.said.length = 0;
+    assert.equal(page.afterRoom("cloud"), true);
+    assert.deepEqual([page.view, page.depth(), page.said], ["cloud", 1, ["asked"]], "a connection ended in the room is not heard of");
   });
 
   it("reads back its own entry and no other", () => {
@@ -326,7 +363,7 @@ describe("where the copy stands on the page (D370)", () => {
       assert.ok(safe.includes(catalog.reader_cloud_send.message), `${locale}: Send is not named`);
     }
     assert.match(guide, /\*\*Where to find it\.\*\* At the end of the line with the reading list's title there is a cloud icon\. While no cloud is connected the cloud is struck through, and pressing it opens the settings described above\. Once the device is connected the cloud is whole, and pressing it opens the page with \*\*Send\*\* and \*\*Download\*\*\./);
-    assert.match(guide, /\*\*The page\.\*\* Once a device is connected, the reader's menu also has a \*\*Sync through your cloud\*\* row, which opens the same page\./);
+    assert.match(guide, /\*\*The page\.\*\* Once a device is connected, the menu of the reader, of the saved phrases and of the settings also has a \*\*Sync through your cloud\*\* row, which opens the same page\./);
     assert.match(guide, /Keep the tab open until a sending or a download ends\. You can leave the page for the reading list or a document in the same tab in the meantime: the work goes on/);
     assert.match(guide, /A document that was to be deleted here stays if you open it after pressing \*\*Download\*\* in the frame; the next download asks about it again, unless you have read on in it by then\./);
     assert.match(privacy, /\*\*Send\*\* or \*\*Download\*\* on the page \*\*Sync through your cloud\*\* in the reader/);

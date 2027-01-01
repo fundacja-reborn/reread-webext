@@ -33,7 +33,9 @@ export const ROOMS = Object.freeze(/** @type {const} */ (["settings", "vocab"]))
 /** @typedef {(typeof ROOMS)[number]} RoomKind */
 
 /** The reader's own views a framed room's menu can ask for. */
-const VIEWS = Object.freeze(/** @type {const} */ (["library", "marks"]));
+const VIEWS = Object.freeze(/** @type {const} */ (["library", "marks", "cloud"]));
+
+/** @typedef {(typeof VIEWS)[number]} RoomView */
 
 /**
  * What a framed room asks the reader for:
@@ -47,7 +49,7 @@ const VIEWS = Object.freeze(/** @type {const} */ (["library", "marks"]));
  *
  * @typedef {{ act: "ready" }
  *   | { act: "close" }
- *   | { act: "view", view: "library" | "marks" }
+ *   | { act: "view", view: RoomView }
  *   | { act: "room", room: RoomKind, section?: string }} RoomRequest
  */
 
@@ -104,7 +106,7 @@ export function asRoomRequest(data) {
   if (act === "view") {
     const view = message["view"];
     return VIEWS.some((named) => named === view)
-      ? { act, view: /** @type {"library" | "marks"} */ (view) }
+      ? { act, view: /** @type {RoomView} */ (view) }
       : null;
   }
   if (act !== "room") return null;
