@@ -174,14 +174,21 @@ function readSection(section, inherited) {
       sections.push(readSection(child, text));
       continue;
     }
-    if (child.classList.contains("rows")) {
-      for (const row of child.querySelectorAll(":scope > .row")) {
-        if (row instanceof HTMLElement) rows.push(readRow(row, text));
-      }
+    // The rows are the card itself, or stand in it beside something else: the
+    // card of the copies opens with a table and ends with a note (D265). Then
+    // what is beside them is the section's own, and the card is only a frame.
+    const held = child.classList.contains("rows") ? child : child.querySelector(":scope > .rows");
+    if (held === null) {
       blocks.push(child);
       continue;
     }
-    blocks.push(child);
+    for (const row of held.querySelectorAll(":scope > .row")) {
+      if (row instanceof HTMLElement) rows.push(readRow(row, text));
+    }
+    if (held === child) continue;
+    for (const beside of child.children) {
+      if (beside instanceof HTMLElement && beside !== held) blocks.push(beside);
+    }
   }
   return { element: section, heading: heading instanceof HTMLElement ? heading : section, text, rows, sections, blocks };
 }
@@ -287,12 +294,43 @@ function block(row, blocked) {
 }
 
 /**
+ * Whether a row is off the page because the switch it belongs to is off.
+ *
+ * @param {Row} row
+ */
+function switchedOff(row) {
+  const parent = row.element.dataset["parent"];
+  if (parent === undefined) return false;
+  const box = document.querySelector(`.row[data-setting="${parent}"] input[type="checkbox"]`);
+  return box instanceof HTMLInputElement && !box.checked;
+}
+
+/**
+ * A piece of a section's own content, off the screen for a query and back
+ * after it. Only what the search itself put away comes back: a paragraph
+ * folded behind its More, or a button with nothing to offer yet, was hidden
+ * by whoever it belongs to.
+ *
+ * @param {HTMLElement} element
+ * @param {boolean} away
+ */
+function putAway(element, away) {
+  if (away && !element.hidden) {
+    element.hidden = true;
+    element.dataset["searchHid"] = "";
+  } else if (!away && element.dataset["searchHid"] !== undefined) {
+    element.hidden = false;
+    delete element.dataset["searchHid"];
+  }
+}
+
+/**
  * Show what answers the query and put the rest away.
  *
  * @param {Part} part
  * @param {string[]} wanted
  * @param {boolean} inherited whether a section above already answered
- * @returns {number} how many rows are on screen under this part
+ * @returns {number} how many settings are on screen under this part
  */
 function filterPart(part, wanted, inherited) {
   const whole = inherited || (wanted.length > 0 && holdsAll(part.text, wanted));
@@ -301,13 +339,8 @@ function filterPart(part, wanted, inherited) {
   for (const row of part.rows) {
     const hit = whole || holdsAll(row.text, wanted);
     // A row whose switch is off is found all the same, and says what to press.
-    const dependent = row.element.dataset["parent"] !== undefined;
-    const parent = dependent
-      ? document.querySelector(`.row[data-setting="${row.element.dataset["parent"]}"] input[type="checkbox"]`)
-      : null;
-    const off = parent instanceof HTMLInputElement && !parent.checked;
     row.element.hidden = !hit;
-    block(row, hit && dependent && off);
+    block(row, hit && switchedOff(row));
     if (hit) {
       shown += 1;
       markHits(row.name, wanted);
@@ -329,10 +362,11 @@ function filterPart(part, wanted, inherited) {
   // A section's own content - its intro, the catalogues, the by-hand folds -
   // belongs to the section, not to a row: it stands when the section itself
   // answered, and steps aside when only one of its rows did.
-  for (const element of part.blocks) {
-    if (element.classList.contains("rows")) continue;
-    element.hidden = !whole;
-  }
+  for (const element of part.blocks) putAway(element, !whole);
+  // A section that answered by its own name and holds no rows - the models,
+  // the cloud, the sites - is one thing found. Without that it counted for
+  // nothing, and the section around it was put away with the answer in it.
+  if (whole && !inherited && shown === 0) shown = 1;
   part.element.hidden = !whole && shown === 0;
   return shown;
 }
@@ -351,7 +385,7 @@ function clearFilter() {
 function restorePart(part) {
   part.element.hidden = false;
   for (const row of part.rows) {
-    row.element.hidden = false;
+    row.element.hidden = switchedOff(row);
     block(row, false);
     markHits(row.name, []);
     markHits(row.hint, []);
@@ -361,9 +395,7 @@ function restorePart(part) {
       row.more.previousElementSibling?.querySelector(".note-more")?.setAttribute("aria-expanded", String(open));
     }
   }
-  for (const element of part.blocks) {
-    if (!element.classList.contains("rows")) element.hidden = false;
-  }
+  for (const element of part.blocks) putAway(element, false);
   for (const inner of part.sections) restorePart(inner);
 }
 

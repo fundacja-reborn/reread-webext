@@ -122,6 +122,7 @@ describe("the settings page's sections", () => {
       const heading = new RegExp(`<h[23] id="${id}" data-i18n="([a-z_]+)"`).exec(markup)?.[1];
       assert.equal(value("data-i18n", link), heading, id);
       const gone = new RegExp(`<section class="translation-only" aria-labelledby="${id}"`).test(markup);
+      assert.match(markup, new RegExp(`<section [^>]*aria-labelledby="${id}"`), `${id} is not a section of its own, and the search cannot tell it from its neighbours`);
       assert.equal(/\btranslation-only\b/.test(value("class", link)), gone, `${id} is in the list while its section is not on the page`);
     }
   });
