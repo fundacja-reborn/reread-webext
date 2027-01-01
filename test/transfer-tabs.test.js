@@ -178,6 +178,11 @@ describe("the tabs of Import and export (D387)", () => {
     assert.match(script, /document\.documentElement\.style\.setProperty\("--notice-h", `\$\{Math\.round\(notice\.getBoundingClientRect\(\)\.height\)\}px`\);\s*\}\)\.observe\(notice\);/);
   });
 
+  it("have the note of a box as the next line under it, and the box's reach over the note", () => {
+    assert.match(css, /\.transfer-option-note \{\s*margin: -0\.5rem 0 0\.25rem;/);
+    assert.match(css, /\.transfer-option:has\(\+ \.transfer-option-note\) > label \{\s*position: relative;\s*\}/);
+  });
+
   it("are as wide as the list's tabs, and the buttons under them as the other sections'", () => {
     assert.match(css, /:is\(\.transfer-section, \.transfer-panel\) > \.transfer button \{\s*flex: 1 1 0;\s*\}/);
     const wide = css.slice(css.indexOf("@media (min-width: 600px)"));

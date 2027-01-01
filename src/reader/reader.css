@@ -3439,10 +3439,18 @@ a.marks-act {
   margin: 0.25rem 0 0;
 }
 
-/* What a box means, under it and in line with its words (D387). */
+/* What a box means, under it and in line with its words (D387): the next
+   line of one paragraph, not a paragraph of its own. The box's row is a
+   finger of height, which left a gap of half a line over the note (Michał,
+   2027-01-01), so the note is drawn up into it - and the row stands over
+   the note's first pixels, or the finger would lose what the eye gains. */
 .transfer-option-note {
-  margin: 0 0 0.25rem;
+  margin: -0.5rem 0 0.25rem;
   padding-inline-start: 1.6rem;
+}
+
+.transfer-option:has(+ .transfer-option-note) > label {
+  position: relative;
 }
 
 .transfer-option > label {
