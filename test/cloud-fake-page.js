@@ -261,6 +261,8 @@ export const EMPTY = { app: "0", now: NOW, device: "Mac", articles: [], books: [
 export const asks = {
   /** @type {string[]} */
   made: [],
+  /** What the reader was told of the connection (D381). @type {boolean[]} */
+  known: [],
   /** @type {Parameters<typeof list.armCloudCopy>[0]["gather"]} */
   gather: async () => EMPTY,
   /** @type {Parameters<typeof list.armCloudCopy>[0]["offer"]} */
@@ -275,6 +277,7 @@ export const reading = () =>
     nextPaint: async () => {},
     makeWay: () => void asks.made.push("way"),
     offer: (copy, turn) => asks.offer(copy, turn),
+    known: (connected) => void asks.known.push(connected),
   }));
 
 /** A folder that is not there yet, then is, and is empty. */

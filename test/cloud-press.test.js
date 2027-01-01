@@ -432,7 +432,9 @@ describe("the page of the copy and its two doors (D370)", () => {
     shown.follow({ here: false, busy: false });
     await connect(false);
     assert.deepEqual(standing(), []);
+    assert.equal(asks.known.at(-1), false);
     await connect(true);
+    assert.equal(asks.known.at(-1), true);
     assert.deepEqual(standing(), ["nav-cloud", "library-cloud"], "a connection made in the settings waits for a reload");
     shown.follow({ here: true, busy: false });
     assert.deepEqual([standing(), held()], [["cloud-copy", "library-cloud"], [false, false]], "the menu lists the page it stands in");
@@ -462,7 +464,9 @@ describe("the page of the copy and its two doors (D370)", () => {
   it("has no doors in a private window", async () => {
     const shown = reading();
     globals.browser.extension = { inIncognitoContext: true };
+    asks.known.length = 0;
     await shown.refresh();
+    assert.deepEqual(asks.known, [], "a private window offers a sync it cannot have (D381)");
     const here = standing();
     delete globals.browser.extension;
     await shown.refresh();
@@ -783,11 +787,21 @@ describe("the page of the copy and its two doors (D370)", () => {
 
   it("says nothing of the connection before this device has been asked", async () => {
     stored["cloudCopy"] = { ...mark(), connected: true };
+    /** @type {boolean[]} */
+    const told = [];
     // Last here on purpose: a second page over the same elements.
-    const fresh = list.armCloudCopy({ gather: async () => EMPTY, nextPaint: async () => {}, makeWay: () => {}, offer: async () => ({ end: "cancelled" }) });
+    const fresh = list.armCloudCopy({
+      gather: async () => EMPTY,
+      nextPaint: async () => {},
+      makeWay: () => {},
+      offer: async () => ({ end: "cancelled" }),
+      known: (connected) => void told.push(connected),
+    });
     fresh.follow({ here: true, busy: false });
     assert.deepEqual([standing(), held()], [["cloud-copy"], [true, true]]);
+    assert.deepEqual(told, [], "the reader was told before the device was asked");
     await settle();
+    assert.deepEqual(told, [true]);
     assert.deepEqual([standing(), held()], [["cloud-copy", "library-cloud"], [false, false]], "the page does not ask by itself");
   });
 });

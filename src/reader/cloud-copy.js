@@ -165,15 +165,18 @@ export function endingsSaid(endings, faults) {
  *   nextPaint: () => Promise<void>,
  *   makeWay: () => void,
  *   offer: (copy: CloudState, turn: Turn) => Promise<Ending>,
+ *   known: (connected: boolean) => void,
  * }} page `gather` reads everything a state is made of, off the databases, at the press;
  *   `makeWay` closes a file's frame, which a download's would stand beside; `offer` shows what a
- *   copy brings, writes it when the reader says so, and answers when that is over
+ *   copy brings, writes it when the reader says so, and answers when that is over;
+ *   `known` is told whether this device has a connection, each time it has been asked - and never in
+ *   a private window, where nothing can be connected
  * @returns {{ refresh: () => Promise<void>, follow: (page: { here: boolean, busy: boolean }) => void }}
  *   `refresh` asks this device whether it has a connection and when it last sent and downloaded;
  *   `follow` is told whether this page is the one on screen, and whether the reader is writing a
  *   file or reading one, which holds the two buttons
  */
-export function armCloudCopy({ gather, nextPaint, makeWay, offer }) {
+export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
   const section = document.getElementById("cloud-copy");
   const row = document.getElementById("nav-cloud");
   const word = document.getElementById("library-cloud");
@@ -272,9 +275,11 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer }) {
   };
 
   const refresh = async () => {
-    mark = inPrivateContext() ? null : await readCloudMark().catch(() => null);
+    const asked = !inPrivateContext();
+    mark = asked ? await readCloudMark().catch(() => null) : null;
     connected = mark?.connected === true;
     paint();
+    if (asked) known(connected);
   };
 
   /**

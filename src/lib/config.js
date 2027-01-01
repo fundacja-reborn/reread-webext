@@ -342,6 +342,11 @@ export const CONFIG_KEY = "config";
  *   page says it once over the list and stores `true` when it is closed. A
  *   profile that starts with a version that has the field is answered for
  *   at install, by the background: nothing changed under it.
+ * @property {boolean} cloudWordSaid Whether this profile has been told that
+ *   its devices can be synced through the reader's own cloud (D381). The
+ *   terms of `libraryWordSaid`: `false` - owed - is the default and what a
+ *   profile from before the field reads as; closing the word, its button and
+ *   connecting a cloud each store `true`; an install is answered for.
  */
 
 /**
@@ -654,6 +659,7 @@ export const DEFAULTS = Object.freeze({
   deviceName: "",
   librarySort: "opened",
   libraryWordSaid: false,
+  cloudWordSaid: false,
 });
 
 /**
@@ -928,6 +934,7 @@ export function withDefaults(stored) {
     // Said, or owed (D335): anything but `true` is a profile that was not
     // told - the one from before the field first of all.
     libraryWordSaid: raw["libraryWordSaid"] === true,
+    cloudWordSaid: raw["cloudWordSaid"] === true,
   };
 }
 
@@ -988,6 +995,7 @@ export async function readConfig() {
  * @property {string} [deviceName]
  * @property {LibrarySort} [librarySort]
  * @property {boolean} [libraryWordSaid]
+ * @property {boolean} [cloudWordSaid]
  */
 
 /**

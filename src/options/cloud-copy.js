@@ -651,7 +651,9 @@ async function connect(pressed, how = "join") {
       return;
     }
     const before = here?.account;
-    await writeConfig({ deviceName });
+    // A device that has a cloud needs no word about having one (D381), not
+    // even after it is disconnected.
+    await writeConfig({ deviceName, cloudWordSaid: true });
     await keepConnection({ account, key: joined.key });
     here = await connectionHere();
     // What this device could open until now, or was about to, and will not.
