@@ -5463,6 +5463,22 @@ body.reader:has(#mark-bar:not([hidden])) {
   border: 0;
 }
 
+/* The settings left in the middle of a download (D399): the frame stays where
+   it is and works on, out of sight - under the other room, or with the room
+   put away, which then may not take its box away with it. Not `display: none`:
+   Gecko throws the layout of a frame without a box away, and its place on the
+   page with it. */
+.room iframe[data-aside] {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.room[hidden]:has(> iframe[data-aside]) {
+  display: block !important;
+  visibility: hidden;
+}
+
 /* The reading's own scroller is put away while a room stands (D305). The
    room is fixed over the window, but the window's scrollbar is not the
    page's to cover: it stood beside the room's own, a second bar that moved

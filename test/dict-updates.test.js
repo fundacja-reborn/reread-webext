@@ -265,7 +265,7 @@ describe("the settings page's side of an update", () => {
       journey,
       /if \(replacing !== null\) \{[\s\S]*?await renderCatalog\(\);\n\s*carryLine\(container, dictionaryRowId\(added\.id \?\? replacing\.id\), dictionaryStatus\);/,
     );
-    const model = body(script, "async function download(");
+    const model = body(script, "async function fetchAndKeep(");
     assert.match(
       model,
       /if \(row\.installed !== null\) \{\n\s*await renderModels\(\);\n\s*carryLine\(container, `model-\$\{row\.pair\}`, status\);\n\s*return;/,
@@ -317,7 +317,7 @@ describe("the settings page's side of an update", () => {
   });
 
   it("never tells the reader a model is 0.0 MB when its list entry does not say", () => {
-    const model = body(script, "async function download(");
+    const model = body(script, "async function fetchAndKeep(");
     assert.match(model, /const size = offeredBytes\(model\);/);
     assert.match(model, /size > 0\n\s*\? t\("options_downloading_model", \[pairLabel\(model\.from, model\.to\), megabytes\(size\)\]\)\n\s*: t\("options_downloading_model_unsized", pairLabel\(model\.from, model\.to\)\)/);
     // The row's own number and the line's are one rule.

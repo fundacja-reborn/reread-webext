@@ -37,6 +37,9 @@ const VIEWS = Object.freeze(/** @type {const} */ (["library", "marks", "cloud"])
 
 /** @typedef {(typeof VIEWS)[number]} RoomView */
 
+/** The longest sentence a room may end its work on: the reader shows it whole. */
+const MAX_SAID = 500;
+
 /**
  * What a framed room asks the reader for:
  * - `ready`, once, as the page finishes loading - the reader waits for it
@@ -45,12 +48,16 @@ const VIEWS = Object.freeze(/** @type {const} */ (["library", "marks", "cloud"])
  * - `close`, the way out its own bar offers (the arrow), which is the same
  *   step back the system's gesture takes;
  * - `view`, a row of its menu naming one of the reader's own views;
- * - `room`, a row naming the other room.
+ * - `room`, a row naming the other room;
+ * - `done`, when the last of its downloads and imports is over, with the
+ *   sentence it ended on, or an empty one: the reader may have put the frame
+ *   aside while the work went on (D399), and is the one on screen then.
  *
  * @typedef {{ act: "ready" }
  *   | { act: "close" }
  *   | { act: "view", view: RoomView }
- *   | { act: "room", room: RoomKind, section?: string }} RoomRequest
+ *   | { act: "room", room: RoomKind, section?: string }
+ *   | { act: "done", said: string }} RoomRequest
  */
 
 /**
@@ -108,6 +115,10 @@ export function asRoomRequest(data) {
     return VIEWS.some((named) => named === view)
       ? { act, view: /** @type {RoomView} */ (view) }
       : null;
+  }
+  if (act === "done") {
+    const said = message["said"];
+    return { act, said: typeof said === "string" ? said.slice(0, MAX_SAID) : "" };
   }
   if (act !== "room") return null;
   const room = message["room"];

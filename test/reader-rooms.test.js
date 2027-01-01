@@ -65,6 +65,13 @@ describe("what a framed room asks the reader for (D243)", () => {
     assert.equal(asRoomRequest({ reread: "room", act: "room", room: "reader" }), null, "a room that is not a room is answered");
   });
 
+  it("reads the end of a download, with the sentence it ended on (D399)", () => {
+    assert.deepEqual(asRoomRequest({ reread: "room", act: "done", said: "Added." }), { act: "done", said: "Added." });
+    for (const said of [undefined, null, 7, {}]) assert.deepEqual(asRoomRequest({ reread: "room", act: "done", said }), { act: "done", said: "" });
+    const long = asRoomRequest({ reread: "room", act: "done", said: "a".repeat(9000) });
+    assert.equal(long !== null && long.act === "done" ? long.said.length : 0, 500, "a sentence of any length is put under the bar");
+  });
+
   it("drops a section this build does not know, rather than carrying it into an address", () => {
     // The section becomes the frame's fragment, so only D192's own list is
     // let through; the room still opens, at its top.
@@ -97,9 +104,12 @@ describe("the room over the reading (D243)", () => {
     assert.match(html, /<section id="room" class="room" hidden><\/section>/, "the room is not an empty sheet in the markup");
     const open = bodyOf(reader, "openRoom");
     assert.match(open, /document\.createElement\("iframe"\)/, "the frame is kept between openings - its later addresses would write history entries of their own");
-    assert.match(open, /frame\.src = webext\(\)\.runtime\.getURL\(ROOM_PAGE\[kind\]/, "the frame is pointed somewhere other than our own page");
-    assert.match(open, /roomBox\.replaceChildren\(frame\)/, "the old frame outlives the new one");
-    assert.match(bodyOf(reader, "closeRoom"), /roomBox\.replaceChildren\(\);\s*roomBox\.hidden = true;/, "the frame is left standing when the room closes");
+    assert.match(open, /const address = webext\(\)\.runtime\.getURL\(ROOM_PAGE\[kind\][\s\S]*frame\.src = address;/, "the frame is pointed somewhere other than our own page");
+    // Out of the page whole, unless it is in the middle of a download (D399,
+    // `reader-room-aside.test.js`).
+    assert.match(open, /putRoomAway\(\);[\s\S]*roomBox\.append\(frame\)/, "the old frame outlives the new one");
+    assert.match(bodyOf(reader, "closeRoom"), /putRoomAway\(\);\s*if \(roomBox !== null\) roomBox\.hidden = true;/, "the frame is left standing when the room closes");
+    assert.match(bodyOf(reader, "putRoomAway"), /if \(!roomAtWork\(frame\)\) \{\s*frame\.remove\(\);\s*return;/, "a frame with nothing to do is kept");
     // Whatever the reading had in hand goes first: the walk used to do it by
     // ending the document.
     for (const put of ["closePanels\\(\\)", "setMarker\\(false\\)", "stopReading\\(\\)", "dismiss\\(\\)"]) {
@@ -125,9 +135,11 @@ describe("the room over the reading (D243)", () => {
     const at = reader.indexOf('window.addEventListener("message"');
     assert.notEqual(at, -1, "the reader hears no ask from a room");
     const listener = reader.slice(at, reader.indexOf("\n});", at));
-    assert.match(listener, /event\.source !== frame\.contentWindow/, "any window may speak for the room");
+    assert.match(listener, /if \(!aside && \(roomFrame === null \|\| event\.source !== roomFrame\.contentWindow\)\) return;/, "any window may speak for the room");
     assert.match(listener, /event\.origin !== location\.origin/, "an ask from another origin is acted on");
     assert.match(listener, /const ask = asRoomRequest\(event\.data\);\s*if \(ask === null\) return;/, "the ask is acted on unread");
+    // The settings put aside with a download under way (D399) say one thing.
+    assert.match(listener, /if \(aside\) return;\s*if \(ask\.act === "ready"\)/, "a room out of sight turns the reader's views");
   });
 
   it("makes the step back the way out, for the arrow and the system's gesture alike", async () => {
@@ -171,12 +183,12 @@ describe("the room over the reading (D243)", () => {
     const reader = await source("reader/reader.js");
     assert.match(
       bodyOf(reader, "openRoom"),
-      /const columnBefore = standing \? null : rootWidth\(\);\s*roomBox\.replaceChildren\(frame\);\s*roomBox\.hidden = false;\s*if \(columnBefore !== null\) holdColumn\(columnBefore\);/,
+      /const columnBefore = standing \? null : rootWidth\(\);\s*(?:\/\/[^\n]*\n\s*)*if \(kept === null\) roomBox\.append\(frame\);\s*roomFrame = frame;\s*roomBox\.hidden = false;\s*if \(columnBefore !== null\) holdColumn\(columnBefore\);/,
       "the column's width is not read before the room shows and held after",
     );
     assert.match(bodyOf(reader, "holdColumn"), /Math\.max\(0, rootWidth\(\) - before\)/, "the held width is not what the scrollbar took");
     assert.match(bodyOf(reader, "holdColumn"), /style\.setProperty\("--room-gutter", `\$\{gutter\}px`\)/, "the stylesheet is not told the scrollbar's width");
-    assert.match(bodyOf(reader, "closeRoom"), /roomBox\.hidden = true;\s*\}\s*(?:\/\/[^\n]*\n\s*)*document\.documentElement\.style\.removeProperty\("--room-gutter"\);/, "the padding outlives the room, beside the scrollbar that came back");
+    assert.match(bodyOf(reader, "closeRoom"), /roomBox\.hidden = true;\s*(?:\/\/[^\n]*\n\s*)*document\.documentElement\.style\.removeProperty\("--room-gutter"\);/, "the padding outlives the room, beside the scrollbar that came back");
   });
 
   it("opens both doors of the reader into the room, and leaves the rooms their own screen", async () => {

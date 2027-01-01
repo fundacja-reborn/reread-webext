@@ -6177,24 +6177,11 @@ async function showPage(firstLoad = false) {
   // Answered over the standing room, the view changed underneath it, and its
   // entry was left in the middle of the history: Back opened the room again.
   if (!firstLoad && roomShown !== null) {
-    if (roomGoing) {
-      // Its step back is under way, from a press a moment ago, and the source
-      // is read where it lands. A second step would leave the text too.
-      roomLeavingTo = "press";
-      return;
-    }
-    if (!roomAtWork()) {
-      roomLeavingTo = "press";
-      leaveRoom();
-      return;
-    }
-    // The room is in the middle of something its closing would cut short, so
-    // it stays, and the view asked for is what it is left for. A page to read
-    // is the one answer given at once, under the room: it writes no entry,
-    // and its tab may be gone by the time the room is left.
-    const waits = source === null || !("tabId" in source);
-    roomLeavingTo = waits ? "press" : null;
-    if (waits) return;
+    roomLeavingTo = "press";
+    // Not twice: with the step under way, from a press a moment ago, the
+    // source is read where it lands, and a second step would leave the text.
+    if (!roomGoing) leaveRoom();
+    return;
   }
   // The press this visit stands on: the stamp the declines of the default
   // keep are filed under (D124), so a reload finds them and a new press
@@ -6917,9 +6904,9 @@ let installHolds = false;
 let pointerLiftedAt = Number.NEGATIVE_INFINITY;
 let installCalmTimer = 0;
 
-/** Whether a fetch may speak under the bar right now. */
+/** Whether a fetch may speak under the bar right now: not under a room, which covers the bar. */
 function installMaySpeak() {
-  return !bubbleOpen() && !pointerHeld && performance.now() - pointerLiftedAt >= INSTALL_CALM_MS;
+  return roomShown === null && !bubbleOpen() && !pointerHeld && performance.now() - pointerLiftedAt >= INSTALL_CALM_MS;
 }
 
 /**
@@ -15714,6 +15701,21 @@ const ROOM_PAGE = /** @type {const} */ ({
 /** @type {import("../lib/room-frame.js").RoomKind | null} */
 let roomShown = null;
 
+/** The standing room's frame. @type {HTMLIFrameElement | null} */
+let roomFrame = null;
+
+/**
+ * The settings left in the middle of a download or an import (D399): their
+ * frame is out of sight and goes on with the work, because taking it away
+ * would cut the work short without a word. Opened again, the settings are
+ * this very frame, progress and all; once the work is over it is taken away
+ * and its outcome is said under the bar (`roomWorkDone`). Only the settings
+ * have such work, so there is one of these at most.
+ *
+ * @type {HTMLIFrameElement | null}
+ */
+let roomAside = null;
+
 /** Whether this tab's history already carries the standing room's entry. */
 let roomEntry = false;
 
@@ -15772,15 +15774,30 @@ function openRoom(kind, section, fromHistory = false) {
   if (!standing) {
     roomOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   }
-  const frame = document.createElement("iframe");
-  // The room's own name, for whoever hears the frame rather than sees it.
-  frame.title = t(kind === "settings" ? "settings" : "saved_phrases");
-  frame.src = webext().runtime.getURL(ROOM_PAGE[kind] + (section === undefined ? "" : `#${section}`));
+  // One room leading to the other: the frame that stood goes, or steps aside.
+  putRoomAway();
+  const address = webext().runtime.getURL(ROOM_PAGE[kind] + (section === undefined ? "" : `#${section}`));
+  const kept = kind === "settings" ? roomAside : null;
+  const frame = kept ?? document.createElement("iframe");
+  if (kept === null) {
+    // The room's own name, for whoever hears the frame rather than sees it.
+    frame.title = t(kind === "settings" ? "settings" : "saved_phrases");
+    frame.src = address;
+  } else {
+    roomAside = null;
+    frame.inert = false;
+    frame.removeAttribute("data-aside");
+    // To the section asked for, within the page that stands there, and with
+    // no entry of the frame's own in this tab's history.
+    if (section !== undefined) frame.contentWindow?.location.replace(address);
+  }
   // Read before the room shows: the room takes the window's scrollbar away
   // (D305), and what the reading's column measures now is what it must
   // keep. One room leading to the other finds the scrollbar already gone.
   const columnBefore = standing ? null : rootWidth();
-  roomBox.replaceChildren(frame);
+  // Never a move of a frame that is there: moved, it would load anew.
+  if (kept === null) roomBox.append(frame);
+  roomFrame = frame;
   roomBox.hidden = false;
   if (columnBefore !== null) holdColumn(columnBefore);
   roomShown = kind;
@@ -15799,6 +15816,10 @@ function openRoom(kind, section, fromHistory = false) {
   // frame that never loads must not leave a step back written for a room
   // nobody can see. Until then the room is a sheet this page can take away.
   roomPending = { kind, section, replace: standing };
+  if (kept !== null) {
+    roomReported();
+    return;
+  }
   roomWatch = window.setTimeout(() => {
     if (roomShown !== kind || roomEntry) return;
     closeRoom();
@@ -15833,30 +15854,62 @@ function closeRoom() {
   roomPending = null;
   roomShown = null;
   roomEntry = false;
-  if (roomBox !== null) {
-    roomBox.replaceChildren();
-    roomBox.hidden = true;
-  }
+  putRoomAway();
+  if (roomBox !== null) roomBox.hidden = true;
   // The scrollbar is back with the room gone, and takes its own width again.
   document.documentElement.style.removeProperty("--room-gutter");
   dressRoomRest(false);
   const opener = roomOpener;
   roomOpener = null;
   if (opener !== null && opener.isConnected) opener.focus();
+  // What a fetch had to say while the room stood over the reading.
+  awaitInstallCalm();
 }
 
 /**
- * Whether closing the standing room now would cut short something it is in
- * the middle of - a model on its way to the device, a dictionary being read
- * in (D397). Asked with the browser's own question for a tab about to close:
+ * The standing room's frame taken out of the page - or, in the middle of a
+ * download or an import, put out of sight where it stands (D399). The focus
+ * leaves it either way: kept in a frame nobody sees, it would take the keys
+ * that turn the pages.
+ */
+function putRoomAway() {
+  const frame = roomFrame;
+  roomFrame = null;
+  if (frame === null) return;
+  if (!roomAtWork(frame)) {
+    frame.remove();
+    return;
+  }
+  frame.blur();
+  frame.inert = true;
+  frame.setAttribute("data-aside", "");
+  roomAside = frame;
+}
+
+/**
+ * The work of the settings put aside is over (D399): their frame goes, and
+ * the sentence the work ended on is said under the bar, the way a fetch of
+ * the reader's own ends (D326) - at once, or in the first calm moment.
+ *
+ * @param {string} said
+ */
+function roomWorkDone(said) {
+  roomAside?.remove();
+  roomAside = null;
+  if (said !== "") endInstalling(said, false);
+}
+
+/**
+ * Whether taking this frame away would cut short something it is in the
+ * middle of - a model on its way to the device, a dictionary being read in
+ * (D397). Asked with the browser's own question for a tab about to close:
  * the settings already answer that one (`beforeunload` in `options.js`), and
  * a second rule here would have to be kept in step with it.
  *
+ * @param {HTMLIFrameElement} frame
  * @returns {boolean}
  */
-function roomAtWork() {
-  const frame = roomBox?.firstElementChild;
-  if (!(frame instanceof HTMLIFrameElement)) return false;
+function roomAtWork(frame) {
   try {
     return frame.contentWindow?.dispatchEvent(new Event("beforeunload", { cancelable: true })) === false;
   } catch {
@@ -15978,12 +16031,18 @@ function walkToRoom(kind, section) {
 // and only from this extension's origin: `message` is a doorway anything can
 // knock on, and the ask is validated field by field (`lib/room-frame.js`).
 window.addEventListener("message", (event) => {
-  if (roomShown === null || roomBox === null) return;
-  const frame = roomBox.firstElementChild;
-  if (!(frame instanceof HTMLIFrameElement) || event.source !== frame.contentWindow) return;
+  const aside = roomAside !== null && event.source === roomAside.contentWindow;
+  if (!aside && (roomFrame === null || event.source !== roomFrame.contentWindow)) return;
   if (event.origin !== location.origin) return;
   const ask = asRoomRequest(event.data);
   if (ask === null) return;
+  if (ask.act === "done") {
+    // On screen, the settings say it themselves.
+    if (aside) roomWorkDone(ask.said);
+    return;
+  }
+  // Nobody presses anything in a room that is out of sight.
+  if (aside) return;
   if (ask.act === "ready") {
     roomReported();
     return;

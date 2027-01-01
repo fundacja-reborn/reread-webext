@@ -44,9 +44,6 @@ async function press(page, what) {
   await page.settle();
 }
 
-/** A download the room is in the middle of: the settings' own answer. */
-const working = (/** @type {Event} */ event) => event.preventDefault();
-
 describe("a press made elsewhere while a room stands over the reading (D397)", () => {
   for (const kind of /** @type {const} */ (["settings", "vocab"])) {
     it(`takes the ${kind} away and shows what was pressed, one step over the text`, async () => {
@@ -119,74 +116,13 @@ describe("a press made elsewhere while a room stands over the reading (D397)", (
     assert.deepEqual([page.standing, page.view, page.depth()], [null, "marks", 2]);
   });
 
-  it("leaves a room that is in the middle of a download, and shows the view when the room is left", async () => {
-    for (const [what, view, depth] of /** @type {const} */ ([["marks", "marks", 2], ["cloud", "cloud", 2], ["library", "list", 0]])) {
-      const page = await onDocument();
-      page.room("settings").addEventListener("beforeunload", working);
-      await press(page, what);
-      assert.deepEqual([page.standing, page.view, page.depth()], ["settings", "doc", 2], `${what}: the download is cut short, or the history moved under it`);
-      page.leaveRoom();
-      await page.settle();
-      assert.deepEqual([page.standing, page.view, page.depth()], [null, view, depth], `${what}, left`);
-    }
-  });
-
-  it("answers a second press once the download is over", async () => {
-    const page = await onDocument();
-    const room = page.room("settings");
-    room.addEventListener("beforeunload", working);
-    await press(page, "marks");
-    room.removeEventListener("beforeunload", working);
-    await press(page, "cloud");
-    assert.deepEqual([page.standing, page.view, page.depth()], [null, "cloud", 2]);
-  });
-
-  it("gives way to a row pressed in the room's own menu afterwards", async () => {
-    const page = await onDocument();
-    page.room("settings").addEventListener("beforeunload", working);
-    await press(page, "marks");
-    page.ask("library");
-    await page.settle();
-    assert.deepEqual([page.standing, page.view, page.depth()], [null, "list", 0]);
-    // And nothing of the press is left for the next room.
-    page.room("vocab");
-    page.leaveRoom();
-    await page.settle();
-    assert.deepEqual([page.standing, page.view, page.depth()], [null, "list", 0]);
-  });
-
-  it("reads a page under a download at once, while its tab is there", async () => {
-    const page = await onDocument();
-    page.room("settings").addEventListener("beforeunload", working);
-    await press(page, "marks");
-    await press(page, "page");
-    assert.deepEqual([page.standing, page.url, page.depth()], ["settings", PAGE.url, 2]);
-    page.pointed.at = null;
-    page.leaveRoom();
-    await page.settle();
-    assert.deepEqual([page.standing, page.view, page.url], [null, "doc", PAGE.url], "the page read is not what the room is left for");
-  });
-
   it("asks nothing of a frame that is not ours to ask", async () => {
     const page = await onDocument();
-    const room = page.room("settings");
-    room.dispatchEvent = () => {
+    page.room("settings").contentWindow.dispatchEvent = () => {
       throw new Error("SecurityError");
     };
     await press(page, "marks");
     assert.deepEqual([page.standing, page.view], [null, "marks"]);
-  });
-
-  it("is told of a download and of an import by the settings themselves", async () => {
-    // The question is the browser's, for a tab about to close; the answer
-    // covers a model on its way and a dictionary or a model being read in.
-    const settings = await readFile(new URL("../src/options/options.js", import.meta.url), "utf8");
-    assert.match(settings, /window\.addEventListener\("beforeunload", \(event\) => \{\s*if \(running === null && !importing\) return;\s*event\.preventDefault\(\);\s*\}\);/);
-  });
-
-  it("is promised in the user guide", async () => {
-    const guide = await readFile(new URL("../docs/GUIDE.md", import.meta.url), "utf8");
-    assert.match(guide, /from another tab or from the toolbar popup closes them and shows what you opened\. While a translation model or a dictionary is being downloaded or imported in the settings, they stay open/);
   });
 
   it("does not change what a press does with no room over the text", async () => {

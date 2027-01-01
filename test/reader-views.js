@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 
 import { describeError } from "../src/lib/messages.js";
 import { ErrorCode, Message, asPage, asResult, fail } from "../src/lib/protocol.js";
+import { asRoomRequest } from "../src/lib/room-frame.js";
 import { asCloudState, asDocState, asMarksState, asPictureState, asRoomState, cloudState, docState, marksState, roomState, underPicture } from "../src/lib/reader/history-state.js";
 
 /**
@@ -13,13 +14,29 @@ import { asCloudState, asDocState, asMarksState, asPictureState, asRoomState, cl
 
 const reader = await readFile(new URL("../src/reader/reader.js", import.meta.url), "utf8");
 
-/** A room's frame: a window that can be asked things, and nothing in it. */
+/** A room's frame: a window that can be asked things and sent to an address, and nothing in it. */
 class Frame {
   title = "";
   src = "";
   isConnected = false;
-  contentWindow = new EventTarget();
+  inert = false;
+  aside = false;
+  /** @type {Frame[]} */
+  box = [];
+  /** @type {string[]} */
+  sent = [];
+  contentWindow = Object.assign(new EventTarget(), { location: { replace: (/** @type {string} */ address) => void this.sent.push(address) } });
   focus() {}
+  blur() {}
+  setAttribute() {
+    this.aside = true;
+  }
+  removeAttribute() {
+    this.aside = false;
+  }
+  remove() {
+    this.box.splice(this.box.indexOf(this), 1);
+  }
 }
 
 /**
@@ -45,8 +62,8 @@ export function tab(entries = [null]) {
   const answer = { is: fail(ErrorCode.NO_PAGE) };
   const stack = [...entries];
   let at = stack.length - 1;
-  /** @type {(event: { state: unknown }) => void} */
-  let step = () => {};
+  /** What the script listens to on its window, by name. @type {Record<string, (event: object) => void>} */
+  const heard = {};
   const history = {
     get state() {
       return stack[at] ?? null;
@@ -62,11 +79,11 @@ export function tab(entries = [null]) {
       setTimeout(() => {
         if (stack[at + by] === undefined) return void said.push("left the reader");
         at += by;
-        step({ state: history.state });
+        heard["popstate"]?.({ state: history.state });
       }, 0);
     },
   };
-  const window = { addEventListener: (/** @type {string} */ _name, /** @type {typeof step} */ listener) => void (step = listener), setTimeout: () => 0, clearTimeout() {} };
+  const window = { addEventListener: (/** @type {string} */ name, /** @type {(event: object) => void} */ listener) => void (heard[name] = listener), setTimeout: () => 0, clearTimeout() {} };
   const document = {
     body: { dataset: /** @type {Record<string, string>} */ ({}) },
     title: "",
@@ -74,12 +91,16 @@ export function tab(entries = [null]) {
     documentElement: { style: { removeProperty() {} } },
     createElement: () => new Frame(),
   };
-  const stepping = reader.slice(reader.indexOf('window.addEventListener("popstate"'));
-  const popstate = stepping.slice(0, stepping.indexOf("\n});\n") + 5);
+  const listeners = ["popstate", "message"]
+    .map((name) => {
+      const from = reader.slice(reader.indexOf(`window.addEventListener("${name}"`));
+      return from.slice(0, from.indexOf("\n});\n") + 5);
+    })
+    .join("");
   // What the script does last, on every load: a room found standing, or the page's own ask.
   const loading = reader.slice(reader.indexOf("const roomStanding = asRoomState(history.state);"));
   assert.match(loading, /^const roomStanding[^;]*;\nif \(roomStanding !== null\) \{[\s\S]*\n\}\s*$/, "the load ends with something else");
-  const cut = ["ownEntry", "onBackPress", "walkToList", "leaveToList", "showCloud", "openCloud", "keepListPlace", "showPage", "setBackDoor", "openRoom", "roomReported", "closeRoom", "leaveRoom", "roomAtWork", "afterRoom"]
+  const cut = ["ownEntry", "onBackPress", "walkToList", "leaveToList", "showCloud", "openCloud", "keepListPlace", "showPage", "setBackDoor", "openRoom", "roomReported", "closeRoom", "leaveRoom", "putRoomAway", "roomAtWork", "roomWorkDone", "afterRoom"]
     .map((name) => {
       const from = reader.search(new RegExp(`\\n(?:async )?function ${name}\\(`));
       assert.ok(from > 0, name);
@@ -87,11 +108,14 @@ export function tab(entries = [null]) {
     })
     .join("");
   const names = {
-    asCloudState, asDocState, asMarksState, asPictureState, asRoomState, cloudState, docState, marksState, roomState, underPicture, asPage, asResult, describeError, ErrorCode, Message,
+    asCloudState, asDocState, asMarksState, asPictureState, asRoomRequest, asRoomState, cloudState, docState, marksState, roomState, underPicture, asPage, asResult, describeError, ErrorCode, Message,
     HTMLIFrameElement: Frame, HTMLElement: Frame,
     history, window, document, said, doors,
     t: (/** @type {string} */ key) => key,
     cloudCopy: { refresh: async () => void said.push("asked") },
+    location: { origin: "here" },
+    endInstalling: (/** @type {string} */ words) => void said.push(words),
+    awaitInstallCalm: () => void said.push("calm"),
     followCloudCopy: () => void said.push("followed"),
     readReaderSource: async () => pointed.at,
     menuButton: doors.menu,
@@ -107,9 +131,10 @@ export function tab(entries = [null]) {
     `let shown = null, marksShown = null, unwindToList = false, pictureStep = false, epoch = 0, listPlace = 0, sourceAt = 0, cloudOpener = null, scrollY = 0;
     const library = { hidden: true }, marksSection = { hidden: true }, navLibrary = {}, navMarks = {}, navSearch = {}, toLibraryEndButton = null, cloudTitle = doors.title;
     const toLibraryButton = { hidden: true, title: "", setAttribute() {} };
-    let roomShown = null, roomEntry = false, roomPending = null, roomOpener = null, roomLeavingTo = null, roomGoing = false, roomWatch = 0;
+    let roomShown = null, roomEntry = false, roomPending = null, roomOpener = null, roomLeavingTo = null, roomGoing = false, roomWatch = 0, roomFrame = null, roomAside = null;
     const ROOM_PAGE = { settings: "settings", vocab: "vocab" }, ROOM_READY_MS = 0;
-    const roomBox = { hidden: true, firstElementChild: null, replaceChildren: (frame = null) => { roomBox.firstElementChild = frame; } };
+    const frames = [];
+    const roomBox = { hidden: true, append: (frame) => { frame.box = frames; frames.push(frame); } };
     const rootWidth = () => 0, holdColumn = () => {}, dressRoomRest = () => {}, closePanels = () => {}, setMarker = () => {}, stopReading = () => {}, dismiss = () => {};
     const renderLive = (page) => { enterView("doc"); shown = { url: page.url, origin: "live" }; marksShown = null; library.hidden = true; marksSection.hidden = true; };
     const cloudOnScreen = () => document.body.dataset.view === "cloud";
@@ -122,16 +147,19 @@ export function tab(entries = [null]) {
     const openSaved = async (url) => { keepListPlace(); enterView("doc"); shown = { url, origin: "saved" }; marksShown = null; library.hidden = true; marksSection.hidden = true; };
     const openBook = openSaved;
     ${cut}
-    ${popstate}
+    ${listeners}
     return {
       showPage, onBackPress, leaveToList, afterRoom, openCloud, showMarks, openSaved, showLibrary, leaveRoom,
       /** The script's own end: what a load does with the entry it stands on. */
       load: () => { ${loading} },
       /** The settings or the saved phrases over the reading, reported for duty. */
-      room: (kind, loads = true) => { openRoom(kind); if (loads) roomReported(); return roomBox.firstElementChild.contentWindow; },
+      room: (kind, loads = true, section = undefined) => { openRoom(kind, section); if (loads) roomReported(); return roomFrame; },
       /** A row of the standing room's own menu. */
       ask: (view) => { roomLeavingTo = view; leaveRoom(); },
       get standing() { return roomShown; },
+      frames,
+      /** Whether the room's box covers the window. */
+      get covered() { return !roomBox.hidden; },
       get url() { return shown?.url ?? null; },
       live: () => { enterView("doc"); shown = { url: "live", origin: "live" }; library.hidden = true; },
       scroll: (y) => { scrollY = y; },
@@ -143,5 +171,7 @@ export function tab(entries = [null]) {
     };`,
   )(...Object.values(names));
   const settle = () => new Promise((resolve) => setTimeout(resolve, 25));
-  return Object.assign(page, { said, doors, pointed, answer, history, document, settle, depth: () => at });
+  /** A frame's page asking the reader for something. @param {Frame} frame @param {object} ask */
+  const tell = (frame, ask) => heard["message"]?.({ source: frame.contentWindow, origin: "here", data: { reread: "room", ...ask } });
+  return Object.assign(page, { tell, said, doors, pointed, answer, history, document, settle, depth: () => at });
 }
