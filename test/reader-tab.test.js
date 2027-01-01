@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { openLibrary, openMarks, openReader, readInReader } from "../src/background/reader-tab.js";
+import { openCloud, openLibrary, openMarks, openReader, readInReader } from "../src/background/reader-tab.js";
 import { READER_SOURCE_KEY, READER_TAB_KEY, readReaderSource } from "../src/lib/session.js";
 import { fakeBrowser } from "./fake-browser.js";
 
@@ -226,6 +226,38 @@ describe("the highlights entry", () => {
     // that seat must fall out as garbage, not as a tab source.
     for (const marks of [false, 1, "true", {}]) {
       const { deps } = reader({ session: { [READER_SOURCE_KEY]: { marks, at: 5 } } });
+      assert.equal(await readReaderSource(deps.session), null);
+    }
+  });
+});
+
+describe("the entry of the sync (D393)", () => {
+  it("points the reader at the page of the sync, then opens it", async () => {
+    const { state, deps } = reader();
+
+    await openCloud(deps);
+
+    assert.deepEqual(state.stored[READER_SOURCE_KEY], { cloud: true, at: 1000 });
+    assert.deepEqual(state.created, [READER_URL]);
+    assert.deepEqual(await readReaderSource(deps.session), { cloud: true, at: 1000 });
+  });
+
+  it("replaces a source the reader was pointed at, and only raises the tab", async () => {
+    const { state, deps } = reader({
+      tabs: [{ id: 7, windowId: 3 }],
+      session: { [READER_TAB_KEY]: 7, [READER_SOURCE_KEY]: { tabId: 4, at: 1 } },
+    });
+
+    await openCloud(deps);
+
+    assert.deepEqual(state.stored[READER_SOURCE_KEY], { cloud: true, at: 1000 });
+    assert.deepEqual(state.created, []);
+    assert.equal(state.selected, 7);
+  });
+
+  it("reads a cloud flag that is not exactly true as no source", async () => {
+    for (const cloud of [false, 1, "true", {}]) {
+      const { deps } = reader({ session: { [READER_SOURCE_KEY]: { cloud, at: 5 } } });
       assert.equal(await readReaderSource(deps.session), null);
     }
   });

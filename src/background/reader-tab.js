@@ -20,6 +20,7 @@ import { webext } from "../lib/browser.js";
 import {
   clearReaderSource,
   readReaderTab,
+  writeCloudSource,
   writeMarksSource,
   writeReaderSource,
   writeReaderTab,
@@ -139,5 +140,20 @@ export async function openMarks(deps = {}) {
   const now = deps.now ?? Date.now;
 
   await writeMarksSource(now, session);
+  await openReader(deps);
+}
+
+/**
+ * The menus' "Sync through your cloud" row on the settings and the saved
+ * phrases (D393): the highlights' bargain, for the page of the sync.
+ *
+ * @param {ReaderTabDeps} [deps]
+ * @returns {Promise<void>}
+ */
+export async function openCloud(deps = {}) {
+  const session = deps.session ?? webext().storage.session;
+  const now = deps.now ?? Date.now;
+
+  await writeCloudSource(now, session);
   await openReader(deps);
 }

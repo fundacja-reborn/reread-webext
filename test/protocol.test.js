@@ -228,6 +228,7 @@ describe("asRequest", () => {
       Message.OPEN_READER,
       Message.OPEN_LIBRARY,
       Message.OPEN_MARKS,
+      Message.OPEN_CLOUD,
       Message.OPEN_VOCABULARY,
       Message.OPEN_SETTINGS,
       Message.LIST_PHRASES,
@@ -249,6 +250,11 @@ describe("asRequest", () => {
     assert.deepEqual(asRequest({ kind: Message.OPEN_MARKS, sourceTabId: 42, scope: "x" }), {
       kind: Message.OPEN_MARKS,
     });
+  });
+
+  it("lets open-cloud carry nothing even when something was sent along (D393)", () => {
+    // It opens a page; sending and downloading are presses there.
+    assert.deepEqual(asRequest({ kind: Message.OPEN_CLOUD, sourceTabId: 42, act: "send" }), { kind: Message.OPEN_CLOUD });
   });
 
   it("lets open-vocabulary carry a phrase to look up, and nothing else (D197)", () => {

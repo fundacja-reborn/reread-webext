@@ -24,7 +24,7 @@ import { detectLanguage, foreignLanguage, phraseLanguage } from "../lib/detect.j
 import { everyWordKnown, lookUpAnswer } from "../lib/dict/lookup.js";
 import { readPage } from "./page.js";
 import { installMenus, menuDoor } from "./menus.js";
-import { openLibrary, openMarks, openReader, readInReader } from "./reader-tab.js";
+import { openCloud, openLibrary, openMarks, openReader, readInReader } from "./reader-tab.js";
 import { openSettings, openVocabulary } from "./room-tab.js";
 import {
   countPhrases,
@@ -211,6 +211,10 @@ async function handle(request, sender) {
     case Message.OPEN_MARKS: {
       // The reader's own view by another door: not about any tab either.
       await openMarks({ from: sender.tab?.id });
+      return ok(null);
+    }
+    case Message.OPEN_CLOUD: {
+      await openCloud({ from: sender.tab?.id });
       return ok(null);
     }
     case Message.OPEN_VOCABULARY: {

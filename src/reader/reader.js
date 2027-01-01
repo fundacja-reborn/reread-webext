@@ -6228,6 +6228,19 @@ async function showPage(firstLoad = false) {
     return;
   }
 
+  // The row of the sync, pressed in the menu of the settings or of the saved
+  // phrases (D393), on the terms of the highlights' row above.
+  if ("cloud" in source) {
+    const standing = asCloudState(history.state);
+    if (standing === null) {
+      openCloud(menuButton);
+    } else {
+      hideNotice();
+      showCloud(standing.over);
+    }
+    return;
+  }
+
   const response = await webext().runtime.sendMessage({ kind: Message.READ_PAGE });
   if (turn !== epoch) return;
   const result = /** @type {import("../lib/protocol.js").Result<unknown>} */ (asResult(response));
@@ -15672,7 +15685,7 @@ let roomPending = null;
 let roomOpener = null;
 
 /** Where the standing room asked to be left for - read by the step back. */
-/** @type {"library" | "marks" | null} */
+/** @type {import("../lib/room-frame.js").RoomView | null} */
 let roomLeavingTo = null;
 
 /**
@@ -15842,7 +15855,7 @@ function leaveRoom() {
  * plain way out, because the view underneath never left - and otherwise the
  * row its menu pressed, answered in the reader's own grammar (D108, D243).
  *
- * @param {"library" | "marks" | null} leavingFor
+ * @param {import("../lib/room-frame.js").RoomView | null} leavingFor
  * @returns {boolean} whether the leaving was answered here
  */
 function afterRoom(leavingFor) {
@@ -15855,6 +15868,13 @@ function afterRoom(leavingFor) {
     const scope = shown === null ? null : shown.url;
     history.pushState(marksState(scope), "");
     void showMarks(scope, { fresh: true });
+    return true;
+  }
+  if (leavingFor === "cloud") {
+    // The room may have been opened over that very page, which never left -
+    // but the connection may have been made or ended in the room meanwhile.
+    if (cloudOnScreen()) void cloudCopy.refresh();
+    else openCloud(menuButton);
     return true;
   }
   return false;

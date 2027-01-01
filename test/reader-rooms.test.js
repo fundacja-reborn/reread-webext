@@ -45,6 +45,7 @@ describe("what a framed room asks the reader for (D243)", () => {
     assert.deepEqual(asRoomRequest({ reread: "room", act: "ready" }), { act: "ready" });
     assert.deepEqual(asRoomRequest({ reread: "room", act: "close" }), { act: "close" });
     assert.deepEqual(asRoomRequest({ reread: "room", act: "view", view: "marks" }), { act: "view", view: "marks" });
+    assert.deepEqual(asRoomRequest({ reread: "room", act: "view", view: "cloud" }), { act: "view", view: "cloud" });
     assert.deepEqual(asRoomRequest({ reread: "room", act: "room", room: "vocab" }), { act: "room", room: "vocab" });
     assert.deepEqual(asRoomRequest({ reread: "room", act: "room", room: "settings", section: "dictionaries" }), {
       act: "room",

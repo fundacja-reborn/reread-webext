@@ -4190,6 +4190,15 @@ document.getElementById("nav-marks")?.addEventListener("click", () => {
   }
   void webext().runtime.sendMessage({ kind: Message.OPEN_MARKS }).catch(() => {});
 });
+// Shown and hidden with the connection, by the section itself (`cloud-copy.js`).
+document.getElementById("nav-cloud")?.addEventListener("click", () => {
+  setMenu(false);
+  if (inReader) {
+    askReader({ act: "view", view: "cloud" });
+    return;
+  }
+  void webext().runtime.sendMessage({ kind: Message.OPEN_CLOUD }).catch(() => {});
+});
 document.getElementById("nav-vocabulary")?.addEventListener("click", () => {
   setMenu(false);
   if (inReader) {
