@@ -506,6 +506,15 @@ describe("what the public texts say of Dropbox", () => {
     assert.doesNotMatch(privacy, /re\/read suggests none, and we neither/);
     assert.ok(privacy.includes("Settings offers these two choices and selects neither for you."));
     for (const text of [readme, privacy, guide]) assert.match(text, /how many accounts use (?:it|re\/read there) and how active it is/);
+    for (const text of [readme, guide]) assert.ok(text.includes("how active it is, in totals without names."));
+    assert.ok(privacy.includes("These are totals, without names or e-mail addresses, so we do not know who uses it."));
+  });
+
+  it("asks Dropbox for the files only, so the promise about the name and the address holds", async () => {
+    assert.ok(privacy.includes("re/read does not ask Dropbox for your name or your e-mail address either."));
+    const scopes = new URL(await authorizeAddress(newVerifier())).searchParams.get("scope")?.split(" ") ?? [];
+    assert.ok(scopes.length > 0);
+    for (const scope of scopes) assert.match(scope, /^files\./);
   });
 
   it("tells of the requests that are made to give the permission back", () => {
