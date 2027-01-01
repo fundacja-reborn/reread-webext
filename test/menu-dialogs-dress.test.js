@@ -56,13 +56,23 @@ describe("the menu's rows (D342)", () => {
     const row = /\.nav-menu a,\s*\.nav-menu button:not\(\.panel-more\) \{([^}]*)\}/.exec(shared);
     assert.ok(row !== null, "the row's rule is gone");
     const dress = String(row?.[1]);
-    assert.match(dress, /min-height: 44px;/);
+    assert.match(dress, /min-height: var\(--menu-row\);/);
     // The words keep the column's edge; the row reaches past them, and
     // that is the wash's room.
-    assert.match(dress, /width: calc\(100% \+ 1\.2rem\);[\s\S]*margin-inline: -0\.6rem;\s*padding: 0\.55rem 0\.6rem;/);
+    assert.match(dress, /width: calc\(100% \+ 1\.2rem\);[\s\S]*margin-inline: -0\.6rem;\s*padding: var\(--menu-row-air\) 0\.6rem;/);
     assert.match(dress, /border: none;\s*border-radius: var\(--ui-radius-m\);\s*background: none;/);
     assert.match(shared, /\.nav-menu a:hover,\s*\.nav-menu button:not\(\.panel-more\):hover \{\s*background: var\(--ui-fill-hover\);\s*\}/);
     assert.doesNotMatch(shared, /\.nav-menu[^{]*\{[^}]*border-bottom:/);
+  });
+
+  it("are 36px tall, and 44px on a touch screen (D394)", () => {
+    const tokens = [...shared.matchAll(/--menu-row: ([^;]+);\s*--menu-row-air: ([^;]+);/g)].map((match) => [match[1], match[2]]);
+    assert.deepEqual(tokens, [["2.25rem", "0.35rem"], ["44px", "0.55rem"]]);
+    assert.match(shared, /@media \(pointer: coarse\) \{\s*:root \{\s*--menu-row: 44px;/, "a finger on a phone gets a mouse's row, or a Boox does not get the 36px");
+    // No sheet gives a row another height of its own.
+    for (const sheet of [reader, file("src/options/options.css"), file("src/vocab/vocab.css")]) {
+      assert.doesNotMatch(sheet, /\.nav-menu (?:a|button)[^{]*\{[^}]*(?:min-)?height:/);
+    }
   });
 
   it("say their group in the reader's menu, and the groups stand unbroken in one order", () => {
@@ -100,7 +110,7 @@ describe("the menu's rows (D342)", () => {
   it("frame the row that asks Sure? in the accent, without moving it", () => {
     assert.match(
       reader,
-      /\.nav-menu #nav-delete\[data-armed\],\s*\.nav-menu #nav-delete\[data-armed\]:hover \{\s*padding: calc\(0\.55rem - 1px\) calc\(0\.6rem - 1px\);\s*border: 1px solid var\(--page-accent\);\s*background: none;/,
+      /\.nav-menu #nav-delete\[data-armed\],\s*\.nav-menu #nav-delete\[data-armed\]:hover \{\s*padding: calc\(var\(--menu-row-air\) - 1px\) calc\(0\.6rem - 1px\);\s*border: 1px solid var\(--page-accent\);\s*background: none;/,
     );
   });
 });

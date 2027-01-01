@@ -104,6 +104,45 @@ describe("the foot of a panel that scrolls within itself (D246, D247)", () => {
     assert.doesNotMatch(page, /\.nav-menu[^{]*\{[^}]*border-bottom:/, "a menu row draws a line under itself again");
   });
 
+  it("is a few pixels of air under a menu that does not scroll, and the answer does not chase itself (D394)", async () => {
+    const styles = await source("reader/reader.css");
+    assert.match(styles, /\.nav-menu\[data-fits="true"\] \.panel-more \{\s*min-height: 0\.5rem;\s*\}/);
+    assert.match(styles, /\.nav-menu\[data-fits="true"\] \.panel-more-glyph \{\s*display: none;/, "the hidden chevron still holds the strip open");
+    const body = bodyOf(await source("reader/reader.js"), "dressPanelMore");
+    const dress = new Function("displayPanel", "menuPanel", "panelFoot", body.slice(body.indexOf("{") + 1));
+    /** A menu of `rows` px in a window that gives it `room`, whose strip follows the attribute. */
+    const menu = (/** @type {number} */ rows, /** @type {number} */ room) => ({
+      hidden: false,
+      scrollTop: 0,
+      dataset: /** @type {Record<string, string>} */ ({}),
+      get scrollHeight() {
+        return rows + (this.dataset["fits"] === "true" ? 8 : 40);
+      },
+      get clientHeight() {
+        return Math.min(room, this.scrollHeight);
+      },
+    });
+    for (const [rows, room, fits] of /** @type {[number, number, string][]} */ ([[300, 600, "true"], [560, 600, "true"], [570, 600, "false"], [900, 600, "false"]])) {
+      const panel = menu(rows, room);
+      for (let asked = 0; asked < 4; asked += 1) {
+        dress(null, panel, () => null);
+        assert.deepEqual([panel.dataset["fits"], panel.dataset["more"]], [fits, fits === "true" ? "false" : "true"], `${rows} in ${room}, asked ${asked + 1} times`);
+      }
+    }
+    // Scrolled to its end a long menu has nothing below, and still does not fit: its strip stays.
+    const scrolled = menu(900, 600);
+    dress(null, scrolled, () => null);
+    scrolled.scrollTop = 340;
+    dress(null, scrolled, () => null);
+    assert.deepEqual([scrolled.dataset["fits"], scrolled.dataset["more"]], ["false", "false"]);
+    // A window made lower under an open menu brings the strip and its chevron back.
+    const turned = menu(560, 600);
+    dress(null, turned, () => null);
+    Object.defineProperty(turned, "clientHeight", { get: () => 400 });
+    dress(null, turned, () => null);
+    assert.deepEqual([turned.dataset["fits"], turned.dataset["more"]], ["false", "true"]);
+  });
+
   it("is drawn at the size of a glyph that is the whole of its button (D253)", async () => {
     const styles = await source("reader/reader.css");
     // The pager's rule, where the words step aside under a phone's width and

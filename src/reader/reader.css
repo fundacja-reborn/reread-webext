@@ -655,7 +655,7 @@ html {
    the same under a pointer that has not moved since the first press. */
 .nav-menu #nav-delete[data-armed],
 .nav-menu #nav-delete[data-armed]:hover {
-  padding: calc(0.55rem - 1px) calc(0.6rem - 1px);
+  padding: calc(var(--menu-row-air) - 1px) calc(0.6rem - 1px);
   border: 1px solid var(--page-accent);
   background: none;
   color: var(--page-fg);
@@ -841,6 +841,19 @@ html {
 
 :is(.reader-panel, .nav-menu)[data-more="true"] .panel-more-glyph {
   visibility: visible;
+}
+
+/* A menu with every row in the window has nothing to say at its foot, and
+   the strip was 40px of empty paper under the last row (D394). It is the
+   menu's own air then, as tall as under the menus of the other pages. The
+   rows are not moved by it: the strip stands under them, and it changes
+   only where nothing scrolls (`dressPanelMore`, reader.js). */
+.nav-menu[data-fits="true"] .panel-more {
+  min-height: 0.5rem;
+}
+
+.nav-menu[data-fits="true"] .panel-more-glyph {
+  display: none;
 }
 
 /* No shadow on e-ink paper (D234): a panel dithers a gradient into noise -

@@ -1009,12 +1009,31 @@ button.page-mark:hover {
 
 /* The small menu behind a page's drawn ☰ button: the extension's own pages
    linking to one another, and in the reader the acts on the open document.
-   Quiet, full-width rows, each a finger-sized target, with a wash under
-   the pointer; a line stands only between two groups of rows (D342) -
+   Quiet, full-width rows with a wash under the pointer; a line stands only between two groups of rows (D342) -
    until then a line stood under every row, seventeen of them in the
    reader's menu, and said nothing about which rows belong together. The
    interface font is said outright because the reader page reads in a
-   serif. */
+   serif.
+
+   A row is 36px tall, and 44px on a touch screen (D394). It was 44px
+   everywhere, which is a finger's measure: under a mouse seventeen such
+   rows stood too far apart to be read as one list (Michał, 2027-01-01).
+   Two rows touch, so what is drawn is also what answers the press - there
+   is no room for the unseen reach of the controls over a list (D382) - and
+   a phone and a tablet keep the 44px. `pointer` and not `any-pointer`: a
+   Boox answers `pointer: fine`, and Michał wants the 36px there too. */
+:root {
+  --menu-row: 2.25rem;
+  --menu-row-air: 0.35rem;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --menu-row: 44px;
+    --menu-row-air: 0.55rem;
+  }
+}
+
 .nav-menu {
   /* Air under the last row: its line is gone (below), and the panel's paper
      ended right at the row's foot (Michał's smoke, 2026-08-29). */
@@ -1037,9 +1056,9 @@ button.page-mark:hover {
   display: flex;
   align-items: center;
   width: calc(100% + 1.2rem);
-  min-height: 44px;
+  min-height: var(--menu-row);
   margin-inline: -0.6rem;
-  padding: 0.55rem 0.6rem;
+  padding: var(--menu-row-air) 0.6rem;
   border: none;
   border-radius: var(--ui-radius-m);
   background: none;
