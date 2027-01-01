@@ -2,7 +2,7 @@
   "locale_code": { "message": "es" },
 
   "extension_description": {
-    "message": "Lee artículos web y libros EPUB sin conexión - y aprende el idioma en que los lees. Nada de lo que lees sale de tu dispositivo."
+    "message": "Lee artículos web y libros EPUB sin conexión - y aprende el idioma en que los lees. Nada de ello llega a nosotros."
   },
 
   "pair_label": {
@@ -100,7 +100,7 @@
 
   "vocab_title": { "message": "re/read - frases guardadas" },
   "vocab_intro": {
-    "message": "Todas las frases que guardaste para este par de idiomas, las más recientes primero - guardadas mientras leías y almacenadas solo en este dispositivo. «$LEARNED$» pasa una frase a la lista «Aprendidas» y le quita los subrayados; «$EDIT$» reescribe sus significados, uno por línea. Varios significados a la vez: sepáralos con punto y coma. Junto a una frase, dos números - una lupa y un libro: cuántas veces la consultaste (abriste su burbuja) y cuántas veces apareció en los textos que terminaste - una parte de un libro que dejaste con «Siguiente» bajo el texto, o un artículo marcado como leído. La lista puede ordenarse por cualquiera de los dos.",
+    "message": "Todas las frases que guardaste para este par de idiomas, las más recientes primero - guardadas mientras leías y almacenadas en este dispositivo. «$LEARNED$» pasa una frase a la lista «Aprendidas» y le quita los subrayados; «$EDIT$» reescribe sus significados, uno por línea. Varios significados a la vez: sepáralos con punto y coma. Junto a una frase, dos números - una lupa y un libro: cuántas veces la consultaste (abriste su burbuja) y cuántas veces apareció en los textos que terminaste - una parte de un libro que dejaste con «Siguiente» bajo el texto, o un artículo marcado como leído. La lista puede ordenarse por cualquiera de los dos.",
     "placeholders": {
       "learned": { "content": "$1", "example": "Aprendida" },
       "edit": { "content": "$2", "example": "Editar" }
@@ -2700,7 +2700,7 @@
   },
 
   "options_save_sentence_more": {
-    "message": "La oración se muestra después bajo la frase en la página de frases guardadas. Si una frase se guardó antes sin oración, la oración que la rodea se guarda la próxima vez que abres su burbuja en una página. Como la frase, la oración se guarda solo en este dispositivo. Desactivado, no se guarda ninguna oración nueva, pero las guardadas antes no se eliminan.",
+    "message": "La oración se muestra después bajo la frase en la página de frases guardadas. Si una frase se guardó antes sin oración, la oración que la rodea se guarda la próxima vez que abres su burbuja en una página. Como la frase, la oración se guarda en este dispositivo. Desactivado, no se guarda ninguna oración nueva, pero las guardadas antes no se eliminan.",
     "description": "The rest of the options_save_sentence_hint description, behind the row's More button."
   },
   "options_no_translation": { "message": "Usar sin modelo de traducción" },
