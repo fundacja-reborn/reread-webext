@@ -375,9 +375,10 @@ function restorePart(part) {
 function dimSections() {
   for (const link of document.querySelectorAll("#sections a[href^='#']")) {
     if (!(link instanceof HTMLAnchorElement)) continue;
-    const section = document.getElementById(link.hash.slice(1));
-    const owner = section?.closest("section, details") ?? null;
-    const empty = searching && (owner === null || (owner instanceof HTMLElement && owner.hidden !== false));
+    // The heading the line names, put away by itself or with what it stands
+    // in: a part of a section can be empty while the section is not (D378).
+    const heading = document.getElementById(link.hash.slice(1));
+    const empty = searching && (heading === null || heading.closest("[hidden]") !== null);
     link.setAttribute("aria-disabled", String(empty));
     link.classList.toggle("is-empty", empty === true);
   }

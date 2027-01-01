@@ -19,6 +19,26 @@
 /** Where the marker moves: the heading whose section is being read. */
 const CURRENT = "location";
 
+/** A part of a section, one level under it in the list (D378). */
+const PART = "sub";
+
+/**
+ * What a part's line starts with in the bar's list, where a native select
+ * draws no step of its own. An em space, by its number: nobody sees one in a
+ * diff.
+ */
+const STEP = String.fromCodePoint(0x2003);
+
+/**
+ * Where the last press in the list landed, and where the page stood then.
+ * Until the page moves, that is what is being read, whatever the headings
+ * say: near the foot of the page a heading cannot reach the top of the
+ * window, and two headings close to each other are both past the line.
+ *
+ * @type {{ id: string, at: number } | null}
+ */
+let chosen = null;
+
 /**
  * The links of the table of contents, in the page's order, with the heading
  * each of them names. A link whose heading is gone is dropped rather than
@@ -80,11 +100,28 @@ export function fillSectionSelect() {
     const option = document.createElement("option");
     option.value = id;
     option.textContent = link.textContent ?? id;
+    if (link.classList.contains(PART)) option.className = PART;
     select.append(option);
   }
   // The reading has not moved because the list was rebuilt: the section that
   // was showing keeps the select, unless it is the one that just left.
   if (wanted.some(({ id }) => id === current)) select.value = current;
+  stepIn(select);
+}
+
+/**
+ * The parts a step in under their sections, in the bar's list - all but the
+ * one that is chosen. What the closed select shows is the chosen line, as the
+ * bar's own title, and a title that starts with a gap is a title out of line.
+ *
+ * @param {HTMLSelectElement} select
+ */
+function stepIn(select) {
+  for (const option of select.options) {
+    const name = (option.textContent ?? "").replace(STEP, "");
+    const wanted = option.className === PART && !option.selected ? STEP + name : name;
+    if (option.textContent !== wanted) option.textContent = wanted;
+  }
 }
 
 /**
@@ -100,6 +137,8 @@ export function fillSectionSelect() {
 function readingNow(list) {
   const visible = list.filter(onPage);
   if (visible.length === 0) return null;
+  const landed = chosen;
+  if (landed !== null && landed.at === window.scrollY && visible.some(({ id }) => id === landed.id)) return landed.id;
   const foot = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
   if (foot) return String(visible[visible.length - 1]?.id);
 
@@ -123,15 +162,55 @@ function readingNow(list) {
  */
 function markCurrent(list) {
   const now = readingNow(list);
+  /** The section over the line at hand. @type {HTMLAnchorElement | null} */
+  let around = null;
   for (const { link, id } of list) {
-    if (id === now) link.setAttribute("aria-current", CURRENT);
-    else link.removeAttribute("aria-current");
+    const part = link.classList.contains(PART);
+    if (!part) around = link;
+    link.classList.remove("is-around");
+    if (id !== now) {
+      link.removeAttribute("aria-current");
+      continue;
+    }
+    if (part) around?.classList.add("is-around");
+    if (link.hasAttribute("aria-current")) continue;
+    link.setAttribute("aria-current", CURRENT);
+    keepInColumn(link);
   }
   const select = document.getElementById("section-jump");
-  if (select instanceof HTMLSelectElement && now !== null && select.value !== now) {
-    // Only when the list already holds it: a rebuild is on its way otherwise.
-    if ([...select.options].some((option) => option.value === now)) select.value = now;
-  }
+  if (!(select instanceof HTMLSelectElement)) return;
+  // Only when the list already holds it: a rebuild is on its way otherwise.
+  if (now !== null && select.value !== now && [...select.options].some((option) => option.value === now)) select.value = now;
+  stepIn(select);
+}
+
+/**
+ * The marked line, in sight where the window is too short for the whole
+ * column. The column's own scrolling and nothing else's: `scrollIntoView`
+ * would be free to move the page the reader is reading.
+ *
+ * @param {HTMLElement} link
+ */
+function keepInColumn(link) {
+  const column = document.getElementById("sections");
+  if (column === null || column.scrollHeight <= column.clientHeight) return;
+  const line = link.getBoundingClientRect();
+  const box = column.getBoundingClientRect();
+  if (line.top < box.top) column.scrollTop -= box.top - line.top;
+  else if (line.bottom > box.bottom) column.scrollTop += line.bottom - box.bottom;
+}
+
+/**
+ * A press in either shape of the list: the page goes there, and the marker
+ * with it.
+ *
+ * @param {string} id
+ */
+function choose(id) {
+  history.replaceState(null, "", `#${id}`);
+  land(id);
+  chosen = { id, at: window.scrollY };
+  markCurrent(entries());
 }
 
 /**
@@ -216,8 +295,8 @@ export function armSections() {
   // The headings are watched rather than the scroll: a scroll listener on a
   // page this long is a measurement per frame, and what actually matters is
   // the moment a heading crosses the line. The verdict itself is taken by
-  // measuring all nine headings, which is cheaper than it sounds and is the
-  // only way to be right about "the last one past the line".
+  // measuring every heading in the list, which is cheaper than it sounds and
+  // is the only way to be right about "the last one past the line".
   if (typeof IntersectionObserver === "function") {
     const watch = new IntersectionObserver(() => markCurrent(entries()), {
       threshold: [0, 1],
@@ -235,16 +314,13 @@ export function armSections() {
     const link = event.target instanceof Element ? event.target.closest("a[href^='#']") : null;
     if (!(link instanceof HTMLAnchorElement)) return;
     event.preventDefault();
-    const id = link.hash.slice(1);
-    history.replaceState(null, "", link.hash);
-    land(id);
+    choose(link.hash.slice(1));
   });
 
   document.getElementById("section-jump")?.addEventListener("change", (event) => {
     const select = event.target;
     if (!(select instanceof HTMLSelectElement) || select.value === "") return;
-    history.replaceState(null, "", `#${select.value}`);
-    land(select.value);
+    choose(select.value);
   });
 
   // Every other address on the page: the pair's way to the models, the

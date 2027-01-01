@@ -372,7 +372,7 @@ The copy cannot be set up in a private window, because the browser deletes every
 
 ## The settings page
 
-The settings page is grouped into sections: **Languages**, **Bubble and phrases**, **Reading view**, **Reading aloud**, **Data and copies**, **Switched-off sites**, **Custom CSS** and **About re/read**. A table of contents beside it follows what you are reading. The search field over it narrows the page to the settings whose name or description contains what you type; accents need not be typed. Every setting has its own address (`#s-<name>`), so a link to one lands on it. A **First steps** block at the top lists what a fresh installation still needs: a translation model or a dictionary, and the toolbar button pinned.
+The settings page is grouped into sections: **Languages**, **Bubble and phrases**, **Reading view**, **Reading aloud**, **Data and copies**, **Switched-off sites**, **Custom CSS** and **About re/read**. A table of contents beside it lists the sections, with their parts (for example **Dictionaries** or **Backups**) under them, and follows what you are reading. In a narrow window or on a phone the same list opens from the name of the section in the bar at the top. The search field over it narrows the page to the settings whose name or description contains what you type; accents need not be typed. Every setting has its own address (`#s-<name>`), so a link to one lands on it. A **First steps** block at the top lists what a fresh installation still needs: a translation model or a dictionary, and the toolbar button pinned.
 
 ### Languages
 

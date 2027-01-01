@@ -28,7 +28,7 @@ const SECTIONS = [
   { id: "bubble-and-phrases", key: "options_section_bubble", subs: ["bubble", "saved-phrases"] },
   { id: "reading-view", key: "options_section_reading", subs: ["paged-layout"] },
   { id: "reading-aloud", key: "options_section_aloud", subs: [] },
-  { id: "data", key: "options_section_data", subs: ["copies"] },
+  { id: "data", key: "options_section_data", subs: ["copies", "cloud-copy"] },
   // Switched-off sites is the one section that really is about where re/read
   // works: on a site in the list nothing happens at all. The reader-only
   // switch used to stand over it under a heading that said so of both, which
@@ -103,12 +103,27 @@ describe("the settings page's sections", () => {
     const markup = await source("options/options.html");
     const from = markup.indexOf('<nav id="sections"');
     const nav = markup.slice(from, markup.indexOf("</nav>", from));
-    const listed = [...nav.matchAll(/href="#([a-z-]+)"/g)].map((match) => String(match[1]));
+    const links = [...nav.matchAll(/<a ([^>]*)>/g)].map((match) => String(match[1]));
+    /** @param {string} name @param {string} attributes */
+    const value = (name, attributes) => new RegExp(`${name}="#?([^"]+)"`).exec(attributes)?.[1] ?? "";
     assert.deepEqual(
-      listed,
-      ["first-steps", ...SECTIONS.map((section) => section.id)],
+      links.map((link) => value("href", link)),
+      ["first-steps", ...SECTIONS.flatMap((section) => [section.id, ...section.subs])],
       "the table of contents and the page disagree about the sections",
     );
+    // The parts a level under their sections (D378), all of the page's: an h3
+    // that is an address and is not in the list is a place nobody is told of.
+    const parts = SECTIONS.flatMap((section) => section.subs);
+    assert.deepEqual(links.filter((link) => /\bsub\b/.test(value("class", link))).map((link) => value("href", link)), parts);
+    assert.deepEqual([...markup.matchAll(/<h3 id="([a-z-]+)"/g)].map((match) => match[1]), parts);
+    for (const link of links.slice(1)) {
+      const id = value("href", link);
+      // Called what its heading is called, and off the page together with it.
+      const heading = new RegExp(`<h[23] id="${id}" data-i18n="([a-z_]+)"`).exec(markup)?.[1];
+      assert.equal(value("data-i18n", link), heading, id);
+      const gone = new RegExp(`<section class="translation-only" aria-labelledby="${id}"`).test(markup);
+      assert.equal(/\btranslation-only\b/.test(value("class", link)), gone, `${id} is in the list while its section is not on the page`);
+    }
   });
 
   it("keeps every address the rest of the extension still names", async () => {

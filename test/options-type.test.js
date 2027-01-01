@@ -76,6 +76,7 @@ describe("the settings page's type", () => {
     assert.match(rule(css, ".row-note"), /font-size: var\(--ui-small\)/, "a row's description is off the scale");
     assert.match(rule(css, "p.explain,\n.hint"), /font-size: var\(--ui-small\)/, "a section's opening paragraph is off the scale");
     assert.match(rule(css, ".sections a"), /font-size: var\(--ui-text\)/, "the table of contents is off the scale");
+    assert.match(rule(css, ".sections a.sub"), /font-size: var\(--ui-small\)/, "the second level of the table of contents is off the scale");
     assert.match(rule(css, ".bar-sections"), /font-size: var\(--ui-h4\)/, "the bar's title is off the scale");
     // No stray sizes left behind: every one of them went into a token. The
     // badge's 0.75rem is the one exception and says why beside itself; `code`

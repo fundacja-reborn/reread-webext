@@ -578,6 +578,28 @@ mark.hit {
   overflow-wrap: break-word;
 }
 
+/* A part of a section, under the section's own line (D378): the small print's
+   size and a step in, which is enough to tell the two levels apart without a
+   rule or a tone of their own. */
+.sections a.sub {
+  padding-block: 0.25rem;
+  padding-inline-start: 1.5rem;
+  font-size: var(--ui-small);
+}
+
+/* A finger needs the line as tall as the section's own. */
+@media (any-pointer: coarse) {
+  .sections a.sub {
+    padding-block: 0.5rem;
+  }
+}
+
+/* The section the marked part belongs to: its name in the page's full ink, so
+   the eye finds both levels, and no second marker. */
+.sections a.is-around {
+  color: var(--page-fg);
+}
+
 /* Under a pointer the whole line answers, the way a card's rows do (D265):
    the list is a column of doors, and a door that only underlines a word says
    less than one that lights up. Nothing depends on it - a finger and an e-ink
