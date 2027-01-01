@@ -120,6 +120,16 @@ import {
  */
 let running = null;
 
+/**
+ * How much work is under way on this page that leaving it would cut short,
+ * each from its press to its last write: a model or a dictionary being
+ * downloaded or read in, a dictionary being deleted.
+ */
+let atWork = 0;
+
+/** What the work said last, once it is an outcome and not a step on the way. */
+let workSaid = "";
+
 // First, so every row and status below lands on a page already speaking the
 // catalogue's language.
 localizePage();
@@ -1179,6 +1189,7 @@ function tellCopy(id, holds, at) {
  * @param {"idle" | "busy" | "error"} [tone]
  */
 function say(id, text, tone = "idle") {
+  noteWork(text, tone);
   const element = document.getElementById(id);
   if (element === null) return;
   element.textContent = text;
@@ -1361,6 +1372,7 @@ function saysIn(line, fallback) {
       fallback(text, tone);
       return;
     }
+    noteWork(text, tone);
     line.textContent = text;
     line.dataset["tone"] = tone;
   };
@@ -1650,8 +1662,24 @@ async function download(row, model) {
 
   const controller = new AbortController();
   running = { pair: row.pair, controller };
-  const letGo = holdScreen();
+  const finished = startWork();
+  try {
+    await fetchAndKeep(row, model, controller);
+  } finally {
+    finished();
+  }
+}
 
+/**
+ * The download itself, from the first byte to the model in the database -
+ * which is later than `running`, let go of as soon as the engine has said
+ * yes: the writing is work that leaving the page would cut short too.
+ *
+ * @param {import("../lib/models/registry.js").ModelRow} row
+ * @param {import("../lib/models/registry.js").RegistryModel} model
+ * @param {AbortController} controller
+ */
+async function fetchAndKeep(row, model, controller) {
   // Redrawn with the download already claimed, which is what greys out every
   // other button on the page; then this one row becomes a progress bar, and
   // the line under it is where the whole journey is said (`rowLine`).
@@ -1692,7 +1720,6 @@ async function download(row, model) {
 
   if (!result.ok) {
     running = null;
-    letGo();
     say(describeDownloadProblem(result.problem, result.detail), result.problem === "cancelled" ? "idle" : "error");
     await settle(false);
     return;
@@ -1704,7 +1731,6 @@ async function download(row, model) {
   say(t("options_checking_model", pairLabel(model.from, model.to)), "busy");
   const verdict = await testLoadModel({ from: model.from, to: model.to }, result.value);
   running = null;
-  letGo();
 
   // The trial load is seconds of engine work with no way in; a press during
   // it is answered the moment it comes back, before anything is kept.
@@ -2132,6 +2158,7 @@ async function addSelectedModel() {
   }
 
   const { pair, from, to, byRole } = classified.value;
+  const finished = startWork();
   fileStatus(t("options_reading_model_files", pairLabel(from, to)), "busy");
 
   try {
@@ -2161,6 +2188,8 @@ async function addSelectedModel() {
     await renderModels();
   } catch (error) {
     fileStatus(t("options_add_model_failed", message(error)), "error");
+  } finally {
+    finished();
   }
 }
 
@@ -2196,6 +2225,8 @@ const wake = {
   requesting: false,
   /** @type {WakeLockSentinel | null} */
   lock: null,
+  /** what lets the screen go again, while work holds it */
+  letGo: () => {},
 };
 
 async function keepScreenOn() {
@@ -2219,6 +2250,39 @@ async function keepScreenOn() {
   } finally {
     wake.requesting = false;
   }
+}
+
+/**
+ * A line of this page, noted while work is under way: the last one that is
+ * not a step ("busy") is how the work ended.
+ *
+ * @param {string} text
+ * @param {"idle" | "busy" | "error"} tone
+ */
+function noteWork(text, tone) {
+  if (atWork > 0) workSaid = tone === "busy" ? "" : text;
+}
+
+/**
+ * Work begun: the screen is kept on, and a page about to go is asked about
+ * (`beforeunload`). The reader, which shows this page in a frame of its own
+ * (D243), may put the frame aside meanwhile (D399), and is told when the
+ * last of the work is over and how it ended.
+ *
+ * @returns {() => void} what to call when the work is done
+ */
+function startWork() {
+  if (atWork === 0) {
+    workSaid = "";
+    wake.letGo = holdScreen();
+  }
+  atWork += 1;
+  return () => {
+    atWork -= 1;
+    if (atWork > 0) return;
+    wake.letGo();
+    askReader({ act: "done", said: workSaid });
+  };
 }
 
 /**
@@ -2909,7 +2973,7 @@ async function removeDictionary(dictionary, button) {
   // tablet with nothing to show for it until it commits.
   importing = true;
   deletingId = dictionary.id;
-  const letGo = holdScreen();
+  const finished = startWork();
   const shown = shownName(dictionary);
   dictionaryStatus(t("options_deleting_dictionary", shown), "busy");
   await renderCatalog();
@@ -2922,7 +2986,7 @@ async function removeDictionary(dictionary, button) {
   } catch (error) {
     dictionaryStatus(t("options_delete_dictionary_failed", [shown, message(error)]), "error");
   } finally {
-    letGo();
+    finished();
     deletingId = null;
     importing = false;
   }
@@ -3218,7 +3282,7 @@ async function downloadDictionary(entry, replacing = null) {
   // the memory cost is the same as a file import's and the one-at-a-time rule
   // exists for memory, not ceremony.
   importing = true;
-  const letGo = holdScreen();
+  const finished = startWork();
   const controller = new AbortController();
 
   // Redrawn with the import already claimed, which greys out the other
@@ -3271,7 +3335,7 @@ async function downloadDictionary(entry, replacing = null) {
     });
     if (!ran) say(t("options_import_elsewhere"), "error");
   } finally {
-    letGo();
+    finished();
     importing = false;
     if (replacing !== null) {
       // The row an update was pressed in is a dictionary's own, and the
@@ -3308,7 +3372,7 @@ async function resumeImport(dictionary) {
   if (importing || running !== null) return;
 
   importing = true;
-  const letGo = holdScreen();
+  const finished = startWork();
   await renderCatalog();
 
   try {
@@ -3343,7 +3407,7 @@ async function resumeImport(dictionary) {
     await deleteDictionary(dictionary.id).catch(() => undefined);
     dictionaryStatus(t("options_add_dictionary_failed", message(error)), "error");
   } finally {
-    letGo();
+    finished();
     importing = false;
     await renderCatalog();
   }
@@ -3425,7 +3489,7 @@ async function addSelectedDictionary() {
   const { base, ifo, idx, dict, syn } = classified.value;
 
   importing = true;
-  const letGo = holdScreen();
+  const finished = startWork();
   await renderCatalog();
 
   try {
@@ -3455,7 +3519,7 @@ async function addSelectedDictionary() {
   } catch (error) {
     dictionaryFileStatus(t("options_add_dictionary_failed", message(error)), "error");
   } finally {
-    letGo();
+    finished();
     importing = false;
     await renderCatalog();
   }
@@ -3492,7 +3556,7 @@ async function downloadFromLink() {
   const langTo = chosenLanguage("link-to", config.targetLang ?? "");
 
   importing = true;
-  const letGo = holdScreen();
+  const finished = startWork();
   const controller = new AbortController();
   await renderCatalog();
 
@@ -3543,7 +3607,7 @@ async function downloadFromLink() {
       row.hidden = true;
       row.replaceChildren();
     }
-    letGo();
+    finished();
     importing = false;
     await renderCatalog();
   }
@@ -4241,10 +4305,11 @@ document.addEventListener("visibilitychange", () => {
 
 // A download or an import in flight is the one thing on this page that a reload
 // would leave half-finished, and the browser will not warn about it by itself.
-// The reader asks the same question before it takes this page away for a press
-// made in another tab (`roomAtWork` in `reader.js`).
+// The reader asks the same question when it closes the frame this page stands
+// in, and puts the frame aside instead of taking it away (`roomAtWork` in
+// `reader.js`).
 window.addEventListener("beforeunload", (event) => {
-  if (running === null && !importing) return;
+  if (atWork === 0) return;
   event.preventDefault();
 });
 

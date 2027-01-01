@@ -283,7 +283,7 @@ describe("the reader fetching a pair (D326)", () => {
 
   it("never brings the notice in under an open bubble or a hand at work: it moves the text", async () => {
     const script = await readFile(new URL("../src/reader/reader.js", import.meta.url), "utf8");
-    assert.match(bodyOf(script, "installMaySpeak"), /return !bubbleOpen\(\) && !pointerHeld && performance\.now\(\) - pointerLiftedAt >= INSTALL_CALM_MS;/);
+    assert.match(bodyOf(script, "installMaySpeak"), /return roomShown === null && !bubbleOpen\(\) && !pointerHeld && performance\.now\(\) - pointerLiftedAt >= INSTALL_CALM_MS;/);
     // The bubble first; under the bar only what `showInstalling` lets through.
     assert.match(bodyOf(script, "sayInstalling"), /run\.line = text;\n\s+if \(run\.watcher !== null && !run\.watcher\(text\)\) run\.watcher = null;\n\s+showInstalling\(run\);/);
     const show = bodyOf(script, "showInstalling");
