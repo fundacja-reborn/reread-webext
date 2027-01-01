@@ -246,7 +246,7 @@ import {
   setWords,
 } from "../lib/store/articles.js";
 import { captionActPicture, dressCaptions } from "./caption-acts.js";
-import { originFacts, rowFacts } from "./row-facts.js";
+import { originFacts, rowFacts, rowSays } from "./row-facts.js";
 import { rowNote } from "./row-note.js";
 import { openTagsDialog, tagsDialogOpen } from "./tags-dialog.js";
 import { openTagsManage, tagsManageOpen } from "./tags-manage.js";
@@ -1385,15 +1385,17 @@ let listPlace = 0;
  *
  * `bookRows` are every book's light rows, whichever tab, for the box that
  * offers them to the backup (D218) - a backup is everything - and for the
- * selection's export, which takes the ticked ones among them.
+ * selection's export, which takes the ticked ones among them. `sort` is the
+ * order the rows stand in, which their lines follow (`rowSays`).
  *
  * @type {{
  *   selectable: string[],
  *   metas: SavedMeta[],
  *   bookRows: import("../lib/store/book.js").BookMeta[],
+ *   sort: import("../lib/config.js").LibrarySort,
  * }}
  */
-let libraryShown = { selectable: [], metas: [], bookRows: [] };
+let libraryShown = { selectable: [], metas: [], bookRows: [], sort: DEFAULTS.librarySort };
 
 /**
  * The highlights page, while it is the view (D108) - null otherwise, the
@@ -8290,7 +8292,7 @@ async function refreshLibrary() {
   // The selection held to the list as it stands (D152), and what this read
   // found kept for the ticks that follow it.
   picked = keptPicks(picked, entries);
-  libraryShown = { selectable: view.selectable, metas, bookRows: books };
+  libraryShown = { selectable: view.selectable, metas, bookRows: books, sort };
 
   // Each tab wears its whole segment's count - the entire half of the list,
   // not the page or the filter's slice, so the two labels always add up to
@@ -9151,8 +9153,8 @@ function renderLibraryPager(view) {
  * bar's Delete, asked twice - and a single document is deleted from its
  * own menu and action rows, as before.
  *
- * A book's detail line trades the site and the date for what a book has:
- * its author, the quiet word "Book", and how far in its reader is.
+ * The detail line of a document that came as a file trades the site and
+ * the date for its author.
  *
  * Inside the selection (D152) the row is a box and its label instead: the
  * title, stretched over the same cell, ticks the box - the whole row is the
@@ -9220,9 +9222,8 @@ function noteLine(entry) {
 let pickBoxes = 0;
 
 /**
- * The line under a row's title: where it came from and when, how long the
- * reading is, what it costs in pictures, how far in the reading is - a few
- * facts on one line, one mark between them (`DETAIL_JOIN`).
+ * The line under a row's title: a few facts on one line, one mark between
+ * them (`DETAIL_JOIN`). Which ones, is `rowSays`'s (`row-facts.js`).
  *
  * The line said more until D313 - the site with its `www.`, the words and
  * the minutes both - and on an e-ink reader's width it ran to a second
@@ -9233,42 +9234,14 @@ let pickBoxes = 0;
 function detailLine(entry) {
   const detail = document.createElement("span");
   detail.className = "library-item-detail";
-  // How far in the reading is, said only where it says anything: on an
-  // unread row that was actually started. A read row's mark has said more,
-  // and "0% read" on a row never opened is noise dressed as a number.
-  const percent =
-    entry.readAt === null && entry.percentRead !== null && entry.percentRead > 0
-      ? t("reader_percent_read", entry.percentRead.toLocaleString())
-      : "";
-  // The pictures kept with the document and what they take (D145, D183) -
-  // the one place the space a document costs is said before it is opened,
-  // on the rows that have any.
-  const pictures =
-    entry.pictures === undefined
-      ? ""
-      : plural(entry.pictures.count, "library_pictures", [megabytes(entry.pictures.bytes)]);
-  // How long the reading is (D226): about how many minutes the text takes
-  // at the reader's own pace, on a row that has been counted - a row from
-  // before the count says nothing until its next open fills it, and a text
-  // of pictures alone says nothing rather than no time at all. The count of
-  // words the minutes are worked out from stood beside them until D313; it
-  // is said under the open document's title, where the length is read
-  // rather than glanced at.
-  const length = entry.words === undefined || entry.words === 0 ? "" : timeLabel(entry.words);
-  // A book has an author where an article has a site and a date, and the
-  // quiet word "Book". How far in the book the reading is, is the percent's
-  // to say - of the whole book, as it always was; the stretches a long book
-  // is kept in are this extension's housekeeping and are said nowhere (D270).
-  const saved = entry.kind === "book" || entry.savedAt <= 0 ? "" : new Date(entry.savedAt).toLocaleDateString();
-  const facts = [...originFacts(entry), saved, length, pictures];
   // Each fact a box of its own (`rowFacts`, D315), so a line too long for a
   // narrow screen breaks between facts and never leaves the mark that
   // parts them at a line's end. The place in the reading closes the line
-  // in the text's own ink (`.library-item-progress`): the one fact on it
-  // that is about the reader and not about the document, and what the eye
-  // looks for when the question is where to go on. The reader's tags
-  // (D331) stand before it, after what the document is.
-  detail.append(rowFacts(facts, percent, entry.tags));
+  // in the text's own ink (`.library-item-progress`): what the eye looks
+  // for when the question is where to go on. The reader's tags (D331)
+  // stand before it, after what the document is.
+  const { facts, progress } = rowSays(entry, { sort: libraryShown.sort, time: timeLabel });
+  detail.append(rowFacts(facts, progress, entry.tags));
   return detail;
 }
 

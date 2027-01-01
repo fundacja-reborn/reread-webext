@@ -738,7 +738,7 @@
     }
   },
   "reader_page_book_percent": {
-    "message": "$PERCENT$% of the book",
+    "message": "$PERCENT$% of the document",
     "description": "What a screen reader hears at the foot of a page over a long book, in place of reader_page_of: how much of the whole book is read, in whole percent.",
     "placeholders": {
       "percent": { "content": "$1", "example": "12" }
@@ -824,10 +824,10 @@
   "reader_mark_read": { "message": "Mark as read" },
   "reader_marked_read": { "message": "Marked as read" },
   "reader_mark_book_read": {
-    "message": "Mark the book as read",
+    "message": "Mark the whole document as read",
     "description": "A book's read mark names the whole book: over 32 parts a bare \"Mark as read\" left open whether the part or the book was being marked."
   },
-  "reader_book_marked_read": { "message": "Book marked as read" },
+  "reader_book_marked_read": { "message": "Document marked as read" },
   "reader_no_article": { "message": "There was no article to find on that page." },
   "reader_list_write_failed": { "message": "The reading list could not be written." },
   "reader_empty_none": {
@@ -857,7 +857,7 @@
   },
   "reader_how_title": { "message": "How it works" },
   "reader_library_note": {
-    "message": "Everything here is a text copy: web articles you opened in the reading view and deliberately saved, and the articles and .epub files you imported with Import below. They all open without a connection and stay on your device, even if the original page goes away."
+    "message": "Everything here is a text copy: web articles you opened in the reading view and deliberately saved, and the articles, .epub and .md files you imported with Import below. They all open without a connection and stay on your device, even if the original page goes away."
   },
   "reader_format_title": { "message": "File format" },
   "reader_transfer_note": {
@@ -884,7 +884,7 @@
     }
   },
   "reader_export_books_one": {
-    "message": "Export with books ($COUNT$ book · $SIZE$)",
+    "message": "Include EPUB and Markdown documents ($COUNT$ file · $SIZE$)",
     "description": "Checkbox under the pictures' box (D218): names Export outright like its neighbour; ticked, the backup carries every book - text and pictures - with the reading positions. The count with its unit and a middle dot before the size, the pictures' box's pattern.",
     "placeholders": {
       "count": { "content": "$1", "example": "1" },
@@ -892,7 +892,7 @@
     }
   },
   "reader_export_books_other": {
-    "message": "Export with books ($COUNT$ books · $SIZE$)",
+    "message": "Include EPUB and Markdown documents ($COUNT$ files · $SIZE$)",
     "placeholders": {
       "count": { "content": "$1", "example": "3" },
       "size": { "content": "$2", "example": "6.6 MB" }
@@ -933,11 +933,11 @@
     "description": "The .epub entry of the glossary, after the bold extension: lowercase, it continues the line."
   },
   "reader_backup_scope": {
-    "message": "The backup holds your articles with their highlights and reading positions, the saved phrases of every language pair, and the settings. Highlights made in books are in it too.",
+    "message": "The backup holds your articles with their highlights and reading positions, the saved phrases of every language pair, and the settings. Highlights made in EPUB and Markdown documents are in it too.",
     "description": "First paragraph under the reading list's Import/Export buttons and the pictures box: what Export writes, said in the open - until 2026-09-13 only the file-format fold said it, and a reader who had just imported books could take Export for a backup of the whole list (Michał)."
   },
   "reader_backup_books_note": {
-    "message": "Books are in the backup only when you tick \"Export with books\"; otherwise keep your .epub files - when you import the same book again and the backup after it, its highlights come back.",
+    "message": "EPUB and Markdown documents are in the backup only when you tick \"Include EPUB and Markdown documents\". Otherwise keep their files (.epub, .md): when you import the same file again and the backup after it, its highlights come back.",
     "description": "Second point of the transfer section's list: the books are in the backup on request (D218) - the box named by its own label - and what to do otherwise. The order matters: the import keeps no highlights of a book the reading list does not hold, so the backup goes in after the book."
   },
   "reader_export_marks": { "message": "Export highlights" },
@@ -950,7 +950,7 @@
     "description": "Hint under the notes export."
   },
   "reader_marks_import_books_one": {
-    "message": "Highlights of $COUNT$ book are waiting: $TITLES$. Import that book from its .epub file, then import this file again.",
+    "message": "The highlights of $COUNT$ document are not imported yet: $TITLES$. Import its file first (.epub or .md), then this one again.",
     "description": "In the import report, only when the file holds highlights of books the reading list does not hold: those highlights are not written anywhere - the file keeps them - so the book comes first and the file again after it. TITLES is a comma-separated sample of their titles.",
     "placeholders": {
       "count": { "content": "$1", "example": "1" },
@@ -958,7 +958,7 @@
     }
   },
   "reader_marks_import_books_other": {
-    "message": "Highlights of $COUNT$ books are waiting: $TITLES$. Import those books from their .epub files, then import this file again.",
+    "message": "The highlights of $COUNT$ documents are not imported yet: $TITLES$. Import their files first (.epub or .md), then this one again.",
     "placeholders": {
       "count": { "content": "$1", "example": "2" },
       "titles": { "content": "$2", "example": "A Novel, Another Novel" }
@@ -980,7 +980,7 @@
     }
   },
   "reader_marks_import_missing_one": {
-    "message": "$COUNT$ document is not in the reading list: $TITLES$. Import it first - a book from its .epub file, an article from the reading list's backup - then import this file again.",
+    "message": "$COUNT$ document is not in the reading list: $TITLES$. Import it first - an EPUB or Markdown document from its file, an article from the reading list's backup - then import this file again.",
     "description": "Under the offer's rows, only when the file names documents the reading list does not hold. TITLES is a comma-separated sample of their titles.",
     "placeholders": {
       "count": { "content": "$1", "example": "1" },
@@ -988,7 +988,7 @@
     }
   },
   "reader_marks_import_missing_other": {
-    "message": "$COUNT$ documents are not in the reading list: $TITLES$. Import them first - books from their .epub files, articles from the reading list's backup - then import this file again.",
+    "message": "$COUNT$ documents are not in the reading list: $TITLES$. Import them first - EPUB and Markdown documents from their files, articles from the reading list's backup - then import this file again.",
     "placeholders": {
       "count": { "content": "$1", "example": "2" },
       "titles": { "content": "$2", "example": "A Novel, An article" }
@@ -1031,7 +1031,7 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_transfer_marks": {
-    "message": "a Markdown text - a note from another app, or a document exported from the reader's menu - which Import adds to the list the way it adds a book. The Highlights page also writes its quotes as one; imported, it is a text to read, not the highlights.",
+    "message": "a Markdown text - a note from another app, or a document exported from the reader's menu - which Import adds to the list the way it adds an EPUB file. The Highlights page also writes its quotes as one; imported, it is a text to read, not the highlights.",
     "description": "The .md entry of the glossary, after the bold extension: the notes file of the Highlights page."
   },
   "reader_backup_done": {
@@ -1646,7 +1646,7 @@
     }
   },
   "reader_marks_backup_elsewhere": {
-    "message": "Highlights travel in the backup of everything, exported and imported on the reading list - for books too.",
+    "message": "Highlights are in the backup of everything, exported and imported on the reading list - also those in EPUB and Markdown documents.",
     "description": "The one sentence on the highlights page about the backup since D213: the highlights are in the backup of everything, which the reading list exports and imports. The page's own export is the .md notes file."
   },
   "reader_backup_articles_one": {
@@ -1663,12 +1663,12 @@
     }
   },
   "reader_backup_books_one": {
-    "message": "$COUNT$ book",
+    "message": "$COUNT$ EPUB or Markdown document",
     "description": "In the report after writing the backup: the books' count, one part of the list the sentence ends with (reader_backup_done) - only when the books went in.",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_books_other": {
-    "message": "$COUNT$ books",
+    "message": "$COUNT$ EPUB and Markdown documents",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_highlights_one": {
@@ -1700,7 +1700,7 @@
     }
   },
   "reader_backup_part_books_one": {
-    "message": "$COUNT$ book, $NEW$ not in the list yet",
+    "message": "$COUNT$ EPUB or Markdown document, $NEW$ not in the list yet",
     "description": "One line of the backup's offer: how many books the file holds and how many the list does not - a book already here by id or by title and author is left alone.",
     "placeholders": {
       "count": { "content": "$1", "example": "1" },
@@ -1708,7 +1708,7 @@
     }
   },
   "reader_backup_part_books_other": {
-    "message": "$COUNT$ books, $NEW$ not in the list yet",
+    "message": "$COUNT$ EPUB and Markdown documents, $NEW$ not in the list yet",
     "placeholders": {
       "count": { "content": "$1", "example": "3" },
       "new": { "content": "$2", "example": "2" }
@@ -2048,7 +2048,7 @@
     "description": "The heading when the page holds one article's quotes; the article's title stands on the line under it."
   },
   "reader_marks_title_book": {
-    "message": "Highlights in this book",
+    "message": "Highlights in this document",
     "description": "The heading when the page holds one book's quotes; the book's title stands on the line under it."
   },
   "reader_marks_filter_label": { "message": "Filter the highlights" },
@@ -2261,9 +2261,9 @@
     "message": "Import reads the file it is given: a re/read backup (.zip - or the older .json files of the list and of the highlights), a book (.epub), or a Markdown text (.md).",
     "description": "The line under the reading list's Import and Export buttons - why there is no separate button for books."
   },
-  "reader_book_label": {
-    "message": "Book",
-    "description": "The quiet tag on a book's row in the reading list."
+  "reader_file_label": {
+    "message": "File",
+    "description": "The quiet word on the reading list's row of an EPUB or Markdown document whose file names no author; with an author, the row says the author alone."
   },
   "reader_words_one": {
     "message": "$COUNT$ word",
@@ -2307,16 +2307,23 @@
   },
   "reader_percent_read": {
     "message": "$PERCENT$%\u00a0read",
-    "description": "The tail of an unread row's detail line, shown once some of the document has been read: how much of the whole has passed before the eyes, in percent.",
+    "description": "The end of an unread row's detail line, shown once some of the document has been read and only where the time that is left is not said beside it (then reader_percent): how much of the whole has passed before the eyes, in percent.",
     "placeholders": {
       "percent": { "content": "$1", "example": "34" }
     }
   },
   "reader_percent": {
     "message": "$PERCENT$%",
-    "description": "A bare percent of a whole book: how far into the book a place stands (the contents of a book without chapter headings), how far the reading has come (the foot of a page over a book).",
+    "description": "A bare percent of a whole document: how far into it a place stands (the contents of a book without chapter headings), how far the reading has come (the foot of a page over a long text, and a started document's row in the reading list, where reader_time_left stands right after it).",
     "placeholders": {
       "percent": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_time_left": {
+    "message": "$TIME$\u00a0left",
+    "description": "How much reading is left in a started document, on its row in the reading list, after the percent. $TIME$ is reader_time_minutes, reader_time_hours or reader_time_hours_minutes.",
+    "placeholders": {
+      "time": { "content": "$1", "example": "about 40 min" }
     }
   },
   "reader_book_earlier": {
@@ -2392,7 +2399,7 @@
     }
   },
   "reader_search_scanned": {
-    "message": "Searched $PERCENT$% of the book.",
+    "message": "Searched $PERCENT$% of the document.",
     "description": "The status line of the search dialog while a book is being scanned: how much of the whole book has been read through so far, in whole percent.",
     "placeholders": {
       "percent": { "content": "$1", "example": "19" }
@@ -2459,7 +2466,7 @@
     }
   },
   "reader_import_progress_books": {
-    "message": "Book $DONE$ of $TOTAL$",
+    "message": "EPUB and Markdown documents: $DONE$ of $TOTAL$",
     "description": "The line under the import's progress bar while the books are written: which of the new books is being written now, out of how many. The export's bar says the same of the books going into the file.",
     "placeholders": {
       "done": { "content": "$1", "example": "2" },
@@ -2585,7 +2592,7 @@
     "description": "The Markdown import's failure line (D230): the file could not be read, holds nothing to read, or is over the size the import takes."
   },
   "reader_book_pair_note": {
-    "message": "The book's language is $BOOK$; the current pair translates from $PAIR$.",
+    "message": "The document's language is $BOOK$; the current pair translates from $PAIR$.",
     "description": "The quiet line over a book whose language is not the pair's source. Both names come from Intl.DisplayNames in their base form, so the sentence must not bend them grammatically.",
     "placeholders": {
       "book": { "content": "$1", "example": "German" },
@@ -2699,21 +2706,21 @@
     }
   },
   "reader_import_books_added_one": {
-    "message": "Added $COUNT$ new book.",
+    "message": "Added $COUNT$ new EPUB or Markdown document.",
     "description": "In the report after the backup's import: the books written, each with its text, pictures and reading position.",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_import_books_added_other": {
-    "message": "Added $COUNT$ new books.",
+    "message": "Added $COUNT$ new EPUB and Markdown documents.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_import_books_skipped_one": {
-    "message": "Skipped $COUNT$ book already here.",
+    "message": "Skipped $COUNT$ EPUB or Markdown document already here.",
     "description": "After the added count: the file's books left alone because the list holds them already - by id, or by title and author.",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_import_books_skipped_other": {
-    "message": "Skipped $COUNT$ books already here.",
+    "message": "Skipped $COUNT$ EPUB and Markdown documents already here.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_import_unreadable_one": {

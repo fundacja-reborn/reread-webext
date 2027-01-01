@@ -135,13 +135,13 @@ describe("the facts on a row's line", () => {
 
   it("end with the place in the reading, a fact like the others in the text's own ink", async () => {
     const { rowFacts } = await import("../src/reader/row-facts.js");
-    const line = /** @type {any} */ (rowFacts(["An Author", "Book"], "25% read"));
+    const line = /** @type {any} */ (rowFacts(["An Author", "about 4 min"], ["25% read"]));
     const last = line.children.at(-1);
     assert.equal(last.className, "library-item-fact library-item-progress");
     assert.equal(last.textContent, "25% read");
     assert.equal(line.children.length, 3);
     // A row with nothing but its place still says it.
-    assert.equal(/** @type {any} */ (rowFacts(["", ""], "7% read")).children.length, 1);
+    assert.equal(/** @type {any} */ (rowFacts(["", ""], ["7% read"])).children.length, 1);
   });
 
   it("hold no mark of their own: the stylesheet draws it in front of each, and clips a line's first", () => {

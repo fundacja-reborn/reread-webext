@@ -149,7 +149,7 @@ describe("the line under Export", () => {
       due: false,
     });
     assert.deepEqual(backupReminder(stamp, held({ phrases: 100, articles: 10, books: 3, highlights: 40 }), NOW, "en"), {
-      text: "Last backup: 3 days ago. More since then: 1 book.",
+      text: "Last backup: 3 days ago. More since then: 1 EPUB or Markdown document.",
       due: false,
     });
   });

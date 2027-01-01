@@ -701,7 +701,7 @@
     }
   },
   "reader_page_book_percent": {
-    "message": "$PERCENT$% книги",
+    "message": "$PERCENT$% документа",
     "placeholders": {
       "percent": { "content": "$1", "example": "12" }
     }
@@ -764,8 +764,8 @@
   },
   "reader_mark_read": { "message": "Позначити прочитаним" },
   "reader_marked_read": { "message": "Позначено прочитаним" },
-  "reader_mark_book_read": { "message": "Позначити книжку прочитаною" },
-  "reader_book_marked_read": { "message": "Книжку позначено прочитаною" },
+  "reader_mark_book_read": { "message": "Позначити весь документ прочитаним" },
+  "reader_book_marked_read": { "message": "Документ позначено прочитаним" },
   "reader_no_article": { "message": "На тій сторінці не вдалося знайти статтю." },
   "reader_list_write_failed": { "message": "Не вдалося записати список читання." },
   "reader_empty_none": {
@@ -790,7 +790,7 @@
   },
   "reader_how_title": { "message": "Як це працює" },
   "reader_library_note": {
-    "message": "Усе тут - текстові копії: статті з вебу, відкриті в режимі читання і свідомо збережені у списку читання, а також статті та файли .epub, імпортовані через «Імпортувати» нижче. Усе це відкривається без інтернету й залишається на цьому пристрої, навіть якщо оригінальна сторінка зникне."
+    "message": "Усе тут - текстові копії: статті з вебу, відкриті в режимі читання і свідомо збережені у списку читання, а також статті та файли .epub і .md, імпортовані через «Імпортувати» нижче. Усе це відкривається без інтернету й залишається на цьому пристрої, навіть якщо оригінальна сторінка зникне."
   },
   "reader_format_title": { "message": "Формат файлу" },
   "reader_transfer_note": {
@@ -828,28 +828,28 @@
     }
   },
   "reader_export_books_one": {
-    "message": "Експорт із книгами ($COUNT$ книга · $SIZE$)",
+    "message": "Додати документи EPUB і Markdown ($COUNT$ файл · $SIZE$)",
     "placeholders": {
       "count": { "content": "$1", "example": "1" },
       "size": { "content": "$2", "example": "6,6 МБ" }
     }
   },
   "reader_export_books_few": {
-    "message": "Експорт із книгами ($COUNT$ книги · $SIZE$)",
+    "message": "Додати документи EPUB і Markdown ($COUNT$ файли · $SIZE$)",
     "placeholders": {
       "count": { "content": "$1", "example": "3" },
       "size": { "content": "$2", "example": "6,6 МБ" }
     }
   },
   "reader_export_books_many": {
-    "message": "Експорт із книгами ($COUNT$ книг · $SIZE$)",
+    "message": "Додати документи EPUB і Markdown ($COUNT$ файлів · $SIZE$)",
     "placeholders": {
       "count": { "content": "$1", "example": "3" },
       "size": { "content": "$2", "example": "6,6 МБ" }
     }
   },
   "reader_export_books_other": {
-    "message": "Експорт із книгами ($COUNT$ книги · $SIZE$)",
+    "message": "Додати документи EPUB і Markdown ($COUNT$ файлу · $SIZE$)",
     "placeholders": {
       "count": { "content": "$1", "example": "3" },
       "size": { "content": "$2", "example": "6,6 МБ" }
@@ -901,37 +901,37 @@
     "message": "формат електронних книжок. Книга зберігається як текст і зображення, поділена на частини під час імпорту."
   },
   "reader_backup_scope": {
-    "message": "Резервна копія містить ваші статті з їхніми позначеннями та позиціями читання, збережені фрази кожної мовної пари й налаштування. Позначення, зроблені в книгах, також є в ній."
+    "message": "Резервна копія містить ваші статті з їхніми позначеннями та позиціями читання, збережені фрази кожної мовної пари й налаштування. Позначення, зроблені в документах EPUB і Markdown, також є в ній."
   },
   "reader_backup_books_note": {
-    "message": "Книги є в резервній копії лише тоді, коли ви позначите «Експорт із книгами»; інакше збережіть свої файли .epub - коли ви знову імпортуєте ту саму книгу, а після неї резервну копію, її позначення повернуться."
+    "message": "Документи EPUB і Markdown є в резервній копії лише тоді, коли ви позначите «Додати документи EPUB і Markdown». Інакше збережіть їхні файли (.epub, .md): коли ви знову імпортуєте той самий файл, а після нього резервну копію, його позначення повернуться."
   },
   "reader_export_marks": { "message": "Експортувати позначення" },
   "reader_marks_export_notes": { "message": "Експортувати як нотатки (.md)" },
   "reader_marks_notes_hint": { "message": "Файл .md - це текстовий список цитат і нотаток, згрупованих за документами - для читання та для власних нотаток. Імпорт читає його лише як текст для читання, а не як позначення." },
   "reader_marks_import_books_one": {
-    "message": "Позначення з $COUNT$ книги чекають: $TITLES$. Імпортуйте цю книгу з її файлу .epub, а потім ще раз цей файл.",
+    "message": "Позначення з $COUNT$ документа ще не імпортовано: $TITLES$. Спершу імпортуйте його файл (.epub або .md), а потім ще раз цей.",
     "placeholders": {
       "count": { "content": "$1", "example": "1" },
       "titles": { "content": "$2", "example": "A Novel" }
     }
   },
   "reader_marks_import_books_few": {
-    "message": "Позначення з $COUNT$ книг чекають: $TITLES$. Імпортуйте ці книги з їхніх файлів .epub, а потім ще раз цей файл.",
+    "message": "Позначення з $COUNT$ документів ще не імпортовано: $TITLES$. Спершу імпортуйте їхні файли (.epub або .md), а потім ще раз цей.",
     "placeholders": {
       "count": { "content": "$1", "example": "2" },
       "titles": { "content": "$2", "example": "A Novel, Another Novel" }
     }
   },
   "reader_marks_import_books_many": {
-    "message": "Позначення з $COUNT$ книг чекають: $TITLES$. Імпортуйте ці книги з їхніх файлів .epub, а потім ще раз цей файл.",
+    "message": "Позначення з $COUNT$ документів ще не імпортовано: $TITLES$. Спершу імпортуйте їхні файли (.epub або .md), а потім ще раз цей.",
     "placeholders": {
       "count": { "content": "$1", "example": "2" },
       "titles": { "content": "$2", "example": "A Novel, Another Novel" }
     }
   },
   "reader_marks_import_books_other": {
-    "message": "Позначення з $COUNT$ книги чекають: $TITLES$. Імпортуйте ці книги з їхніх файлів .epub, а потім ще раз цей файл.",
+    "message": "Позначення з $COUNT$ документа ще не імпортовано: $TITLES$. Спершу імпортуйте їхні файли (.epub або .md), а потім ще раз цей.",
     "placeholders": {
       "count": { "content": "$1", "example": "2" },
       "titles": { "content": "$2", "example": "A Novel, Another Novel" }
@@ -966,28 +966,28 @@
     }
   },
   "reader_marks_import_missing_one": {
-    "message": "$COUNT$ документа немає в списку читання: $TITLES$. Спершу імпортуйте його - книжку з її файлу .epub, статтю з резервної копії списку читання - а потім ще раз цей файл.",
+    "message": "$COUNT$ документа немає в списку читання: $TITLES$. Спершу імпортуйте його - документ EPUB або Markdown з його файлу, статтю з резервної копії списку читання - а потім ще раз цей файл.",
     "placeholders": {
       "count": { "content": "$1", "example": "1" },
       "titles": { "content": "$2", "example": "Роман" }
     }
   },
   "reader_marks_import_missing_few": {
-    "message": "$COUNT$ документів немає в списку читання: $TITLES$. Спершу імпортуйте їх - книжки з їхніх файлів .epub, статті з резервної копії списку читання - а потім ще раз цей файл.",
+    "message": "$COUNT$ документів немає в списку читання: $TITLES$. Спершу імпортуйте їх - документи EPUB і Markdown з їхніх файлів, статті з резервної копії списку читання - а потім ще раз цей файл.",
     "placeholders": {
       "count": { "content": "$1", "example": "2" },
       "titles": { "content": "$2", "example": "Роман, Стаття" }
     }
   },
   "reader_marks_import_missing_many": {
-    "message": "$COUNT$ документів немає в списку читання: $TITLES$. Спершу імпортуйте їх - книжки з їхніх файлів .epub, статті з резервної копії списку читання - а потім ще раз цей файл.",
+    "message": "$COUNT$ документів немає в списку читання: $TITLES$. Спершу імпортуйте їх - документи EPUB і Markdown з їхніх файлів, статті з резервної копії списку читання - а потім ще раз цей файл.",
     "placeholders": {
       "count": { "content": "$1", "example": "12" },
       "titles": { "content": "$2", "example": "Роман, Стаття, ..." }
     }
   },
   "reader_marks_import_missing_other": {
-    "message": "$COUNT$ документів немає в списку читання: $TITLES$. Спершу імпортуйте їх - книжки з їхніх файлів .epub, статті з резервної копії списку читання - а потім ще раз цей файл.",
+    "message": "$COUNT$ документів немає в списку читання: $TITLES$. Спершу імпортуйте їх - документи EPUB і Markdown з їхніх файлів, статті з резервної копії списку читання - а потім ще раз цей файл.",
     "placeholders": {
       "count": { "content": "$1", "example": "1,5" },
       "titles": { "content": "$2", "example": "Роман" }
@@ -1058,7 +1058,7 @@
     "placeholders": { "count": { "content": "$1", "example": "1,5" } }
   },
   "reader_transfer_marks": {
-    "message": "текст Markdown - нотатка з іншого застосунку або документ, експортований з меню читача, - який імпорт додає до списку так само, як книжку. Сторінка позначень теж записує в нього свої цитати; після імпорту це текст для читання, а не позначення."
+    "message": "текст Markdown - нотатка з іншого застосунку або документ, експортований з меню читача, - який імпорт додає до списку так само, як файл EPUB. Сторінка позначень теж записує в нього свої цитати; після імпорту це текст для читання, а не позначення."
   },
   "reader_backup_done": {
     "message": "Резервну копію записано до $FILE$ ($SIZE$): $PARTS$.",
@@ -1880,7 +1880,7 @@
     }
   },
   "reader_marks_backup_elsewhere": {
-    "message": "Позначення подорожують у резервній копії всього, яку записує й читає список читання - позначення книг також."
+    "message": "Позначення є в резервній копії всього, яку записує й читає список читання, - також позначення в документах EPUB і Markdown."
   },
   "reader_backup_articles_one": {
     "message": "$COUNT$ стаття",
@@ -1907,19 +1907,19 @@
     }
   },
   "reader_backup_books_one": {
-    "message": "$COUNT$ книга",
+    "message": "$COUNT$ документ EPUB або Markdown",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_books_few": {
-    "message": "$COUNT$ книги",
+    "message": "$COUNT$ документи EPUB і Markdown",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_books_many": {
-    "message": "$COUNT$ книг",
+    "message": "$COUNT$ документів EPUB і Markdown",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_books_other": {
-    "message": "$COUNT$ книги",
+    "message": "$COUNT$ документа EPUB або Markdown",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_highlights_one": {
@@ -1975,28 +1975,28 @@
     }
   },
   "reader_backup_part_books_one": {
-    "message": "$COUNT$ книга, з них $NEW$ ще немає в списку",
+    "message": "$COUNT$ документ EPUB або Markdown, з них $NEW$ ще немає в списку",
     "placeholders": {
       "count": { "content": "$1", "example": "1" },
       "new": { "content": "$2", "example": "2" }
     }
   },
   "reader_backup_part_books_few": {
-    "message": "$COUNT$ книги, з них $NEW$ ще немає в списку",
+    "message": "$COUNT$ документи EPUB і Markdown, з них $NEW$ ще немає в списку",
     "placeholders": {
       "count": { "content": "$1", "example": "3" },
       "new": { "content": "$2", "example": "2" }
     }
   },
   "reader_backup_part_books_many": {
-    "message": "$COUNT$ книг, з них $NEW$ ще немає в списку",
+    "message": "$COUNT$ документів EPUB і Markdown, з них $NEW$ ще немає в списку",
     "placeholders": {
       "count": { "content": "$1", "example": "3" },
       "new": { "content": "$2", "example": "2" }
     }
   },
   "reader_backup_part_books_other": {
-    "message": "$COUNT$ книги, з них $NEW$ ще немає в списку",
+    "message": "$COUNT$ документа EPUB або Markdown, з них $NEW$ ще немає в списку",
     "placeholders": {
       "count": { "content": "$1", "example": "3" },
       "new": { "content": "$2", "example": "2" }
@@ -2467,7 +2467,7 @@
   "reader_marks_title": { "message": "Позначення" },
   "reader_marks_title_all": { "message": "Усі позначення" },
   "reader_marks_title_article": { "message": "Позначення в цій статті" },
-  "reader_marks_title_book": { "message": "Позначення в цій книжці" },
+  "reader_marks_title_book": { "message": "Позначення в цьому документі" },
   "reader_marks_filter_label": { "message": "Фільтрувати позначення" },
   "reader_marks_filter_placeholder": { "message": "Фільтр за цитатою чи назвою" },
   "reader_marks_empty": {
@@ -2589,7 +2589,7 @@
   },
   "reader_transfer_link": { "message": "Імпорт та експорт (резервна копія або EPUB)" },
   "reader_transfer_accepts": { "message": "Імпорт читає поданий файл: резервну копію re/read (.zip - або старіші файли .json списку та позначень), електронну книгу (.epub) чи текст Markdown (.md)." },
-  "reader_book_label": { "message": "Книжка" },
+  "reader_file_label": { "message": "Файл" },
   "reader_words_one": {
     "message": "$COUNT$ слово",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
@@ -2650,6 +2650,12 @@
       "percent": { "content": "$1", "example": "12" }
     }
   },
+  "reader_time_left": {
+    "message": "залишилося\u00a0$TIME$",
+    "placeholders": {
+      "time": { "content": "$1", "example": "about 40 min" }
+    }
+  },
   "reader_book_earlier": { "message": "Попередній текст" },
   "reader_book_onward": { "message": "Читати далі" },
   "reader_book_toc": { "message": "Зміст" },
@@ -2699,7 +2705,7 @@
     }
   },
   "reader_search_scanned": {
-    "message": "Переглянуто $PERCENT$% книги.",
+    "message": "Переглянуто $PERCENT$% документа.",
     "placeholders": {
       "percent": { "content": "$1", "example": "19" }
     }
@@ -2755,7 +2761,7 @@
     }
   },
   "reader_import_progress_books": {
-    "message": "Книга $DONE$ з $TOTAL$",
+    "message": "Документи EPUB і Markdown: $DONE$ з $TOTAL$",
     "placeholders": {
       "done": { "content": "$1", "example": "2" },
       "total": { "content": "$2", "example": "8" }
@@ -2839,7 +2845,7 @@
   },
   "reader_markdown_unreadable": { "message": "Не вдалося прочитати цей файл як текст Markdown." },
   "reader_book_pair_note": {
-    "message": "Мова книжки: $BOOK$; поточна пара перекладає з: $PAIR$.",
+    "message": "Мова документа: $BOOK$; поточна пара перекладає з: $PAIR$.",
     "placeholders": {
       "book": { "content": "$1", "example": "німецька" },
       "pair": { "content": "$2", "example": "англійська" }
@@ -2982,35 +2988,35 @@
     }
   },
   "reader_import_books_added_one": {
-    "message": "Додано $COUNT$ нову книгу.",
+    "message": "Додано $COUNT$ новий документ EPUB або Markdown.",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_import_books_added_few": {
-    "message": "Додано $COUNT$ нові книги.",
+    "message": "Додано $COUNT$ нові документи EPUB і Markdown.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_import_books_added_many": {
-    "message": "Додано $COUNT$ нових книг.",
+    "message": "Додано $COUNT$ нових документів EPUB і Markdown.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_import_books_added_other": {
-    "message": "Додано $COUNT$ нової книги.",
+    "message": "Додано $COUNT$ нового документа EPUB або Markdown.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_import_books_skipped_one": {
-    "message": "Пропущено $COUNT$ книгу, яка вже є.",
+    "message": "Пропущено $COUNT$ документ EPUB або Markdown, який вже є.",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_import_books_skipped_few": {
-    "message": "Пропущено $COUNT$ книги, які вже є.",
+    "message": "Пропущено $COUNT$ документи EPUB і Markdown, які вже є.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_import_books_skipped_many": {
-    "message": "Пропущено $COUNT$ книг, які вже є.",
+    "message": "Пропущено $COUNT$ документів EPUB і Markdown, які вже є.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_import_books_skipped_other": {
-    "message": "Пропущено $COUNT$ книги, яка вже є.",
+    "message": "Пропущено $COUNT$ документа EPUB або Markdown, який вже є.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_import_unreadable_one": {

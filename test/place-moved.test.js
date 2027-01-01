@@ -507,7 +507,7 @@ describe("the documents the frame names (D368, D369)", () => {
     }
   };
 
-  it("have what they are under their titles: the site of a page, the author of a book and the word", async () => {
+  it("have what they are under their titles: the site of a page, the author of a book, and that it is a file where no author is known", async () => {
     assert.deepEqual(
       await listed([
         { kind: "article", title: "Meditations", hostname: "www.standardebooks.org" },
@@ -517,9 +517,9 @@ describe("the documents the frame names (D368, D369)", () => {
       ]),
       [
         ["import-doc-title: Meditations", "import-doc-detail: standardebooks.org"],
-        ["import-doc-title: Meditations", "import-doc-detail: Marcus Aurelius | Book"],
+        ["import-doc-title: Meditations", "import-doc-detail: Marcus Aurelius"],
         ["import-doc-title: No site"],
-        ["import-doc-title: Untitled", "import-doc-detail: Book"],
+        ["import-doc-title: Untitled", "import-doc-detail: File"],
       ],
     );
   });
@@ -554,7 +554,7 @@ describe("the documents the frame names (D368, D369)", () => {
     const guide = await source("docs/GUIDE.md");
     assert.match(guide, /Opening a document without moving in it does not count, and neither does changing the text size\./);
     assert.match(guide, /or changed its title, its tags or its read mark\. Opening it alone does not count\. The frame lists the documents that stay for this reason as well\./);
-    assert.match(guide, /Under each title it says what the document is: the site of an article, or the author of a book and the word \*\*Book\*\*\./);
+    assert.match(guide, /Under each title it says what the document is: the site of an article, or the author of a document that came from an EPUB or Markdown file \(or the word \*\*File\*\*, when the file names no author\)\./);
     assert.match(guide, /A copy in which the only news is a document you deleted there and used here later brings nothing, so no frame is shown for it\./);
   });
 });

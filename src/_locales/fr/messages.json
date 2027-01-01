@@ -542,7 +542,7 @@
     }
   },
   "reader_page_book_percent": {
-    "message": "$PERCENT$ % du livre",
+    "message": "$PERCENT$ % du document",
     "placeholders": {
       "percent": { "content": "$1", "example": "12" }
     }
@@ -605,8 +605,8 @@
   },
   "reader_mark_read": { "message": "Marquer comme lu" },
   "reader_marked_read": { "message": "Marqué comme lu" },
-  "reader_mark_book_read": { "message": "Marquer le livre comme lu" },
-  "reader_book_marked_read": { "message": "Livre marqué comme lu" },
+  "reader_mark_book_read": { "message": "Marquer tout le document comme lu" },
+  "reader_book_marked_read": { "message": "Document marqué comme lu" },
   "reader_no_article": { "message": "Aucun article à trouver sur cette page." },
   "reader_list_write_failed": { "message": "La liste de lecture n'a pas pu être écrite." },
   "reader_empty_none": {
@@ -631,7 +631,7 @@
   },
   "reader_how_title": { "message": "Comment ça marche" },
   "reader_library_note": {
-    "message": "Tout ici est une copie texte : des articles du web ouverts dans la vue lecture et enregistrés volontairement, et les articles et fichiers .epub importés avec Importer ci-dessous. Tout s'ouvre sans connexion et reste sur cet appareil, même si la page d'origine disparaît."
+    "message": "Tout ici est une copie texte : des articles du web ouverts dans la vue lecture et enregistrés volontairement, et les articles et fichiers .epub et .md importés avec Importer ci-dessous. Tout s'ouvre sans connexion et reste sur cet appareil, même si la page d'origine disparaît."
   },
   "reader_format_title": { "message": "Format du fichier" },
   "reader_transfer_note": {
@@ -655,14 +655,14 @@
     }
   },
   "reader_export_books_one": {
-    "message": "Exporter avec les livres ($COUNT$ livre · $SIZE$)",
+    "message": "Inclure les documents EPUB et Markdown ($COUNT$ fichier · $SIZE$)",
     "placeholders": {
       "count": { "content": "$1", "example": "1" },
       "size": { "content": "$2", "example": "6,6 Mo" }
     }
   },
   "reader_export_books_other": {
-    "message": "Exporter avec les livres ($COUNT$ livres · $SIZE$)",
+    "message": "Inclure les documents EPUB et Markdown ($COUNT$ fichiers · $SIZE$)",
     "placeholders": {
       "count": { "content": "$1", "example": "3" },
       "size": { "content": "$2", "example": "6,6 Mo" }
@@ -700,23 +700,23 @@
     "message": "le format des livres numériques. Un livre est enregistré comme texte et images, découpé en parties à l'import."
   },
   "reader_backup_scope": {
-    "message": "La sauvegarde contient vos articles avec leurs surlignages et leurs positions de lecture, les phrases enregistrées de chaque paire de langues et les paramètres. Les surlignages faits dans les livres y sont aussi."
+    "message": "La sauvegarde contient vos articles avec leurs surlignages et leurs positions de lecture, les phrases enregistrées de chaque paire de langues et les paramètres. Les surlignages faits dans les documents EPUB et Markdown y sont aussi."
   },
   "reader_backup_books_note": {
-    "message": "Les livres ne sont dans la sauvegarde que si vous cochez « Exporter avec les livres » ; sinon gardez vos fichiers .epub - quand vous importez le même livre à nouveau, puis la sauvegarde après lui, ses surlignages reviennent."
+    "message": "Les documents EPUB et Markdown ne sont dans la sauvegarde que si vous cochez « Inclure les documents EPUB et Markdown ». Sinon, gardez leurs fichiers (.epub, .md) : quand vous importez à nouveau le même fichier, puis la sauvegarde, ses surlignages reviennent."
   },
   "reader_export_marks": { "message": "Exporter les surlignages" },
   "reader_marks_export_notes": { "message": "Exporter comme notes (.md)" },
   "reader_marks_notes_hint": { "message": "Le fichier .md est une liste en texte brut des citations et des notes, groupées par document - pour la lecture et pour vos propres notes. L'import ne le relit que comme un texte à lire, pas comme des surlignages." },
   "reader_marks_import_books_one": {
-    "message": "Les surlignages de $COUNT$ livre attendent : $TITLES$. Importez ce livre depuis son fichier .epub, puis importez ce fichier à nouveau.",
+    "message": "Les surlignages de $COUNT$ document ne sont pas encore importés : $TITLES$. Importez d'abord son fichier (.epub ou .md), puis celui-ci à nouveau.",
     "placeholders": {
       "count": { "content": "$1", "example": "1" },
       "titles": { "content": "$2", "example": "A Novel" }
     }
   },
   "reader_marks_import_books_other": {
-    "message": "Les surlignages de $COUNT$ livres attendent : $TITLES$. Importez ces livres depuis leurs fichiers .epub, puis importez ce fichier à nouveau.",
+    "message": "Les surlignages de $COUNT$ documents ne sont pas encore importés : $TITLES$. Importez d'abord leurs fichiers (.epub ou .md), puis celui-ci à nouveau.",
     "placeholders": {
       "count": { "content": "$1", "example": "2" },
       "titles": { "content": "$2", "example": "A Novel, Another Novel" }
@@ -737,14 +737,14 @@
     }
   },
   "reader_marks_import_missing_one": {
-    "message": "$COUNT$ document n'est pas dans la liste de lecture : $TITLES$. Importez-le d'abord - un livre depuis son fichier .epub, un article depuis la sauvegarde de la liste de lecture - puis importez ce fichier à nouveau.",
+    "message": "$COUNT$ document n'est pas dans la liste de lecture : $TITLES$. Importez-le d'abord - un document EPUB ou Markdown depuis son fichier, un article depuis la sauvegarde de la liste de lecture - puis importez ce fichier à nouveau.",
     "placeholders": {
       "count": { "content": "$1", "example": "1" },
       "titles": { "content": "$2", "example": "Un roman" }
     }
   },
   "reader_marks_import_missing_other": {
-    "message": "$COUNT$ documents ne sont pas dans la liste de lecture : $TITLES$. Importez-les d'abord - les livres depuis leurs fichiers .epub, les articles depuis la sauvegarde de la liste de lecture - puis importez ce fichier à nouveau.",
+    "message": "$COUNT$ documents ne sont pas dans la liste de lecture : $TITLES$. Importez-les d'abord - les documents EPUB et Markdown depuis leurs fichiers, les articles depuis la sauvegarde de la liste de lecture - puis importez ce fichier à nouveau.",
     "placeholders": {
       "count": { "content": "$1", "example": "2" },
       "titles": { "content": "$2", "example": "Un roman, Un article" }
@@ -783,7 +783,7 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_transfer_marks": {
-    "message": "un texte Markdown - une note d'une autre application, ou un document exporté depuis le menu du lecteur - que l'import ajoute à la liste comme un livre. La page Surlignages y écrit aussi ses citations ; importé, c'est un texte à lire, pas les surlignages."
+    "message": "un texte Markdown - une note d'une autre application, ou un document exporté depuis le menu du lecteur - que l'import ajoute à la liste comme un fichier EPUB. La page Surlignages y écrit aussi ses citations ; importé, c'est un texte à lire, pas les surlignages."
   },
   "reader_backup_done": {
     "message": "Sauvegarde écrite dans $FILE$ ($SIZE$) : $PARTS$.",
@@ -1327,7 +1327,7 @@
     }
   },
   "reader_marks_backup_elsewhere": {
-    "message": "Les surlignages voyagent dans la sauvegarde de tout, écrite et lue depuis la liste de lecture - ceux des livres aussi."
+    "message": "Les surlignages sont dans la sauvegarde de tout, écrite et lue depuis la liste de lecture - ceux des documents EPUB et Markdown aussi."
   },
   "reader_backup_articles_one": {
     "message": "$COUNT$ article",
@@ -1342,11 +1342,11 @@
     }
   },
   "reader_backup_books_one": {
-    "message": "$COUNT$ livre",
+    "message": "$COUNT$ document EPUB ou Markdown",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_books_other": {
-    "message": "$COUNT$ livres",
+    "message": "$COUNT$ documents EPUB et Markdown",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_highlights_one": {
@@ -1376,14 +1376,14 @@
     }
   },
   "reader_backup_part_books_one": {
-    "message": "$COUNT$ livre, dont $NEW$ pas encore dans la liste",
+    "message": "$COUNT$ document EPUB ou Markdown, dont $NEW$ pas encore dans la liste",
     "placeholders": {
       "count": { "content": "$1", "example": "1" },
       "new": { "content": "$2", "example": "2" }
     }
   },
   "reader_backup_part_books_other": {
-    "message": "$COUNT$ livres, dont $NEW$ pas encore dans la liste",
+    "message": "$COUNT$ documents EPUB et Markdown, dont $NEW$ pas encore dans la liste",
     "placeholders": {
       "count": { "content": "$1", "example": "3" },
       "new": { "content": "$2", "example": "2" }
@@ -1675,7 +1675,7 @@
   "reader_marks_title": { "message": "Surlignages" },
   "reader_marks_title_all": { "message": "Tous les surlignages" },
   "reader_marks_title_article": { "message": "Surlignages dans cet article" },
-  "reader_marks_title_book": { "message": "Surlignages dans ce livre" },
+  "reader_marks_title_book": { "message": "Surlignages dans ce document" },
   "reader_marks_filter_label": { "message": "Filtrer les surlignages" },
   "reader_marks_filter_placeholder": { "message": "Filtrer par citation ou par titre" },
   "reader_marks_empty": {
@@ -1789,7 +1789,7 @@
   },
   "reader_transfer_link": { "message": "Import et export (sauvegarde ou EPUB)" },
   "reader_transfer_accepts": { "message": "L'import lit le fichier qu'on lui donne : une sauvegarde re/read (.zip - ou les anciens fichiers .json de la liste et des surlignages), un livre numérique (.epub) ou un texte Markdown (.md)." },
-  "reader_book_label": { "message": "Livre" },
+  "reader_file_label": { "message": "Fichier" },
   "reader_words_one": {
     "message": "$COUNT$ mot",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
@@ -1842,6 +1842,12 @@
       "percent": { "content": "$1", "example": "12" }
     }
   },
+  "reader_time_left": {
+    "message": "encore\u00a0$TIME$",
+    "placeholders": {
+      "time": { "content": "$1", "example": "about 40 min" }
+    }
+  },
   "reader_book_earlier": { "message": "Texte précédent" },
   "reader_book_onward": { "message": "Continuer la lecture" },
   "reader_book_toc": { "message": "Sommaire" },
@@ -1879,7 +1885,7 @@
     }
   },
   "reader_search_scanned": {
-    "message": "$PERCENT$ % du livre parcourus.",
+    "message": "$PERCENT$ % du document parcourus.",
     "placeholders": {
       "percent": { "content": "$1", "example": "19" }
     }
@@ -1923,7 +1929,7 @@
     }
   },
   "reader_import_progress_books": {
-    "message": "Livre $DONE$ sur $TOTAL$",
+    "message": "Documents EPUB et Markdown : $DONE$ sur $TOTAL$",
     "placeholders": {
       "done": { "content": "$1", "example": "2" },
       "total": { "content": "$2", "example": "8" }
@@ -2007,7 +2013,7 @@
   },
   "reader_markdown_unreadable": { "message": "Ce fichier n'a pas pu être lu comme texte Markdown." },
   "reader_book_pair_note": {
-    "message": "Langue du livre : $BOOK$ ; la paire actuelle traduit depuis : $PAIR$.",
+    "message": "Langue du document : $BOOK$ ; la paire actuelle traduit depuis : $PAIR$.",
     "placeholders": {
       "book": { "content": "$1", "example": "allemand" },
       "pair": { "content": "$2", "example": "anglais" }
@@ -2112,19 +2118,19 @@
     }
   },
   "reader_import_books_added_one": {
-    "message": "$COUNT$ nouveau livre ajouté.",
+    "message": "$COUNT$ nouveau document EPUB ou Markdown ajouté.",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_import_books_added_other": {
-    "message": "$COUNT$ nouveaux livres ajoutés.",
+    "message": "$COUNT$ nouveaux documents EPUB et Markdown ajoutés.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_import_books_skipped_one": {
-    "message": "$COUNT$ livre déjà présent, ignoré.",
+    "message": "$COUNT$ document EPUB ou Markdown déjà présent, ignoré.",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_import_books_skipped_other": {
-    "message": "$COUNT$ livres déjà présents, ignorés.",
+    "message": "$COUNT$ documents EPUB et Markdown déjà présents, ignorés.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_import_unreadable_one": {

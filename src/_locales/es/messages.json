@@ -542,7 +542,7 @@
     }
   },
   "reader_page_book_percent": {
-    "message": "$PERCENT$ % del libro",
+    "message": "$PERCENT$ % del documento",
     "placeholders": {
       "percent": { "content": "$1", "example": "12" }
     }
@@ -605,8 +605,8 @@
   },
   "reader_mark_read": { "message": "Marcar como leído" },
   "reader_marked_read": { "message": "Marcado como leído" },
-  "reader_mark_book_read": { "message": "Marcar el libro como leído" },
-  "reader_book_marked_read": { "message": "Libro marcado como leído" },
+  "reader_mark_book_read": { "message": "Marcar todo el documento como leído" },
+  "reader_book_marked_read": { "message": "Documento marcado como leído" },
   "reader_no_article": { "message": "No se encontró ningún artículo en esa página." },
   "reader_list_write_failed": { "message": "No se pudo escribir la lista de lectura." },
   "reader_empty_none": {
@@ -631,7 +631,7 @@
   },
   "reader_how_title": { "message": "Cómo funciona" },
   "reader_library_note": {
-    "message": "Todo lo de aquí son copias de texto: artículos de la web abiertos en la vista de lectura y guardados a propósito, y los artículos y archivos .epub importados con Importar más abajo. Todo se abre sin conexión y permanece en este dispositivo, aunque la página original desaparezca."
+    "message": "Todo lo de aquí son copias de texto: artículos de la web abiertos en la vista de lectura y guardados a propósito, y los artículos y archivos .epub y .md importados con Importar más abajo. Todo se abre sin conexión y permanece en este dispositivo, aunque la página original desaparezca."
   },
   "reader_format_title": { "message": "Formato del archivo" },
   "reader_transfer_note": {
@@ -655,14 +655,14 @@
     }
   },
   "reader_export_books_one": {
-    "message": "Exportar con libros ($COUNT$ libro · $SIZE$)",
+    "message": "Incluir los documentos EPUB y Markdown ($COUNT$ archivo · $SIZE$)",
     "placeholders": {
       "count": { "content": "$1", "example": "1" },
       "size": { "content": "$2", "example": "6,6 MB" }
     }
   },
   "reader_export_books_other": {
-    "message": "Exportar con libros ($COUNT$ libros · $SIZE$)",
+    "message": "Incluir los documentos EPUB y Markdown ($COUNT$ archivos · $SIZE$)",
     "placeholders": {
       "count": { "content": "$1", "example": "3" },
       "size": { "content": "$2", "example": "6,6 MB" }
@@ -700,23 +700,23 @@
     "message": "el formato de los libros electrónicos. Un libro se guarda como texto e imágenes, dividido en partes al importar."
   },
   "reader_backup_scope": {
-    "message": "La copia de seguridad contiene tus artículos con sus resaltados y posiciones de lectura, las frases guardadas de cada par de idiomas y los ajustes. Los resaltados hechos en libros también están en ella."
+    "message": "La copia de seguridad contiene tus artículos con sus resaltados y posiciones de lectura, las frases guardadas de cada par de idiomas y los ajustes. Los resaltados hechos en documentos EPUB y Markdown también están en ella."
   },
   "reader_backup_books_note": {
-    "message": "Los libros están en la copia solo si marcas «Exportar con libros»; si no, conserva tus archivos .epub - cuando importes el mismo libro de nuevo y después la copia, sus resaltados vuelven."
+    "message": "Los documentos EPUB y Markdown están en la copia solo si marcas «Incluir los documentos EPUB y Markdown». Si no, conserva sus archivos (.epub, .md): cuando importes de nuevo el mismo archivo y después la copia, sus resaltados vuelven."
   },
   "reader_export_marks": { "message": "Exportar los resaltados" },
   "reader_marks_export_notes": { "message": "Exportar como notas (.md)" },
   "reader_marks_notes_hint": { "message": "El archivo .md es una lista en texto plano de las citas y las notas, agrupadas por documento - para leer y para tus propias notas. La importación solo lo lee como un texto para leer, no como resaltados." },
   "reader_marks_import_books_one": {
-    "message": "Los resaltados de $COUNT$ libro esperan: $TITLES$. Importa ese libro desde su archivo .epub y luego importa este archivo otra vez.",
+    "message": "Los resaltados de $COUNT$ documento aún no se han importado: $TITLES$. Importa primero su archivo (.epub o .md) y luego este otra vez.",
     "placeholders": {
       "count": { "content": "$1", "example": "1" },
       "titles": { "content": "$2", "example": "A Novel" }
     }
   },
   "reader_marks_import_books_other": {
-    "message": "Los resaltados de $COUNT$ libros esperan: $TITLES$. Importa esos libros desde sus archivos .epub y luego importa este archivo otra vez.",
+    "message": "Los resaltados de $COUNT$ documentos aún no se han importado: $TITLES$. Importa primero sus archivos (.epub o .md) y luego este otra vez.",
     "placeholders": {
       "count": { "content": "$1", "example": "2" },
       "titles": { "content": "$2", "example": "A Novel, Another Novel" }
@@ -737,14 +737,14 @@
     }
   },
   "reader_marks_import_missing_one": {
-    "message": "$COUNT$ documento no está en la lista de lectura: $TITLES$. Impórtalo primero - un libro desde su archivo .epub, un artículo desde la copia de la lista de lectura - y luego importa este archivo otra vez.",
+    "message": "$COUNT$ documento no está en la lista de lectura: $TITLES$. Impórtalo primero - un documento EPUB o Markdown desde su archivo, un artículo desde la copia de la lista de lectura - y luego importa este archivo otra vez.",
     "placeholders": {
       "count": { "content": "$1", "example": "1" },
       "titles": { "content": "$2", "example": "Una novela" }
     }
   },
   "reader_marks_import_missing_other": {
-    "message": "$COUNT$ documentos no están en la lista de lectura: $TITLES$. Impórtalos primero - los libros desde sus archivos .epub, los artículos desde la copia de la lista de lectura - y luego importa este archivo otra vez.",
+    "message": "$COUNT$ documentos no están en la lista de lectura: $TITLES$. Impórtalos primero - los documentos EPUB y Markdown desde sus archivos, los artículos desde la copia de la lista de lectura - y luego importa este archivo otra vez.",
     "placeholders": {
       "count": { "content": "$1", "example": "2" },
       "titles": { "content": "$2", "example": "Una novela, Un artículo" }
@@ -783,7 +783,7 @@
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_transfer_marks": {
-    "message": "un texto Markdown - una nota de otra aplicación, o un documento exportado desde el menú del lector - que la importación añade a la lista como un libro. La página Resaltados también escribe sus citas en uno; importado, es un texto para leer, no los resaltados."
+    "message": "un texto Markdown - una nota de otra aplicación, o un documento exportado desde el menú del lector - que la importación añade a la lista como un archivo EPUB. La página Resaltados también escribe sus citas en uno; importado, es un texto para leer, no los resaltados."
   },
   "reader_backup_done": {
     "message": "Copia de seguridad escrita en $FILE$ ($SIZE$): $PARTS$.",
@@ -1327,7 +1327,7 @@
     }
   },
   "reader_marks_backup_elsewhere": {
-    "message": "Los resaltados viajan en la copia de seguridad de todo, que la lista de lectura exporta e importa - también los de los libros."
+    "message": "Los resaltados están en la copia de seguridad de todo, que la lista de lectura exporta e importa - también los de los documentos EPUB y Markdown."
   },
   "reader_backup_articles_one": {
     "message": "$COUNT$ artículo",
@@ -1342,11 +1342,11 @@
     }
   },
   "reader_backup_books_one": {
-    "message": "$COUNT$ libro",
+    "message": "$COUNT$ documento EPUB o Markdown",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_backup_books_other": {
-    "message": "$COUNT$ libros",
+    "message": "$COUNT$ documentos EPUB y Markdown",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_backup_highlights_one": {
@@ -1376,14 +1376,14 @@
     }
   },
   "reader_backup_part_books_one": {
-    "message": "$COUNT$ libro, $NEW$ aún no en la lista",
+    "message": "$COUNT$ documento EPUB o Markdown, $NEW$ aún no en la lista",
     "placeholders": {
       "count": { "content": "$1", "example": "1" },
       "new": { "content": "$2", "example": "2" }
     }
   },
   "reader_backup_part_books_other": {
-    "message": "$COUNT$ libros, $NEW$ aún no en la lista",
+    "message": "$COUNT$ documentos EPUB y Markdown, $NEW$ aún no en la lista",
     "placeholders": {
       "count": { "content": "$1", "example": "3" },
       "new": { "content": "$2", "example": "2" }
@@ -1675,7 +1675,7 @@
   "reader_marks_title": { "message": "Resaltados" },
   "reader_marks_title_all": { "message": "Todos los resaltados" },
   "reader_marks_title_article": { "message": "Resaltados en este artículo" },
-  "reader_marks_title_book": { "message": "Resaltados en este libro" },
+  "reader_marks_title_book": { "message": "Resaltados en este documento" },
   "reader_marks_filter_label": { "message": "Filtrar los resaltados" },
   "reader_marks_filter_placeholder": { "message": "Filtrar por cita o título" },
   "reader_marks_empty": {
@@ -1789,7 +1789,7 @@
   },
   "reader_transfer_link": { "message": "Importar y exportar (copia de seguridad o EPUB)" },
   "reader_transfer_accepts": { "message": "La importación lee el archivo que se le da: una copia de seguridad de re/read (.zip - o los antiguos archivos .json de la lista y de los resaltados), un libro electrónico (.epub) o un texto Markdown (.md)." },
-  "reader_book_label": { "message": "Libro" },
+  "reader_file_label": { "message": "Archivo" },
   "reader_words_one": {
     "message": "$COUNT$ palabra",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
@@ -1842,6 +1842,12 @@
       "percent": { "content": "$1", "example": "12" }
     }
   },
+  "reader_time_left": {
+    "message": "quedan\u00a0$TIME$",
+    "placeholders": {
+      "time": { "content": "$1", "example": "about 40 min" }
+    }
+  },
   "reader_book_earlier": { "message": "Texto anterior" },
   "reader_book_onward": { "message": "Seguir leyendo" },
   "reader_book_toc": { "message": "Índice" },
@@ -1879,7 +1885,7 @@
     }
   },
   "reader_search_scanned": {
-    "message": "Buscado en el $PERCENT$ % del libro.",
+    "message": "Buscado en el $PERCENT$ % del documento.",
     "placeholders": {
       "percent": { "content": "$1", "example": "19" }
     }
@@ -1923,7 +1929,7 @@
     }
   },
   "reader_import_progress_books": {
-    "message": "Libro $DONE$ de $TOTAL$",
+    "message": "Documentos EPUB y Markdown: $DONE$ de $TOTAL$",
     "placeholders": {
       "done": { "content": "$1", "example": "2" },
       "total": { "content": "$2", "example": "8" }
@@ -2007,7 +2013,7 @@
   },
   "reader_markdown_unreadable": { "message": "No se pudo leer este archivo como texto Markdown." },
   "reader_book_pair_note": {
-    "message": "Idioma del libro: $BOOK$; el par actual traduce desde: $PAIR$.",
+    "message": "Idioma del documento: $BOOK$; el par actual traduce desde: $PAIR$.",
     "placeholders": {
       "book": { "content": "$1", "example": "alemán" },
       "pair": { "content": "$2", "example": "inglés" }
@@ -2112,19 +2118,19 @@
     }
   },
   "reader_import_books_added_one": {
-    "message": "Se añadió $COUNT$ libro nuevo.",
+    "message": "Se añadió $COUNT$ documento EPUB o Markdown nuevo.",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_import_books_added_other": {
-    "message": "Se añadieron $COUNT$ libros nuevos.",
+    "message": "Se añadieron $COUNT$ documentos EPUB y Markdown nuevos.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_import_books_skipped_one": {
-    "message": "Se omitió $COUNT$ libro ya presente.",
+    "message": "Se omitió $COUNT$ documento EPUB o Markdown ya presente.",
     "placeholders": { "count": { "content": "$1", "example": "1" } }
   },
   "reader_import_books_skipped_other": {
-    "message": "Se omitieron $COUNT$ libros ya presentes.",
+    "message": "Se omitieron $COUNT$ documentos EPUB y Markdown ya presentes.",
     "placeholders": { "count": { "content": "$1", "example": "3" } }
   },
   "reader_import_unreadable_one": {
