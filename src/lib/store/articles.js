@@ -25,6 +25,7 @@ import { asPictureRow } from "../reader/pictures.js";
 import { asPosition } from "../reader/position.js";
 import { importPlan } from "./articles-file.js";
 import { DocPart, laterChanges, withChange } from "./changed.js";
+import { credited } from "./credit.js";
 import {
   copyArticle,
   copyPicture,
@@ -336,6 +337,28 @@ export async function setWords(url, words) {
     const updated = { ...row, words };
     await promisify(stores.meta.put(updated));
     return updated;
+  });
+  if (updated !== null) await patchArticleCopy(updated);
+  return updated !== null;
+}
+
+/**
+ * Who wrote the article and the site's name (D390), filled in for a row from
+ * before the fields when its page is opened from the site again - only for a
+ * row that holds neither (`credited`). The text, the title and everything
+ * the reader did in the article stay as they are. A no-op when the article
+ * is gone, like every patch of the light row.
+ *
+ * @param {string} url
+ * @param {import("./credit.js").Credit} credit
+ * @returns {Promise<boolean>} whether the row was filled
+ */
+export async function setCredit(url, credit) {
+  const updated = await withLibrary("readwrite", async (stores) => {
+    const row = asSavedMeta(await promisify(stores.meta.get(url)));
+    const filled = row === null ? null : credited(row, credit);
+    if (filled !== null) await promisify(stores.meta.put(filled));
+    return filled;
   });
   if (updated !== null) await patchArticleCopy(updated);
   return updated !== null;
