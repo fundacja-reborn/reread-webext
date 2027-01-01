@@ -2084,6 +2084,13 @@ button.model-delete {
   gap: 1rem;
 }
 
+/* Brought to the top of the window when the form comes up, and a field when
+   something is wrong with it (`bringCard`, `toField`). */
+.card.cloud,
+.cloud-field {
+  scroll-margin-block: 0.75rem;
+}
+
 .cloud-kind {
   display: grid;
 }
@@ -2160,6 +2167,21 @@ a.cloud-way:hover {
   border: 1px solid var(--ui-edge);
   background: transparent;
   color: var(--page-fg);
+}
+
+/* What is wrong with a field, between its name and the field (D376): the
+   error's own colour and its bar, without the frame the line under the card
+   has - the field beside it is a frame already. On e-ink the colour goes and
+   the bar stays. */
+.cloud-fault {
+  padding-inline-start: 0.6rem;
+  border-inline-start: 3px solid var(--page-error);
+  color: var(--page-error);
+  font-size: var(--ui-small);
+}
+
+.cloud-field > input[aria-invalid="true"] {
+  border-color: var(--page-error);
 }
 
 .cloud-where {

@@ -3031,7 +3031,10 @@
     "message": "Code de la copie"
   },
   "options_cloud_code_hint": {
-    "message": "14 groupes de quatre lettres et chiffres. Tout appareil connecté l'affiche ici, sous « Afficher le code »."
+    "message": "14 groupes de quatre lettres et chiffres."
+  },
+  "options_cloud_code_replaces": {
+    "message": "Ce code remplacera le code actuel de cet appareil. Si vous n'avez pas noté le code actuel, appuyez d'abord sur « Annuler », puis sur « Afficher le code »."
   },
   "options_cloud_new": {
     "message": "Créer une nouvelle copie"
@@ -3097,8 +3100,8 @@
   "options_cloud_device_wanted": {
     "message": "Saisissez le nom de cet appareil."
   },
-  "options_cloud_fill_all": {
-    "message": "Remplissez tous les champs."
+  "options_cloud_field_wanted": {
+    "message": "Remplissez ce champ."
   },
   "options_cloud_code_copy": {
     "message": "Copier le code"
@@ -3122,16 +3125,22 @@
     "message": "Modifier la connexion"
   },
   "options_cloud_changing": {
-    "message": "La connexion actuelle fonctionne jusqu'à ce que vous vous connectiez de nouveau, et « Annuler » la conserve. La copie actuelle reste où elle est. Si vous saisissez le code d'une autre copie, le code actuel est supprimé de cet appareil : notez-le d'abord (« Afficher le code »)."
+    "message": "La connexion actuelle fonctionne jusqu'à ce que vous vous connectiez de nouveau, et « Annuler » la conserve. La copie actuelle reste où elle est."
   },
   "options_cloud_disconnect": {
     "message": "Déconnecter"
   },
   "options_cloud_disconnect_what": {
-    "message": "Cet appareil oubliera les données de cette connexion et le code de la copie. La copie reste dans votre cloud, mais il vous faudra son code pour vous reconnecter. Si vous ne l'avez pas noté, appuyez d'abord sur « Afficher le code ». Pour garder la connexion, appuyez n'importe où ailleurs."
+    "message": "Les données de cette connexion et le code de la copie seront supprimés de cet appareil. La copie reste dans votre cloud, mais il vous faudra son code pour vous reconnecter. Si vous ne l'avez pas noté, appuyez d'abord sur « Afficher le code ». Pour garder la connexion, appuyez n'importe où ailleurs."
   },
   "options_cloud_disconnected": {
     "message": "Déconnecté. La copie dans votre cloud n'a pas été modifiée."
+  },
+  "options_cloud_dropbox_apps": {
+    "message": "Vous pouvez déconnecter tous vos appareils à la fois sur la page de Dropbox (l'application s'appelle $APP$) :",
+    "placeholders": {
+      "app": { "content": "$1", "example": "reread" }
+    }
   },
   "options_cloud_dropbox_kept": {
     "message": "Cependant, l'accès de re/read à Dropbox n'a pas pu être retiré. Vous pouvez le retirer sur la page de Dropbox, dans la liste des applications connectées (l'application s'appelle $APP$) :",

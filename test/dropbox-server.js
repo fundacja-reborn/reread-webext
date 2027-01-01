@@ -63,15 +63,20 @@ export function dropboxServer({ how = { made: true, now: 0 }, page = 2, answer =
     /** The codes Dropbox showed, with the challenge each was asked for with. @type {Map<string, string>} */
     codes: new Map(),
   };
+  /** The permission each access token was given for. @type {Map<string, string>} */
+  const permissions = new Map();
+  let signIns = tokens.refresh.size;
   const root = `/${FOLDER}`;
   const cursors = /** @type {Map<string, object[]>} */ (new Map());
 
   /** @param {object} body */
   const json = (body) =>
     new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json", Date: new Date(how.now).toUTCString() } });
-  const access = () => {
-    const token = `access-${tokens.access.size + 1}`;
+  /** @param {string} refresh */
+  const access = (refresh) => {
+    const token = `access-${permissions.size + 1}`;
     tokens.access.set(token, "good");
+    permissions.set(token, refresh);
     return { access_token: token, expires_in: 14400, token_type: "bearer" };
   };
 
@@ -82,16 +87,17 @@ export function dropboxServer({ how = { made: true, now: 0 }, page = 2, answer =
     const fields = Object.fromEntries(new URLSearchParams(String(init.body)));
     if (fields["client_id"] !== DROPBOX_APP.key || "client_secret" in fields) return refusal(400, { error: "invalid_client_id" });
     if (fields["grant_type"] === "refresh_token") {
-      return tokens.refresh.has(fields["refresh_token"] ?? "") ? json(access()) : refusal(400, { error: "invalid_grant", error_description: "refresh token is invalid or revoked" });
+      const refresh = fields["refresh_token"] ?? "";
+      return tokens.refresh.has(refresh) ? json(access(refresh)) : refusal(400, { error: "invalid_grant", error_description: "refresh token is invalid or revoked" });
     }
     const challenge = tokens.codes.get(fields["code"] ?? "");
     // A code is good for one exchange, whatever comes of it.
     tokens.codes.delete(fields["code"] ?? "");
     const digest = createHash("sha256").update(fields["code_verifier"] ?? "").digest("base64url");
     if (fields["grant_type"] !== "authorization_code" || challenge !== digest) return refusal(400, { error: "invalid_grant", error_description: "code doesn't exist or has expired" });
-    const refresh = `refresh-${tokens.refresh.size + 1}`;
+    const refresh = `refresh-${(signIns += 1)}`;
     tokens.refresh.add(refresh);
-    return json({ ...access(), refresh_token: refresh, account_id: ACCOUNT.accountId, uid: "1", scope: "files.content.read" });
+    return json({ ...access(refresh), refresh_token: refresh, account_id: ACCOUNT.accountId, uid: "1", scope: "files.content.read" });
   };
 
   /** @param {object[]} rows */
@@ -129,8 +135,11 @@ export function dropboxServer({ how = { made: true, now: 0 }, page = 2, answer =
     if (standing !== "good") return tagged(standing === "expired" ? "expired_access_token" : "invalid_access_token", { status: 401 });
     if (url === `${API}/2/auth/token/revoke`) {
       if (init.body !== undefined || headers.has("Content-Type")) return refusal(400, "no argument is taken");
-      tokens.access.clear();
-      tokens.refresh.clear();
+      // This permission and nobody else's: another device at the same account
+      // works on, as seen at Dropbox itself on 2027-01-01.
+      const refresh = permissions.get(token) ?? "";
+      tokens.refresh.delete(refresh);
+      for (const [one, its] of permissions) if (its === refresh) tokens.access.delete(one);
       return new Response("null", { status: 200 });
     }
     if (content && !/^[\x20-\x7e]+$/.test(typed)) return refusal(400, "the header is not plain letters");
