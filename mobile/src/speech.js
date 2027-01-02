@@ -113,3 +113,21 @@ export function speechOver({ speech, listen }) {
 
   return { synthesis, Utterance };
 }
+
+/**
+ * The one `speechSynthesis` of the app, for a frame in it. WebKit tells a
+ * page's spoken words and ended sentences to one `speechSynthesis` only: the
+ * one made last, in whichever frame (`SpeechSynthesis.cpp`, `setObserver`),
+ * and reading the property is what makes it. So a frame with one of its own
+ * takes the events away from the reader, which then marks no words and never
+ * goes on to the next sentence.
+ *
+ * @param {object} frame the frame's window
+ * @param {{ speechSynthesis: unknown }} top the window the frame stands in
+ */
+export function speakThrough(frame, top) {
+  Object.defineProperty(frame, "speechSynthesis", {
+    get: () => top.speechSynthesis,
+    configurable: true,
+  });
+}

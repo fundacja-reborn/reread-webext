@@ -14,7 +14,7 @@ import { APP_TAB, createHub } from "./hub.js";
 import { localeFor, messagesOf } from "./messages.js";
 import { nativeSide } from "./native.js";
 import { appFetch } from "./network.js";
-import { speechOver } from "./speech.js";
+import { speakThrough, speechOver } from "./speech.js";
 import { localStore, readKept, sessionStore, writeKept } from "./stores.js";
 
 /** What the build writes into `app/data.js`, which every page loads before this. */
@@ -135,7 +135,8 @@ if (app.native !== null) {
   const { native } = app;
   globalThis.fetch = appFetch({ own, here: location.href, http: native.http, fileUrl: native.fileUrl });
   catchDownloads({ save: native.saveFile, own });
-  if (typeof globalThis.speechSynthesis === "undefined") {
+  // Asked by name and not by value: reading it in a frame makes one there.
+  if (!("speechSynthesis" in globalThis)) {
     const { synthesis, Utterance } = speechOver({
       speech: native.speech,
       listen: (heard) => {
@@ -144,6 +145,8 @@ if (app.native !== null) {
       },
     });
     Object.assign(globalThis, { speechSynthesis: synthesis, SpeechSynthesisUtterance: Utterance });
+  } else if (!isTop) {
+    speakThrough(globalThis, /** @type {Window & typeof globalThis} */ (window.top));
   }
 }
 

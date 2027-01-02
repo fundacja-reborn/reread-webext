@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { speechOver } from "../src/speech.js";
+import { speakThrough, speechOver } from "../src/speech.js";
 
 function made(speak = async () => {}) {
   /** @type {any[]} */
@@ -65,4 +65,13 @@ test("a text the phone refuses ends in an error, not in silence", async () => {
   say("one");
   await new Promise((resolve) => setTimeout(resolve, 1));
   assert.deepEqual(said, ["one error synthesis-failed"]);
+});
+
+test("a frame speaks through the top document, and makes no speech of its own", () => {
+  let made = 0;
+  const synthesis = {};
+  const frame = Object.defineProperty({}, "speechSynthesis", { get: () => ((made += 1), {}), configurable: true });
+  speakThrough(frame, { speechSynthesis: synthesis });
+  assert.equal(/** @type {any} */ (frame).speechSynthesis, synthesis);
+  assert.equal(made, 0);
 });
