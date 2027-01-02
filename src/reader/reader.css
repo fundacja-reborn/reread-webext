@@ -4700,6 +4700,12 @@ a.quiet-link[href]:focus-visible {
   scroll-margin-bottom: 0.75rem;
 }
 
+/* What may go without a press (D406) is a choice and no answer: it stands
+   apart from the lines over it. */
+.cloud-copy > .transfer-option {
+  margin-top: 1rem;
+}
+
 /* How the data is protected is about the page, not about the last press:
    it stands apart from the lines that say what was sent and when (D389). */
 .cloud-safe {

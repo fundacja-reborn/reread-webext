@@ -17,7 +17,8 @@
 
 import { inPrivateContext } from "../browser.js";
 import { asAccount, sameFolder } from "./account.js";
-import { changeCloudMark, readCloudMark } from "./mark.js";
+import { ALL_OFF, writeSwitches } from "./by-itself.js";
+import { NOTHING_YET, changeCloudMark, readCloudMark } from "./mark.js";
 
 const DB_NAME = "reread-cloud";
 const DB_VERSION = 1;
@@ -96,7 +97,9 @@ export async function connectionHere() {
 /**
  * Keeps the connection. The days of the last sending and the last download
  * are this folder's: in another one, or with another key, there has been
- * neither yet.
+ * neither yet, and nothing goes there without a press until the reader says
+ * so again (D406). In the same one, what was wrong with the connection has
+ * just been put right.
  *
  * @param {Connection} connection
  * @returns {Promise<void>}
@@ -104,8 +107,9 @@ export async function connectionHere() {
 export async function keepConnection({ account, key }) {
   const before = await connectionHere();
   const same = before !== null && sameFolder(before.account, account) && before.key.every((byte, at) => byte === key[at]);
+  if (!same) await writeSwitches(ALL_OFF);
   await withStore("readwrite", (store) => store.put({ id: ROW, ...account, key }));
-  await changeCloudMark({ connected: true, ...(same ? {} : { sentAt: null, left: 0, receivedAt: null }) });
+  await changeCloudMark({ connected: true, ...(same ? { trouble: null } : { ...NOTHING_YET, since: Date.now() }) });
 }
 
 /**
@@ -116,5 +120,6 @@ export async function keepConnection({ account, key }) {
  */
 export async function forgetConnection() {
   await withStore("readwrite", (store) => store.clear());
-  await changeCloudMark({ connected: false, sentAt: null, left: 0, receivedAt: null });
+  await changeCloudMark({ connected: false, ...NOTHING_YET });
+  await writeSwitches(ALL_OFF);
 }

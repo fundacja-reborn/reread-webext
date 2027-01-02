@@ -98,7 +98,7 @@ describe("the word about the reading list (D335) - its answer", () => {
   it("is given up to any other sentence, with its offer", async () => {
     const reader = await source("src/reader/reader.js");
     assert.match(bodyOf(reader, "showNotice"), /noticeOffer = null;/, "a sentence about a failed write would store the answer on its close");
-    assert.match(reader, /@type \{"layout" \| "place" \| "pictures" \| "pair" \| "pair-back" \| "install" \| "pages" \| "list" \| "cloud" \| null\}/);
+    assert.match(reader, /@type \{"layout" \| "place" \| "pictures" \| "pair" \| "pair-back" \| "install" \| "pages" \| "list" \| "cloud" \| "came" \| "deletions" \| null\}/);
   });
 });
 

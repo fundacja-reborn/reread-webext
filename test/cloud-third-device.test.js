@@ -104,6 +104,12 @@ function device({ articles = [KEPT], phrases = [], answer = ok({}) } = {}) {
     }),
     transferStatus() {},
     renderImportOffer: () => shown(own["pendingBackup"]),
+    importReadingProgress: { checked: false },
+    // A turn of its own (D407) goes on to the writing at once: what it is given to write.
+    runBackup: async () => {
+      const [offer, box] = /** @type {any[]} */ ([own["pendingBackup"], own["importReadingProgress"]]);
+      offer.cloud.settle({ end: "written", offer, box: box.checked });
+    },
   };
   const scope = new Proxy(own, {
     has: (_, key) => typeof key === "string" && (key in own || imported.has(key)),
@@ -111,14 +117,27 @@ function device({ articles = [KEPT], phrases = [], answer = ok({}) } = {}) {
   });
   const { offerCloudCopy } = new Function("scope", `with (scope) { ${RUN}\n return { offerCloudCopy }; }`)(scope);
   /** The folder holds every text whole. @param {import("../src/reader/cloud-contents.js").CloudState} copy */
-  const turn = (copy, stopped = false) => {
+  const turn = (copy, stopped = false, own = false) => {
     const contents = new Map(
       [...copy.named.values()].flatMap(({ text }) => (text === null ? [] : [[text, { whole: true, files: [{ name: text, size: 100, modified: now }] }]])),
     );
-    return { at: 1, count: 2, kind: "webdav", storage: null, key: KEY, standing: { begun: null, states: [], contents }, stopped: () => stopped, waiting() {}, working() {}, show() {} };
+    return { at: 1, count: 2, kind: "webdav", storage: null, key: KEY, standing: { begun: null, states: [], contents }, stopped: () => stopped, waiting() {}, working() {}, show() {}, own };
   };
   return {
     kept,
+    own,
+    /**
+     * A turn nobody pressed a button for: how it ended, and what it was given to write.
+     *
+     * @param {import("../src/reader/cloud-contents.js").CloudState} copy
+     * @returns {Promise<any>}
+     */
+    async unasked(copy) {
+      shown = () => assert.fail("a frame comes up that nobody asked for");
+      const ending = await offerCloudCopy(copy, turn(copy, false, true));
+      own["pendingBackup"] = null;
+      return ending;
+    },
     /**
      * One device's turn: how it ended, or what the frame asks about.
      *
@@ -199,5 +218,45 @@ describe("a deletion between three devices (D391)", () => {
     assert.equal(await mac.offered(copy), "nothing");
     assert.equal(mac.kept.sent.length, 1, "every download writes it again");
     await assert.rejects(device({ answer: fail("internal") }).offered(copy), /were not kept: internal/);
+  });
+});
+
+describe("a download that nobody asked for (D407)", () => {
+  it("writes what is new with no frame, as with the frame's box ticked", async () => {
+    const mac = device();
+    const ending = await mac.unasked(await copyOf({ articles: [KEPT, article("https://a.example/new", "New")] }));
+    assert.deepEqual([ending.end, ending.box], ["written", true]);
+    assert.deepEqual(ending.offer.cloud.news.coming.map((/** @type {{ title: string }} */ { title }) => title), ["New"]);
+    assert.deepEqual(ending.offer.cloud.waiting, []);
+  });
+
+  it("deletes nothing that is here, says what waits, and does not remember it as deleted", async () => {
+    const word = phrase("bank");
+    const gone = await removal(RemovedKind.ARTICLE, articleIdentity(DELETED.url));
+    const word_ = await removal(RemovedKind.PHRASE, phraseIdentity(word));
+    const elsewhere = await removal(RemovedKind.ARTICLE, articleIdentity("https://a.example/never-here"));
+    const mac = device({ articles: [KEPT, DELETED], phrases: [word] });
+    const ending = await mac.unasked(await copyOf({ removed: [gone, word_, elsewhere] }));
+    assert.deepEqual([ending.end, [...ending.waiting].sort()], ["nothing", [gone.key, word_.key].sort()]);
+    // What is not here anyway is kept, as after any copy with nothing new (D391).
+    assert.deepEqual([mac.kept.documents, mac.kept.phrases], [[elsewhere], []]);
+    // And the press still asks about both.
+    const asked = await mac.offered(await copyOf({ removed: [gone, word_, elsewhere] }));
+    assert.equal(/** @type {any} */ (asked).leaving, 1);
+  });
+
+  it("adds what is new beside a deletion that waits, and hands the writing no deletion", async () => {
+    const gone = await removal(RemovedKind.ARTICLE, articleIdentity(DELETED.url));
+    const mac = device({ articles: [KEPT, DELETED] });
+    const { end, offer } = await mac.unasked(await copyOf({ articles: [KEPT, article("https://a.example/new", "New")], removed: [gone] }));
+    assert.equal(end, "written");
+    assert.deepEqual([offer.progress.removing, offer.progress.removingMarks, offer.progress.removingPhrases, offer.cloud.waiting], [[], [], [], [gone.key]]);
+    assert.deepEqual(mac.kept.documents, []);
+  });
+
+  it("gives way to a file whose frame stands in the list", async () => {
+    const mac = device();
+    mac.own["pendingImport"] = {};
+    assert.equal((await mac.unasked(await copyOf({ articles: [KEPT, article("https://a.example/new", "New")] }))).end, "gone");
   });
 });
