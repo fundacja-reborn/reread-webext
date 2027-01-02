@@ -141,19 +141,35 @@ export async function writeSettingsTab(tabId, session = webext().storage.session
 }
 
 /**
+ * The last press that pointed the reader somewhere: when it was made, and at
+ * what. The reading list is no source (`clearReaderSource`) and still a
+ * press, so the two are read apart (D401). With no press in this browser
+ * session the stamp is 0.
+ *
+ * @typedef {{ at: number, source: ReaderSource | null }} ReaderPress
+ */
+
+/**
+ * @param {WebExtBrowser["storage"]["session"]} [session]
+ * @returns {Promise<ReaderPress>}
+ */
+export async function readReaderPress(session = webext().storage.session) {
+  const stored = await session.get(READER_SOURCE_KEY);
+  const press = stored[READER_SOURCE_KEY];
+  if (typeof press !== "object" || press === null) return { at: 0, source: null };
+  const { tabId, at, marks, cloud } = /** @type {Record<string, unknown>} */ (press);
+  if (typeof at !== "number") return { at: 0, source: null };
+  if (marks === true) return { at, source: { marks: true, at } };
+  if (cloud === true) return { at, source: { cloud: true, at } };
+  return { at, source: typeof tabId === "number" ? { tabId, at } : null };
+}
+
+/**
  * @param {WebExtBrowser["storage"]["session"]} [session]
  * @returns {Promise<ReaderSource | null>}
  */
 export async function readReaderSource(session = webext().storage.session) {
-  const stored = await session.get(READER_SOURCE_KEY);
-  const source = stored[READER_SOURCE_KEY];
-  if (typeof source !== "object" || source === null) return null;
-  const { tabId, at, marks, cloud } = /** @type {Record<string, unknown>} */ (source);
-  if (typeof at !== "number") return null;
-  if (marks === true) return { marks: true, at };
-  if (cloud === true) return { cloud: true, at };
-  if (typeof tabId !== "number") return null;
-  return { tabId, at };
+  return (await readReaderPress(session)).source;
 }
 
 /**

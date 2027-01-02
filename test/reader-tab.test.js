@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { openCloud, openLibrary, openMarks, openReader, readInReader } from "../src/background/reader-tab.js";
-import { READER_SOURCE_KEY, READER_TAB_KEY, readReaderSource } from "../src/lib/session.js";
+import { READER_SOURCE_KEY, READER_TAB_KEY, readReaderPress, readReaderSource } from "../src/lib/session.js";
 import { fakeBrowser } from "./fake-browser.js";
 
 const READER_URL = "moz-extension://uuid/reader/reader.html";
@@ -227,6 +227,25 @@ describe("the highlights entry", () => {
     for (const marks of [false, 1, "true", {}]) {
       const { deps } = reader({ session: { [READER_SOURCE_KEY]: { marks, at: 5 } } });
       assert.equal(await readReaderSource(deps.session), null);
+    }
+  });
+});
+
+describe("the last press, read for its stamp (D401)", () => {
+  it("knows the reading list pressed from nothing pressed at all", async () => {
+    const { deps } = reader();
+    assert.deepEqual(await readReaderPress(deps.session), { at: 0, source: null });
+    await openLibrary({ ...deps, now: () => 1000 });
+    assert.deepEqual(await readReaderPress(deps.session), { at: 1000, source: null });
+    await openMarks({ ...deps, now: () => 2000 });
+    assert.deepEqual(await readReaderPress(deps.session), { at: 2000, source: { marks: true, at: 2000 } });
+  });
+
+  it("is nothing where no stamp was written", async () => {
+    const { deps } = reader();
+    for (const torn of ["5", 5, null, {}, { marks: true }, { tabId: 7, at: "5" }]) {
+      await deps.session.set({ [READER_SOURCE_KEY]: torn });
+      assert.deepEqual(await readReaderPress(deps.session), { at: 0, source: null });
     }
   });
 });

@@ -2,15 +2,19 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
+  asCloudState,
   asDocState,
   asMarksState,
   asPictureState,
   asRoomState,
+  cloudState,
   docState,
   marksState,
   pictureState,
+  pressSeen,
   roomState,
   underPicture,
+  withPress,
 } from "../src/lib/reader/history-state.js";
 
 describe("history state", () => {
@@ -125,9 +129,17 @@ describe("a shown picture's history state (D318)", () => {
   it("carries the document's entry it was written over, and gives it back as that entry's own state", () => {
     const under = docState("book", "book-7");
     const picture = asPictureState(pictureState(under));
-    assert.deepEqual(picture, { doc: { kind: "book", url: "book-7" } });
+    assert.deepEqual(picture, { doc: { kind: "book", url: "book-7" }, press: 0 });
     assert.ok(picture !== null);
     assert.deepEqual(underPicture(picture), under);
+  });
+
+  it("gives the document's entry back with the press it had seen (D401)", () => {
+    for (const under of [withPress(docState("article", "https://example.com/a"), 5), withPress(null, 5)]) {
+      const picture = asPictureState(pictureState(under));
+      assert.ok(picture !== null);
+      assert.deepEqual(underPicture(picture), under);
+    }
   });
 
   it("stands over nothing of ours where the document had no entry", () => {
@@ -135,7 +147,7 @@ describe("a shown picture's history state (D318)", () => {
     // entry, whose state is null - or anything some other code wrote.
     for (const under of [null, undefined, { some: "other" }, marksState(null), roomState("settings")]) {
       const picture = asPictureState(pictureState(under));
-      assert.deepEqual(picture, { doc: null });
+      assert.deepEqual(picture, { doc: null, press: 0 });
       assert.ok(picture !== null);
       assert.equal(underPicture(picture), null);
     }
@@ -146,8 +158,8 @@ describe("a shown picture's history state (D318)", () => {
     assert.equal(asPictureState("picture"), null);
     assert.equal(asPictureState({ doc: null }), null);
     assert.equal(asPictureState(docState("article", "https://example.com/a")), null);
-    assert.deepEqual(asPictureState({ reread: "picture" }), { doc: null });
-    assert.deepEqual(asPictureState({ reread: "picture", doc: { reread: "doc", kind: "shelf", url: "x" } }), { doc: null });
+    assert.deepEqual(asPictureState({ reread: "picture" }), { doc: null, press: 0 });
+    assert.deepEqual(asPictureState({ reread: "picture", doc: { reread: "doc", kind: "shelf", url: "x" } }), { doc: null, press: 0 });
   });
 
   it("keeps a picture's entry from answering for a document's, the highlights' or a room's", () => {
@@ -158,5 +170,24 @@ describe("a shown picture's history state (D318)", () => {
     assert.equal(asDocState(state), null);
     assert.equal(asMarksState(state), null);
     assert.equal(asRoomState(state), null);
+  });
+});
+
+describe("the press an entry has seen (D401)", () => {
+  it("is written on any entry, and changes nothing of what the entry stands for", () => {
+    const entries = [docState("book", "book-7"), marksState(null), marksState("book-7"), cloudState("doc"), roomState("settings", "dictionaries"), null];
+    for (const entry of entries) {
+      const seen = withPress(entry, 5);
+      assert.equal(pressSeen(seen), 5);
+      for (const read of [asDocState, asMarksState, asCloudState, asRoomState, asPictureState]) assert.deepEqual(read(seen), read(entry));
+      // A later one takes its place.
+      assert.equal(pressSeen(withPress(seen, 6)), 6);
+    }
+  });
+
+  it("is nothing where there was no press, and where the stamp is not one", () => {
+    assert.equal(withPress(null, 0), null);
+    assert.deepEqual(withPress(marksState(null), 0), marksState(null));
+    for (const state of [null, undefined, "5", 5, {}, marksState(null), { rereadPress: "5" }, { rereadPress: null }]) assert.equal(pressSeen(state), 0);
   });
 });
