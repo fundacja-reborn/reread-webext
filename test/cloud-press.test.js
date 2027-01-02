@@ -505,6 +505,7 @@ describe("the page of the copy and its doors (D370, D383)", () => {
 
   it("has no doors in a private window", async () => {
     const shown = reading();
+    shown.follow({ here: false, busy: false });
     globals.browser.extension = { inIncognitoContext: true };
     asks.known.length = 0;
     await shown.refresh();

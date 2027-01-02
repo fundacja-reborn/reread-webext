@@ -220,6 +220,15 @@ describe("where the copy stands on the page (D370)", () => {
     assert.match(guide, /has the button \*\*Go to sync\*\*, which leads back to this page\./);
   });
 
+  it("dresses the way to set it up as the buttons beside it, a finger high, and greys the choices that cannot be made (D408)", () => {
+    const bare = styles.replace(/\/\*[\s\S]*?\*\//g, "");
+    const size = "min-height: var\\(--list-control\\);[^}]*padding: 0\\.2rem 0\\.9rem;\\s*font-size: var\\(--list-control-text\\);";
+    assert.match(bare, new RegExp(`\\.cloud-connection\\[data-cloud="off"\\] > button \\{\\s*${size}`));
+    assert.match(bare, new RegExp(`\\.transfer button \\{\\s*${size}`));
+    assert.match(bare, /\.cloud-connection > button::before \{[^}]*height: 44px;/);
+    assert.match(bare, /\.cloud-copy > \.transfer-option:has\(input:disabled\) \{\s*color: var\(--page-disabled\);/);
+  });
+
   it("says under the buttons how the data is protected, in the words of the part under the list, and once (D389)", async () => {
     const page = section("cloud-copy");
     // Between them the switches for what goes without a press (D406, D407), for the same reason under every answer.
