@@ -261,6 +261,55 @@ describe("a sending that begins by itself (D406)", () => {
 });
 
 describe("an automatic sending that went wrong (D406)", () => {
+  it("leaves a press alone when the switch is turned off in the middle of it", async () => {
+    heard.server = (_method, _url, { signal }) => new Promise((_resolve, reject) => signal?.addEventListener("abort", () => reject(signal.reason)));
+    click("cloud-send");
+    await settle();
+    await write({ cloudAuto: { send: false } });
+    assert.equal(heard.signals.at(-1)?.aborted, false, "what the reader pressed is ended by another thing");
+    click("cloud-stop");
+    await settle();
+    await settle();
+  });
+
+  it("is no trouble when the network went away in the middle", async () => {
+    heard.server = () => {
+      globals.navigator.onLine = false;
+      throw new TypeError("no network");
+    };
+    assert.equal((await moment()).length, 1);
+    assert.deepEqual([mark().trouble, trouble()], [null, null]);
+    globals.navigator.onLine = true;
+    heard.server = () => {
+      throw new TypeError("no such server");
+    };
+    await moment();
+    assert.equal(mark().trouble.fault, "unreachable", "a server that is gone is not told of");
+  });
+
+  it("does not send a file again that the server has refused for its size, until Send is pressed", async () => {
+    const url = "https://example.org/large";
+    const row = { url, hostname: "example.org", title: "Large", savedAt: 1, readAt: null, words: 1 };
+    library = /** @type {any} */ ({ ...EMPTY, articles: [row] });
+    rows.set(url, { ...row, id: url, content: "<p>text</p>", dir: null, lang: "en" });
+    const answer = heard.server;
+    // The state is taken, and the one text after it is too large.
+    let puts = 0;
+    heard.server = (method, at_, init) => (method === "PUT" && (puts += 1) % 2 === 0 ? new Response(null, { status: 413 }) : answer(method, at_, init));
+    await moment();
+    assert.deepEqual([puts, mark().left, mark().trouble.fault], [2, 1, "large"]);
+    assert.deepEqual(await moment(), [], "the server is asked for nothing new");
+    library = { ...library, device: "renamed" };
+    await moment();
+    assert.deepEqual([puts, mark().left, mark().trouble.fault], [3, 1, "large"], "the file goes again and again");
+    puts = 0;
+    click("cloud-send");
+    await settle();
+    await settle();
+    assert.equal(puts, 2, "a press does not try it");
+    rows.delete(url);
+  });
+
   it("says so under the switch, and after a refused password waits for the reader", async () => {
     heard.server = () => new Response(null, { status: 401 });
     assert.equal((await moment()).length, 1);
