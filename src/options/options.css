@@ -2213,6 +2213,37 @@ a.cloud-way:hover {
   overflow-wrap: anywhere;
 }
 
+/* What may go without a press (D406): a box and its words in the columns of
+   a settings row, inside the card's one cell. The words and the box are the
+   target, a finger high. */
+.cloud-switch {
+  display: grid;
+  grid-template-columns: var(--row-box) minmax(0, 1fr);
+  column-gap: var(--row-gap);
+  align-items: start;
+  position: relative;
+}
+
+.cloud-switch > * {
+  grid-column: 2;
+}
+
+.cloud-switch > input[type="checkbox"] {
+  grid-area: 1 / 1;
+  width: var(--row-box);
+  height: var(--row-box);
+}
+
+.cloud-switch > .row-name {
+  cursor: pointer;
+}
+
+.cloud-switch > .row-name::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
 /* The code: read off the screen onto paper, so in a face that tells its
    letters apart, larger than the text around it, broken only between its
    groups - and taken whole by one press, for a password manager. The press

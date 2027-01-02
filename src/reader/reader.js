@@ -1426,6 +1426,9 @@ let pickDeleting = false;
  */
 let listPlace = 0;
 
+/** Whether a document has been on screen since the list last was: back at the list, what was read may be sent (D406). */
+let documentLeft = false;
+
 /**
  * What the last refresh read, kept so a tick can redraw the selection's
  * furniture and the export buttons without reading the stores again - and
@@ -8081,6 +8084,7 @@ function enterView(room) {
  */
 function leaveDocView() {
   epoch += 1;
+  if (shown !== null) documentLeft = true;
   // Before `shown` moves: the pending save is about the article on screen.
   flushPosition();
   keptPlace = null;
@@ -8185,6 +8189,11 @@ async function showLibrary(visit) {
   await refreshLibrary();
   void refreshBackupLine().then(openTransferTab);
   if (place > 0) scrollTo(0, place);
+  // Back from a document, and not into the next one by now (D406).
+  if (documentLeft && document.body.dataset["view"] === "list") {
+    documentLeft = false;
+    cloudCopy.sendByItself();
+  }
 }
 
 /**
@@ -11709,6 +11718,8 @@ async function runBackup() {
     setImportBusy(false);
   }
   if (ending !== null) cloud?.settle(ending);
+  // What a file brought is new to the cloud; what a download brought is from there (D406).
+  if (cloud === undefined) cloudCopy.sendByItself();
 }
 
 /**
@@ -12457,6 +12468,7 @@ async function runImport() {
   } finally {
     setImportBusy(false);
   }
+  cloudCopy.sendByItself();
 }
 
 /**
@@ -13242,6 +13254,7 @@ async function saveShownLive(target) {
   });
   if (record === null) return false;
   await putArticle(record);
+  cloudCopy.sendByItself();
   return true;
 }
 
@@ -15226,6 +15239,7 @@ async function runBookImport(file, kind) {
       );
       await refreshLibrary();
       void refreshBackupLine();
+      cloudCopy.sendByItself();
       // Inside the lock: a second import started while the two texts are
       // being read would ask about a list that has moved on.
       await offerReplace(outcome.book).catch(() => undefined);

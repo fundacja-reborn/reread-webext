@@ -10,6 +10,7 @@ import { seal } from "../src/lib/cloud/sealed.js";
 import { sendCopy } from "../src/lib/cloud/send.js";
 import { contentsOf, fromDocuments, stateEntries } from "../src/lib/cloud/state.js";
 import { StorageError, StorageFault } from "../src/lib/cloud/storage.js";
+import { NOTHING_YET } from "../src/lib/cloud/mark.js";
 import { momentSaid, receivedSentence } from "../src/lib/cloud/words.js";
 import { buildPhrase, phrasesToTake } from "../src/lib/store/phrase.js";
 import { momentsAlone, progressPlan } from "../src/lib/store/progress-file.js";
@@ -678,7 +679,7 @@ describe("what a download says (D365)", () => {
   });
 
   it("has the day of the last one, and none before the first", () => {
-    const mark = { device: "x", connected: true, sentAt: null, left: 0, receivedAt: null };
+    const mark = { device: "x", connected: true, since: null, ...NOTHING_YET };
     assert.equal(receivedSentence(mark), "");
     assert.equal(receivedSentence({ ...mark, receivedAt: NOW }), `Last downloaded to this device: ${momentSaid(NOW)}.`);
   });

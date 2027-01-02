@@ -180,6 +180,27 @@ export function packState(library, contents) {
 }
 
 /**
+ * A one-way code of everything a state says, without the moment it is said
+ * at: two states with one code say the same, and the second need not be
+ * sent (D406).
+ *
+ * @param {import("../lib/cloud/state.js").Library} library
+ * @param {Content[]} contents
+ * @returns {Promise<string>}
+ */
+export async function printOfState(library, contents) {
+  const entries = stateEntries({ ...library, now: 0 }, contents);
+  const digests = await Promise.all(
+    entries.map(async ({ name, data }) => {
+      const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new Uint8Array(data)));
+      return `${name} ${Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
+    }),
+  );
+  const whole = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(digests.join("\n")));
+  return Array.from(new Uint8Array(whole), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+/**
  * The contents another device's state refers to, or null when that cannot
  * be told - which is why a state that is no archive, or has no list of
  * documents, is not one that refers to nothing.

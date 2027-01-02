@@ -11,10 +11,12 @@
  * the reader is back at the list or in a document of the same tab, and
  * stands here when they return.
  *
- * The two presses here are the reader's only ones that talk to the server.
- * The page opening, a view changing, the clock - none of them does; what a
- * sending is made of stands in `lib/cloud/send.js`, a download in
- * `lib/cloud/receive.js`.
+ * The two presses here talk to the server, and so does a sending the reader
+ * has allowed once for all with the switch under them (D406): after a
+ * document is added, and when they are back at the list from one
+ * (`sendByItself`). The page opening, the clock, and with the switch off a
+ * view changing - none of them does; what a sending is made of stands in
+ * `lib/cloud/send.js`, a download in `lib/cloud/receive.js`.
  *
  * Download (D365) reads what the reader's other devices sent and changes
  * nothing here: each copy is handed to the page, which shows it in the
@@ -23,8 +25,9 @@
  */
 
 import { storageOf } from "../lib/cloud/account.js";
+import { CLOUD_AUTO_KEY, asSwitches, oneAtATime, readSwitches, waitsForReader } from "../lib/cloud/by-itself.js";
 import { connectionHere } from "../lib/cloud/connection.js";
-import { agreedToSend } from "../lib/cloud/consent.js";
+import { agreedToSend, mayAlreadySend } from "../lib/cloud/consent.js";
 import { dropboxOffered } from "../lib/cloud/dropbox-app.js";
 import { keysOf } from "../lib/cloud/key.js";
 import { CLOUD_MARK_KEY, asCloudMark, changeCloudMark, readCloudMark } from "../lib/cloud/mark.js";
@@ -35,9 +38,10 @@ import { contentsOf } from "../lib/cloud/state.js";
 import { StorageError, StorageFault } from "../lib/cloud/storage.js";
 import { copySentence, faultSentence, receivedSentence, sentSentence } from "../lib/cloud/words.js";
 import { inPrivateContext } from "../lib/browser.js";
+import { armSwitches } from "../lib/cloud-switches.js";
 import { fileSize, t } from "../lib/i18n.js";
 import { onStorageChanged } from "../lib/storage-changes.js";
-import { namedInState, openState, packState, readContent } from "./cloud-contents.js";
+import { namedInState, openState, packState, printOfState, readContent } from "./cloud-contents.js";
 import { titlesSaid } from "./cloud-receive.js";
 
 /**
@@ -173,11 +177,12 @@ export function endingsSaid(endings, faults) {
  *   copy brings, writes it when the reader says so, and answers when that is over;
  *   `known` is told whether this device has a connection, each time it has been asked - and never in
  *   a private window, where nothing can be connected
- * @returns {{ refresh: () => Promise<void>, follow: (page: { here: boolean, covered?: boolean, busy: boolean }) => void }}
+ * @returns {{ refresh: () => Promise<void>, sendByItself: () => void, follow: (page: { here: boolean, covered?: boolean, busy: boolean }) => void }}
  *   `refresh` asks this device whether it has a connection and when it last sent and downloaded;
  *   `follow` is told whether this page is the one on screen, whether the settings or the saved
  *   phrases stand over it, and whether the reader is writing a file or reading one, which holds
- *   the two buttons
+ *   the two buttons; `sendByItself` is called at the moments a sending may begin without a press,
+ *   and sends where the reader has allowed it and there is something new to send
  */
 export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
   const section = document.getElementById("cloud-copy");
@@ -213,11 +218,16 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
    * The press being answered. A download stands still while its frame waits
    * for the reader: no bar, and nothing to stop.
    *
-   * `parted` once the connection it goes by is no longer the device's.
+   * `parted` once the connection it goes by is no longer the device's;
+   * `own` is one that nobody pressed a button for (D406).
    *
-   * @type {{ act: "send" | "receive", stop: AbortController, moving: boolean, parted: boolean } | null}
+   * @type {{ act: "send" | "receive", stop: AbortController, moving: boolean, parted: boolean, own: boolean } | null}
    */
   let round = null;
+  /** A moment to send at has come, and the sending has not begun yet. */
+  let owed = false;
+  /** The contents the server has found too large while this page stands: tried again at a press alone. @type {Set<string>} */
+  let refused = new Set();
 
   /** The list's two doors: what each says and shows, off the connection. */
   const paintDoors = () => {
@@ -268,6 +278,7 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
       receive.disabled = held;
       receive.textContent = moving && receiving ? t("reader_cloud_receiving") : t("action_download");
     }
+    switches.paint(mark);
     if (progress !== null) progress.hidden = !moving;
     if (keepOpen !== null) keepOpen.textContent = receiving ? t("reader_cloud_receive_keep_open") : t("reader_cloud_keep_open");
     bar?.setAttribute("aria-label", receiving ? t("reader_cloud_receive_progress_label") : t("reader_cloud_progress_label"));
@@ -280,6 +291,8 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
     if (tone === undefined) delete line.dataset["tone"];
     else line.dataset["tone"] = tone;
   };
+
+  const switches = armSwitches({ say });
 
   /**
    * What answers a press, brought into the window: on a phone this page ends
@@ -308,6 +321,7 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
     const asked = !inPrivateContext();
     mark = asked ? await readCloudMark().catch(() => null) : null;
     connected = mark?.connected === true;
+    if (asked) await switches.refresh();
     paint();
     if (asked) known(connected);
   };
@@ -329,8 +343,18 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
    */
   const runSend = async (connection, mine) => {
     const now = Date.now();
+    const { kind } = connection.account;
     const library = await gather();
     const contents = await contentsOf(await keysOf(connection.key), library);
+    const print = await printOfState(library, contents);
+    if (mine.own) {
+      // Nothing new since the last one, and nothing left from it that the
+      // server might take now: the server is not asked.
+      if (print === connection.mark.print && connection.mark.left <= refused.size) return { text: "" };
+      show(0, t("reader_cloud_stage_folder"));
+      mine.moving = true;
+      paint();
+    } else refused = new Set();
     /** The number written last, so that each is written after the one before it. @type {Promise<unknown>} */
     let counted = Promise.resolve();
     const report = await sendCopy({
@@ -341,6 +365,7 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
       contents,
       read: readContent,
       named: namedInState,
+      refused,
       stopped: () => mine.stop.signal.aborted,
       onStep: (step) => {
         show(step.fraction, stageSaid(step));
@@ -351,8 +376,19 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
       },
     });
     await counted;
-    if (report.state) await note(mine, { sentAt: now, left: report.left.length });
-    return sendingSaid(report, connection.account.kind);
+    if (report.state && report.fault === StorageFault.LARGE) refused = new Set(report.left.map(({ name }) => name));
+    const fault = report.foreign ?? report.fault;
+    // What went wrong with nobody watching is written down for the page
+    // (D406). Not a device that has no network, and not the reader's Stop:
+    // neither is anything to put right.
+    const trouble =
+      fault === null && !report.stopped
+        ? { trouble: null }
+        : mine.own && fault !== null && !(fault === StorageFault.UNREACHABLE && navigator.onLine === false)
+          ? { trouble: { act: /** @type {const} */ ("send"), at: now, fault, kind } }
+          : {};
+    await note(mine, { ...(report.state ? { sentAt: now, left: report.left.length, print } : {}), ...trouble });
+    return sendingSaid(report, kind);
   };
 
   /**
@@ -435,7 +471,7 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
       bringLine();
     });
     // Nothing moves until the browser has its answer: no bar, and no word of the server.
-    const mine = { act, stop: new AbortController(), moving: false, parted: false };
+    const mine = { act, stop: new AbortController(), moving: false, parted: false, own: false };
     round = mine;
     say("");
     if (act === "receive") makeWay();
@@ -451,12 +487,14 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
           // the next file's name.
           bring(progress);
           await nextPaint();
-          const connection = await connectionHere();
-          const { text, tone } =
-            connection === null
-              ? { text: t("reader_cloud_no_connection"), tone: /** @type {const} */ ("error") }
-              : await (act === "send" ? runSend : runReceive)(connection, mine);
-          say(text, tone);
+          await oneAtATime(true, async () => {
+            const connection = await connectionHere();
+            const { text, tone } =
+              connection === null
+                ? { text: t("reader_cloud_no_connection"), tone: /** @type {const} */ ("error") }
+                : await (act === "send" ? runSend : runReceive)(connection, mine);
+            say(text, tone);
+          });
         } else {
           say(act === "send" ? t("cloud_no_consent") : t("cloud_no_consent_receive"), "error");
         }
@@ -469,8 +507,51 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
         paint();
         // Last: the bar above the line is gone by now, and the days are said.
         bringLine();
+        void sendOwed();
       }
     })();
+  };
+
+  /**
+   * The sending that a moment without a press has asked for (D406), once
+   * nothing else is under way here. The report is the day over the buttons,
+   * or the trouble under the switch: nobody pressed anything, so nothing is
+   * answered.
+   */
+  const sendOwed = async () => {
+    if (!owed || round !== null || busy) return;
+    if (inPrivateContext() || navigator.onLine === false || !(await readSwitches()).send) {
+      owed = false;
+      return;
+    }
+    const before = await readCloudMark();
+    const may = before?.connected === true && !waitsForReader(before.trouble);
+    const agreed = may && (await mayAlreadySend());
+    // Another moment, or a press, may have come first.
+    if (!owed || round !== null || busy) return;
+    owed = false;
+    if (!may) return;
+    const mine = { act: /** @type {const} */ ("send"), stop: new AbortController(), moving: false, parted: false, own: true };
+    round = mine;
+    paint();
+    try {
+      await oneAtATime(false, async () => {
+        const connection = await connectionHere();
+        if (connection === null) return;
+        if (agreed) await runSend(connection, mine);
+        // Taken back in the browser's settings: said once, and asked for by the next press.
+        else if (before.trouble?.fault !== "consent") {
+          await note(mine, { trouble: { act: "send", at: Date.now(), fault: "consent", kind: connection.account.kind } });
+        }
+      });
+    } catch (error) {
+      console.warn("re/read: a sending that began by itself has failed", error);
+    } finally {
+      await refresh();
+      round = null;
+      paint();
+      void sendOwed();
+    }
   };
 
   send?.addEventListener("click", () => press("send"));
@@ -479,22 +560,30 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
   // Connected or disconnected in the settings of another tab, and the day of
   // this very sending: the lines are redrawn from what is written down.
   onStorageChanged((changes, area) => {
-    if (area !== "local" || !(CLOUD_MARK_KEY in changes)) return;
+    if (area !== "local" || !(CLOUD_MARK_KEY in changes || CLOUD_AUTO_KEY in changes)) return;
     // The round holds the address and the key it began with, and would go on
     // sending from a device the reader has just disconnected, to the end
-    // (D392). A mark with neither day on it is what Disconnect writes, and
-    // what connecting another folder does; a round only ever adds a day.
-    const now = asCloudMark(changes[CLOUD_MARK_KEY]?.newValue);
-    if (round !== null && (now === null || (now.sentAt === null && now.receivedAt === null))) {
-      round.parted = true;
-      round.stop.abort();
+    // (D392), or to the folder it was connected to before this one.
+    if (round !== null && CLOUD_MARK_KEY in changes) {
+      const { oldValue, newValue } = changes[CLOUD_MARK_KEY] ?? {};
+      const now = asCloudMark(newValue);
+      if (now?.connected !== true || now.since !== (asCloudMark(oldValue)?.since ?? null)) {
+        round.parted = true;
+        round.stop.abort();
+      }
     }
+    // Switched off, in this tab or another: what began by it ends by it.
+    if (round?.own === true && CLOUD_AUTO_KEY in changes && !asSwitches(changes[CLOUD_AUTO_KEY]?.newValue).send) round.stop.abort();
     void refresh();
   });
   void refresh();
 
   return {
     refresh,
+    sendByItself() {
+      owed = true;
+      void sendOwed();
+    },
     follow(page) {
       const left = seen;
       ({ here, busy } = page);
@@ -507,6 +596,7 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
       // on, the line is that round's.
       if (left && !seen && round === null) say("");
       paint();
+      void sendOwed();
     },
   };
 }

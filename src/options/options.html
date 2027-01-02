@@ -1526,8 +1526,9 @@
 
       <p class="explain" id="cloud-intro" data-i18n="options_cloud_intro">
         Optional. Sync your reading list, highlights and saved phrases between your devices
-        through a server of your own (WebDAV, for example Nextcloud). Syncing is manual: you press
-        "Send" on one device and "Download" on another, and nothing happens in the background.
+        through a server of your own (WebDAV, for example Nextcloud). You press "Send" on
+        one device and "Download" on another. You can also turn on automatic sync, which works
+        only while re/read is open.
         Your data stays on this device and is never sent to us. Only an encrypted copy is kept in
         your cloud: re/read encrypts it on this device before sending (end-to-end encryption).
         Without the code of the copy nobody can read it, and re/read does not send this code
@@ -1699,6 +1700,14 @@
         <p id="cloud-where" class="cloud-where"></p>
         <p id="cloud-sent" class="row-note"></p>
         <p id="cloud-received" class="row-note" hidden></p>
+        <!-- What may go without a press (D406): the same switch as on the
+             page with Send and Download, and the same words. -->
+        <div class="cloud-switch">
+          <input type="checkbox" id="cloud-auto-send" aria-describedby="cloud-auto-send-note" />
+          <label class="row-name" for="cloud-auto-send" data-i18n="cloud_auto_send">Send automatically</label>
+          <p class="row-note" id="cloud-auto-send-note" data-i18n="cloud_auto_send_note">After you add a document, and when you go back from a document to the reading list, if anything has changed. Only while re/read is open.</p>
+        </div>
+        <p id="cloud-auto-trouble" class="status" data-tone="error" hidden></p>
         <p class="row-note" data-i18n="options_cloud_where_to_send">
           To send the copy, or to download what your other devices sent, go to the reading list
           and choose "Sync through your cloud" from its menu.
