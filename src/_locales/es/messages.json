@@ -1106,11 +1106,20 @@
   "reader_cloud_safe": {
     "message": "Tus datos se cifran en este dispositivo antes de enviarse (cifrado de extremo a extremo). Cuando pulsas «Enviar» o activas el envío automático, los archivos cifrados se envían solo a tu propia nube y a ningún otro sitio. La clave de cifrado se queda en tus dispositivos y no se envía a ninguna parte. Nosotros no recibimos ni los datos ni la clave."
   },
+  "reader_cloud_no_connection_dropbox": {
+    "message": "Este dispositivo no está conectado a ninguna nube. Para enviar y descargar, conéctalo a tu Dropbox u otra nube con WebDAV (por ejemplo Nextcloud)."
+  },
+  "reader_cloud_set_up": {
+    "message": "Configurar la sincronización"
+  },
+  "reader_cloud_settings": {
+    "message": "Ajustes de sincronización"
+  },
   "reader_cloud_open": {
     "message": "Ir a la sincronización"
   },
   "reader_cloud_off": {
-    "message": "Sincronización a través de tu nube: configurar"
+    "message": "Sincronización a través de tu nube: sin configurar"
   },
   "reader_import_waits": {
     "message": "Para importar un archivo, espera a que termine la descarga en la página «Sincronización a través de tu nube»."
@@ -1182,7 +1191,7 @@
     }
   },
   "reader_cloud_no_connection": {
-    "message": "Este dispositivo ya no está conectado a tu nube. Vuelve a conectarlo en los ajustes, en Datos y copias."
+    "message": "Este dispositivo no está conectado a ninguna nube. Para enviar y descargar, conéctalo a tu propia nube con WebDAV (por ejemplo Nextcloud)."
   },
   "reader_cloud_in_settings": {
     "message": "No se ha enviado nada. La conexión está en los ajustes, en Datos y copias: «Cambiar la conexión»."
@@ -3154,7 +3163,7 @@
     }
   },
   "options_cloud_where_to_send": {
-    "message": "Para enviar la copia o descargar lo que han enviado otros dispositivos, abre la lista de lectura y elige «Sincronización a través de tu nube» en su menú."
+    "message": "Los botones «Enviar» y «Descargar» están en la página «Sincronización a través de tu nube»."
   },
   "options_cloud_show_code": {
     "message": "Mostrar código"

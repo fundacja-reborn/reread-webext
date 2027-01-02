@@ -197,9 +197,8 @@
              hid with the model hid the page most of its readers use. The
              reader's own menu never hid it. -->
         <button id="nav-vocabulary" type="button" data-i18n="saved_phrases">Saved phrases</button>
-        <!-- The page with Send and Download, as in the reader's menu: only
-             on a device with a connection (D393). Without one the way to
-             the sync is the section of this page itself. -->
+        <!-- The page with Send and Download, as in the reader's menu (D393):
+             with a cloud connected and without one (D408). -->
         <button id="nav-cloud" type="button" data-i18n="cloud_title" hidden>Sync through your cloud</button>
       </nav>
     </div>
@@ -1713,9 +1712,12 @@
           <p class="row-note" id="cloud-auto-receive-note" data-i18n="cloud_auto_receive_note">When you open the reading list, at most every 15 minutes. What is new from your other devices is added without asking. What was deleted there is deleted here only when you confirm.</p>
         </div>
         <p id="cloud-auto-trouble" class="status" data-tone="error" hidden></p>
+        <!-- And the way there, which stood in the menu alone (D405). -->
         <p class="row-note" data-i18n="options_cloud_where_to_send">
-          To send the copy, or to download what your other devices sent, go to the reading list
-          and choose "Sync through your cloud" from its menu.
+          The buttons "Send" and "Download" are on the page "Sync through your cloud".
+        </p>
+        <p class="inline">
+          <button type="button" id="cloud-page" data-i18n="reader_cloud_open">Go to sync</button>
         </p>
         <!-- Disconnect below is for this device. The other end is at Dropbox,
              and is for all of them at once (D376). -->

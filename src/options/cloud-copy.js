@@ -41,9 +41,9 @@ import { codeOfKey, keyOfCode, looksLikeCode } from "../lib/cloud/key.js";
 import { CLOUD_MARK_KEY, changeCloudMark, readCloudMark } from "../lib/cloud/mark.js";
 import { otherCopies } from "../lib/cloud/receive.js";
 import { forgetSignIn, rememberSignIn, rememberedSignIn } from "../lib/cloud/sign-in.js";
-import { FOLDER, StorageError, StorageFault } from "../lib/cloud/storage.js";
+import { StorageError, StorageFault } from "../lib/cloud/storage.js";
 import { webdavAddress } from "../lib/cloud/webdav.js";
-import { copySentence, faultSentence, receivedSentence, sentSentence } from "../lib/cloud/words.js";
+import { copySentence, faultSentence, receivedSentence, sentSentence, whereSaid } from "../lib/cloud/words.js";
 import { armSwitches } from "../lib/cloud-switches.js";
 import { cleanDeviceName, readConfig, sameDeviceName, writeConfig } from "../lib/config.js";
 import { t } from "../lib/i18n.js";
@@ -240,16 +240,6 @@ let switches = /** @type {ReturnType<typeof armSwitches> | null} */ (null);
 /** The reader's own server, when that is what this device is connected to. */
 const serverHere = () => (here?.account.kind === "webdav" ? here.account : null);
 
-/**
- * Where this device is connected to, as a sentence.
- *
- * @param {Account} account
- */
-const whereSaid = (account) =>
-  account.kind === "dropbox"
-    ? t("options_cloud_where_dropbox", [`${DROPBOX_APP.folder}/${FOLDER}`])
-    : t("options_cloud_where", [account.address, account.user]);
-
 /** Draws the section from the things above. */
 function paint() {
   const secret = inPrivateContext();
@@ -257,8 +247,9 @@ function paint() {
   show("cloud-offer", !secret && here === null && !editing);
   show("cloud-form", !secret && editing);
   show("cloud-connected", !secret && here !== null && !editing);
-  // The menu's row to the page with Send and Download (D393).
-  show("nav-cloud", !secret && here !== null);
+  // The menu's row to the page with Send and Download (D393), which stands
+  // without a connection too (D408).
+  show("nav-cloud", !secret);
   const first = question === null;
   show("cloud-changing", here !== null && first);
   show("cloud-kind", dropboxOffered() && first);

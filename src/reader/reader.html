@@ -753,9 +753,9 @@
              settings. Each hides in the room it names. The order is that of
              the other pages' menus (D395). -->
         <button id="nav-library" type="button" data-group="pages" data-i18n="reading_list" hidden>Offline reading list</button>
-        <!-- The page of the copy in the reader's cloud (D370), on a device
-             connected to a server in the settings and nowhere else
-             (`cloud-copy.js`). -->
+        <!-- The page of the copy in the reader's cloud (D370), with a cloud
+             connected and without one (D408): hidden in a private window,
+             which can have no sync (`cloud-copy.js`). -->
         <button id="nav-cloud" type="button" data-group="pages" data-i18n="cloud_title" hidden>Sync through your cloud</button>
         <a id="original" data-group="pages" data-i18n="reader_open_original" hidden>Open the original</a>
         <button id="nav-settings" type="button" data-group="pages" data-i18n="settings">Settings</button>
@@ -886,8 +886,7 @@
           <!-- The sync through the reader's own cloud, said where everybody
                sees it (D383, Michał's ask): a cloud on a device that is
                connected, and the same cloud struck through on one that is
-               not. The first opens the page of the copy, the second the
-               settings where a cloud is connected. Both glyphs are in the
+               not. Both open the page of the copy (D408). Both glyphs are in the
                markup and the script says which is true (`cloud-copy.js`),
                with the button's name; until the device has been asked the
                button keeps its place unseen, and in a private window, which
@@ -1543,9 +1542,8 @@
           </div>
         </section>
         <!-- The same errand by another road: what the sync is and whose cloud
-             it goes to, and the one press that leads on - to the settings
-             while no cloud is connected, to the page of the copy (D370)
-             after that. A part of its own since D383; until then it was one
+             it goes to, and the one press that leads on, to the page of the
+             copy (D370, D408). A part of its own since D383; until then it was one
              line, on a connected device alone, and nobody else learned here
              that there is a sync. Nothing of that page itself: no press that
              sends, no date, no progress. Shown by script (`cloud-copy.js`)
@@ -1560,7 +1558,7 @@
             Your data is encrypted on this device before it is sent (end-to-end encryption). When you press "Send" or turn on automatic sending, the encrypted files are sent only to your own cloud and nowhere else. The encryption key stays on your devices and is not sent anywhere. We receive neither the data nor the key.
           </p>
           <p class="transfer">
-            <button type="button" id="library-cloud-link" aria-labelledby="library-cloud-title library-cloud-link" data-i18n="options_cloud_setup">Set up</button>
+            <button type="button" id="library-cloud-link" aria-labelledby="library-cloud-title library-cloud-link" data-i18n="reader_cloud_open">Go to sync</button>
           </p>
         </section>
       </section>
@@ -1730,11 +1728,20 @@
         <p class="hint" data-i18n="reader_cloud_hint">
           To sync your devices, press "Send" on one of them, and then "Download" on another. "Send" writes an encrypted copy of the whole reading list to your cloud, with the highlights, the reading positions and the saved phrases. "Download" shows what is new from your other devices, and adds it here when you confirm. Documents that are already on the other side are not transferred again.
         </p>
-        <!-- Two reasons the buttons may be grey here with nothing else on
-             the page to show for it: the connection was taken away in the
-             settings, or a file is being written or read in the reading
-             list. -->
-        <p class="hint" id="cloud-none" data-i18n="reader_cloud_no_connection" hidden>This device is no longer connected to your cloud. Connect it again in the settings, under Data and copies.</p>
+        <!-- Where the two buttons under it send and read, and the way to
+             the settings that say so (D405, Michał's ask). The address is
+             the reader's own, read off this device; nothing is asked of the
+             server. -->
+        <div id="cloud-connection" class="cloud-connection" hidden>
+          <p id="cloud-connection-where"></p>
+          <!-- Two reasons the buttons may be grey: no cloud is connected,
+               and the button under this line is then the page's one press
+               (D408), or a file is being written or read in the reading
+               list. The markup's sentence is the one that is true of every
+               package, as in the part under the list. -->
+          <p id="cloud-none" data-i18n="reader_cloud_no_connection" hidden>This device is not connected to any cloud. To send and download, connect it to your own cloud with WebDAV (for example Nextcloud).</p>
+          <button type="button" id="cloud-settings" data-i18n="reader_cloud_settings">Sync settings</button>
+        </div>
         <p class="hint" id="cloud-waits" data-i18n="reader_cloud_waits" hidden>Wait until the export or import of a file in the reading list ends.</p>
         <p class="transfer">
           <button type="button" id="cloud-send" data-i18n="reader_cloud_send">Send</button>

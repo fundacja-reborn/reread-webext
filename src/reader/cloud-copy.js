@@ -38,7 +38,7 @@ import { otherCopies } from "../lib/cloud/receive.js";
 import { sendCopy } from "../lib/cloud/send.js";
 import { contentsOf } from "../lib/cloud/state.js";
 import { StorageError, StorageFault } from "../lib/cloud/storage.js";
-import { copySentence, faultSentence, receivedSentence, sentSentence } from "../lib/cloud/words.js";
+import { copySentence, faultSentence, receivedSentence, sentSentence, whereSaid } from "../lib/cloud/words.js";
 import { inPrivateContext } from "../lib/browser.js";
 import { armSwitches } from "../lib/cloud-switches.js";
 import { fileSize, t } from "../lib/i18n.js";
@@ -216,12 +216,15 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known, came })
   const section = document.getElementById("cloud-copy");
   const row = document.getElementById("nav-cloud");
   const listPart = document.getElementById("library-cloud");
-  const listLink = document.getElementById("library-cloud-link");
   // The markup's sentence is the one that is true of every package.
   const about = document.getElementById("library-cloud-about");
   if (about !== null && dropboxOffered()) about.textContent = t("reader_cloud_about_dropbox");
   const door = document.getElementById("library-cloud-door");
+  const frame = document.getElementById("cloud-connection");
+  const where = document.getElementById("cloud-connection-where");
+  const toSettings = document.getElementById("cloud-settings");
   const none = document.getElementById("cloud-none");
+  if (none !== null && dropboxOffered()) none.textContent = t("reader_cloud_no_connection_dropbox");
   const waits = document.getElementById("cloud-waits");
   const send = document.getElementById("cloud-send");
   const receive = document.getElementById("cloud-receive");
@@ -239,6 +242,11 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known, came })
   let connected = null;
   /** What it has written down about the copy. @type {Awaited<ReturnType<typeof readCloudMark>>} */
   let mark = null;
+  /** Where the connection leads, as the settings say it; empty without one. */
+  let leads = "";
+  /** How many times the device was asked, and which of the askings is on the page. */
+  let asking = 0;
+  let drawn = 0;
   let here = false;
   /** On screen with nothing over it: what is said here is read. */
   let seen = false;
@@ -260,7 +268,7 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known, came })
   /** The contents the server has found too large while this page stands: tried again at a press alone. @type {Set<string>} */
   let refused = new Set();
 
-  /** The list's two doors: what each says and shows, off the connection. */
+  /** The list's two doors. Both lead here (D408); the cloud beside the title shows whether there is a connection. */
   const paintDoors = () => {
     const offered = !inPrivateContext();
     if (door !== null) {
@@ -274,18 +282,30 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known, came })
       door.title = name;
       door.setAttribute("aria-label", name);
     }
-    if (listPart !== null) listPart.hidden = !offered || connected === null;
-    if (listLink !== null) listLink.textContent = connected === true ? t("reader_cloud_open") : t("options_cloud_setup");
+    if (listPart !== null) listPart.hidden = !offered;
   };
 
   const paint = () => {
     if (section !== null) section.hidden = !here;
     // The menu does not list the page it stands in; the list's doors are on
-    // another page than this one whenever they can be seen at all.
-    if (row !== null) row.hidden = connected !== true || here;
+    // another page than this one whenever they can be seen at all. Listed
+    // without a connection too (D408): a place that is there only after the
+    // settings have been made is not where anybody looks for it.
+    if (row !== null) row.hidden = inPrivateContext() || here;
     paintDoors();
-    // A reload or a step forward can land here after the connection is gone.
+    if (where !== null) {
+      where.textContent = leads;
+      where.hidden = leads.length === 0;
+    }
+    // Everything of the page stands without a connection, greyed: what there
+    // is to press here is seen before it is set up, and the frame has the one
+    // thing to do first (D408).
     if (none !== null) none.hidden = connected !== false || round !== null;
+    if (frame !== null) {
+      frame.hidden = where?.hidden !== false && none?.hidden !== false;
+      frame.dataset["cloud"] = none?.hidden === false ? "off" : "on";
+      if (toSettings !== null) toSettings.textContent = none?.hidden === false ? t("reader_cloud_set_up") : t("reader_cloud_settings");
+    }
     // Said, because the file being written or read is on another page.
     if (waits !== null) waits.hidden = !busy || round !== null;
     const held = busy || round !== null || connected !== true;
@@ -295,10 +315,12 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known, came })
       // How many files are left is written down as they go. The bar right
       // under this line counts them meanwhile, so the number is said again
       // when the sending has ended.
-      last.textContent = mark === null ? "" : sentSentence(moving && !receiving ? { ...mark, left: 0 } : mark);
+      // And nothing where nothing can have been sent.
+      last.textContent = mark === null || connected !== true ? "" : sentSentence(moving && !receiving ? { ...mark, left: 0 } : mark);
+      last.hidden = last.textContent.length === 0;
     }
     if (lastReceived !== null) {
-      lastReceived.textContent = mark === null ? "" : receivedSentence(mark);
+      lastReceived.textContent = mark === null || connected !== true ? "" : receivedSentence(mark);
       lastReceived.hidden = lastReceived.textContent.length === 0;
     }
     if (deletions !== null) {
@@ -355,7 +377,16 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known, came })
 
   const refresh = async () => {
     const asked = !inPrivateContext();
-    mark = asked ? await readCloudMark().catch(() => null) : null;
+    const turn = (asking += 1);
+    const now = asked ? await readCloudMark().catch(() => null) : null;
+    // Asked with the mark and not at the press, so that the page says where
+    // it sends before anything is sent (D405).
+    const connection = now?.connected === true ? await connectionHere().catch(() => null) : null;
+    // Two reads and not one: an asking begun before this one may end after it.
+    if (turn < drawn) return;
+    drawn = turn;
+    mark = now;
+    leads = connection === null ? "" : whereSaid(connection.account);
     connected = mark?.connected === true;
     if (asked) await switches.refresh();
     paint();
