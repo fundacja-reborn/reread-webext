@@ -6,6 +6,7 @@
 
 import { tryEngine } from "./engine-trial.js";
 import { readKept, writeKept } from "./stores.js";
+import { touchLines } from "./touch-log.js";
 
 const app = /** @type {any} */ (window).rereadTop;
 const browser = /** @type {any} */ (globalThis).browser;
@@ -83,6 +84,7 @@ async function voices() {
 
 /** @type {[string, () => Promise<string> | string][]} */
 const CHECKS = [
+  ["System", () => String(/** @type {any} */ (globalThis).rereadSystem ?? "not told")],
   ["WebView", () => navigator.userAgent],
   ["Native side", () => app.native?.os ?? "none, this is a browser"],
   ["Data between starts", launches],
@@ -97,6 +99,7 @@ const CHECKS = [
   ["Another host", otherHost],
   ["PROPFIND", propfind],
   ["Voices", voices],
+  ["Touches", () => touchLines().join("\n") || "none yet"],
 ];
 
 /** @param {string} name */

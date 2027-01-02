@@ -1,11 +1,18 @@
 import Capacitor
 import UIKit
+import WebKit
 
 /// The app's web view, with the two plugins that live in this app and not in a package.
 class MainViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(RereadHttpPlugin())
         bridge?.registerPluginInstance(RereadPagesPlugin())
+        // For the trial's table: the web view itself names an old system on purpose.
+        let device = UIDevice.current
+        let system = "\(device.systemName) \(device.systemVersion), WebKit \(Bundle(for: WKWebView.self).infoDictionary?["CFBundleVersion"] ?? "?")"
+        bridge?.webView?.configuration.userContentController.addUserScript(
+            WKUserScript(source: "window.rereadSystem = '\(system)'", injectionTime: .atDocumentStart, forMainFrameOnly: true)
+        )
     }
 }
 

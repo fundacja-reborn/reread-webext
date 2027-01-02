@@ -16,6 +16,7 @@ import { nativeSide } from "./native.js";
 import { appFetch } from "./network.js";
 import { speakThrough, speechOver } from "./speech.js";
 import { localStore, readKept, sessionStore, writeKept } from "./stores.js";
+import { keepTouches } from "./touch-log.js";
 
 /** What the build writes into `app/data.js`, which every page loads before this. */
 const { catalogues, manifest } = /** @type {any} */ (globalThis).rereadData;
@@ -157,6 +158,8 @@ if (isBackground) {
     api.start(await app.installed());
   });
 } else if (isTop) {
+  // Not on the trial's own screen, whose presses would push the reader's out of the list.
+  if (!location.href.startsWith(new URL("app/", root).href)) keepTouches();
   document.addEventListener("DOMContentLoaded", () => {
     const frame = document.createElement("iframe");
     frame.hidden = true;

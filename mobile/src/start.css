@@ -28,6 +28,7 @@ table {
 td {
   border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent);
   overflow-wrap: anywhere;
+  white-space: pre-wrap;
   padding: 0.35rem 0.5rem 0.35rem 0;
   vertical-align: top;
 }
