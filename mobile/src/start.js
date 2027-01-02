@@ -4,6 +4,7 @@
  * reader; stage 1 opens the reading list instead.
  */
 
+import { tryEngine } from "./engine-trial.js";
 import { readKept, writeKept } from "./stores.js";
 
 const app = /** @type {any} */ (window).rereadTop;
@@ -122,6 +123,10 @@ async function check() {
 }
 
 document.getElementById("check")?.addEventListener("click", () => void check());
+
+document.getElementById("engine")?.addEventListener("click", () => {
+  void tryEngine(browser, row).catch((error) => row("Engine")(`FAILED: ${error.message}`));
+});
 
 document.getElementById("speak")?.addEventListener("click", () => {
   const say = row("Speech");
