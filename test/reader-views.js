@@ -47,8 +47,10 @@ class Frame {
  * nothing but its window.
  *
  * @param {unknown[]} entries what the tab's history holds, the last one on top
+ * @param {Map<string, string>} stored what the tab keeps for itself, over a reload too
+ * @returns {any}
  */
-export function tab(entries = [null]) {
+export function tab(entries = [null], stored = new Map()) {
   /** @type {string[]} */
   const said = [];
   const doors = { menu: node("menu"), line: node("line"), title: node("title") };
@@ -100,7 +102,7 @@ export function tab(entries = [null]) {
   // What the script does last, on every load: a room found standing, or the page's own ask.
   const loading = reader.slice(reader.indexOf("const roomStanding = asRoomState(history.state);"));
   assert.match(loading, /^const roomStanding[^;]*;\nif \(roomStanding !== null\) \{[\s\S]*\n\}\s*$/, "the load ends with something else");
-  const cut = ["ownEntry", "onBackPress", "walkToList", "leaveToList", "showCloud", "openCloud", "keepListPlace", "showPage", "setBackDoor", "openRoom", "roomReported", "closeRoom", "leaveRoom", "putRoomAway", "roomAtWork", "roomWorkDone", "afterRoom"]
+  const cut = ["ownEntry", "onBackPress", "walkToList", "leaveToList", "showCloud", "openCloud", "keepListPlace", "showPage", "setBackDoor", "openRoom", "roomReported", "closeRoom", "leaveRoom", "putRoomAway", "roomAtWork", "roomWorkDone", "afterRoom", "pressAnswered", "wasAnswered"]
     .map((name) => {
       const from = reader.search(new RegExp(`\\n(?:async )?function ${name}\\(`));
       assert.ok(from > 0, name);
@@ -114,6 +116,8 @@ export function tab(entries = [null]) {
     t: (/** @type {string} */ key) => key,
     cloudCopy: { refresh: async () => void said.push("asked") },
     location: { origin: "here" },
+    ANSWERED_PRESS: "answered",
+    sessionStorage: { getItem: (/** @type {string} */ key) => stored.get(key) ?? null, setItem: (/** @type {string} */ key, /** @type {string} */ value) => void stored.set(key, value) },
     endInstalling: (/** @type {string} */ words) => void said.push(words),
     awaitInstallCalm: () => void said.push("calm"),
     followCloudCopy: () => void said.push("followed"),
@@ -136,15 +140,15 @@ export function tab(entries = [null]) {
     const frames = [];
     const roomBox = { hidden: true, append: (frame) => { frame.box = frames; frames.push(frame); } };
     const rootWidth = () => 0, holdColumn = () => {}, dressRoomRest = () => {}, closePanels = () => {}, setMarker = () => {}, stopReading = () => {}, dismiss = () => {};
-    const renderLive = (page) => { enterView("doc"); shown = { url: page.url, origin: "live" }; marksShown = null; library.hidden = true; marksSection.hidden = true; };
+    const renderLive = (page) => { if (page.html === "") { showNotice("no article"); if (shown === null) void showLibrary(); else pressAnswered(); return; } enterView("doc"); shown = { url: page.url, origin: "live" }; marksShown = null; library.hidden = true; marksSection.hidden = true; };
     const cloudOnScreen = () => document.body.dataset.view === "cloud";
     const scrollTo = (x, y) => { scrollY = y; };
-    const enterView = (room) => { document.body.dataset.view = room; said.push(room); };
+    const enterView = (room) => { document.body.dataset.view = room; said.push(room); if (room !== "doc") pressAnswered(); };
     const leaveDocView = () => { shown = null; };
     const startListOver = () => said.push("search taken back");
     const showLibrary = async (visit) => { leaveDocView(); enterView("list"); marksShown = null; library.hidden = false; marksSection.hidden = true; toLibraryButton.hidden = true; if (visit?.keepPlace) { scrollTo(0, listPlace); said.push("at " + listPlace); } };
     const showMarks = async (scope) => { keepListPlace(); leaveDocView(); enterView("marks"); marksShown = { scope }; library.hidden = true; marksSection.hidden = false; };
-    const openSaved = async (url) => { keepListPlace(); enterView("doc"); shown = { url, origin: "saved" }; marksShown = null; library.hidden = true; marksSection.hidden = true; };
+    const openSaved = async (url) => { keepListPlace(); enterView("doc"); shown = { url, origin: "saved" }; pressAnswered(); marksShown = null; library.hidden = true; marksSection.hidden = true; };
     const openBook = openSaved;
     ${cut}
     ${listeners}
@@ -173,5 +177,14 @@ export function tab(entries = [null]) {
   const settle = () => new Promise((resolve) => setTimeout(resolve, 25));
   /** A frame's page asking the reader for something. @param {Frame} frame @param {object} ask */
   const tell = (frame, ask) => heard["message"]?.({ source: frame.contentWindow, origin: "here", data: { reread: "room", ...ask } });
-  return Object.assign(page, { tell, said, doors, pointed, answer, history, document, settle, depth: () => at });
+  /** The tab loaded again: its history, its own storage and the last press are there, and nothing else. */
+  const reload = async () => {
+    const again = tab(stack.slice(0, at + 1), stored);
+    again.pointed.at = pointed.at;
+    again.answer.is = answer.is;
+    again.load();
+    await again.settle();
+    return again;
+  };
+  return Object.assign(page, { tell, reload, said, doors, pointed, answer, history, document, settle, depth: () => at });
 }

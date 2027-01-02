@@ -1161,6 +1161,46 @@ const DECLINED_KEEPS = "reread:declined-keeps";
  */
 let sourceAt = 0;
 
+/**
+ * The stamp of the last press this tab has answered and left behind (D400).
+ * The press itself stays written down for the whole browser session
+ * (`READER_SOURCE_KEY`), so a tab that loads again - a reload, or a phone
+ * that had put the tab to sleep - finds it there as if it had just been
+ * made: the highlights pressed an hour ago came up in place of the document
+ * being read. A press with this stamp is done with, and the load goes by the
+ * tab's own history instead.
+ *
+ * A page read live out of another tab is the one answer that is not left
+ * behind while it is on screen: it has no history entry, and a reload can
+ * only ask for it again. It counts once anything else stands in its place.
+ *
+ * In `sessionStorage` because the question is about this tab alone. Only the
+ * stamp: what was read is never written down.
+ */
+const ANSWERED_PRESS = "reread:answered-press";
+
+/** The press this page stands on is answered, and a reload is not to answer it again. */
+function pressAnswered() {
+  if (sourceAt === 0) return;
+  try {
+    sessionStorage.setItem(ANSWERED_PRESS, String(sourceAt));
+  } catch {
+    // Storage that will not take it: a reload answers the press once more.
+  }
+}
+
+/**
+ * @param {number} at a press's stamp
+ * @returns {boolean} whether this tab has answered that press already
+ */
+function wasAnswered(at) {
+  try {
+    return sessionStorage.getItem(ANSWERED_PRESS) === String(at);
+  } catch {
+    return false;
+  }
+}
+
 /** @returns {Set<string>} the addresses declined on this way in */
 function declinedKeeps() {
   try {
@@ -2416,6 +2456,9 @@ function renderArticle(piece) {
           segmentCount: piece.segment?.count ?? 1,
         }
       : { origin: piece.origin, url: piece.url, credit: piece.credit };
+  // A document of the list's own has an entry to come back by; a live page
+  // has only the press that asked for it (D400).
+  if (piece.origin !== "live") pressAnswered();
   // The voice follows the article, not the pair: this one may be in another
   // language, and the select in the panel is about whatever is on screen.
   applySpeech();
@@ -2688,6 +2731,7 @@ function renderLive(page, kept) {
   if (found === null || typeof found.content !== "string") {
     showNotice(t("reader_no_article"));
     if (shown === null) void showLibrary();
+    else pressAnswered();
     return;
   }
 
@@ -6169,7 +6213,7 @@ async function showPage(firstLoad = false) {
 
   // Opened with nothing to read - a restored tab after a restart, mostly.
   // That is not an error, it is the reading list's whole cue (D-c).
-  const source = await readReaderSource();
+  const pressed = await readReaderSource();
   if (turn !== epoch) return;
   // Pressed in another tab, or in the popup, while the settings or the saved
   // phrases stand over the reading (D397): the room goes first, by the step
@@ -6186,7 +6230,11 @@ async function showPage(firstLoad = false) {
   // The press this visit stands on: the stamp the declines of the default
   // keep are filed under (D124), so a reload finds them and a new press
   // does not.
-  sourceAt = source?.at ?? 0;
+  sourceAt = pressed?.at ?? 0;
+  // A load that finds only a press this tab has answered already is a reload,
+  // and stands where the tab stood (D400). Any other press is a new one - a
+  // tab the browser had put to sleep is woken by it, and must answer.
+  const source = firstLoad && pressed !== null && wasAnswered(pressed.at) ? null : pressed;
   if (source === null) {
     const doc = asDocState(history.state);
     const quotes = asMarksState(history.state);
@@ -6263,7 +6311,9 @@ async function showPage(firstLoad = false) {
     // reading because of it would be a punishment for it. With nothing on
     // screen, the list is what a reader without a page shows.
     showNotice(describeError(result.code));
+    // Said, and so answered: a reload finds the article, not the same words.
     if (shown === null) await showLibrary();
+    else pressAnswered();
     return;
   }
 
@@ -6271,6 +6321,7 @@ async function showPage(firstLoad = false) {
   if (page === null) {
     showNotice(describeError(ErrorCode.INTERNAL));
     if (shown === null) await showLibrary();
+    else pressAnswered();
     return;
   }
   // The list's row for this address, read before the first paint: a title
@@ -8022,6 +8073,9 @@ function carryReadingOn() {
 function enterView(room) {
   document.body.dataset["view"] = room;
   followCloudCopy();
+  // Whatever the last press asked for, this is what stands now, and a reload
+  // finds it (D400). Over a text it is the text's own say (`renderArticle`).
+  if (room !== "doc") pressAnswered();
   // The word about the list (D335) is said over the list and leaves with it.
   // So does the word about syncing (D381), and the next visit may have one.
   if ((noticeOffer === "list" || noticeOffer === "cloud") && room !== "list") hideNotice();
