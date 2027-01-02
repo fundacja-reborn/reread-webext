@@ -214,6 +214,20 @@ describe("where the copy stands on the page (D370)", () => {
     assert.ok(page.indexOf('id="cloud-none"') < page.indexOf('id="cloud-send"') && page.indexOf('id="cloud-waits"') < page.indexOf('id="cloud-send"'));
   });
 
+  it("leads from the page to the settings of the connection, and from there back (D405)", async () => {
+    const page = section("cloud-copy");
+    // Over the buttons: where they send is known before one is pressed.
+    assert.match(page, /<div id="cloud-connection" class="cloud-connection" hidden>\s*<p id="cloud-connection-where"><\/p>[\s\S]*?<button type="button" id="cloud-settings" data-i18n="reader_cloud_settings">[^<]*<\/button>\s*<\/div>/);
+    assert.ok(page.indexOf('id="cloud-settings"') < page.indexOf('id="cloud-send"'));
+    assert.match(reader, /cloudSettings\?\.addEventListener\("click", setUpCloud\);/);
+    const settings = await source("src/options/options.html");
+    const connected = settings.slice(settings.indexOf('id="cloud-connected"'), settings.indexOf('id="cloud-apps"'));
+    assert.match(connected, /data-i18n="options_cloud_where_to_send">[^<]*<\/p>\s*<p class="inline">\s*<button type="button" id="cloud-page" data-i18n="reader_cloud_open">/);
+    assert.match(await source("src/options/options.js"), /for \(const id of \["nav-cloud", "cloud-page"\]\)[\s\S]{0,200}?askReader\(\{ act: "view", view: "cloud" \}\);/);
+    assert.match(guide, /\*\*Sync settings\*\* in it opens the settings of the connection\./);
+    assert.match(guide, /has the button \*\*Go to sync\*\*, which leads back to this page\./);
+  });
+
   it("says under the buttons how the data is protected, in the words of the part under the list, and once (D389)", async () => {
     const page = section("cloud-copy");
     // Between them the switches for what goes without a press (D406, D407), for the same reason under every answer.

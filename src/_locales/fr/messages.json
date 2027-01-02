@@ -1106,6 +1106,9 @@
   "reader_cloud_safe": {
     "message": "Vos données sont chiffrées sur cet appareil avant l'envoi (chiffrement de bout en bout). Quand vous appuyez sur « Envoyer » ou activez l'envoi automatique, les fichiers chiffrés sont envoyés uniquement à votre propre cloud, et nulle part ailleurs. La clé de chiffrement reste sur vos appareils et n'est envoyée nulle part. Nous ne recevons ni les données ni la clé."
   },
+  "reader_cloud_settings": {
+    "message": "Paramètres de synchronisation"
+  },
   "reader_cloud_open": {
     "message": "Aller à la synchronisation"
   },
@@ -3198,7 +3201,7 @@
     }
   },
   "options_cloud_where_to_send": {
-    "message": "Pour envoyer la copie ou télécharger ce que vos autres appareils ont envoyé, ouvrez la liste de lecture et choisissez « Synchronisation via votre cloud » dans son menu."
+    "message": "Les boutons « Envoyer » et « Télécharger » sont sur la page « Synchronisation via votre cloud »."
   },
   "options_cloud_show_code": {
     "message": "Afficher le code"

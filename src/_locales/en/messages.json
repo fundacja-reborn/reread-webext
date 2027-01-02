@@ -1393,9 +1393,13 @@
     "message": "Your data is encrypted on this device before it is sent (end-to-end encryption). When you press \"Send\" or turn on automatic sending, the encrypted files are sent only to your own cloud and nowhere else. The encryption key stays on your devices and is not sent anywhere. We receive neither the data nor the key.",
     "description": "The second paragraph of the part \"Sync through your cloud\" under the reading list (D383), and the last one of the page cloud_title, under Send and Download (D389): where the data is encrypted, where the encrypted files go, and that the key and the data never reach re/read's authors. Names the button reader_cloud_send."
   },
+  "reader_cloud_settings": {
+    "message": "Sync settings",
+    "description": "A button in the frame that says what the sync is connected to, on the page of the sync. Opens the part of the settings where the connection is made."
+  },
   "reader_cloud_open": {
     "message": "Go to sync",
-    "description": "The button of the part \"Sync through your cloud\" in the reading list on a device connected to a cloud: it opens the page with Send and Download."
+    "description": "A button on a device connected to a cloud, in the part \"Sync through your cloud\" of the reading list and of the settings: it opens the page with Send and Download."
   },
   "reader_cloud_off": {
     "message": "Sync through your cloud: set up",
@@ -3849,8 +3853,8 @@
     }
   },
   "options_cloud_where_to_send": {
-    "message": "To send the copy, or to download what your other devices sent, go to the reading list and choose \"Sync through your cloud\" from its menu.",
-    "description": "On the connected card of the settings. The name in quotation marks is cloud_title, a row of the reading list's menu."
+    "message": "The buttons \"Send\" and \"Download\" are on the page \"Sync through your cloud\".",
+    "description": "Over the button reader_cloud_open, in the settings, on a device that is connected. Names the two buttons and the page they are on."
   },
   "options_cloud_show_code": {
     "message": "Show code"

@@ -38,7 +38,7 @@ import { otherCopies } from "../lib/cloud/receive.js";
 import { sendCopy } from "../lib/cloud/send.js";
 import { contentsOf } from "../lib/cloud/state.js";
 import { StorageError, StorageFault } from "../lib/cloud/storage.js";
-import { copySentence, faultSentence, receivedSentence, sentSentence } from "../lib/cloud/words.js";
+import { copySentence, faultSentence, receivedSentence, sentSentence, whereSaid } from "../lib/cloud/words.js";
 import { inPrivateContext } from "../lib/browser.js";
 import { armSwitches } from "../lib/cloud-switches.js";
 import { fileSize, t } from "../lib/i18n.js";
@@ -221,6 +221,8 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known, came })
   const about = document.getElementById("library-cloud-about");
   if (about !== null && dropboxOffered()) about.textContent = t("reader_cloud_about_dropbox");
   const door = document.getElementById("library-cloud-door");
+  const frame = document.getElementById("cloud-connection");
+  const where = document.getElementById("cloud-connection-where");
   const none = document.getElementById("cloud-none");
   const waits = document.getElementById("cloud-waits");
   const send = document.getElementById("cloud-send");
@@ -239,6 +241,11 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known, came })
   let connected = null;
   /** What it has written down about the copy. @type {Awaited<ReturnType<typeof readCloudMark>>} */
   let mark = null;
+  /** Where the connection leads, as the settings say it; empty without one. */
+  let leads = "";
+  /** How many times the device was asked, and which of the askings is on the page. */
+  let asking = 0;
+  let drawn = 0;
   let here = false;
   /** On screen with nothing over it: what is said here is read. */
   let seen = false;
@@ -284,8 +291,13 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known, came })
     // another page than this one whenever they can be seen at all.
     if (row !== null) row.hidden = connected !== true || here;
     paintDoors();
+    if (where !== null) {
+      where.textContent = leads;
+      where.hidden = leads.length === 0;
+    }
     // A reload or a step forward can land here after the connection is gone.
     if (none !== null) none.hidden = connected !== false || round !== null;
+    if (frame !== null) frame.hidden = where?.hidden !== false && none?.hidden !== false;
     // Said, because the file being written or read is on another page.
     if (waits !== null) waits.hidden = !busy || round !== null;
     const held = busy || round !== null || connected !== true;
@@ -355,7 +367,16 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known, came })
 
   const refresh = async () => {
     const asked = !inPrivateContext();
-    mark = asked ? await readCloudMark().catch(() => null) : null;
+    const turn = (asking += 1);
+    const now = asked ? await readCloudMark().catch(() => null) : null;
+    // Asked with the mark and not at the press, so that the page says where
+    // it sends before anything is sent (D405).
+    const connection = now?.connected === true ? await connectionHere().catch(() => null) : null;
+    // Two reads and not one: an asking begun before this one may end after it.
+    if (turn < drawn) return;
+    drawn = turn;
+    mark = now;
+    leads = connection === null ? "" : whereSaid(connection.account);
     connected = mark?.connected === true;
     if (asked) await switches.refresh();
     paint();

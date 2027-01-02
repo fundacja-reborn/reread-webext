@@ -1075,6 +1075,9 @@
   "reader_cloud_safe": {
     "message": "Ihre Daten werden auf diesem Gerät verschlüsselt, bevor sie gesendet werden (Ende-zu-Ende-Verschlüsselung). Wenn Sie „Senden“ drücken oder das automatische Senden einschalten, werden die verschlüsselten Dateien nur in Ihre eigene Cloud gesendet und nirgendwo anders hin. Der Schlüssel bleibt auf Ihren Geräten und wird nirgendwohin gesendet. Wir erhalten weder die Daten noch den Schlüssel."
   },
+  "reader_cloud_settings": {
+    "message": "Synchronisierungseinstellungen"
+  },
   "reader_cloud_open": {
     "message": "Zur Synchronisierung"
   },
@@ -3080,7 +3083,7 @@
     }
   },
   "options_cloud_where_to_send": {
-    "message": "Um die Kopie zu senden oder herunterzuladen, was andere Geräte gesendet haben, öffnen Sie die Leseliste und wählen Sie im Menü „Synchronisierung über Ihre Cloud“."
+    "message": "Die Schaltflächen „Senden“ und „Herunterladen“ sind auf der Seite „Synchronisierung über Ihre Cloud“."
   },
   "options_cloud_show_code": {
     "message": "Code anzeigen"
