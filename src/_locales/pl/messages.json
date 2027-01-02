@@ -1619,7 +1619,7 @@
     "message": "Czytelnię, zakreślenia i zapisane frazy możesz synchronizować między swoimi urządzeniami przez swój Dropbox albo inną chmurę z WebDAV (na przykład Nextcloud)."
   },
   "reader_cloud_safe": {
-    "message": "Dane są szyfrowane na tym urządzeniu przed wysłaniem (szyfrowanie end-to-end). Gdy naciśniesz „Wyślij”, zaszyfrowane pliki są wysyłane tylko do twojej własnej chmury i nigdzie indziej. Klucz szyfrowania zostaje na twoich urządzeniach i nie jest nigdzie wysyłany. My nie otrzymujemy ani danych, ani klucza."
+    "message": "Dane są szyfrowane na tym urządzeniu przed wysłaniem (szyfrowanie end-to-end). Gdy naciśniesz „Wyślij” albo włączysz automatyczne wysyłanie, zaszyfrowane pliki są wysyłane tylko do twojej własnej chmury i nigdzie indziej. Klucz szyfrowania zostaje na twoich urządzeniach i nie jest nigdzie wysyłany. My nie otrzymujemy ani danych, ani klucza."
   },
   "reader_cloud_open": {
     "message": "Przejdź do synchronizacji"
@@ -2496,7 +2496,7 @@
   "reader_note_line": { "message": "Notatka:" },
   "reader_line_add": { "message": "dodaj" },
   "reader_list_notice": { "message": "Lista zaczyna się teraz od dokumentu otwartego albo dodanego ostatnio; kolejność zmienisz nad listą. Dokumenty mogą mieć tagi: dodasz je pod tytułem otwartego dokumentu." },
-  "reader_cloud_notice": { "message": "Nowość: synchronizacja przez twoją chmurę. Dane wysyłasz tam tylko ty, przyciskiem „Wyślij”. My ich nie otrzymujemy." },
+  "reader_cloud_notice": { "message": "Nowość: synchronizacja przez twoją chmurę. Zaszyfrowane dane są wysyłane tylko tam. My ich nie otrzymujemy." },
   "reader_tags_change": { "message": "Zmień tagi tego dokumentu" },
   "reader_tags_filter_title": { "message": "Filtruj listę po tagach" },
   "reader_tags_untagged": { "message": "Bez tagów" },
@@ -3966,17 +3966,35 @@
       "when": { "content": "$1", "example": "Dec 31, 2026, 6:09 PM" }
     }
   },
+  "cloud_auto_send": {
+    "message": "Wysyłaj automatycznie"
+  },
+  "cloud_auto_send_note": {
+    "message": "Po dodaniu dokumentu i po powrocie z dokumentu do czytelni, jeśli coś się zmieniło. Tylko wtedy, gdy re/read jest otwarte."
+  },
+  "cloud_auto_send_failed": {
+    "message": "Automatyczne wysyłanie nie powiodło się ($WHEN$).",
+    "placeholders": {
+      "when": { "content": "$1", "example": "Dec 31, 2026, 6:09 PM" }
+    }
+  },
+  "cloud_auto_stopped": {
+    "message": "re/read nie będzie samo próbować ponownie, dopóki „Wyślij” się nie powiedzie albo nie zmienisz połączenia w ustawieniach."
+  },
+  "cloud_auto_no_consent": {
+    "message": "Automatyczne wysyłanie nie zostało włączone, bo przeglądarka nie dostała twojej zgody."
+  },
   "options_keywords_cloud": {
-    "message": "chmura, serwer, WebDAV, Nextcloud, synchronizacja, szyfrowanie"
+    "message": "chmura, serwer, WebDAV, Nextcloud, synchronizacja, automatyczna, szyfrowanie"
   },
   "options_keywords_cloud_dropbox": {
-    "message": "chmura, serwer, WebDAV, Nextcloud, Dropbox, synchronizacja, szyfrowanie"
+    "message": "chmura, serwer, WebDAV, Nextcloud, Dropbox, synchronizacja, automatyczna, szyfrowanie"
   },
   "options_cloud_intro": {
-    "message": "Opcjonalnie. Synchronizuj czytelnię, zakreślenia i zapisane frazy między swoimi urządzeniami przez własny serwer (WebDAV, na przykład Nextcloud). Synchronizacja jest ręczna: naciskasz „Wyślij” na jednym urządzeniu i „Pobierz” na drugim, a w tle nic się nie dzieje. Twoje dane zostają na tym urządzeniu i nigdy nie są wysyłane do nas. W twojej chmurze jest tylko zaszyfrowana kopia: re/read szyfruje ją na tym urządzeniu przed wysłaniem (szyfrowanie end-to-end). Bez kodu kopii nikt jej nie odczyta, a re/read nigdzie tego kodu nie wysyła."
+    "message": "Opcjonalnie. Synchronizuj czytelnię, zakreślenia i zapisane frazy między swoimi urządzeniami przez własny serwer (WebDAV, na przykład Nextcloud). Naciskasz „Wyślij” na jednym urządzeniu i „Pobierz” na drugim. Możesz też włączyć automatyczną synchronizację, która działa tylko wtedy, gdy re/read jest otwarte. Twoje dane zostają na tym urządzeniu i nigdy nie są wysyłane do nas. W twojej chmurze jest tylko zaszyfrowana kopia: re/read szyfruje ją na tym urządzeniu przed wysłaniem (szyfrowanie end-to-end). Bez kodu kopii nikt jej nie odczyta, a re/read nigdzie tego kodu nie wysyła."
   },
   "options_cloud_intro_dropbox": {
-    "message": "Opcjonalnie. Synchronizuj czytelnię, zakreślenia i zapisane frazy między swoimi urządzeniami przez swój Dropbox albo własny serwer (WebDAV, na przykład Nextcloud). Synchronizacja jest ręczna: naciskasz „Wyślij” na jednym urządzeniu i „Pobierz” na drugim, a w tle nic się nie dzieje. Twoje dane zostają na tym urządzeniu i nigdy nie są wysyłane do nas. W twojej chmurze jest tylko zaszyfrowana kopia: re/read szyfruje ją na tym urządzeniu przed wysłaniem (szyfrowanie end-to-end). Bez kodu kopii nikt jej nie odczyta, a re/read nigdzie tego kodu nie wysyła."
+    "message": "Opcjonalnie. Synchronizuj czytelnię, zakreślenia i zapisane frazy między swoimi urządzeniami przez swój Dropbox albo własny serwer (WebDAV, na przykład Nextcloud). Naciskasz „Wyślij” na jednym urządzeniu i „Pobierz” na drugim. Możesz też włączyć automatyczną synchronizację, która działa tylko wtedy, gdy re/read jest otwarte. Twoje dane zostają na tym urządzeniu i nigdy nie są wysyłane do nas. W twojej chmurze jest tylko zaszyfrowana kopia: re/read szyfruje ją na tym urządzeniu przed wysłaniem (szyfrowanie end-to-end). Bez kodu kopii nikt jej nie odczyta, a re/read nigdzie tego kodu nie wysyła."
   },
   "options_cloud_article": {
     "message": "Artykuł na naszym blogu wyjaśnia, jak działa synchronizacja, co jest wysyłane, kto ma do czego dostęp i co zrobić, gdy zgubisz kod:"

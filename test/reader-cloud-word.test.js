@@ -191,17 +191,18 @@ describe("the word about syncing (D381) - a door that says the same (D383)", () 
 });
 
 describe("the word about syncing (D381) - its words", () => {
-  const SEND = { en: '"Send"', pl: "„Wyślij”", de: "„Senden“", fr: "« Envoyer »", es: "«Enviar»", uk: "«Надіслати»" };
+  /** That what goes there is encrypted: true of a press and of a sending that begins by itself (D406). */
+  const SEALED = { en: "encrypted", pl: "Zaszyfrowane", de: "verschlüsselt", fr: "chiffrées", es: "cifrados", uk: "Зашифровані" };
   /** That nothing goes to re/read's authors, as each language says it. */
   const NOT_US = { en: "never goes to us", pl: "My ich nie otrzymujemy", de: "nie an uns", fr: "jamais à nous", es: "nunca nos llegan", uk: "нам вони не надсилаються" };
   const STAYS = { en: "never sent to us", pl: "nigdy nie są wysyłane do nas", de: "nie an uns gesendet", fr: "ne nous sont jamais envoyées", es: "nunca se nos envían", uk: "ніколи не надсилаються нам" };
 
-  for (const locale of /** @type {(keyof typeof SEND)[]} */ (LOCALES)) {
-    it(`fits over the list, names Send, and says whose cloud it is and that nothing goes to us (${locale})`, async () => {
+  for (const locale of /** @type {(keyof typeof SEALED)[]} */ (LOCALES)) {
+    it(`fits over the list, and says whose cloud it is, that what goes there is encrypted, and that nothing goes to us (${locale})`, async () => {
       const catalogue = JSON.parse(await source(`src/_locales/${locale}/messages.json`));
       const word = String(catalogue.reader_cloud_notice?.message ?? "");
       assert.ok(word.length > 60 && word.length <= 120, `${word.length} characters`);
-      assert.ok(word.includes(SEND[locale]) && SEND[locale].includes(catalogue.reader_cloud_send.message), word);
+      assert.ok(word.includes(SEALED[locale]), word);
       assert.ok(word.includes(NOT_US[locale]), word);
       assert.equal(catalogue.reader_cloud_notice.placeholders, undefined);
       // The settings say the same at more length, in both of their sentences.

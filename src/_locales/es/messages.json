@@ -1104,7 +1104,7 @@
     "message": "Puedes sincronizar tu lista de lectura, tus resaltados y tus frases guardadas entre tus dispositivos a través de tu Dropbox u otra nube con WebDAV (por ejemplo Nextcloud)."
   },
   "reader_cloud_safe": {
-    "message": "Tus datos se cifran en este dispositivo antes de enviarse (cifrado de extremo a extremo). Cuando pulsas «Enviar», los archivos cifrados se envían solo a tu propia nube y a ningún otro sitio. La clave de cifrado se queda en tus dispositivos y no se envía a ninguna parte. Nosotros no recibimos ni los datos ni la clave."
+    "message": "Tus datos se cifran en este dispositivo antes de enviarse (cifrado de extremo a extremo). Cuando pulsas «Enviar» o activas el envío automático, los archivos cifrados se envían solo a tu propia nube y a ningún otro sitio. La clave de cifrado se queda en tus dispositivos y no se envía a ninguna parte. Nosotros no recibimos ni los datos ni la clave."
   },
   "reader_cloud_open": {
     "message": "Ir a la sincronización"
@@ -1704,7 +1704,7 @@
   "reader_note_line": { "message": "Nota:" },
   "reader_line_add": { "message": "añadir" },
   "reader_list_notice": { "message": "La lista empieza ahora por el documento que abriste o añadiste en último lugar. Puedes cambiar el orden encima de la lista. Los documentos pueden tener etiquetas: añádelas bajo el título de un documento abierto." },
-  "reader_cloud_notice": { "message": "Nuevo: sincronización a través de tu nube. Tus datos solo salen del dispositivo si pulsas «Enviar», y nunca nos llegan." },
+  "reader_cloud_notice": { "message": "Nuevo: sincronización a través de tu nube. Tus datos se envían cifrados solo allí, y nunca nos llegan." },
   "reader_tags_change": { "message": "Cambiar las etiquetas de este documento" },
   "reader_tags_filter_title": { "message": "Filtrar la lista por etiquetas" },
   "reader_tags_untagged": { "message": "Sin etiquetas" },
@@ -2960,17 +2960,35 @@
       "when": { "content": "$1", "example": "Dec 31, 2026, 6:09 PM" }
     }
   },
+  "cloud_auto_send": {
+    "message": "Enviar automáticamente"
+  },
+  "cloud_auto_send_note": {
+    "message": "Después de añadir un documento y cuando vuelves de un documento a la lista de lectura, si algo ha cambiado. Solo mientras re/read está abierto."
+  },
+  "cloud_auto_send_failed": {
+    "message": "El envío automático ha fallado ($WHEN$).",
+    "placeholders": {
+      "when": { "content": "$1", "example": "Dec 31, 2026, 6:09 PM" }
+    }
+  },
+  "cloud_auto_stopped": {
+    "message": "re/read no volverá a intentarlo por sí solo hasta que «Enviar» funcione o cambies la conexión en los ajustes."
+  },
+  "cloud_auto_no_consent": {
+    "message": "El envío automático no se ha activado, porque el navegador no ha recibido tu consentimiento."
+  },
   "options_keywords_cloud": {
-    "message": "nube, servidor, WebDAV, Nextcloud, sincronización, cifrado"
+    "message": "nube, servidor, WebDAV, Nextcloud, sincronización, automática, cifrado"
   },
   "options_keywords_cloud_dropbox": {
-    "message": "nube, servidor, WebDAV, Nextcloud, Dropbox, sincronización, cifrado"
+    "message": "nube, servidor, WebDAV, Nextcloud, Dropbox, sincronización, automática, cifrado"
   },
   "options_cloud_intro": {
-    "message": "Opcional. Sincroniza tu lista de lectura, tus resaltados y tus frases guardadas entre tus dispositivos a través de tu propio servidor (WebDAV, por ejemplo Nextcloud). La sincronización es manual: pulsas «Enviar» en un dispositivo y «Descargar» en otro, y en segundo plano no ocurre nada. Tus datos se quedan en este dispositivo y nunca se nos envían. En tu nube solo hay una copia cifrada: re/read la cifra en este dispositivo antes de enviarla (cifrado de extremo a extremo). Sin el código de la copia nadie puede leerla, y re/read no envía ese código a ninguna parte."
+    "message": "Opcional. Sincroniza tu lista de lectura, tus resaltados y tus frases guardadas entre tus dispositivos a través de tu propio servidor (WebDAV, por ejemplo Nextcloud). Pulsas «Enviar» en un dispositivo y «Descargar» en otro. También puedes activar la sincronización automática, que solo funciona mientras re/read está abierto. Tus datos se quedan en este dispositivo y nunca se nos envían. En tu nube solo hay una copia cifrada: re/read la cifra en este dispositivo antes de enviarla (cifrado de extremo a extremo). Sin el código de la copia nadie puede leerla, y re/read no envía ese código a ninguna parte."
   },
   "options_cloud_intro_dropbox": {
-    "message": "Opcional. Sincroniza tu lista de lectura, tus resaltados y tus frases guardadas entre tus dispositivos a través de tu Dropbox o tu propio servidor (WebDAV, por ejemplo Nextcloud). La sincronización es manual: pulsas «Enviar» en un dispositivo y «Descargar» en otro, y en segundo plano no ocurre nada. Tus datos se quedan en este dispositivo y nunca se nos envían. En tu nube solo hay una copia cifrada: re/read la cifra en este dispositivo antes de enviarla (cifrado de extremo a extremo). Sin el código de la copia nadie puede leerla, y re/read no envía ese código a ninguna parte."
+    "message": "Opcional. Sincroniza tu lista de lectura, tus resaltados y tus frases guardadas entre tus dispositivos a través de tu Dropbox o tu propio servidor (WebDAV, por ejemplo Nextcloud). Pulsas «Enviar» en un dispositivo y «Descargar» en otro. También puedes activar la sincronización automática, que solo funciona mientras re/read está abierto. Tus datos se quedan en este dispositivo y nunca se nos envían. En tu nube solo hay una copia cifrada: re/read la cifra en este dispositivo antes de enviarla (cifrado de extremo a extremo). Sin el código de la copia nadie puede leerla, y re/read no envía ese código a ninguna parte."
   },
   "options_cloud_article": {
     "message": "Un artículo de nuestro blog (en inglés) explica cómo funciona la sincronización, qué se envía, quién puede ver qué y qué hacer si pierdes el código:"

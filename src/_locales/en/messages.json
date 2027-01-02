@@ -1390,7 +1390,7 @@
     "description": "reader_cloud_about in a package that can connect to Dropbox."
   },
   "reader_cloud_safe": {
-    "message": "Your data is encrypted on this device before it is sent (end-to-end encryption). When you press \"Send\", the encrypted files are sent only to your own cloud and nowhere else. The encryption key stays on your devices and is not sent anywhere. We receive neither the data nor the key.",
+    "message": "Your data is encrypted on this device before it is sent (end-to-end encryption). When you press \"Send\" or turn on automatic sending, the encrypted files are sent only to your own cloud and nowhere else. The encryption key stays on your devices and is not sent anywhere. We receive neither the data nor the key.",
     "description": "The second paragraph of the part \"Sync through your cloud\" under the reading list (D383), and the last one of the page cloud_title, under Send and Download (D389): where the data is encrypted, where the encrypted files go, and that the key and the data never reach re/read's authors. Names the button reader_cloud_send."
   },
   "reader_cloud_open": {
@@ -2129,7 +2129,7 @@
     "description": "Shown once in the reader's notice, over the reading list, to a profile that had the list before its order changed (D335). It has no button; closing it means it is not shown again. Three things, plainly: what stands first now, where the order is changed (the control over the list), and that documents can have tags, added under the title of an open document (the press named by reader_tags_add)."
   },
   "reader_cloud_notice": {
-    "message": "New: sync through your own cloud. Your data leaves this device only when you press \"Send\", and never goes to us.",
+    "message": "New: sync through your own cloud. Your data is sent only there, encrypted, and never goes to us.",
     "description": "Shown once in the reader's notice, over the reading list, to a profile that had re/read before its devices could be synced (D381). Beside it a button with options_cloud_setup, which opens the settings at the section cloud_title; the button and the close both mean it is not shown again. Three things, plainly: the cloud is the reader's own, data is sent only by the button reader_cloud_send, and none of it goes to re/read's authors. At most 120 characters."
   },
   "reader_tags_change": {
@@ -3613,20 +3613,43 @@
       "when": { "content": "$1", "example": "Dec 31, 2026, 6:09 PM" }
     }
   },
+  "cloud_auto_send": {
+    "message": "Send automatically",
+    "description": "A switch on the page cloud_title and in the settings' section of the same name (D406). Off until the reader turns it on."
+  },
+  "cloud_auto_send_note": {
+    "message": "After you add a document, and when you go back from a document to the reading list, if anything has changed. Only while re/read is open.",
+    "description": "Under cloud_auto_send: when it sends. \"The reading list\" is reading_list in a sentence."
+  },
+  "cloud_auto_send_failed": {
+    "message": "Automatic sending did not succeed ($WHEN$).",
+    "description": "Under cloud_auto_send, when a sending nobody had pressed a button for went wrong; why it did follows in another sentence.",
+    "placeholders": {
+      "when": { "content": "$1", "example": "Dec 31, 2026, 6:09 PM" }
+    }
+  },
+  "cloud_auto_stopped": {
+    "message": "re/read will not try again by itself until \"Send\" succeeds or you change the connection in the settings.",
+    "description": "After the reason for cloud_auto_send_failed, where the reader has to put something right first, for example a refused password. \"Send\" is reader_cloud_send."
+  },
+  "cloud_auto_no_consent": {
+    "message": "Automatic sending was not turned on, because the browser did not get your consent.",
+    "description": "After the switch cloud_auto_send was pressed and the browser's own question was answered with no."
+  },
   "options_keywords_cloud": {
-    "message": "cloud, server, WebDAV, Nextcloud, sync, encrypted",
+    "message": "cloud, server, WebDAV, Nextcloud, sync, automatic, encrypted",
     "description": "Words the settings search also finds this section by; never shown."
   },
   "options_keywords_cloud_dropbox": {
-    "message": "cloud, server, WebDAV, Nextcloud, Dropbox, sync, encrypted",
+    "message": "cloud, server, WebDAV, Nextcloud, Dropbox, sync, automatic, encrypted",
     "description": "options_keywords_cloud in a package that can connect to Dropbox; never shown."
   },
   "options_cloud_intro": {
-    "message": "Optional. Sync your reading list, highlights and saved phrases between your devices through a server of your own (WebDAV, for example Nextcloud). Syncing is manual: you press \"Send\" on one device and \"Download\" on another, and nothing happens in the background. Your data stays on this device and is never sent to us. Only an encrypted copy is kept in your cloud: re/read encrypts it on this device before sending (end-to-end encryption). Without the code of the copy nobody can read it, and re/read does not send this code anywhere.",
+    "message": "Optional. Sync your reading list, highlights and saved phrases between your devices through a server of your own (WebDAV, for example Nextcloud). You press \"Send\" on one device and \"Download\" on another. You can also turn on automatic sync, which works only while re/read is open. Your data stays on this device and is never sent to us. Only an encrypted copy is kept in your cloud: re/read encrypts it on this device before sending (end-to-end encryption). Without the code of the copy nobody can read it, and re/read does not send this code anywhere.",
     "description": "The first sentences of the section cloud_title in the settings (D364)."
   },
   "options_cloud_intro_dropbox": {
-    "message": "Optional. Sync your reading list, highlights and saved phrases between your devices through your Dropbox or a server of your own (WebDAV, for example Nextcloud). Syncing is manual: you press \"Send\" on one device and \"Download\" on another, and nothing happens in the background. Your data stays on this device and is never sent to us. Only an encrypted copy is kept in your cloud: re/read encrypts it on this device before sending (end-to-end encryption). Without the code of the copy nobody can read it, and re/read does not send this code anywhere.",
+    "message": "Optional. Sync your reading list, highlights and saved phrases between your devices through your Dropbox or a server of your own (WebDAV, for example Nextcloud). You press \"Send\" on one device and \"Download\" on another. You can also turn on automatic sync, which works only while re/read is open. Your data stays on this device and is never sent to us. Only an encrypted copy is kept in your cloud: re/read encrypts it on this device before sending (end-to-end encryption). Without the code of the copy nobody can read it, and re/read does not send this code anywhere.",
     "description": "options_cloud_intro in a package that can connect to Dropbox (D373). \"The code of the copy\" is options_cloud_code, named in full because Dropbox gives a code of its own."
   },
   "options_cloud_article": {

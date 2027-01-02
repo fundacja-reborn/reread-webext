@@ -54,13 +54,15 @@ const STATE_SHARE = 0.05;
  *   contents: Content[],
  *   read: (content: Content) => Promise<Bytes | null>,
  *   named: (state: Bytes) => Promise<Set<string> | null>,
+ *   refused?: ReadonlySet<string>,
  *   stopped?: () => boolean,
  *   onStep?: (step: SendStep) => void,
  * }} sending `read` gives a content's bytes, or null when this device does not have it whole;
- *   `named` the contents another device's state refers to, or null when that cannot be told
+ *   `named` the contents another device's state refers to, or null when that cannot be told;
+ *   `refused` the names of contents the server has found too large already, not sent there again
  * @returns {Promise<SendReport>} a server that fails is in the report; anything else throws
  */
-export async function sendCopy({ storage, key, device, state, contents, read, named, stopped = () => false, onStep = () => {} }) {
+export async function sendCopy({ storage, key, device, state, contents, read, named, refused = new Set(), stopped = () => false, onStep = () => {} }) {
   /** @type {SendReport} */
   const report = { state: false, sent: [], bytes: 0, left: [...contents], lost: [], cleared: 0, stopped: false, fault: null, foreign: null };
   const keys = await keysOf(key);
@@ -85,7 +87,7 @@ export async function sendCopy({ storage, key, device, state, contents, read, na
     await putState(storage, keys, device, state);
     report.state = true;
 
-    await sendContents(report, { storage, keys, read, stopped, onStep });
+    await sendContents(report, { storage, keys, read, refused, stopped, onStep });
     if (report.stopped) return report;
 
     onStep({ stage: "clearing", fraction: 1 });
@@ -115,11 +117,12 @@ export async function sendCopy({ storage, key, device, state, contents, read, na
  *   storage: import("./storage.js").Storage,
  *   keys: import("./key.js").CloudKeys,
  *   read: (content: Content) => Promise<Bytes | null>,
+ *   refused: ReadonlySet<string>,
  *   stopped: () => boolean,
  *   onStep: (step: SendStep) => void,
  * }} how
  */
-async function sendContents(report, { storage, keys, read, stopped, onStep }) {
+async function sendContents(report, { storage, keys, read, refused, stopped, onStep }) {
   const missing = report.left;
   const weight = missing.reduce((sum, content) => sum + content.weight, 0);
   let done = 0;
@@ -131,6 +134,10 @@ async function sendContents(report, { storage, keys, read, stopped, onStep }) {
     const fraction = STATE_SHARE + (1 - STATE_SHARE) * (weight === 0 ? 0 : done / weight);
     onStep({ stage: "content", fraction, at: at + 1, count: missing.length, left: report.left.length, content });
     done += content.weight;
+    if (refused.has(content.name)) {
+      report.fault = StorageFault.LARGE;
+      continue;
+    }
     const bytes = await read(content);
     if (bytes === null) {
       report.lost.push(content);

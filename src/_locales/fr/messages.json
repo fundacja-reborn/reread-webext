@@ -1104,7 +1104,7 @@
     "message": "Vous pouvez synchroniser votre liste de lecture, vos surlignages et vos phrases enregistrées entre vos appareils via votre Dropbox ou un autre cloud avec WebDAV (par exemple Nextcloud)."
   },
   "reader_cloud_safe": {
-    "message": "Vos données sont chiffrées sur cet appareil avant l'envoi (chiffrement de bout en bout). Quand vous appuyez sur « Envoyer », les fichiers chiffrés sont envoyés uniquement à votre propre cloud, et nulle part ailleurs. La clé de chiffrement reste sur vos appareils et n'est envoyée nulle part. Nous ne recevons ni les données ni la clé."
+    "message": "Vos données sont chiffrées sur cet appareil avant l'envoi (chiffrement de bout en bout). Quand vous appuyez sur « Envoyer » ou activez l'envoi automatique, les fichiers chiffrés sont envoyés uniquement à votre propre cloud, et nulle part ailleurs. La clé de chiffrement reste sur vos appareils et n'est envoyée nulle part. Nous ne recevons ni les données ni la clé."
   },
   "reader_cloud_open": {
     "message": "Aller à la synchronisation"
@@ -1704,7 +1704,7 @@
   "reader_note_line": { "message": "Note :" },
   "reader_line_add": { "message": "ajouter" },
   "reader_list_notice": { "message": "La liste commence maintenant par le document ouvert ou ajouté en dernier. Vous pouvez changer l'ordre au-dessus de la liste. Les documents peuvent avoir des étiquettes : ajoutez-les sous le titre d'un document ouvert." },
-  "reader_cloud_notice": { "message": "Nouveau : synchronisation via votre cloud. Seul le bouton « Envoyer » y envoie vos données, et jamais à nous." },
+  "reader_cloud_notice": { "message": "Nouveau : synchronisation via votre cloud. Vos données y sont envoyées chiffrées, et jamais à nous." },
   "reader_tags_change": { "message": "Modifier les étiquettes de ce document" },
   "reader_tags_filter_title": { "message": "Filtrer la liste par étiquettes" },
   "reader_tags_untagged": { "message": "Sans étiquette" },
@@ -3004,17 +3004,35 @@
       "when": { "content": "$1", "example": "Dec 31, 2026, 6:09 PM" }
     }
   },
+  "cloud_auto_send": {
+    "message": "Envoyer automatiquement"
+  },
+  "cloud_auto_send_note": {
+    "message": "Après l'ajout d'un document et quand vous revenez d'un document à la liste de lecture, si quelque chose a changé. Seulement tant que re/read est ouvert."
+  },
+  "cloud_auto_send_failed": {
+    "message": "L'envoi automatique a échoué ($WHEN$).",
+    "placeholders": {
+      "when": { "content": "$1", "example": "Dec 31, 2026, 6:09 PM" }
+    }
+  },
+  "cloud_auto_stopped": {
+    "message": "re/read ne réessaiera pas de lui-même tant que « Envoyer » n'aura pas réussi ou que vous n'aurez pas modifié la connexion dans les paramètres."
+  },
+  "cloud_auto_no_consent": {
+    "message": "L'envoi automatique n'a pas été activé, car le navigateur n'a pas reçu votre accord."
+  },
   "options_keywords_cloud": {
-    "message": "cloud, serveur, WebDAV, Nextcloud, synchronisation, chiffrement"
+    "message": "cloud, serveur, WebDAV, Nextcloud, synchronisation, automatique, chiffrement"
   },
   "options_keywords_cloud_dropbox": {
-    "message": "cloud, serveur, WebDAV, Nextcloud, Dropbox, synchronisation, chiffrement"
+    "message": "cloud, serveur, WebDAV, Nextcloud, Dropbox, synchronisation, automatique, chiffrement"
   },
   "options_cloud_intro": {
-    "message": "Facultatif. Synchronisez votre liste de lecture, vos surlignages et vos phrases enregistrées entre vos appareils via votre propre serveur (WebDAV, par exemple Nextcloud). La synchronisation est manuelle : vous appuyez sur « Envoyer » sur un appareil et sur « Télécharger » sur un autre, et rien ne se passe en arrière-plan. Vos données restent sur cet appareil et ne nous sont jamais envoyées. Votre cloud ne contient qu'une copie chiffrée : re/read la chiffre sur cet appareil avant l'envoi (chiffrement de bout en bout). Sans le code de la copie, personne ne peut la lire, et re/read n'envoie ce code nulle part."
+    "message": "Facultatif. Synchronisez votre liste de lecture, vos surlignages et vos phrases enregistrées entre vos appareils via votre propre serveur (WebDAV, par exemple Nextcloud). Vous appuyez sur « Envoyer » sur un appareil et sur « Télécharger » sur un autre. Vous pouvez aussi activer la synchronisation automatique, qui ne fonctionne que tant que re/read est ouvert. Vos données restent sur cet appareil et ne nous sont jamais envoyées. Votre cloud ne contient qu'une copie chiffrée : re/read la chiffre sur cet appareil avant l'envoi (chiffrement de bout en bout). Sans le code de la copie, personne ne peut la lire, et re/read n'envoie ce code nulle part."
   },
   "options_cloud_intro_dropbox": {
-    "message": "Facultatif. Synchronisez votre liste de lecture, vos surlignages et vos phrases enregistrées entre vos appareils via votre Dropbox ou votre propre serveur (WebDAV, par exemple Nextcloud). La synchronisation est manuelle : vous appuyez sur « Envoyer » sur un appareil et sur « Télécharger » sur un autre, et rien ne se passe en arrière-plan. Vos données restent sur cet appareil et ne nous sont jamais envoyées. Votre cloud ne contient qu'une copie chiffrée : re/read la chiffre sur cet appareil avant l'envoi (chiffrement de bout en bout). Sans le code de la copie, personne ne peut la lire, et re/read n'envoie ce code nulle part."
+    "message": "Facultatif. Synchronisez votre liste de lecture, vos surlignages et vos phrases enregistrées entre vos appareils via votre Dropbox ou votre propre serveur (WebDAV, par exemple Nextcloud). Vous appuyez sur « Envoyer » sur un appareil et sur « Télécharger » sur un autre. Vous pouvez aussi activer la synchronisation automatique, qui ne fonctionne que tant que re/read est ouvert. Vos données restent sur cet appareil et ne nous sont jamais envoyées. Votre cloud ne contient qu'une copie chiffrée : re/read la chiffre sur cet appareil avant l'envoi (chiffrement de bout en bout). Sans le code de la copie, personne ne peut la lire, et re/read n'envoie ce code nulle part."
   },
   "options_cloud_article": {
     "message": "Un article de notre blog (en anglais) explique comment fonctionne la synchronisation, ce qui est envoyé, qui peut voir quoi et que faire si vous perdez le code :"
