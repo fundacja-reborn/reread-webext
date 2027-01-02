@@ -7,7 +7,8 @@ import { DEFAULT_PICTURES, isPictures } from "../src/lib/config.js";
 
 /**
  * The Pictures row of the Aa panel (D318): pictures large, small or hidden,
- * and a small picture shown over the whole window on a press. The config's
+ * and a shown picture put over the whole window on a press (a large one too
+ * since D404). The config's
  * rule has its tests in `config.test.js`, the line under the header's in
  * `reader-pictures.test.js` and the history entry's in
  * `history-state.test.js`; this reads the places they meet - the panel's
@@ -106,10 +107,10 @@ describe("the Pictures row (D318) - the reader page", () => {
     // no other kind, so nothing put on here is ever written into a copy.
     assert.match(walk, /contentElement\.querySelectorAll\("img\[src\]"\)/);
     assert.match(walk, /picture\.style\.setProperty\("--picture-ratio", ratio\);/, "the stylesheet is not told a picture's proportions");
-    // A press only while small, and taken back whole otherwise.
-    assert.match(walk, /if \(pictures === "small"\) \{\s*picture\.setAttribute\("tabindex", "0"\);\s*picture\.setAttribute\("role", "button"\);\s*picture\.title = t\("reader_picture_open"\);/);
+    // A press while shown, large or small (D404), and taken back whole while hidden.
+    assert.match(walk, /if \(pictures !== "hidden"\) \{\s*picture\.setAttribute\("tabindex", "0"\);\s*picture\.setAttribute\("role", "button"\);\s*picture\.title = t\("reader_picture_open"\);/);
     for (const attribute of ["tabindex", "role", "title"]) {
-      assert.ok(walk.includes(`picture.removeAttribute("${attribute}");`), `${attribute} outlives the small pictures`);
+      assert.ok(walk.includes(`picture.removeAttribute("${attribute}");`), `${attribute} outlives the shown pictures`);
     }
   });
 
@@ -190,7 +191,7 @@ describe("the Pictures row (D318) - the stylesheet", () => {
   });
 });
 
-describe("a small picture shown over the window (D318)", () => {
+describe("a picture shown over the window (D318, D404)", () => {
   it("is a native dialog with the cross and the picture in a room of its own, named for a screen reader", async () => {
     const html = (await source("src/reader/reader.html")).replace(/<!--[\s\S]*?-->/g, "");
     assert.match(
@@ -199,20 +200,20 @@ describe("a small picture shown over the window (D318)", () => {
     );
   });
 
-  it("opens on a press on a small picture alone - a click, Enter or Space - and never with the pen in the hand", async () => {
+  it("opens on a press on a picture - a click, Enter or Space - and never with the pen in the hand", async () => {
     const reader = await source("src/reader/reader.js");
     assert.match(reader, /contentElement\?\.addEventListener\("click", onPicturePress\);\s*contentElement\?\.addEventListener\("keydown", onPicturePress\);/);
     const press = bodyOf(reader, "onPicturePress");
-    assert.match(press, /^\{\s*if \(effectivePictures\(settings\.reader\) !== "small"\) return;/, "a picture answers a press while large or hidden");
+    assert.doesNotMatch(press, /"small"/, "only a small picture answers a press");
     assert.match(press, /if \(!\(picture instanceof HTMLImageElement\) \|\| !picture\.hasAttribute\("src"\)\) return;/);
     assert.match(press, /if \(markerOn \|\| \(event\.key !== "Enter" && event\.key !== " "\)\) return;/);
     // Space would otherwise turn the page under the picture just opened.
     assert.match(press, /event\.preventDefault\(\);\s*event\.stopPropagation\(\);/);
-    assert.match(press, /if \(event\.button !== 0\) return;/);
+    assert.match(press, /if \(event\.button !== 0 \|\|/);
     // The pen as it was when the press began: the press itself puts it
     // down before its click arrives, and a mouse opened the picture on the
     // press that was the marker's (found in Chrome before the first review).
-    assert.match(press, /if \(event\.detail === 0 \? markerOn : pressWithPen\) return;\s*\}\s*void openGallery\(picture\);/, "the pen is asked about after the press has put it down");
+    assert.match(press, /if \(event\.detail === 0 \? markerOn : pressWithPen\) return;[\s\S]*?\}\s*void openGallery\(picture\);/, "the pen is asked about after the press has put it down");
     assert.match(reader, /pressHadWork = anyPanelOpen\(\) \|\| noteMarkShown !== null \|\| activeMark !== null;\s*pressWithPen = markerOn;/, "the pen is not read as the pointer lands");
   });
 
@@ -273,12 +274,111 @@ describe("a small picture shown over the window (D318)", () => {
     assert.match(bodyOf(reader, "leaveDocView"), /closePicture\(\);\s*if \(picturesTask !== null\) picturesTask\.controller\.abort\(\);\s*for \(const address of shownPictures\) URL\.revokeObjectURL\(address\);/);
   });
 
-  it("stops a tap on a small picture from also turning the page, and leaves a swipe over it a swipe", async () => {
+  it("stops a tap on a picture from also turning the page, and leaves a swipe over it a swipe", async () => {
     const reader = await source("src/reader/reader.js");
-    assert.match(reader, /const PICTURE_PRESS = ':root\[data-reader-pictures="small"\] #content img\[src\]';/);
-    assert.match(bodyOf(reader, "onBareTap"), /if \(target instanceof Element && target\.closest\(PICTURE_PRESS\) !== null\) return;/, "a tap on a small picture opens it and turns the page");
-    assert.doesNotMatch(bodyOf(reader, "swipeTurn"), /PICTURE_PRESS/, "a swipe that began over a small picture turns nothing");
+    assert.match(reader, /const PICTURE_PRESS = ':root:not\(\[data-reader-pictures="hidden"\]\) #content img\[src\]';/);
+    assert.match(bodyOf(reader, "onBareTap"), /target\.closest\(PICTURE_PRESS\) !== null\) \{\s*if \(!turnsOverPicture\(\)\) return;\s*\} else if \(target instanceof Element && target\.closest\(TURN_STOPS\) !== null\) return;/, "a tap on a picture opens it and turns the page");
+    assert.doesNotMatch(bodyOf(reader, "swipeTurn"), /PICTURE_PRESS/, "a swipe that began over a picture turns nothing");
     assert.doesNotMatch(/const TURN_STOPS =\s*"([^"]*)"/.exec(reader)?.[1] ?? "img", /img/, "a picture stands on the list both roads into a turn read");
+  });
+});
+
+describe("one press on a picture, one answer (D404)", () => {
+  class Element {}
+  class HTMLImageElement extends Element {
+    /** @param {{ hidden?: boolean, linked?: boolean }} [how] */
+    constructor({ hidden = false, linked = false } = {}) {
+      super();
+      this.hidden = hidden;
+      this.linked = linked;
+      this.blurred = false;
+    }
+    hasAttribute() {
+      return true;
+    }
+    /** @param {string} selector */
+    closest(selector) {
+      if (selector === "PICTURE") return this.hidden ? null : this;
+      return this.linked && selector.includes("a[href]") ? this : null;
+    }
+    blur() {
+      this.blurred = true;
+    }
+  }
+  class MouseEvent {
+    /** @param {Record<string, unknown>} [how] */
+    constructor(how = {}) {
+      Object.assign(this, { button: 0, detail: 1, ctrlKey: false, metaKey: false, shiftKey: false, altKey: false, prevented: false }, how);
+    }
+    preventDefault() {
+      /** @type {any} */ (this).prevented = true;
+    }
+  }
+  class KeyboardEvent {}
+
+  /**
+   * The reader's own functions, by name, over a page of 900 pixels: a tap,
+   * and the click that follows it.
+   *
+   * @param {{ pictures?: string, paged?: boolean, touchTurn?: string, pointerType?: string, x?: number, pen?: boolean, picture?: HTMLImageElement, click?: Record<string, unknown> }} [given]
+   */
+  async function press(given) {
+    const { pictures = "large", paged = true, touchTurn = "zones", pointerType = "touch", x = 850, pen = false, picture = new HTMLImageElement(), click = {} } = given ?? {};
+    const reader = await source("src/reader/reader.js");
+    const names = ["onBareTap", "tappedTurn", "turnsOverPicture", "onPicturePress"];
+    /** @type {string[]} */
+    const did = [];
+    const event = new MouseEvent({ ...click, target: picture });
+    const tap = { pointerType, downAt: 0, upAt: 80, dx: 0, dy: 0, x, y: 400, width: null, height: null, viewportW: 900, viewportH: 800, otherPointers: [] };
+    const { tapIntent } = await import("../src/lib/reader/pages.js");
+    const given2 = {
+      Element, HTMLImageElement, MouseEvent, KeyboardEvent, tapIntent,
+      TURN_STOPS: "button, a[href]", PICTURE_PRESS: "PICTURE", pressHadWork: false, roomShown: null, markerOn: false, pressWithPen: pen,
+      paged: () => paged,
+      settings: { reader: {} },
+      effectivePictures: () => pictures,
+      touchTurnNow: () => touchTurn,
+      lastTap: () => tap,
+      turnPage: (/** @type {string} */ turn) => did.push(turn),
+      openGallery: () => did.push("opens"),
+    };
+    const code = names.map((name) => `function ${name}${/function \w+(\([^)]*\))/.exec(reader.slice(reader.indexOf(`function ${name}(`)))?.[1]} ${bodyOf(reader, name)}`).join("\n");
+    new Function(...Object.keys(given2), "picture", "event", `${code}\nif (!pressWithPen) onBareTap(0, 0, picture);\nonPicturePress(event);`)(...Object.values(given2), picture, event);
+    return { did, event: /** @type {any} */ (event), picture };
+  }
+
+  it("opens a large picture like a small one, whatever the layout and the setting for taps", async () => {
+    for (const pictures of ["large", "small"]) {
+      assert.deepEqual((await press({ pictures, x: 450 })).did, ["opens"], `${pictures}, the middle`);
+      assert.deepEqual((await press({ pictures, paged: false })).did, ["opens"], `${pictures}, scrolled`);
+      assert.deepEqual((await press({ pictures, touchTurn: "swipe" })).did, ["opens"], `${pictures}, pages turned by a slide`);
+      assert.deepEqual((await press({ pictures, pointerType: "mouse" })).did, ["opens"], `${pictures}, a mouse`);
+    }
+  });
+
+  it("turns the page under a finger on the sides of a large picture, and opens nothing", async () => {
+    // The picture may be all there is on its page: opened by every tap, the
+    // page could not be got past.
+    assert.deepEqual((await press()).did, ["down"]);
+    assert.deepEqual((await press({ x: 60 })).did, ["up"]);
+    assert.deepEqual((await press({ pictures: "small" })).did, ["opens"], "a small picture is a target of its own");
+  });
+
+  it("is the marker's with the pen in the hand, and the browser's with a key held", async () => {
+    assert.deepEqual((await press({ pen: true, x: 450 })).did, []);
+    for (const key of ["ctrlKey", "metaKey", "shiftKey", "altKey"]) {
+      assert.deepEqual((await press({ x: 450, click: { [key]: true } })).did, [], key);
+    }
+  });
+
+  it("does not follow a link around the picture, and takes the focus a pointer left on it", async () => {
+    const linked = await press({ x: 450, picture: new HTMLImageElement({ linked: true }) });
+    assert.deepEqual(linked.did, ["opens"]);
+    assert.equal(linked.event.prevented, true, "the link is followed as well");
+    assert.equal(linked.picture.blurred, true, "Space opens the picture again after it is closed");
+    const turned = await press({ picture: new HTMLImageElement({ linked: true }) });
+    assert.deepEqual(turned.did, ["down"], "a picture that is a link neither turns nor opens");
+    assert.equal(turned.event.prevented, true, "the page turns and the link is followed");
   });
 });
 
@@ -287,7 +387,8 @@ describe("the Pictures row (D318) - the promises", () => {
     assert.match(await source("README.md"), /links as plain text, and pictures large, small or hidden\./);
     const guide = await source("docs/GUIDE.md");
     assert.match(guide, /- \*\*Pictures\*\*: large, small or hidden \(see \[Pictures\]\(#pictures\)\)\./);
-    assert.match(guide, /With \*\*Small\*\*, no picture is taller than a quarter of the page; press a picture to see it over the whole window, and press the picture, press `Esc` or go back to close it\./);
+    assert.match(guide, /With \*\*Small\*\*, no picture is taller than a quarter of the page\. Press a large or a small picture to see it over the whole window, and press the picture, press `Esc` or go back to close it\./);
+    assert.match(guide, /a finger on that part of a large picture still turns the page, and a tap on its middle opens it\./);
     assert.match(guide, /With \*\*Hidden\*\*, pictures are not shown in the text and their captions stay;/);
     assert.match(guide, /The setting does not change what is stored: the pictures stay with the document in the reading list, in an exported file and in a backup\./);
     assert.match(await source("PRIVACY.md"), /only changes how stored\s+pictures are shown - large, small or hidden - and makes no request/);
