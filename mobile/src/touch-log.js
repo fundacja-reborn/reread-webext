@@ -76,7 +76,7 @@ export function keepTouches() {
     const painted = PAINTED.filter((name) => (CSS.highlights?.get(name)?.size ?? 0) > 0);
     return [
       `caret ${caret === null ? "none" : nameOf(caret.offsetNode)}${inLink(caret?.offsetNode ?? null)}`,
-      `hit ${nameOf(document.elementFromPoint(x, y))}`,
+      `layers ${document.elementsFromPoint(x, y).slice(0, 5).map(nameOf).join(" > ")}`,
       `took ${painted.length === 0 ? "nothing" : painted.join("+")}`,
       recent(),
     ].join(", ");
@@ -94,7 +94,7 @@ export function keepTouches() {
       if (touch !== null || first === undefined) return;
       const { clientX: x, clientY: y } = first;
       const kind = /** @type {{ touchType?: string }} */ (first).touchType ?? "touch";
-      const { readerLayout: layout = "no layout", readerLinks: links = "unknown" } = document.documentElement.dataset;
+      const { readerLayout: layout = "no layout", readerLinks: links = "unknown", readerPictures: pictures = "as they are" } = document.documentElement.dataset;
       const pen = document.querySelector('.reader-chrome [aria-pressed="true"]');
       const began = {
         id: first.identifier,
@@ -102,7 +102,7 @@ export function keepTouches() {
         x,
         y,
         moved: 0,
-        head: `${kind} ${Math.round(x)},${Math.round(y)} of ${innerWidth}x${innerHeight}, ${layout}, links ${links}, on ${nameOf(event.target)}${fingerOf(event.target)}, ${event.touches.length} down, ${recent()}${pen === null ? "" : `, pressed ${nameOf(pen)}`}`,
+        head: `${kind} ${Math.round(x)},${Math.round(y)} of ${innerWidth}x${innerHeight}, ${layout}, links ${links}, pictures ${pictures}, on ${nameOf(event.target)}${fingerOf(event.target)}, ${event.touches.length} down, ${recent()}${pen === null ? "" : `, pressed ${nameOf(pen)}`}`,
         due: "; lifted before the hold",
         timer: setTimeout(() => (began.due = `; at ${Math.round(performance.now() - began.at)} ms: ${under(x, y)}`), DUE_MS),
       };
