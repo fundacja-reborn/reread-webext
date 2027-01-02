@@ -22,4 +22,12 @@ describe("the article under a finger on iOS", () => {
     assert.ok(names.includes("a[href]"), "a live link no longer answers its press");
     assert.ok(!names.includes("a"), "an <a> without an address takes the finger away from the reader");
   });
+
+  it("lays out an inline element that holds paragraphs as a block, so that the letter under the finger is found (D403)", () => {
+    const rule = /#article\s+:is\(([^)]*)\):has\(([^)]*)\) \{\s*display: block;/.exec(iosBlock());
+    assert.ok(rule !== null, "no rule for inline elements with blocks in them");
+    const names = (/** @type {string | undefined} */ list) => (list ?? "").split(",").map((name) => name.trim());
+    for (const name of ["a", "span", "b", "i"]) assert.ok(names(rule[1]).includes(name), `<${name}> around a paragraph stays inline`);
+    for (const name of ["p", "div", "h2", "ul", "blockquote"]) assert.ok(names(rule[2]).includes(name));
+  });
 });
