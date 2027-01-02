@@ -1553,7 +1553,12 @@ body.reader:is([data-view="list"], [data-view="marks"], [data-view="cloud"]) #pa
    a link's text stays selectable so an underline through it can paint.
    Links dressed as plain text (D95) are text here and pass their presses
    through - a hold on one selects, a tap on one does nothing, exactly what
-   the dress promises. */
+   the dress promises.
+
+   An <a> without an address is no link, and it is not small either: some
+   books leave the one at a chapter's head unclosed, and the whole chapter
+   then stands in it ("The Wim Hof Method", 23 of its 25 parts). Answering
+   presses there gave every word of it to the system's own selection (D403). */
 @supports (-webkit-touch-callout: none) {
   #article > *,
   .marks-rows :is(.marks-quote, .marks-note) {
@@ -1562,7 +1567,7 @@ body.reader:is([data-view="list"], [data-view="marks"], [data-view="cloud"]) #pa
     pointer-events: none;
   }
 
-  #article :is(a, img, picture, video, audio, iframe, button, input, select, textarea) {
+  #article :is(a[href], img, picture, video, audio, iframe, button, input, select, textarea) {
     pointer-events: auto;
   }
 
