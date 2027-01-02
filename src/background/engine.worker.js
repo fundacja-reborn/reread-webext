@@ -19,6 +19,7 @@
 
 import { modelConfigYaml } from "../lib/translator/providers/bergamot/config.js";
 import { companionFor } from "../lib/translator/providers/bergamot/padding.js";
+import { responseIsWhole } from "../lib/translator/providers/bergamot/whole.js";
 
 /**
  * The engine imports its matrix multiplication rather than containing it, and
@@ -193,7 +194,8 @@ async function loadModel(pair, files) {
 /**
  * @param {{ from: string, to: string }} pair
  * @param {string[]} texts
- * @returns {Promise<string[]>}
+ * @returns {Promise<{ texts: string[], whole: boolean }>} `whole` is false when the engine stopped short anywhere in
+ *   the batch, the companion included: a phrase has no end to look at, and the companion beside it has
  */
 async function translate(pair, texts) {
   const key = keyOf(pair);
@@ -224,12 +226,13 @@ async function translate(pair, texts) {
 
   const responses = service.translate(model, input, options);
   const translated = texts.map((_, index) => responses.get(index).getTranslatedText());
+  const whole = batch.every((_, index) => responseIsWhole(responses.get(index)));
 
   input.delete();
   options.delete();
   responses.delete();
 
-  return translated;
+  return { texts: translated, whole };
 }
 
 /**
