@@ -24,6 +24,12 @@ let spawned = [];
  */
 const failures = new Map();
 
+/**
+ * How many phrases one worker translates before every answer of it is empty:
+ * the engine in the WebKit of iPadOS 27.2 (D402).
+ */
+let answersBeforeSilence = Infinity;
+
 class FakeWorker {
   /** @param {string} url */
   constructor(url) {
@@ -35,6 +41,7 @@ class FakeWorker {
     /** @type {Set<string>} */
     this.models = new Set();
     this.terminated = false;
+    this.translated = 0;
     spawned.push(this);
   }
 
@@ -85,7 +92,10 @@ class FakeWorker {
       case "unload":
         return this.models.delete(key());
       case "translate":
-        return args[1].map((/** @type {string} */ text) => `<${text}>`);
+        this.translated += 1;
+        return args[1].map((/** @type {string} */ text) =>
+          this.translated > answersBeforeSilence || !/\p{L}/u.test(text) ? "" : `<${text}>`,
+        );
       default:
         throw new Error(`unknown call: ${name}`);
     }
@@ -239,6 +249,7 @@ const settled = () => new Promise((resolve) => setTimeout(resolve, 0));
 beforeEach(() => {
   spawned = [];
   failures.clear();
+  answersBeforeSilence = Infinity;
   globalThis.browser = /** @type {any} */ ({
     runtime: { id: "reread@test", getURL: (/** @type {string} */ path) => `moz-extension://test/${path}` },
   });
@@ -349,5 +360,46 @@ describe("the Bergamot provider and its worker", () => {
     assert.equal(spawned.length, 2);
     // The second worker was handed its own read, not the first one's.
     assert.equal(postedTo(spawnedAt(1), 0).message.args[0], handed[1]);
+  });
+
+  it("replaces an engine that went silent after its first answer, and asks the new one (D402)", async () => {
+    const { handed } = installFetch();
+    answersBeforeSilence = 1;
+
+    for (const text of ["morbid", "sister", "barely"]) {
+      assert.deepEqual(
+        await bergamot.translate({ text, context: `So ${text} it was.`, from: "en", to: "pl" }),
+        ok({ gloss: `<${text}>`, sentence: `<So ${text} it was.>` }),
+      );
+    }
+
+    assert.equal(spawned.length, 3);
+    assert.deepEqual(
+      spawned.map((worker) => worker.terminated),
+      [true, true, false],
+    );
+    // Each new worker starts from the beginning: its own binary, the model, the phrase.
+    assert.equal(postedTo(spawnedAt(1), 0).message.args[0], handed[1]);
+    assert.deepEqual(
+      spawnedAt(1).posted.map((post) => post.message.name),
+      ["start", "load", "translate", "loaded", "translate"],
+    );
+  });
+
+  it("asks a new engine once: when it gives nothing either, nothing is the answer (D402)", async () => {
+    installFetch();
+    answersBeforeSilence = 0;
+
+    assert.deepEqual(await bergamot.translate({ text: "morbid", from: "en", to: "pl" }), ok({ gloss: "", sentence: null }));
+    assert.deepEqual(await bergamot.translate({ text: "sister", from: "en", to: "pl" }), ok({ gloss: "", sentence: null }));
+    assert.equal(spawned.length, 1);
+  });
+
+  it("keeps an engine whose empty answer is to a text without a letter (D402)", async () => {
+    installFetch();
+
+    await bergamot.translate({ text: "morbid", from: "en", to: "pl" });
+    assert.deepEqual(await bergamot.translate({ text: "1999", from: "en", to: "pl" }), ok({ gloss: "", sentence: null }));
+    assert.equal(spawned.length, 1);
   });
 });
