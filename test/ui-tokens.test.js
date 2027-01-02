@@ -162,9 +162,9 @@ describe("the dress of the controls (D338)", () => {
     }
   });
 
-  it("gives the one press a dialog exists for the ink and the paper swapped", async () => {
+  it("gives the one press a dialog or a page exists for the ink and the paper swapped", async () => {
     const reader = (await source("reader/reader.css")).replace(/\/\*[\s\S]*?\*\//g, "");
-    const save = blockOf(reader, "\n.note-save,\n#library-import-run {");
+    const save = blockOf(reader, "\n.note-save,\n.cloud-connection[data-cloud=\"off\"] > button,\n#library-import-run {");
     assert.equal(valueOf(save, "background"), "var(--ui-primary-bg)");
     assert.equal(valueOf(save, "color"), "var(--ui-primary-fg)");
     const root = blockOf(await source("assets/page.css"), "\n:root {");

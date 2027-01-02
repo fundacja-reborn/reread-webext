@@ -420,14 +420,14 @@ describe("the page of the copy and its doors (D370, D383)", () => {
   /** What stands: the page, the menu's row, and on the page the two sentences about grey buttons. */
   const standing = () =>
     ["cloud-copy", "nav-cloud", ...(at("cloud-copy").hidden ? [] : ["cloud-none", "cloud-waits"])].filter((id) => !at(id).hidden);
-  /** The list's two doors: whether they stand, the glyph, the glyph's name, the button's word. */
+  /** The list's two doors: whether they stand, the glyph, the glyph's name. */
   const doors = () => {
     const door = at("library-cloud-door");
     assert.equal(door.title, door.attributes.get("aria-label"), "the cloud is named twice, differently");
-    return [!door.hidden, door.dataset["cloud"], door.title, !at("library-cloud").hidden, at("library-cloud-link").textContent];
+    return [!door.hidden, door.dataset["cloud"], door.title, !at("library-cloud").hidden];
   };
-  const ON = [true, "on", "Sync through your cloud", true, "Go to sync"];
-  const OFF = [true, "off", "Sync through your cloud: set up", true, "Set up"];
+  const ON = [true, "on", "Sync through your cloud", true];
+  const OFF = [true, "off", "Sync through your cloud: not set up", true];
   const held = () => [at("cloud-send").disabled, at("cloud-receive").disabled];
   const mark = () => /** @type {any} */ (stored["cloudCopy"]);
   const connect = async (/** @type {boolean} */ connected) => {
@@ -435,11 +435,11 @@ describe("the page of the copy and its doors (D370, D383)", () => {
     await settle();
   };
 
-  it("has its row in the menu on a connected device alone, and the list's two doors on every one, which say which it is without a reload", async () => {
+  it("has its row in the menu and the list's two doors on every device, and a cloud that says which it is without a reload (D408)", async () => {
     const shown = reading();
     shown.follow({ here: false, busy: false });
     await connect(false);
-    assert.deepEqual([standing(), doors()], [[], OFF]);
+    assert.deepEqual([standing(), doors()], [["nav-cloud"], OFF]);
     assert.equal(asks.known.at(-1), false);
     await connect(true);
     assert.equal(asks.known.at(-1), true);
@@ -470,7 +470,26 @@ describe("the page of the copy and its doors (D370, D383)", () => {
     assert.deepEqual(frame(), [false, false, "Connected to https://dav.example.com/home/ as anna.", true]);
   });
 
-  it("says why its buttons are grey: a connection that is gone, or a file being written or read in the list", async () => {
+  it("stands whole without a connection, with nothing to press but the way to set one up (D408)", async () => {
+    const shown = reading();
+    await connect(true);
+    await globals.browser.storage.local.set({ cloudAuto: { send: true, receive: true }, cloudCopy: { ...mark(), sentAt: 1, receivedAt: 1 } });
+    shown.follow({ here: true, busy: false });
+    await settle();
+    const press = () => [at("cloud-connection").dataset["cloud"], at("cloud-settings").textContent];
+    const auto = () => ["cloud-auto-send", "cloud-auto-receive"].map((id) => [at(id).checked, at(id).disabled]);
+    const days = () => [at("cloud-last-sent").hidden, at("cloud-last-received").hidden];
+    assert.deepEqual([press(), auto(), days()], [["on", "Sync settings"], [[true, false], [true, false]], [false, false]]);
+    await connect(false);
+    assert.deepEqual([standing(), held()], [["cloud-copy", "cloud-none"], [true, true]]);
+    assert.deepEqual([press(), auto()], [["off", "Set up sync"], [[false, true], [false, true]]]);
+    assert.deepEqual(days(), [true, true], "it says when a copy was sent to no cloud");
+    assert.match(at("cloud-none").textContent, /^This device is not connected to any cloud\. To send and download, connect it to your Dropbox or another cloud with WebDAV/);
+    await globals.browser.storage.local.set({ cloudAuto: {} });
+    await connect(true);
+  });
+
+  it("says why its buttons are grey: no connection, or a file being written or read in the list", async () => {
     const shown = reading();
     await connect(false);
     assert.deepEqual([standing(), held()], [["cloud-copy", "cloud-none"], [true, true]]);
@@ -927,9 +946,9 @@ describe("the page of the copy and its doors (D370, D383)", () => {
     fresh.follow({ here: true, busy: false });
     assert.deepEqual([standing(), held()], [["cloud-copy"], [true, true]]);
     assert.deepEqual(told, [], "the reader was told before the device was asked");
-    // The cloud keeps its place and shows neither glyph, the part waits (D383).
+    // The cloud keeps its place and shows neither glyph (D383).
     const [door, part] = [at("library-cloud-door"), at("library-cloud")];
-    assert.deepEqual([door.hidden, "cloud" in door.dataset, part.hidden], [false, false, true], "a connected device starts with a cloud struck through");
+    assert.deepEqual([door.hidden, "cloud" in door.dataset, part.hidden], [false, false, false], "a connected device starts with a cloud struck through");
     await settle();
     assert.deepEqual(told, [true]);
     assert.deepEqual([standing(), held()], [["cloud-copy"], [false, false]], "the page does not ask by itself");

@@ -30,7 +30,6 @@ import { applyReading } from "../lib/appearance.js";
 import { inPrivateContext, webext } from "../lib/browser.js";
 import { onStorageChanged } from "../lib/storage-changes.js";
 import { clearableField } from "../lib/clear-field.js";
-import { CLOUD_MARK_KEY, readCloudMark } from "../lib/cloud/mark.js";
 import { CONFIG_KEY, SIZE, TTS_RATE, chosenPair, isFont, isTheme, readConfig, writeConfig } from "../lib/config.js";
 import { fileSize, localizePage, plural, speedFactor, t, uiLocale } from "../lib/i18n.js";
 import { privateNote } from "../lib/private-note.js";
@@ -1722,18 +1721,9 @@ navCloud?.addEventListener("click", () => {
     .catch(() => undefined);
 });
 
-/**
- * The row of the sync, shown on a device with a connection and never in a
- * private window, where nothing can be connected: the terms of the reader's
- * own menu (D370). Only the mark is asked, which holds nothing secret - this
- * page has no use for the connection itself.
- */
-async function showCloudRow() {
-  if (navCloud === null) return;
-  const mark = inPrivateContext() ? null : await readCloudMark().catch(() => null);
-  navCloud.hidden = mark?.connected !== true;
-}
-void showCloudRow();
+// The row of the sync stands whether or not a cloud is connected (D408), and
+// never in a private window, where nothing can be.
+if (navCloud !== null) navCloud.hidden = inPrivateContext();
 
 navSettings?.addEventListener("click", () => {
   closePanels();
@@ -1878,8 +1868,6 @@ nextButton?.addEventListener("click", () => {
 
 onStorageChanged((changes, area) => {
   if (area !== "local") return;
-  // Connected or disconnected in the settings of another tab.
-  if (changes[CLOUD_MARK_KEY] !== undefined) void showCloudRow();
   // The mirror is how a vocabulary write anywhere - a bubble on some tab,
   // this page itself - announces itself: the list is stale, reload it.
   if (changes[MIRROR_KEY] !== undefined) {

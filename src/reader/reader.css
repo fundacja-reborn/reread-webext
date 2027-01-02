@@ -4312,6 +4312,7 @@ a.quiet-link[href]:focus-visible {
    preview is the same press. Nothing lighter under the pointer than a step
    towards the paper: the button must not look pressed before it is. */
 .note-save,
+.cloud-connection[data-cloud="off"] > button,
 #library-import-run {
   border-color: var(--ui-primary-bg);
   background: var(--ui-primary-bg);
@@ -4319,6 +4320,7 @@ a.quiet-link[href]:focus-visible {
 }
 
 .note-save:hover,
+.cloud-connection[data-cloud="off"] > button:hover,
 #library-import-run:hover {
   border-color: var(--ui-primary-bg);
   background: color-mix(in srgb, var(--ui-primary-bg) 86%, var(--ui-primary-fg));
@@ -4638,7 +4640,9 @@ a.quiet-link[href]:focus-visible {
 
 /* What the sync is connected to (D405): a fact about the page, so the frame
    is the quiet one of Import and Export, and its button a link's word - the
-   two that act on the data stand right under it. */
+   two that act on the data stand right under it. With nothing connected
+   those two cannot be pressed, and the button here is the page's one press
+   (D408): a button as they are, in the primary dress. */
 .cloud-connection {
   margin: 1rem 0;
   padding: 0.75rem 1rem;
@@ -4655,7 +4659,11 @@ a.quiet-link[href]:focus-visible {
   overflow-wrap: anywhere;
 }
 
-.cloud-connection > button {
+.cloud-connection[data-cloud="off"] > button {
+  margin-top: 0.75rem;
+}
+
+.cloud-connection:not([data-cloud="off"]) > button {
   position: relative;
   margin: 0.25rem 0 0;
   padding: 0;
@@ -4669,7 +4677,7 @@ a.quiet-link[href]:focus-visible {
 }
 
 /* The word's reach for a finger, past its own line above and below. */
-.cloud-connection > button::before {
+.cloud-connection:not([data-cloud="off"]) > button::before {
   content: "";
   position: absolute;
   inset: 50% 0 auto;

@@ -1075,6 +1075,12 @@
   "reader_cloud_safe": {
     "message": "Ihre Daten werden auf diesem Gerät verschlüsselt, bevor sie gesendet werden (Ende-zu-Ende-Verschlüsselung). Wenn Sie „Senden“ drücken oder das automatische Senden einschalten, werden die verschlüsselten Dateien nur in Ihre eigene Cloud gesendet und nirgendwo anders hin. Der Schlüssel bleibt auf Ihren Geräten und wird nirgendwohin gesendet. Wir erhalten weder die Daten noch den Schlüssel."
   },
+  "reader_cloud_no_connection_dropbox": {
+    "message": "Dieses Gerät ist mit keiner Cloud verbunden. Um zu senden und herunterzuladen, verbinden Sie es mit Ihrer Dropbox oder einer anderen Cloud mit WebDAV (zum Beispiel Nextcloud)."
+  },
+  "reader_cloud_set_up": {
+    "message": "Synchronisierung einrichten"
+  },
   "reader_cloud_settings": {
     "message": "Synchronisierungseinstellungen"
   },
@@ -1082,7 +1088,7 @@
     "message": "Zur Synchronisierung"
   },
   "reader_cloud_off": {
-    "message": "Synchronisierung über Ihre Cloud: einrichten"
+    "message": "Synchronisierung über Ihre Cloud: nicht eingerichtet"
   },
   "reader_import_waits": {
     "message": "Warten Sie mit dem Import, bis das Herunterladen auf der Seite „Synchronisierung über Ihre Cloud“ beendet ist."
@@ -1154,7 +1160,7 @@
     }
   },
   "reader_cloud_no_connection": {
-    "message": "Dieses Gerät ist nicht mehr mit Ihrer Cloud verbunden. Verbinden Sie es in den Einstellungen unter Daten und Kopien erneut."
+    "message": "Dieses Gerät ist mit keiner Cloud verbunden. Um zu senden und herunterzuladen, verbinden Sie es mit Ihrer eigenen Cloud mit WebDAV (zum Beispiel Nextcloud)."
   },
   "reader_cloud_in_settings": {
     "message": "Es wurde nichts gesendet. Die Verbindung steht in den Einstellungen unter Daten und Kopien: „Verbindung ändern“."

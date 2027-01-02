@@ -124,6 +124,8 @@ export function tab(entries = [null]) {
     galleryOpen: () => false,
     closePicture() {},
     hideNotice() {},
+    settings: { cloudWordSaid: true },
+    answerCloudWord: async () => {},
     showNotice: (/** @type {string} */ words) => void said.push(words),
     getArticleMeta: async () => null,
     webext: () => ({ runtime: { getURL: (/** @type {string} */ path) => path, sendMessage: async () => answer.is } }),

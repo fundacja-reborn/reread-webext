@@ -1621,6 +1621,12 @@
   "reader_cloud_safe": {
     "message": "Dane są szyfrowane na tym urządzeniu przed wysłaniem (szyfrowanie end-to-end). Gdy naciśniesz „Wyślij” albo włączysz automatyczne wysyłanie, zaszyfrowane pliki są wysyłane tylko do twojej własnej chmury i nigdzie indziej. Klucz szyfrowania zostaje na twoich urządzeniach i nie jest nigdzie wysyłany. My nie otrzymujemy ani danych, ani klucza."
   },
+  "reader_cloud_no_connection_dropbox": {
+    "message": "To urządzenie nie jest połączone z żadną chmurą. Żeby wysyłać i pobierać, połącz je ze swoim Dropboksem albo inną chmurą z WebDAV (na przykład Nextcloud)."
+  },
+  "reader_cloud_set_up": {
+    "message": "Skonfiguruj synchronizację"
+  },
   "reader_cloud_settings": {
     "message": "Ustawienia synchronizacji"
   },
@@ -1628,7 +1634,7 @@
     "message": "Przejdź do synchronizacji"
   },
   "reader_cloud_off": {
-    "message": "Synchronizacja przez twoją chmurę: skonfiguruj"
+    "message": "Synchronizacja przez twoją chmurę: nieskonfigurowana"
   },
   "reader_import_waits": {
     "message": "Poczekaj z importem, aż skończy się pobieranie na stronie „Synchronizacja przez twoją chmurę”."
@@ -1700,7 +1706,7 @@
     }
   },
   "reader_cloud_no_connection": {
-    "message": "To urządzenie nie jest już połączone z twoją chmurą. Połącz je ponownie w ustawieniach, w części Dane i kopie."
+    "message": "To urządzenie nie jest połączone z żadną chmurą. Żeby wysyłać i pobierać, połącz je z własną chmurą z WebDAV (na przykład Nextcloud)."
   },
   "reader_cloud_in_settings": {
     "message": "Nic nie wysłano. Połączenie jest w ustawieniach, w części Dane i kopie: „Zmień połączenie”."

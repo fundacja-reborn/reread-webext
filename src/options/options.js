@@ -4255,8 +4255,8 @@ document.getElementById("nav-marks")?.addEventListener("click", () => {
   void webext().runtime.sendMessage({ kind: Message.OPEN_MARKS }).catch(() => {});
 });
 // The page with Send and Download, from the menu and from the section where
-// the cloud is connected (D405). Both are shown and hidden with the
-// connection, by the section itself (`cloud-copy.js`).
+// the cloud is connected (D405). The section itself shows and hides both
+// (`cloud-copy.js`).
 for (const id of ["nav-cloud", "cloud-page"]) {
   document.getElementById(id)?.addEventListener("click", () => {
     setMenu(false);
