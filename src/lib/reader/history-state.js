@@ -61,6 +61,38 @@ export function asDocState(state) {
 }
 
 /**
+ * The property that says which press made in another tab an entry has seen
+ * (D401): the press's own stamp (`ReaderPress.at`), on any entry of this
+ * page, the one it loaded on included. Named apart from the mark above,
+ * because that entry has no mark and must not get one.
+ */
+const PRESS = "rereadPress";
+
+/**
+ * An entry's state with the press it has seen written on it. No press, no
+ * stamp: the state is then left as it is.
+ *
+ * @param {unknown} state
+ * @param {number} at
+ * @returns {unknown}
+ */
+export function withPress(state, at) {
+  return at === 0 ? state : { .../** @type {object | null} */ (state), [PRESS]: at };
+}
+
+/**
+ * The stamp of the press an entry has seen, or 0 when it has seen none.
+ *
+ * @param {unknown} state
+ * @returns {number}
+ */
+export function pressSeen(state) {
+  if (typeof state !== "object" || state === null) return 0;
+  const { [PRESS]: at } = /** @type {Record<string, unknown>} */ (state);
+  return typeof at === "number" ? at : 0;
+}
+
+/**
  * A history entry standing for one visit to the highlights page (D108):
  * every document's quotes with `scope` null, one document's when the page
  * was opened from that document's own menu. An entry per visit for the
@@ -183,6 +215,7 @@ export function asRoomState(state) {
  * @typedef {object} PictureState
  * @property {DocState | null} doc the document's own entry beneath, or null
  *   when the document stood on an entry that was not one of ours
+ * @property {number} press the press that entry has seen (`pressSeen`)
  */
 
 /**
@@ -194,11 +227,11 @@ export function asRoomState(state) {
  * second rule to keep true.
  *
  * @param {unknown} under the state of the entry the picture is opened over
- * @returns {{ [MARK]: "picture", doc: (DocState & { [MARK]: "doc" }) | null }}
+ * @returns {unknown}
  */
 export function pictureState(under) {
   const doc = asDocState(under);
-  return { [MARK]: "picture", doc: doc === null ? null : docState(doc.kind, doc.url) };
+  return withPress({ [MARK]: "picture", doc: doc === null ? null : docState(doc.kind, doc.url) }, pressSeen(under));
 }
 
 /**
@@ -213,7 +246,7 @@ export function asPictureState(state) {
   if (typeof state !== "object" || state === null) return null;
   const { [MARK]: mark, doc } = /** @type {Record<string, unknown>} */ (state);
   if (mark !== "picture") return null;
-  return { doc: asDocState(doc) };
+  return { doc: asDocState(doc), press: pressSeen(state) };
 }
 
 /**
@@ -221,8 +254,8 @@ export function asPictureState(state) {
  * written over, as that entry's own state, or null where there was none.
  *
  * @param {PictureState} picture
- * @returns {(DocState & { [MARK]: "doc" }) | null}
+ * @returns {unknown}
  */
 export function underPicture(picture) {
-  return picture.doc === null ? null : docState(picture.doc.kind, picture.doc.url);
+  return withPress(picture.doc === null ? null : docState(picture.doc.kind, picture.doc.url), picture.press);
 }

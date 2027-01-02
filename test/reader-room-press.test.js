@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { describe, it } from "node:test";
 
-import { cloudState, docState, marksState, roomState } from "../src/lib/reader/history-state.js";
+import { cloudState, docState, marksState, roomState, withPress } from "../src/lib/reader/history-state.js";
 import { ErrorCode, fail, ok } from "../src/lib/protocol.js";
 import { tab } from "./reader-views.js";
 
@@ -18,7 +18,7 @@ const PAGE = { url: "https://example.com/live", title: "Live", html: "<p>Text</p
 
 /** What each press leaves as the reader's source. */
 const PRESSES = /** @type {const} */ ({
-  library: null,
+  library: { at: 1 },
   marks: { marks: true, at: 1 },
   cloud: { cloud: true, at: 1 },
   page: { tabId: 7, at: 1 },
@@ -128,7 +128,7 @@ describe("a press made elsewhere while a room stands over the reading (D397)", (
   it("does not change what a press does with no room over the text", async () => {
     const page = await onDocument();
     await press(page, "marks");
-    assert.deepEqual([page.view, page.depth(), page.history.state], ["marks", 2, marksState(null)]);
+    assert.deepEqual([page.view, page.depth(), page.history.state], ["marks", 2, withPress(marksState(null), 1)]);
   });
 });
 
@@ -156,7 +156,7 @@ describe("a tab reloaded with a room standing over the reading (D398)", () => {
 
   it("is left by one press of the arrow, whatever was pressed elsewhere before the reload", async () => {
     for (const what of /** @type {const} */ (["marks", "cloud"])) {
-      const page = tab([null, what === "marks" ? marksState(null) : cloudState("list"), roomState("vocab")]);
+      const page = tab([null, what === "marks" ? marksState(null) : cloudState("list"), roomState("vocab")].map((entry) => withPress(entry, 1)));
       page.pointed.at = PRESSES[what];
       page.load();
       await page.settle();

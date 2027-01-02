@@ -4,7 +4,8 @@ import { readFile } from "node:fs/promises";
 import { describeError } from "../src/lib/messages.js";
 import { ErrorCode, Message, asPage, asResult, fail } from "../src/lib/protocol.js";
 import { asRoomRequest } from "../src/lib/room-frame.js";
-import { asCloudState, asDocState, asMarksState, asPictureState, asRoomState, cloudState, docState, marksState, roomState, underPicture } from "../src/lib/reader/history-state.js";
+import { readReaderPress } from "../src/lib/session.js";
+import { asCloudState, asDocState, asMarksState, asPictureState, asRoomState, cloudState, docState, marksState, pressSeen, roomState, underPicture, withPress } from "../src/lib/reader/history-state.js";
 
 /**
  * The reader's views and the tab's history under them, for the tests that
@@ -47,10 +48,9 @@ class Frame {
  * nothing but its window.
  *
  * @param {unknown[]} entries what the tab's history holds, the last one on top
- * @param {Map<string, string>} stored what the tab keeps for itself, over a reload too
  * @returns {any}
  */
-export function tab(entries = [null], stored = new Map()) {
+export function tab(entries = [null]) {
   /** @type {string[]} */
   const said = [];
   const doors = { menu: node("menu"), line: node("line"), title: node("title") };
@@ -58,7 +58,7 @@ export function tab(entries = [null], stored = new Map()) {
   function node(name) {
     return { hidden: false, title: "", name, focus: () => void said.push(`focus ${name}`), setAttribute() {}, querySelector: () => null };
   }
-  /** What the background points the reader at; nothing is the list. @type {{ at: unknown }} */
+  /** The last press, as the background writes it down; none in this session is null. @type {{ at: unknown }} */
   const pointed = { at: null };
   /** What the background answers for the page to read. @type {{ is: unknown }} */
   const answer = { is: fail(ErrorCode.NO_PAGE) };
@@ -102,7 +102,7 @@ export function tab(entries = [null], stored = new Map()) {
   // What the script does last, on every load: a room found standing, or the page's own ask.
   const loading = reader.slice(reader.indexOf("const roomStanding = asRoomState(history.state);"));
   assert.match(loading, /^const roomStanding[^;]*;\nif \(roomStanding !== null\) \{[\s\S]*\n\}\s*$/, "the load ends with something else");
-  const cut = ["ownEntry", "onBackPress", "walkToList", "leaveToList", "showCloud", "openCloud", "keepListPlace", "showPage", "setBackDoor", "openRoom", "roomReported", "closeRoom", "leaveRoom", "putRoomAway", "roomAtWork", "roomWorkDone", "afterRoom", "pressAnswered", "wasAnswered"]
+  const cut = ["ownEntry", "onBackPress", "walkToList", "leaveToList", "showCloud", "openCloud", "keepListPlace", "showPage", "setBackDoor", "openRoom", "roomReported", "closeRoom", "leaveRoom", "putRoomAway", "roomAtWork", "roomWorkDone", "afterRoom", "pressAnswered"]
     .map((name) => {
       const from = reader.search(new RegExp(`\\n(?:async )?function ${name}\\(`));
       assert.ok(from > 0, name);
@@ -110,18 +110,16 @@ export function tab(entries = [null], stored = new Map()) {
     })
     .join("");
   const names = {
-    asCloudState, asDocState, asMarksState, asPictureState, asRoomRequest, asRoomState, cloudState, docState, marksState, roomState, underPicture, asPage, asResult, describeError, ErrorCode, Message,
+    asCloudState, asDocState, asMarksState, asPictureState, asRoomRequest, asRoomState, cloudState, docState, marksState, pressSeen, roomState, underPicture, withPress, asPage, asResult, describeError, ErrorCode, Message,
     HTMLIFrameElement: Frame, HTMLElement: Frame,
     history, window, document, said, doors,
     t: (/** @type {string} */ key) => key,
     cloudCopy: { refresh: async () => void said.push("asked") },
     location: { origin: "here" },
-    ANSWERED_PRESS: "answered",
-    sessionStorage: { getItem: (/** @type {string} */ key) => stored.get(key) ?? null, setItem: (/** @type {string} */ key, /** @type {string} */ value) => void stored.set(key, value) },
     endInstalling: (/** @type {string} */ words) => void said.push(words),
     awaitInstallCalm: () => void said.push("calm"),
     followCloudCopy: () => void said.push("followed"),
-    readReaderSource: async () => pointed.at,
+    readReaderPress: () => readReaderPress(/** @type {any} */ ({ get: async () => ({ readerSource: pointed.at }) })),
     menuButton: doors.menu,
     galleryOpen: () => false,
     closePicture() {},
@@ -177,9 +175,13 @@ export function tab(entries = [null], stored = new Map()) {
   const settle = () => new Promise((resolve) => setTimeout(resolve, 25));
   /** A frame's page asking the reader for something. @param {Frame} frame @param {object} ask */
   const tell = (frame, ask) => heard["message"]?.({ source: frame.contentWindow, origin: "here", data: { reread: "room", ...ask } });
-  /** The tab loaded again: its history, its own storage and the last press are there, and nothing else. */
+  /**
+   * The tab loaded again: its history and the last press are there, and
+   * nothing else. Firefox for Android brings a tab it had put to sleep back
+   * with no more than that.
+   */
   const reload = async () => {
-    const again = tab(stack.slice(0, at + 1), stored);
+    const again = tab(stack.slice(0, at + 1));
     again.pointed.at = pointed.at;
     again.answer.is = answer.is;
     again.load();

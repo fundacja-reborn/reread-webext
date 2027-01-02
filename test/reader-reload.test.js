@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { describe, it } from "node:test";
 
 import { ErrorCode, fail, ok } from "../src/lib/protocol.js";
-import { docState } from "../src/lib/reader/history-state.js";
+import { docState, pressSeen } from "../src/lib/reader/history-state.js";
 import { bodyOf } from "./openings.js";
 import { tab } from "./reader-views.js";
 
@@ -24,6 +24,8 @@ const PAGE = { url: "https://example.com/live", title: "Live", html: "<p>Text</p
 const MARKS = { marks: true, at: 5 };
 const CLOUD = { cloud: true, at: 5 };
 const TAB = { tabId: 7, at: 5 };
+/** The reading list, pressed: a press at nothing (`clearReaderSource`). */
+const LIST = { at: 5 };
 
 /** @param {any} page @param {string} [url] */
 async function open(page, url = DOC) {
@@ -66,6 +68,8 @@ describe("the reader loaded again (D400)", () => {
     ["a document opened from the highlights pressed elsewhere", async (page) => (await press(page, MARKS), open(page, OTHER)), "doc", OTHER],
     ["the list, back under everything a press opened", async (page) => (await press(page, MARKS), await back(page), back(page)), "list", null],
     ["the list, after a page read from its tab", async (page) => (await back(page), await press(page, TAB), page.leaveToList(), page.settle()), "list", null],
+    ["a document opened from the list that was pressed", async (page) => (await press(page, LIST), open(page, OTHER)), "doc", OTHER],
+    ["the list that was pressed", async (page) => press(page, LIST), "list", null],
     ["the highlights that were pressed", async (page) => press(page, MARKS), "marks", null],
     ["the sync that was pressed", async (page) => press(page, CLOUD), "cloud", null],
     ["the sync opened after the highlights were pressed", async (page) => (await press(page, MARKS), page.openCloud(), page.settle()), "cloud", null],
@@ -111,17 +115,6 @@ describe("the reader loaded again (D400)", () => {
     }
   });
 
-  it("answers a press made while the tab was asleep", async () => {
-    for (const [pressed, view, url, depth] of /** @type {const} */ ([[{ marks: true, at: 9 }, "marks", null, 2], [{ cloud: true, at: 9 }, "cloud", null, 2], [{ tabId: 7, at: 9 }, "doc", PAGE.url, 1]])) {
-      const page = await onDocument();
-      await press(page, MARKS);
-      await back(page);
-      page.pointed.at = pressed;
-      const woken = await page.reload();
-      assert.deepEqual([woken.view, woken.url, woken.depth()], [view, url, depth]);
-    }
-  });
-
   it("answers the press that opened the tab, and one from before in a tab that never saw it", async () => {
     const page = tab();
     page.pointed.at = MARKS;
@@ -153,17 +146,93 @@ describe("the reader loaded again (D400)", () => {
     }
   });
 
-  it("answers the press once more where the tab may keep nothing", async () => {
-    const closed = Object.assign(new Map(), {
-      get() { throw new Error("no storage"); },
-      set() { throw new Error("no storage"); },
+  it("stands on the same view in a browser started again, which knows of no press", async () => {
+    const page = await onDocument();
+    await press(page, MARKS);
+    await back(page);
+    page.pointed.at = null;
+    assert.deepEqual(stands(await page.reload()), stands(page));
+    page.room("settings");
+    assert.deepEqual(stands(await page.reload()).slice(0, 1), ["settings"]);
+  });
+});
+
+describe("a press made while the tab was asleep (D401)", () => {
+  /** What each press leaves on screen over a document, and how deep in the history. */
+  const ANSWERS = /** @type {const} */ ([
+    [{ at: 9 }, "list", null, 0],
+    [{ marks: true, at: 9 }, "marks", null, 2],
+    [{ cloud: true, at: 9 }, "cloud", null, 2],
+    [{ tabId: 7, at: 9 }, "doc", PAGE.url, 1],
+  ]);
+
+  it("is answered over the document the tab had stood on, the list too, and once", async () => {
+    for (const [pressed, view, url, depth] of ANSWERS) {
+      const page = await onDocument();
+      await press(page, MARKS);
+      await back(page);
+      page.pointed.at = pressed;
+      const woken = await page.reload();
+      assert.deepEqual([woken.view, woken.url, woken.depth()], [view, url, depth]);
+      assert.deepEqual(stands(await woken.reload()), stands(woken), `${view}, loaded again`);
+    }
+  });
+
+  it("walks to the list from under everything that stood over it", async () => {
+    const page = await onDocument();
+    await press(page, MARKS);
+    await open(page, OTHER);
+    assert.equal(page.depth(), 3);
+    page.pointed.at = { at: 9 };
+    const woken = await page.reload();
+    assert.deepEqual([woken.view, woken.depth(), woken.said.includes("doc"), woken.said.includes("marks")], ["list", 0, false, false]);
+  });
+
+  for (const kind of /** @type {const} */ (["settings", "vocab"])) {
+    it(`takes the ${kind} away that the tab had been left in`, async () => {
+      for (const [pressed, view, url, depth] of ANSWERS) {
+        const page = await onDocument();
+        await press(page, MARKS);
+        await back(page);
+        page.room(kind);
+        page.pointed.at = pressed;
+        const woken = await page.reload();
+        assert.deepEqual([woken.standing, woken.covered, woken.frames.length], [null, false, 0], view);
+        assert.deepEqual([woken.view, woken.url, woken.depth()], [view, url, depth]);
+      }
     });
-    const page = tab([null], closed);
-    page.pointed.at = MARKS;
-    page.load();
-    await page.settle();
-    assert.equal(page.view, "marks");
-    assert.equal((await page.reload()).view, "marks");
+  }
+
+  it("leaves the settings standing when there was none", async () => {
+    /** @type {[string, (page: any) => Promise<unknown>][]} */
+    const roads = [
+      ["over a document", async (page) => (await press(page, MARKS), await back(page), page.room("settings"))],
+      ["over a page read from its tab", async (page) => (await press(page, TAB), page.room("settings"))],
+      ["from the saved phrases, after a reload before", async (page) => (await press(page, MARKS), await back(page), page.room("vocab"), page.settle())],
+      ["by a step forward, over a page read since", async (page) => (page.room("settings"), await back(page), await press(page, TAB), page.history.go(1), page.settle())],
+    ];
+    for (const [name, road] of roads) {
+      const page = await onDocument();
+      await road(page);
+      let again = await page.reload();
+      if (name.startsWith("from")) {
+        again.room("settings");
+        again = await again.reload();
+      }
+      assert.deepEqual([again.standing, again.depth()], ["settings", 2], name);
+    }
+  });
+
+  it("is not taken for answered by what the settings were opened over", async () => {
+    // Read live, the page has no entry of its own: under the settings lies
+    // an entry that has not seen the press, and the page is read again.
+    const page = await onDocument();
+    await press(page, TAB);
+    page.room("settings");
+    const again = await page.reload();
+    again.leaveRoom();
+    await again.settle();
+    assert.deepEqual([again.standing, again.view, again.url], [null, "doc", PAGE.url]);
   });
 });
 
@@ -174,8 +243,16 @@ describe("where the reader says that a press is answered (D400)", () => {
     assert.match(bodyOf(reader, "renderLive"), /showNotice\(t\("reader_no_article"\)\);\s*if \(shown === null\) void showLibrary\(\);\s*else pressAnswered\(\);/);
   });
 
-  it("keeps the stamp alone, in the tab's own storage", () => {
-    assert.match(bodyOf(reader, "pressAnswered"), /sessionStorage\.setItem\(ANSWERED_PRESS, String\(sourceAt\)\);/);
-    assert.equal(reader.match(/ANSWERED_PRESS/g)?.length, 3);
+  it("keeps the stamp on the entry the tab stands on, and once (D401)", async () => {
+    const page = await onDocument();
+    await press(page, MARKS);
+    assert.deepEqual([pressSeen(page.history.state), page.depth()], [5, 2]);
+    await back(page);
+    assert.equal(pressSeen(page.history.state), 5, "an entry stepped back onto has not seen the press");
+    // Browsers limit how often a page may write its history.
+    let writes = 0;
+    page.history.replaceState = () => void (writes += 1);
+    await page.openSaved(DOC);
+    assert.equal(writes, 0, "every turn of a book writes the same stamp again");
   });
 });

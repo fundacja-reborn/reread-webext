@@ -142,8 +142,10 @@ import {
   docState,
   marksState,
   pictureState,
+  pressSeen,
   roomState,
   underPicture,
+  withPress,
 } from "../lib/reader/history-state.js";
 import { asRoomRequest } from "../lib/room-frame.js";
 import { importKind } from "../lib/reader/import-kind.js";
@@ -218,7 +220,7 @@ import {
 } from "../lib/reader/position.js";
 import { chapterOf, hitsInText, isSearchableQuery } from "../lib/reader/search.js";
 import { isUnderlineWeight } from "../lib/underline.js";
-import { BACK_ROAD_KEY, READER_SOURCE_KEY, readReaderSource, writeReaderTab } from "../lib/session.js";
+import { BACK_ROAD_KEY, READER_SOURCE_KEY, readReaderPress, writeReaderTab } from "../lib/session.js";
 import {
   fromArticlesFile,
   importPlan,
@@ -1162,43 +1164,29 @@ const DECLINED_KEEPS = "reread:declined-keeps";
 let sourceAt = 0;
 
 /**
- * The stamp of the last press this tab has answered and left behind (D400).
- * The press itself stays written down for the whole browser session
+ * The press this page stands on, written on the history entry it stands on:
+ * this press is answered, and a load is not to answer it again (D400). The
+ * press itself stays written down for the whole browser session
  * (`READER_SOURCE_KEY`), so a tab that loads again - a reload, or a phone
  * that had put the tab to sleep - finds it there as if it had just been
  * made: the highlights pressed an hour ago came up in place of the document
- * being read. A press with this stamp is done with, and the load goes by the
+ * being read. A load that finds the press its entry has seen goes by the
  * tab's own history instead.
  *
- * A page read live out of another tab is the one answer that is not left
- * behind while it is on screen: it has no history entry, and a reload can
- * only ask for it again. It counts once anything else stands in its place.
+ * A page read live out of another tab is the one answer that is not written
+ * on its entry while it is on screen: the entry is not its own, and a reload
+ * can only ask for the page again. It counts once anything else stands in
+ * its place.
  *
- * In `sessionStorage` because the question is about this tab alone. Only the
- * stamp: what was read is never written down.
+ * On the entry and not in `sessionStorage`, where it first stood: Firefox
+ * for Android brings a tab it had put to sleep back with its history and
+ * without its `sessionStorage` (GeckoView's `SessionState`), and a tab put to
+ * sleep is what this is for (D401). Only the stamp: what was read is never
+ * written down.
  */
-const ANSWERED_PRESS = "reread:answered-press";
-
-/** The press this page stands on is answered, and a reload is not to answer it again. */
 function pressAnswered() {
-  if (sourceAt === 0) return;
-  try {
-    sessionStorage.setItem(ANSWERED_PRESS, String(sourceAt));
-  } catch {
-    // Storage that will not take it: a reload answers the press once more.
-  }
-}
-
-/**
- * @param {number} at a press's stamp
- * @returns {boolean} whether this tab has answered that press already
- */
-function wasAnswered(at) {
-  try {
-    return sessionStorage.getItem(ANSWERED_PRESS) === String(at);
-  } catch {
-    return false;
-  }
+  if (sourceAt === 0 || pressSeen(history.state) === sourceAt) return;
+  history.replaceState(withPress(history.state, sourceAt), "");
 }
 
 /** @returns {Set<string>} the addresses declined on this way in */
@@ -6213,7 +6201,7 @@ async function showPage(firstLoad = false) {
 
   // Opened with nothing to read - a restored tab after a restart, mostly.
   // That is not an error, it is the reading list's whole cue (D-c).
-  const pressed = await readReaderSource();
+  const press = await readReaderPress();
   if (turn !== epoch) return;
   // Pressed in another tab, or in the popup, while the settings or the saved
   // phrases stand over the reading (D397): the room goes first, by the step
@@ -6230,11 +6218,13 @@ async function showPage(firstLoad = false) {
   // The press this visit stands on: the stamp the declines of the default
   // keep are filed under (D124), so a reload finds them and a new press
   // does not.
-  sourceAt = pressed?.at ?? 0;
-  // A load that finds only a press this tab has answered already is a reload,
-  // and stands where the tab stood (D400). Any other press is a new one - a
-  // tab the browser had put to sleep is woken by it, and must answer.
-  const source = firstLoad && pressed !== null && wasAnswered(pressed.at) ? null : pressed;
+  sourceAt = press.at;
+  // A load that finds only the press its entry has seen is a reload, and
+  // stands where the tab stood (D400). Any other press is a new one - a tab
+  // the browser had put to sleep is woken by it, and must answer. No press at
+  // all is a browser started again, which brought its tabs back.
+  const returning = firstLoad && (press.at === 0 || press.at === pressSeen(history.state));
+  const source = returning ? null : press.source;
   if (source === null) {
     const doc = asDocState(history.state);
     const quotes = asMarksState(history.state);
@@ -6245,7 +6235,7 @@ async function showPage(firstLoad = false) {
       // (D306). On the list itself nothing is taken back - nobody left it.
       if (shown !== null) startListOver();
       await showLibrary();
-    } else if (firstLoad) {
+    } else if (returning) {
       // A reload or a restored session, standing on an entry this page
       // pushed (D102): coming back should mean that entry's view again - a
       // document with its position riding along, or the highlights page
@@ -15601,6 +15591,8 @@ window.addEventListener("popstate", (event) => {
   const room = asRoomState(event.state);
   if (room !== null) {
     openRoom(room.kind, room.section, true);
+    // The entry may be older than the last press, which this tab has seen.
+    pressAnswered();
     return;
   }
   const leavingFor = roomLeavingTo;
@@ -15892,7 +15884,9 @@ function roomReported() {
   const pending = roomPending;
   roomPending = null;
   if (pending === null || roomEntry) return;
-  const state = roomState(pending.kind, pending.section);
+  // With the press the tab has seen by now: a room is not an answer to one,
+  // but a tab that wakes in it has to know a new press from that (D401).
+  const state = withPress(roomState(pending.kind, pending.section), sourceAt);
   if (pending.replace) history.replaceState(state, "");
   else history.pushState(state, "");
   roomEntry = true;
@@ -16961,6 +16955,12 @@ const roomStanding = asRoomState(history.state);
 if (roomStanding !== null) {
   openRoom(roomStanding.kind, roomStanding.section, true);
   roomLeavingTo = "load";
+  // Unless the tab was asleep and a press made in another one has woken it
+  // (D401): that press leaves the room, as it does in a tab that is awake.
+  sourceAt = pressSeen(history.state);
+  void readReaderPress().then((press) => {
+    if (press.at !== 0 && press.at !== sourceAt) void showPage();
+  });
 } else {
   // The load-time ask is the one that may be a reload standing on a document's
   // history entry - the only caller allowed to reopen from it (D102).
