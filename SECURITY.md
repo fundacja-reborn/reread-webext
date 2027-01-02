@@ -26,7 +26,7 @@ update extensions on their own; there are no maintained older lines.
 
 ## What counts
 
-- Anything that makes text, selections, vocabulary, notes or the addresses of pages you read leave the device unencrypted, or go anywhere other than the cloud you connected, or go there without a press on **Send** while **Send automatically** is off; and any contact with a server other than the ones [PRIVACY.md](PRIVACY.md) lists - and those only on a click, except the cloud you connected while **Send automatically** is on.
+- Anything that makes text, selections, vocabulary, notes or the addresses of pages you read leave the device unencrypted, or go anywhere other than the cloud you connected, or go there without a press on **Send** while **Send automatically** is off; anything that deletes what is on the device because of a copy in the cloud without the reader's confirmation; and any contact with a server other than the ones [PRIVACY.md](PRIVACY.md) lists - and those only on a click, except the cloud you connected while **Send automatically** or **Download automatically** is on.
 - Anything that sends the key of the copy in your cloud anywhere, lets somebody without it read the copy or put into it something re/read takes for yours, or hands the password or the token the device connects with to anyone but the server they are for.
 - A page's content running as script inside the extension - its reader, options page, popup or
   background - or reaching the extension's database from a page.

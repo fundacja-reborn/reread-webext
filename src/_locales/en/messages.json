@@ -2128,6 +2128,52 @@
     "message": "The list now starts with the document you opened or added last. You can change the order above the list. Documents can have tags: add them under the title of an open document.",
     "description": "Shown once in the reader's notice, over the reading list, to a profile that had the list before its order changed (D335). It has no button; closing it means it is not shown again. Three things, plainly: what stands first now, where the order is changed (the control over the list), and that documents can have tags, added under the title of an open document (the press named by reader_tags_add)."
   },
+  "reader_cloud_came": {
+    "message": "Downloaded from your cloud: $PARTS$.",
+    "description": "In the reader's notice over the reading list, after an automatic download (D407). PARTS are one to three of reader_cloud_came_documents, reader_cloud_came_phrases and reader_cloud_part_highlights, with commas.",
+    "placeholders": {
+      "parts": { "content": "$1", "example": "3 new documents, 12 new phrases" }
+    }
+  },
+  "reader_cloud_came_documents_one": {
+    "message": "$COUNT$ new document",
+    "description": "A part of reader_cloud_came: articles and books.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_came_documents_other": {
+    "message": "$COUNT$ new documents",
+    "description": "A part of reader_cloud_came: articles and books.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_came_phrases_one": {
+    "message": "$COUNT$ new phrase",
+    "description": "A part of reader_cloud_came: saved phrases.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_came_phrases_other": {
+    "message": "$COUNT$ new phrases",
+    "description": "A part of reader_cloud_came: saved phrases.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_deletions_notice": {
+    "message": "Something that is here was deleted on another device. Decide on the sync page whether to delete it here too.",
+    "description": "In the reader's notice over the reading list, with a button that is reader_cloud_open (D407): an automatic download deletes nothing by itself."
+  },
+  "reader_cloud_deletions_wait": {
+    "message": "Deleted on your other devices and still here: $COUNT$. Press \"Download\" to decide.",
+    "description": "On the page cloud_title, under the two dates, until the reader has decided. \"Download\" is action_download.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
   "reader_cloud_notice": {
     "message": "New: sync through your own cloud. Your data is sent only there, encrypted, and never goes to us.",
     "description": "Shown once in the reader's notice, over the reading list, to a profile that had re/read before its devices could be synced (D381). Beside it a button with options_cloud_setup, which opens the settings at the section cloud_title; the button and the close both mean it is not shown again. Three things, plainly: the cloud is the reader's own, data is sent only by the button reader_cloud_send, and none of it goes to re/read's authors. At most 120 characters."
@@ -3628,13 +3674,28 @@
       "when": { "content": "$1", "example": "Dec 31, 2026, 6:09 PM" }
     }
   },
+  "cloud_auto_receive": {
+    "message": "Download automatically",
+    "description": "A switch under cloud_auto_send, in the same two places (D407). Off until the reader turns it on."
+  },
+  "cloud_auto_receive_note": {
+    "message": "When you open the reading list, at most every 15 minutes. What is new from your other devices is added without asking. What was deleted there is deleted here only when you confirm.",
+    "description": "Under cloud_auto_receive: when it downloads, and what it does not do by itself."
+  },
+  "cloud_auto_receive_failed": {
+    "message": "Automatic downloading did not succeed ($WHEN$).",
+    "description": "Like cloud_auto_send_failed, for a download nobody had pressed a button for.",
+    "placeholders": {
+      "when": { "content": "$1", "example": "Dec 31, 2026, 6:09 PM" }
+    }
+  },
   "cloud_auto_stopped": {
-    "message": "re/read will not try again by itself until \"Send\" succeeds or you change the connection in the settings.",
-    "description": "After the reason for cloud_auto_send_failed, where the reader has to put something right first, for example a refused password. \"Send\" is reader_cloud_send."
+    "message": "re/read will not try again by itself until \"Send\" or \"Download\" succeeds or you change the connection in the settings.",
+    "description": "After the reason for cloud_auto_send_failed or cloud_auto_receive_failed, where the reader has to put something right first, for example a refused password. \"Send\" is reader_cloud_send, \"Download\" action_download."
   },
   "cloud_auto_no_consent": {
-    "message": "Automatic sending was not turned on, because the browser did not get your consent.",
-    "description": "After the switch cloud_auto_send was pressed and the browser's own question was answered with no."
+    "message": "Nothing was turned on, because the browser did not get your consent.",
+    "description": "After the switch cloud_auto_send or cloud_auto_receive was pressed and the browser's own question was answered with no."
   },
   "options_keywords_cloud": {
     "message": "cloud, server, WebDAV, Nextcloud, sync, automatic, encrypted",

@@ -44,7 +44,7 @@ import { dresser } from "../lib/user-css.js";
 import { inPrivateContext, webext } from "../lib/browser.js";
 import { onStorageChanged } from "../lib/storage-changes.js";
 import { receiveDocuments } from "../lib/cloud/receive.js";
-import { momentSaid } from "../lib/cloud/words.js";
+import { UNWRITTEN, momentSaid } from "../lib/cloud/words.js";
 import { fileSize, localizePage, megabytes, plural, speedFactor, t, uiLocale } from "../lib/i18n.js";
 import { whenIdle } from "../lib/idle.js";
 import { privateNote } from "../lib/private-note.js";
@@ -423,7 +423,7 @@ import { readNoteParts, standsInNote } from "./book-notes.js";
 import { articleOf, bookOf } from "./cloud-contents.js";
 import { armCloudCopy } from "./cloud-copy.js";
 import { armOfferLists, byPlace, byTitle } from "./offer-lists.js";
-import { bringsAnything, comingDocuments, comingUnits, isOldCopy, receivingSaid } from "./cloud-receive.js";
+import { bringsAnything, broughtSaid, comingDocuments, comingUnits, isOldCopy, receivingSaid } from "./cloud-receive.js";
 import {
   closeDocSearch,
   configureDocSearch,
@@ -804,6 +804,7 @@ const cloudCopy = armCloudCopy({
   },
   offer: offerCloudCopy,
   known: cloudKnown,
+  came: cloudCame,
 });
 const navCloud = document.getElementById("nav-cloud");
 const libraryCloudLink = document.getElementById("library-cloud-link");
@@ -1612,6 +1613,7 @@ let pendingImport = null;
  *     copy: import("./cloud-contents.js").CloudState,
  *     turn: import("./cloud-receive.js").Turn,
  *     news: import("./cloud-receive.js").CloudNews,
+ *     waiting: string[],
  *     settle: (ending: import("./cloud-receive.js").Ending) => void,
  *   },
  * } | null}
@@ -1639,9 +1641,11 @@ let noticeMark = null;
  * made the reader take by itself (D327), with the way back, the word about
  * ordinary pages after the first pair (D329), the word about the reading
  * list (D335) - no button either - the word about syncing (D381), whose
- * button leads to its settings, or nothing.
+ * button leads to its settings, what came from the reader's cloud by itself
+ * (D407), the deletions there that wait for an answer, whose button leads to
+ * the page that asks, or nothing.
  *
- * @type {"layout" | "place" | "pictures" | "pair" | "pair-back" | "install" | "pages" | "list" | "cloud" | null}
+ * @type {"layout" | "place" | "pictures" | "pair" | "pair-back" | "install" | "pages" | "list" | "cloud" | "came" | "deletions" | null}
  */
 let noticeOffer = null;
 
@@ -1866,6 +1870,36 @@ function offerCloudWord() {
   noticeAct.setAttribute("aria-label", label);
   noticeAct.hidden = false;
   notice.hidden = false;
+}
+
+/**
+ * What a download that nobody asked for has done (D407), said once over the
+ * list: deletions that wait for the reader, with the way to them, and
+ * otherwise what is new - never both, for a notice says one thing, and the
+ * new documents stand in the list. Nothing when only places and dates have
+ * moved, and nothing over another sentence or another view: the page of the
+ * sync keeps the day and the number of what waits.
+ *
+ * @param {import("./cloud-receive.js").Brought} brought
+ * @param {boolean} asks
+ */
+function cloudCame(brought, asks) {
+  if (notice === null || document.body.dataset["view"] !== "list") return;
+  const standing = noticeOffer === "came" || noticeOffer === "deletions";
+  if (!notice.hidden && !standing) return;
+  const text = asks ? t("reader_cloud_deletions_notice") : broughtSaid(brought);
+  if (text === null) return;
+  showNotice(text);
+  noticeOffer = asks ? "deletions" : "came";
+  listWordSaid = true;
+  if (!asks || noticeAct === null) return;
+  const label = t("reader_cloud_open");
+  noticeAct.removeAttribute("data-label");
+  noticeAct.removeAttribute("data-title");
+  noticeAct.style.removeProperty("min-width");
+  noticeAct.textContent = label;
+  noticeAct.setAttribute("aria-label", label);
+  noticeAct.hidden = false;
 }
 
 /**
@@ -3092,6 +3126,9 @@ window.addEventListener("pagehide", () => savePositionNow());
 
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") savePositionNow();
+  // The list come back to from another tab or another app is opened anew to
+  // its reader (D407).
+  else if (document.body.dataset["view"] === "list") cloudCopy.receiveByItself();
 });
 
 /**
@@ -8072,6 +8109,8 @@ function enterView(room) {
   // The word about the list (D335) is said over the list and leaves with it.
   // So does the word about syncing (D381), and the next visit may have one.
   if ((noticeOffer === "list" || noticeOffer === "cloud") && room !== "list") hideNotice();
+  // And what has come from the cloud by itself (D407).
+  if ((noticeOffer === "came" || noticeOffer === "deletions") && room !== "list") hideNotice();
   if (room !== "list") listWordSaid = false;
   offerLists.close();
   closePanels();
@@ -8194,6 +8233,8 @@ async function showLibrary(visit) {
     documentLeft = false;
     cloudCopy.sendByItself();
   }
+  // The list on screen, by whatever way (D407).
+  cloudCopy.receiveByItself();
 }
 
 /**
@@ -9060,7 +9101,12 @@ function openTransferTab(exportLeads) {
  * here, which Send and Download wait for.
  */
 function followCloudCopy() {
-  cloudCopy.follow({ here: cloudOnScreen(), covered: roomShown !== null, busy: exportBusy !== null || importBusy });
+  cloudCopy.follow({
+    here: cloudOnScreen(),
+    covered: roomShown !== null,
+    busy: exportBusy !== null || importBusy,
+    reading: document.body.dataset["view"] === "doc",
+  });
 }
 
 /**
@@ -10907,12 +10953,16 @@ async function cloudNews(copy, turn, { metas, shelf, removal, phraseRemoval }) {
  * would be news, and a frame would ask about it. So nothing the reader has
  * changes - a code and a date are kept, as they are after a press.
  *
+ * But for the ones that wait for a press (D407): kept, they would say that
+ * what stands here was deleted.
+ *
  * @param {Awaited<ReturnType<typeof removalsOf>>} removal
  * @param {Awaited<ReturnType<typeof phraseRemovalsOf>>} phraseRemoval
+ * @param {ReadonlySet<string>} waiting by key
  */
-async function keepDeletions(removal, phraseRemoval) {
-  await recordRemoved(removal?.toRecord ?? []);
-  const phrases = phraseRemoval?.toRecord ?? [];
+async function keepDeletions(removal, phraseRemoval, waiting) {
+  await recordRemoved((removal?.toRecord ?? []).filter(({ key }) => !waiting.has(key)));
+  const phrases = (phraseRemoval?.toRecord ?? []).filter(({ key }) => !waiting.has(key));
   if (phrases.length === 0) return;
   // The vocabulary is the background's to write, its deletions with it (D361).
   const answer = asResult(
@@ -10997,7 +11047,7 @@ async function offerBackup(file, bytes, entries) {
  *   } | null,
  *   progress?: { books: import("../lib/store/progress-file.js").BookProgress[], invalid: number } | null,
  *   removed?: { removed: import("../lib/store/removed.js").Removal[], invalid: number } | null,
- *   cloud?: Omit<NonNullable<NonNullable<typeof pendingBackup>["cloud"]>, "news">,
+ *   cloud?: Omit<NonNullable<NonNullable<typeof pendingBackup>["cloud"]>, "news" | "waiting">,
  * }} parts
  */
 async function offerParts(name, parts) {
@@ -11135,14 +11185,23 @@ async function offerParts(name, parts) {
       leftOutPhrases: phraseRemoval?.leftOut.size ?? 0,
     };
   }
+  // Without a press (D407) nothing that is here is deleted: what the copy
+  // would take away is left out of the plan, and named to the page that
+  // asked, for the reader to decide on with a press.
+  /** @type {string[]} */
+  let waiting = [];
+  if (cloud?.turn.own === true && progress !== null) {
+    waiting = [...progress.removing, ...progress.removingMarks, ...progress.removingPhrases].map(({ key }) => key);
+    progress = { ...progress, removing: [], removingMarks: [], removingPhrases: [] };
+  }
   if (cloud !== undefined && news !== null) {
     // Stop needs no frame, and a file picked while the copy was being laid
     // against the library has it already.
     if (cloud.turn.stopped()) return cloud.settle({ end: "cancelled" });
     if (pendingImport !== null || pendingBackup !== null || importBusy) return cloud.settle({ end: "gone" });
     if (!bringsAnything(news, progress)) {
-      await keepDeletions(removal, phraseRemoval);
-      return cloud.settle({ end: "nothing", missing: news.missing.map(({ title }) => title) });
+      await keepDeletions(removal, phraseRemoval, new Set(waiting));
+      return cloud.settle({ end: "nothing", missing: news.missing.map(({ title }) => title), waiting });
     }
   }
   // A file that was still being read when a copy from the server came up.
@@ -11166,8 +11225,14 @@ async function offerParts(name, parts) {
     removed,
     books,
     progress,
-    ...(cloud === undefined || news === null ? {} : { cloud: { ...cloud, news } }),
+    ...(cloud === undefined || news === null ? {} : { cloud: { ...cloud, news, waiting } }),
   };
+  if (cloud?.turn.own === true) {
+    // No frame, and its box as the frame would have it: ticked, for each
+    // rule behind it takes the later of two versions.
+    if (importReadingProgress !== null) importReadingProgress.checked = true;
+    return runBackup();
+  }
   cloud?.turn.waiting();
   transferStatus("");
   renderImportOffer();
@@ -11461,6 +11526,9 @@ async function runBackup() {
     importReadingProgress.checked;
   /** @type {import("./cloud-receive.js").Ending | null} */
   let ending = null;
+  /** What is new here now, for a download that says so elsewhere than in its report (D407). */
+  const brought = { documents: 0, phrases: 0, highlights: 0 };
+  let phrasesKept = true;
   if (cloud !== undefined) {
     pendingBackup = null;
     renderImportOffer();
@@ -11598,6 +11666,7 @@ async function runBackup() {
       );
       if (answer.ok) {
         const report = /** @type {import("../lib/protocol.js").RestoreReport} */ (answer.value);
+        brought.phrases = report.added;
         if (cloud === undefined || report.added > 0) sentences.push(plural(report.added, "vocab_import_added"));
         if (cloud === undefined && report.skipped > 0) sentences.push(plural(report.skipped, "vocab_import_skipped"));
         if (report.sentenced > 0) sentences.push(plural(report.sentenced, "reader_backup_phrases_sentenced"));
@@ -11609,6 +11678,7 @@ async function runBackup() {
         const outPhrases = phraseRemoval?.leftOut.size ?? 0;
         if (outPhrases > 0) sentences.push(plural(outPhrases, "reader_backup_left_out_phrases_done"));
       } else {
+        phrasesKept = false;
         sentences.push(describeError(answer.code));
       }
     }
@@ -11643,6 +11713,7 @@ async function runBackup() {
       // The rows as the plan lays them, document notes included (D282): a
       // target's note is written only where the plan changes it.
       if (planWrites(plan)) await putMarksRows(rowsOfPlan(plan));
+      brought.highlights = plan.added;
       if (cloud === undefined || plan.added > 0) sentences.push(plural(plan.added, "reader_marks_import_done"));
       if (plan.notes > 0) sentences.push(plural(plan.notes, "reader_marks_import_notes_done"));
       if (plan.updated > 0) sentences.push(plural(plan.updated, "reader_backup_newer_marks_done"));
@@ -11705,7 +11776,18 @@ async function runBackup() {
       sentences.push(t("reader_backup_settings_done"));
     }
     if (cloud === undefined || received === null) reportImport(sentences.join(" "));
-    else ending = receivingSaid({ ...received, missing: [...(fetched?.missing ?? []), ...received.missing] }, sentences, cloud.turn.kind);
+    else {
+      const missing = [...(fetched?.missing ?? []), ...received.missing];
+      const said = receivingSaid({ ...received, missing }, sentences, cloud.turn.kind);
+      brought.documents = received.written.length;
+      ending = {
+        ...said,
+        waiting: cloud.waiting,
+        brought,
+        complete: !said.last && phrasesKept && missing.length + received.damaged.length + received.newer.length === 0,
+        fault: received.failed || !phrasesKept ? UNWRITTEN : received.fault,
+      };
+    }
     await refreshLibrary();
     void refreshBackupLine();
   } catch {
@@ -11713,7 +11795,7 @@ async function runBackup() {
     // already picked and read. A download has nothing to keep: it is read
     // again at the next press, and goes on from what is here.
     if (cloud === undefined) transferStatus(t("reader_list_write_failed"), "error");
-    else ending = { ...cutShort(), whole: false, last: true };
+    else ending = { ...cutShort(), whole: false, last: true, brought, fault: UNWRITTEN };
   } finally {
     setImportBusy(false);
   }
@@ -15015,6 +15097,11 @@ noticeAct?.addEventListener("click", () => {
   // The settings of the sync (D381), at their own place on the page.
   if (noticeOffer === "cloud") {
     setUpCloud();
+    return;
+  }
+  // Deletions that wait for the reader (D407), at the page with Download.
+  if (noticeOffer === "deletions") {
+    openCloud(null);
     return;
   }
   // Cancel under the progress of a fetch (D326): the road stops at its

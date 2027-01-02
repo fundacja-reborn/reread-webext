@@ -2496,6 +2496,69 @@
   "reader_note_line": { "message": "Нотатка:" },
   "reader_line_add": { "message": "додати" },
   "reader_list_notice": { "message": "Список тепер починається з документа, який ви відкрили або додали останнім. Порядок можна змінити над списком. Документи можуть мати теги: додайте їх під заголовком відкритого документа." },
+  "reader_cloud_came": {
+    "message": "Завантажено з вашої хмари: $PARTS$.",
+    "placeholders": {
+      "parts": { "content": "$1", "example": "3 new documents, 12 new phrases" }
+    }
+  },
+  "reader_cloud_came_documents_one": {
+    "message": "$COUNT$ новий документ",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_came_documents_few": {
+    "message": "$COUNT$ нові документи",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_came_documents_many": {
+    "message": "$COUNT$ нових документів",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_came_documents_other": {
+    "message": "$COUNT$ нового документа",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_came_phrases_one": {
+    "message": "$COUNT$ нова фраза",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_came_phrases_few": {
+    "message": "$COUNT$ нові фрази",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_came_phrases_many": {
+    "message": "$COUNT$ нових фраз",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_came_phrases_other": {
+    "message": "$COUNT$ нової фрази",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_deletions_notice": {
+    "message": "На іншому пристрої видалено те, що ще є тут. Вирішіть на сторінці синхронізації, чи видалити це й тут."
+  },
+  "reader_cloud_deletions_wait": {
+    "message": "Видалено на інших ваших пристроях, але ще є тут: $COUNT$. Натисніть «Завантажити», щоб вирішити.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
   "reader_cloud_notice": { "message": "Нове: синхронізація через вашу хмару. Зашифровані дані надсилаються лише туди, а нам вони не надсилаються." },
   "reader_tags_change": { "message": "Змінити теги цього документа" },
   "reader_tags_filter_title": { "message": "Фільтрувати список за тегами" },
@@ -3978,11 +4041,23 @@
       "when": { "content": "$1", "example": "Dec 31, 2026, 6:09 PM" }
     }
   },
+  "cloud_auto_receive": {
+    "message": "Завантажувати автоматично"
+  },
+  "cloud_auto_receive_note": {
+    "message": "Коли ви відкриваєте список читання, не частіше ніж раз на 15 хвилин. Нове з інших ваших пристроїв додається без запитання. Те, що там видалено, тут видаляється лише після вашого підтвердження."
+  },
+  "cloud_auto_receive_failed": {
+    "message": "Автоматичне завантаження не вдалося ($WHEN$).",
+    "placeholders": {
+      "when": { "content": "$1", "example": "Dec 31, 2026, 6:09 PM" }
+    }
+  },
   "cloud_auto_stopped": {
-    "message": "re/read не пробуватиме знову самостійно, доки «Надіслати» не спрацює або ви не зміните з'єднання в налаштуваннях."
+    "message": "re/read не пробуватиме знову самостійно, доки «Надіслати» або «Завантажити» не спрацює або ви не зміните з'єднання в налаштуваннях."
   },
   "cloud_auto_no_consent": {
-    "message": "Автоматичне надсилання не ввімкнено, бо браузер не отримав вашої згоди."
+    "message": "Нічого не ввімкнено, бо браузер не отримав вашої згоди."
   },
   "options_keywords_cloud": {
     "message": "хмара, сервер, WebDAV, Nextcloud, синхронізація, автоматична, шифрування"

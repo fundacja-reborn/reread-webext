@@ -153,7 +153,7 @@ describe("the copy's page as a view of the reader (D370)", () => {
 
   it("follows the view, and the files being written or read - and no selection", () => {
     assert.match(bodyOf(reader, "enterView"), /document\.body\.dataset\["view"\] = room;\s*followCloudCopy\(\);/);
-    assert.match(bodyOf(reader, "followCloudCopy"), /cloudCopy\.follow\(\{ here: cloudOnScreen\(\), covered: roomShown !== null, busy: exportBusy !== null \|\| importBusy \}\);/);
+    assert.match(bodyOf(reader, "followCloudCopy"), /cloudCopy\.follow\(\{\s*here: cloudOnScreen\(\),\s*covered: roomShown !== null,\s*busy: exportBusy !== null \|\| importBusy,\s*reading: document\.body\.dataset\["view"\] === "doc",\s*\}\);/);
     assert.match(bodyOf(reader, "setImportBusy"), /followCloudCopy\(\);/);
     // The settings and the saved phrases stand over the page without turning it (D396).
     assert.match(bodyOf(reader, "openRoom"), /roomShown = kind;\s*followCloudCopy\(\);/);
@@ -216,8 +216,8 @@ describe("where the copy stands on the page (D370)", () => {
 
   it("says under the buttons how the data is protected, in the words of the part under the list, and once (D389)", async () => {
     const page = section("cloud-copy");
-    // Between them the switch that sends without a press (D406), for the same reason under every answer.
-    assert.match(page, /<p id="cloud-status"[^>]*><\/p>\s*<!--[^>]*-->\s*<p class="hint transfer-option">\s*<label>\s*<input type="checkbox" id="cloud-auto-send"[^>]*>\s*<span data-i18n="cloud_auto_send">[^<]*<\/span>\s*<\/label>\s*<\/p>\s*<p class="hint transfer-option-note" id="cloud-auto-send-note"[^>]*>[^<]*<\/p>\s*<p id="cloud-auto-trouble"[^>]* hidden><\/p>\s*<!--[^>]*-->\s*<p class="hint cloud-safe" data-i18n="reader_cloud_safe">[^<]*<\/p>\s*$/);
+    // Between them the switches for what goes without a press (D406, D407), for the same reason under every answer.
+    assert.match(page, /<p id="cloud-status"[^>]*><\/p>\s*<!--[^>]*-->\s*<p class="hint transfer-option">\s*<label>\s*<input type="checkbox" id="cloud-auto-send"[^>]*>\s*<span data-i18n="cloud_auto_send">[^<]*<\/span>\s*<\/label>\s*<\/p>\s*<p class="hint transfer-option-note" id="cloud-auto-send-note"[^>]*>[^<]*<\/p>\s*<p class="hint transfer-option">\s*<label>\s*<input type="checkbox" id="cloud-auto-receive"[^>]*>\s*<span data-i18n="cloud_auto_receive">[^<]*<\/span>\s*<\/label>\s*<\/p>\s*<p class="hint transfer-option-note" id="cloud-auto-receive-note"[^>]*>[^<]*<\/p>\s*<p id="cloud-auto-trouble"[^>]* hidden><\/p>\s*<!--[^>]*-->\s*<p class="hint cloud-safe" data-i18n="reader_cloud_safe">[^<]*<\/p>\s*$/);
     for (const [locale, sealed] of Object.entries({ en: "end-to-end", pl: "end-to-end", de: "Ende-zu-Ende", fr: "de bout en bout", es: "de extremo a extremo", uk: "наскрізне" })) {
       const catalog = JSON.parse(await source(`src/_locales/${locale}/messages.json`));
       assert.ok(catalog.reader_cloud_safe.message.includes(sealed) && !catalog.reader_cloud_hint.message.includes(sealed), `${locale}: the page says it twice`);

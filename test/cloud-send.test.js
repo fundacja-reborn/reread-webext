@@ -343,7 +343,7 @@ describe("what a device keeps of its connection (D364)", () => {
     assert.match(mark.device, /^[0-9a-f]{32}$/);
     const gone = await changeCloudMark({ connected: false, sentAt: null, left: 0 }, deps);
     assert.deepEqual(gone, { device: mark.device, connected: false, since: null, ...NOTHING_YET, receivedAt: 7 });
-    assert.deepEqual(Object.keys(/** @type {object} */ (stored)).sort(), ["connected", "device", "left", "print", "receivedAt", "sentAt", "since", "trouble"]);
+    assert.deepEqual(Object.keys(/** @type {object} */ (stored)).sort(), ["checkedAt", "connected", "device", "left", "print", "receivedAt", "seen", "sentAt", "since", "trouble"]);
     assert.equal(asCloudMark({ device: "../x", connected: true }), null);
     assert.deepEqual(asCloudMark({ device: mark.device, connected: "yes", sentAt: -1, left: 1.5, receivedAt: "7", print: 5, since: "now" }), { device: mark.device, connected: false, since: null, ...NOTHING_YET });
   });
@@ -457,11 +457,11 @@ describe("what is written about the copy", async () => {
 
   it("is promised in the user guide, the README and the privacy policy", async () => {
     const guide = await read("docs/GUIDE.md");
-    assert.ok(guide.includes("You press **Send** on one device and **Download** on another. You can also turn on **Send automatically**; until you do, nothing is sent on its own. re/read connects only to the cloud you choose."));
+    assert.ok(guide.includes("You press **Send** on one device and **Download** on another. You can also turn on **Send automatically** and **Download automatically**; until you do, nothing is sent or downloaded on its own. re/read connects only to the cloud you choose."));
     assert.ok(guide.includes(`the largest file re/read sends takes ${PART_BYTES / 1024 / 1024} MB`));
-    assert.ok((await read("README.md")).includes("only when you press **Connect**, **Check the connection**, **Send** or **Download**. It connects on its own only if you turn on **Send automatically**, which is off until you do"));
+    assert.ok((await read("README.md")).includes("only when you press **Connect**, **Check the connection**, **Send** or **Download**. It connects on its own only if you turn on **Send automatically** or **Download automatically**, which are off until you do"));
     const privacy = await read("PRIVACY.md");
-    assert.ok(privacy.includes("Without a press it connects only if you turn on **Send automatically**, which is off until you do"));
+    assert.ok(privacy.includes("Without a press it connects only if you turn on **Send automatically** or **Download automatically**, which are off until you do"));
     assert.ok(privacy.includes("`reread-cloud`"), "PRIVACY does not name the database with the password");
     assert.ok(privacy.includes("They are in no backup, no export and no safety copy."));
   });

@@ -2496,6 +2496,69 @@
   "reader_note_line": { "message": "Notatka:" },
   "reader_line_add": { "message": "dodaj" },
   "reader_list_notice": { "message": "Lista zaczyna się teraz od dokumentu otwartego albo dodanego ostatnio; kolejność zmienisz nad listą. Dokumenty mogą mieć tagi: dodasz je pod tytułem otwartego dokumentu." },
+  "reader_cloud_came": {
+    "message": "Pobrano z twojej chmury: $PARTS$.",
+    "placeholders": {
+      "parts": { "content": "$1", "example": "3 new documents, 12 new phrases" }
+    }
+  },
+  "reader_cloud_came_documents_one": {
+    "message": "$COUNT$ nowy dokument",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_came_documents_few": {
+    "message": "$COUNT$ nowe dokumenty",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_came_documents_many": {
+    "message": "$COUNT$ nowych dokumentów",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_came_documents_other": {
+    "message": "$COUNT$ nowego dokumentu",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_came_phrases_one": {
+    "message": "$COUNT$ nowa fraza",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_came_phrases_few": {
+    "message": "$COUNT$ nowe frazy",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_came_phrases_many": {
+    "message": "$COUNT$ nowych fraz",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_came_phrases_other": {
+    "message": "$COUNT$ nowej frazy",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_deletions_notice": {
+    "message": "Na innym urządzeniu usunięto coś, co nadal jest tutaj. Zdecyduj na stronie synchronizacji, czy usunąć to i tu."
+  },
+  "reader_cloud_deletions_wait": {
+    "message": "Usunięte na twoich innych urządzeniach, a nadal tutaj: $COUNT$. Naciśnij „Pobierz”, żeby zdecydować.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
   "reader_cloud_notice": { "message": "Nowość: synchronizacja przez twoją chmurę. Zaszyfrowane dane są wysyłane tylko tam. My ich nie otrzymujemy." },
   "reader_tags_change": { "message": "Zmień tagi tego dokumentu" },
   "reader_tags_filter_title": { "message": "Filtruj listę po tagach" },
@@ -3978,11 +4041,23 @@
       "when": { "content": "$1", "example": "Dec 31, 2026, 6:09 PM" }
     }
   },
+  "cloud_auto_receive": {
+    "message": "Pobieraj automatycznie"
+  },
+  "cloud_auto_receive_note": {
+    "message": "Gdy otwierasz czytelnię, nie częściej niż co 15 minut. Nowości z twoich innych urządzeń są dodawane bez pytania. To, co tam usunięto, zostanie usunięte także tutaj dopiero, gdy potwierdzisz."
+  },
+  "cloud_auto_receive_failed": {
+    "message": "Automatyczne pobieranie nie powiodło się ($WHEN$).",
+    "placeholders": {
+      "when": { "content": "$1", "example": "Dec 31, 2026, 6:09 PM" }
+    }
+  },
   "cloud_auto_stopped": {
-    "message": "re/read nie będzie samo próbować ponownie, dopóki „Wyślij” się nie powiedzie albo nie zmienisz połączenia w ustawieniach."
+    "message": "re/read nie będzie samo próbować ponownie, dopóki „Wyślij” albo „Pobierz” się nie powiedzie albo nie zmienisz połączenia w ustawieniach."
   },
   "cloud_auto_no_consent": {
-    "message": "Automatyczne wysyłanie nie zostało włączone, bo przeglądarka nie dostała twojej zgody."
+    "message": "Nic nie zostało włączone, bo przeglądarka nie dostała twojej zgody."
   },
   "options_keywords_cloud": {
     "message": "chmura, serwer, WebDAV, Nextcloud, synchronizacja, automatyczna, szyfrowanie"

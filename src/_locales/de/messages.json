@@ -1650,6 +1650,45 @@
   "reader_note_line": { "message": "Notiz:" },
   "reader_line_add": { "message": "hinzufügen" },
   "reader_list_notice": { "message": "Die Liste beginnt jetzt mit dem Dokument, das Sie zuletzt geöffnet oder hinzugefügt haben. Die Reihenfolge ändern Sie über der Liste. Dokumente können Tags haben: Sie fügen sie unter dem Titel eines geöffneten Dokuments hinzu." },
+  "reader_cloud_came": {
+    "message": "Aus Ihrer Cloud heruntergeladen: $PARTS$.",
+    "placeholders": {
+      "parts": { "content": "$1", "example": "3 new documents, 12 new phrases" }
+    }
+  },
+  "reader_cloud_came_documents_one": {
+    "message": "$COUNT$ neues Dokument",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_came_documents_other": {
+    "message": "$COUNT$ neue Dokumente",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_came_phrases_one": {
+    "message": "$COUNT$ neue Phrase",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_came_phrases_other": {
+    "message": "$COUNT$ neue Phrasen",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_deletions_notice": {
+    "message": "Auf einem anderen Gerät wurde etwas gelöscht, das hier noch ist. Entscheiden Sie auf der Seite der Synchronisierung."
+  },
+  "reader_cloud_deletions_wait": {
+    "message": "Auf Ihren anderen Geräten gelöscht und hier noch vorhanden: $COUNT$. Drücken Sie „Herunterladen“, um zu entscheiden.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
   "reader_cloud_notice": { "message": "Neu: Synchronisierung über Ihre Cloud. Ihre Daten werden verschlüsselt nur dorthin gesendet und gehen nie an uns." },
   "reader_tags_change": { "message": "Tags dieses Dokuments ändern" },
   "reader_tags_filter_title": { "message": "Liste nach Tags filtern" },
@@ -2898,11 +2937,23 @@
       "when": { "content": "$1", "example": "Dec 31, 2026, 6:09 PM" }
     }
   },
+  "cloud_auto_receive": {
+    "message": "Automatisch herunterladen"
+  },
+  "cloud_auto_receive_note": {
+    "message": "Wenn Sie die Leseliste öffnen, höchstens alle 15 Minuten. Neues von Ihren anderen Geräten wird ohne Rückfrage hinzugefügt. Was dort gelöscht wurde, wird hier erst gelöscht, wenn Sie es bestätigen."
+  },
+  "cloud_auto_receive_failed": {
+    "message": "Das automatische Herunterladen ist fehlgeschlagen ($WHEN$).",
+    "placeholders": {
+      "when": { "content": "$1", "example": "Dec 31, 2026, 6:09 PM" }
+    }
+  },
   "cloud_auto_stopped": {
-    "message": "re/read versucht es nicht von selbst noch einmal, bis „Senden“ gelingt oder Sie die Verbindung in den Einstellungen ändern."
+    "message": "re/read versucht es nicht von selbst noch einmal, bis „Senden“ oder „Herunterladen“ gelingt oder Sie die Verbindung in den Einstellungen ändern."
   },
   "cloud_auto_no_consent": {
-    "message": "Das automatische Senden wurde nicht eingeschaltet, weil der Browser Ihre Zustimmung nicht erhalten hat."
+    "message": "Es wurde nichts eingeschaltet, weil der Browser Ihre Zustimmung nicht erhalten hat."
   },
   "options_keywords_cloud": {
     "message": "Cloud, Server, WebDAV, Nextcloud, Synchronisierung, automatisch, Verschlüsselung"

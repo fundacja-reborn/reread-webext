@@ -115,7 +115,7 @@ describe("the word about syncing (D381) - when it is said", () => {
     const refresh = (await source("src/reader/cloud-copy.js")).match(/const refresh = async \(\) => \{[\s\S]*?\n {2}\};/)?.[0] ?? "";
     assert.match(refresh, /const asked = !inPrivateContext\(\);/);
     assert.match(refresh, /paint\(\);\s*if \(asked\) known\(connected\);/);
-    assert.match(reader, /armCloudCopy\(\{[^}]*\},\s*offer: offerCloudCopy,\s*known: cloudKnown,\s*\}\);/);
+    assert.match(reader, /armCloudCopy\(\{[^}]*\},\s*offer: offerCloudCopy,\s*known: cloudKnown,\s*came: cloudCame,\s*\}\);/);
   });
 
   it("never takes the place of another sentence", () => {

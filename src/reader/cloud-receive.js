@@ -8,7 +8,7 @@
 
 import { isWhole, sizeOf } from "../lib/cloud/receive.js";
 import { faultSentence } from "../lib/cloud/words.js";
-import { t } from "../lib/i18n.js";
+import { plural, t } from "../lib/i18n.js";
 import { REMOVED_KEPT_MS } from "../lib/store/removed.js";
 
 /**
@@ -46,7 +46,9 @@ import { REMOVED_KEPT_MS } from "../lib/store/removed.js";
  *   waiting: () => void,
  *   working: () => void,
  *   show: (fraction: number, label: string) => void,
- * }} Turn `kind` is what the folder is in, for the sentences; `waiting` says the frame stands and the reader is asked, `working` that they said yes
+ *   own: boolean,
+ * }} Turn `kind` is what the folder is in, for the sentences; `waiting` says the frame stands and the reader is asked, `working` that they said yes;
+ *   `own` is a turn nobody pressed a button for (D407): no frame, and what it would delete waits
  */
 
 /**
@@ -55,10 +57,16 @@ import { REMOVED_KEPT_MS } from "../lib/store/removed.js";
  * to a file; or it was written, with what there is to say about it. `whole`
  * is a copy taken to its end, `last` one that ended the download.
  *
- * @typedef {{ end: "nothing", missing: string[] }
+ * The rest is for a download with nobody watching (D407): `waiting` are the
+ * keys of what the copy would delete here and did not, `brought` counts what
+ * is new here now, `complete` says that nothing of the copy is left to come,
+ * and `fault` why some of it did not.
+ *
+ * @typedef {{ documents: number, phrases: number, highlights: number }} Brought
+ * @typedef {{ end: "nothing", missing: string[], waiting?: string[] }
  *   | { end: "cancelled" }
  *   | { end: "gone" }
- *   | { end: "written", text: string, tone?: "error", whole: boolean, last: boolean }} Ending
+ *   | { end: "written", text: string, tone?: "error", whole: boolean, last: boolean, waiting?: string[], brought?: Brought, complete?: boolean, fault?: string | null }} Ending
  */
 
 /** How many documents a report names before it stops: a sentence, not a list. */
@@ -66,6 +74,22 @@ const NAMED = 5;
 
 /** What a kilobyte or so of a document weighs on the bar beside the row that makes it exist. */
 const BYTES_PER_UNIT = 64 * 1024;
+
+/**
+ * What came without a press, in one sentence over the reading list, or null
+ * when none of it is a new thing: a place moved on is seen in its row.
+ *
+ * @param {Brought} brought
+ * @returns {string | null}
+ */
+export function broughtSaid({ documents, phrases, highlights }) {
+  const parts = [
+    ...(documents > 0 ? [plural(documents, "reader_cloud_came_documents")] : []),
+    ...(phrases > 0 ? [plural(phrases, "reader_cloud_came_phrases")] : []),
+    ...(highlights > 0 ? [plural(highlights, "reader_cloud_part_highlights")] : []),
+  ];
+  return parts.length === 0 ? null : t("reader_cloud_came", [parts.join(", ")]);
+}
 
 /**
  * Some documents by their titles, each once, a few of them.

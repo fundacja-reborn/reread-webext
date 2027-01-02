@@ -17,7 +17,7 @@
 
 import { inPrivateContext } from "../browser.js";
 import { asAccount, sameFolder } from "./account.js";
-import { writeSwitches } from "./by-itself.js";
+import { ALL_OFF, writeSwitches } from "./by-itself.js";
 import { NOTHING_YET, changeCloudMark, readCloudMark } from "./mark.js";
 
 const DB_NAME = "reread-cloud";
@@ -107,7 +107,7 @@ export async function connectionHere() {
 export async function keepConnection({ account, key }) {
   const before = await connectionHere();
   const same = before !== null && sameFolder(before.account, account) && before.key.every((byte, at) => byte === key[at]);
-  if (!same) await writeSwitches({ send: false });
+  if (!same) await writeSwitches(ALL_OFF);
   await withStore("readwrite", (store) => store.put({ id: ROW, ...account, key }));
   await changeCloudMark({ connected: true, ...(same ? { trouble: null } : { ...NOTHING_YET, since: Date.now() }) });
 }
@@ -121,5 +121,5 @@ export async function keepConnection({ account, key }) {
 export async function forgetConnection() {
   await withStore("readwrite", (store) => store.clear());
   await changeCloudMark({ connected: false, ...NOTHING_YET });
-  await writeSwitches({ send: false });
+  await writeSwitches(ALL_OFF);
 }
