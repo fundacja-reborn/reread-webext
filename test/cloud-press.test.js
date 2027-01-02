@@ -455,6 +455,21 @@ describe("the page of the copy and its doors (D370, D383)", () => {
     await connect(true);
   });
 
+  it("says at its top what it is connected to, off this device alone, and nothing it is connected with (D405)", async () => {
+    const shown = reading();
+    await connect(true);
+    heard.requests.length = 0;
+    shown.follow({ here: true, busy: false });
+    await shown.refresh();
+    const frame = () => [at("cloud-connection").hidden, at("cloud-connection-where").hidden, at("cloud-connection-where").textContent, at("cloud-none").hidden];
+    assert.deepEqual(frame(), [false, false, "Connected to https://dav.example.com/home/ as anna.", true]);
+    assert.deepEqual(heard.requests, [], "the page asks the server to say where it is");
+    await connect(false);
+    assert.deepEqual(frame(), [false, true, "", false], "the frame names a connection that is gone, or leaves without the way to make one");
+    await connect(true);
+    assert.deepEqual(frame(), [false, false, "Connected to https://dav.example.com/home/ as anna.", true]);
+  });
+
   it("says why its buttons are grey: a connection that is gone, or a file being written or read in the list", async () => {
     const shown = reading();
     await connect(false);

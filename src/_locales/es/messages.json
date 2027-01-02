@@ -1106,6 +1106,9 @@
   "reader_cloud_safe": {
     "message": "Tus datos se cifran en este dispositivo antes de enviarse (cifrado de extremo a extremo). Cuando pulsas «Enviar», los archivos cifrados se envían solo a tu propia nube y a ningún otro sitio. La clave de cifrado se queda en tus dispositivos y no se envía a ninguna parte. Nosotros no recibimos ni los datos ni la clave."
   },
+  "reader_cloud_settings": {
+    "message": "Ajustes de sincronización"
+  },
   "reader_cloud_open": {
     "message": "Ir a la sincronización"
   },
@@ -3085,7 +3088,7 @@
     }
   },
   "options_cloud_where_to_send": {
-    "message": "Para enviar la copia o descargar lo que han enviado otros dispositivos, abre la lista de lectura y elige «Sincronización a través de tu nube» en su menú."
+    "message": "Los botones «Enviar» y «Descargar» están en la página «Sincronización a través de tu nube»."
   },
   "options_cloud_show_code": {
     "message": "Mostrar código"

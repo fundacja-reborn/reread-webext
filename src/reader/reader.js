@@ -808,6 +808,7 @@ const cloudCopy = armCloudCopy({
 const navCloud = document.getElementById("nav-cloud");
 const libraryCloudLink = document.getElementById("library-cloud-link");
 const libraryCloudDoor = document.getElementById("library-cloud-door");
+const cloudSettings = document.getElementById("cloud-settings");
 const cloudTitle = document.getElementById("cloud-copy-title");
 // The highlights page (D108): the reading list's furniture repeated - a
 // filter, an empty state, the rows, a pager - plus the scoped page's title
@@ -16227,6 +16228,7 @@ navCloud?.addEventListener("click", () => {
   openCloud(menuButton);
 });
 libraryCloudLink?.addEventListener("click", () => onCloudDoor(libraryCloudLink));
+cloudSettings?.addEventListener("click", setUpCloud);
 libraryCloudDoor?.addEventListener("click", () => onCloudDoor(libraryCloudDoor));
 
 // The document's note row (D282), the act beside the note under the title

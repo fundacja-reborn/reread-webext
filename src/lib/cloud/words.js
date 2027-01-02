@@ -6,7 +6,8 @@
  */
 
 import { t, uiLocale } from "../i18n.js";
-import { StorageFault } from "./storage.js";
+import { DROPBOX_APP } from "./dropbox-app.js";
+import { FOLDER, StorageFault } from "./storage.js";
 
 /**
  * @param {import("./storage.js").StorageFaultCode} fault
@@ -88,6 +89,19 @@ export function copySentence(why) {
     default:
       return t("cloud_copy_damaged");
   }
+}
+
+/**
+ * Where this device is connected to. Never what it is connected with: a
+ * password and a token are in no sentence.
+ *
+ * @param {import("./account.js").Account} account
+ * @returns {string}
+ */
+export function whereSaid(account) {
+  return account.kind === "dropbox"
+    ? t("options_cloud_where_dropbox", [`${DROPBOX_APP.folder}/${FOLDER}`])
+    : t("options_cloud_where", [account.address, account.user]);
 }
 
 /**

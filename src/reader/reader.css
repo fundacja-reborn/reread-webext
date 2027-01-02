@@ -4636,6 +4636,52 @@ a.quiet-link[href]:focus-visible {
   outline: none;
 }
 
+/* What the sync is connected to (D405): a fact about the page, so the frame
+   is the quiet one of Import and Export, and its button a link's word - the
+   two that act on the data stand right under it. */
+.cloud-connection {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--ui-frame);
+  border-radius: var(--ui-radius-m);
+}
+
+.cloud-connection[hidden] {
+  display: none;
+}
+
+.cloud-connection > p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.cloud-connection > button {
+  position: relative;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-radius-s);
+  background: none;
+  color: var(--page-fg);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* The word's reach for a finger, past its own line above and below. */
+.cloud-connection > button::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 44px;
+  transform: translateY(-50%);
+}
+
+.cloud-connection > button:focus-visible {
+  outline: 2px solid var(--page-accent);
+  outline-offset: 3px;
+}
+
 /* On a phone the two presses share the line edge to edge, as the pair of
    Import and Export does; the media query below gives them their own
    width. */
