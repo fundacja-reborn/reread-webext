@@ -21,7 +21,7 @@ const WORKER_PATH = "background/engine.worker.js";
  * @property {Promise<unknown>} started settles once the worker's engine stands:
  *   the binary read on this side, handed over and instantiated over there.
  *   Rejects when any of that failed, or when the worker was dropped meanwhile.
- * @property {boolean} spoke whether its engine has given a whole answer yet
+ * @property {boolean} proven whether its engine has given a whole answer yet
  */
 
 /** @type {Link | null} */
@@ -66,7 +66,7 @@ function connect() {
     pending: new Map(),
     // Filled in below, once `fresh` exists for `send` to address.
     started: Promise.resolve(),
-    spoke: false,
+    proven: false,
   };
 
   worker.addEventListener("message", (event) => {
@@ -209,34 +209,21 @@ async function ensureModel(from, to) {
 }
 
 /**
- * Whether an engine that was asked for words gave back nothing for some of
- * them. A text without a letter in it - a dash, a row of digits - may well
- * translate to nothing, and is not counted.
- *
- * @param {readonly string[]} texts
- * @param {readonly unknown[]} rows what came back, in the same order
- * @returns {boolean}
- */
-function wentSilent(texts, rows) {
-  return texts.some((text, index) => /\p{L}/u.test(text) && (rows[index] ?? "") === "");
-}
-
-/**
  * One batch through the engine, and once more through a new one when this one
- * went silent (D402).
+ * stopped short (D402).
  *
- * Seen in the WebKit of iPadOS 27.2: an engine translates the first phrase
- * and answers every later one with an empty text. That is no error, so
- * nothing dropped the worker, and every bubble after the first stood empty.
- * The likely cause is WebKit's own: two reports about other programs
- * (webkit.org/b/332294 and 334387) say that WebAssembly in Safari 27.2 starts
- * to compute wrong values once it has run for a while. A new worker compiles
- * the engine anew and starts from the answer that was right, so that is the
- * way out - at the price of loading the model again.
+ * Seen in the WebKit of iPadOS 27.2: an engine translates a phrase or two,
+ * then stops in the middle of a sentence and answers everything after that
+ * with an empty text. That is no error, so nothing dropped the worker, and
+ * every bubble from then on stood empty. The likely cause is WebKit's own:
+ * two reports about other programs (webkit.org/b/332294 and 334387) say that
+ * WebAssembly in Safari 27.2 starts to compute wrong values once it has run
+ * for a while. A new worker compiles the engine anew and its first answers
+ * are right, so that is the way out - at the price of loading the model again.
  *
- * Only an engine that has answered before is replaced: when a new one gives
- * nothing either, nothing is the answer, and asking on would load the model
- * over and over for it.
+ * Only an engine that has given a whole answer before is replaced: when a new
+ * one stops short too, that is the answer there is, and asking on would load
+ * the model over and over for it.
  *
  * @param {string} from
  * @param {string} to
@@ -247,14 +234,13 @@ async function translateBatch(from, to, texts) {
   for (;;) {
     if (!(await ensureModel(from, to))) return null;
     const engine = connect();
-    const translated = await call("translate", [{ from, to }, texts]);
-    const rows = Array.isArray(translated) ? translated : [];
-    if (!wentSilent(texts, rows)) {
-      engine.spoke = true;
-      return rows;
+    const answer = await call("translate", [{ from, to }, texts]);
+    if (answer.whole) engine.proven = true;
+    else if (engine.proven) {
+      reset(new Error("the engine stopped short"));
+      continue;
     }
-    if (!engine.spoke) return rows;
-    reset(new Error("the engine went silent"));
+    return answer.texts;
   }
 }
 

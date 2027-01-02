@@ -29,8 +29,19 @@ interface BergamotVectorResponseOptions {
   delete(): void;
 }
 
+/** A place in a text, in bytes of UTF-8. */
+interface BergamotByteRange {
+  begin: number;
+  end: number;
+}
+
 interface BergamotResponse {
+  getOriginalText(): string;
   getTranslatedText(): string;
+  /** How many sentences the engine divided the text into. */
+  size(): number;
+  getSourceSentence(index: number): BergamotByteRange;
+  getTranslatedSentence(index: number): BergamotByteRange;
 }
 
 interface BergamotResponseList {
