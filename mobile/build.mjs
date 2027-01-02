@@ -37,11 +37,18 @@ const COMMON = {
 };
 
 const manifest = JSON.parse(await readFile(join(SRC, "manifest.json"), "utf8"));
-/** The extension's policy; `'unsafe-inline'` for styles as on Chromium, and for its reason (D94). */
-const policy = String(manifest.content_security_policy.extension_pages).replace(
-  "style-src 'self'",
-  "style-src 'self' 'unsafe-inline'",
-);
+/**
+ * The extension's policy; `'unsafe-inline'` for styles as on Chromium, and for its reason (D94).
+ * `blob:` lets a page read back a file it has just made itself: that is how one is saved
+ * (`src/files.js`).
+ */
+const policy = [
+  ["style-src 'self'", "style-src 'self' 'unsafe-inline'"],
+  ["connect-src 'self'", "connect-src 'self' blob:"],
+].reduce((text, [from, to]) => {
+  if (!text.includes(from)) throw new Error(`The extension's policy has no ${from}`);
+  return text.replace(from, to);
+}, String(manifest.content_security_policy.extension_pages));
 
 /** @param {string} html @param {string} where */
 function dressed(html, where) {
