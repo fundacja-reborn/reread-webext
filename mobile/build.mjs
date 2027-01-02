@@ -10,6 +10,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as esbuild from "esbuild";
 import { STATIC_FILES, VENDOR_FILES, localeCatalogues } from "../tools/package-files.mjs";
+import { direct } from "./src/engine-direct.js";
 import { plainCatalogue } from "./src/messages.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -103,6 +104,11 @@ for (const file of VENDOR_FILES) {
   await mkdir(dirname(join(OUT, file)), { recursive: true });
   await cp(join(ROOT, file), join(OUT, file));
 }
+// The engine calls its kernels straight here; the trial keeps the one it was made from, to compare.
+const ENGINE = "vendor/bergamot/bergamot-translator-worker.wasm";
+const engine = await readFile(join(ROOT, ENGINE));
+await writeFile(join(OUT, ENGINE), new Uint8Array(direct(engine.buffer.slice(engine.byteOffset, engine.byteOffset + engine.byteLength))));
+await cp(join(ROOT, ENGINE), join(OUT, "app/engine-before.wasm"));
 for (const page of PAGES) await put(page, dressed(await readFile(join(SRC, page), "utf8"), page));
 for (const page of ["background.html", "start.html"]) {
   await put(`app/${page}`, dressed(await readFile(join(HERE, "src", page), "utf8"), page));

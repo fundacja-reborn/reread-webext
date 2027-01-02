@@ -1,16 +1,15 @@
 /**
  * The translation engine asked again and again, for an iPad where it stops in
- * the middle of a sentence and is silent after that. Four ways in turn: as
- * the reader asks (through the background, which replaces an engine that
- * stopped), one engine left alone, one engine with its functions marked
- * against a fault of WebKit's compiler (`engine-marked.js`), and a new engine
- * given a whole paragraph. The second says how soon it happens, the third
- * whether the mark helps, the fourth how much one engine can be asked for.
+ * the middle of a sentence and is silent after that. The app's engine calls
+ * its kernels straight (`engine-direct.js`); the one before it stays here to
+ * compare. In turn: as the reader asks (through the background), one engine
+ * asked sixteen times, one engine given a whole paragraph three times, the
+ * engine before the change, and its kernels alone (`engine-kernels.js`).
  */
 
 import { getModelFiles, listModels } from "../../src/lib/models/store.js";
 import { readEngineBinary } from "../../src/lib/translator/providers/bergamot/binary.js";
-import { marked } from "./engine-marked.js";
+import { WAYS, firstWrong } from "./engine-kernels.js";
 
 /** A phrase and the sentence it stands in, as the bubble sends them. @type {[string, string][]} */
 const ASKED = [
@@ -27,6 +26,8 @@ const PARAGRAPH =
 const WAIT_MS = 20_000;
 /** An engine that stopped this many times in a row is not asked on. */
 const ENOUGH = 3;
+/** Many times the calls after which the engine stopped. */
+const KERNEL_TURNS = 20_000;
 
 /** @param {number} turn @returns {[string, string]} */
 const question = (turn) => /** @type {[string, string]} */ (ASKED[turn % ASKED.length]);
@@ -104,10 +105,11 @@ export async function tryEngine(browser, row) {
     return told({ texts: [gloss, sentence ?? ""], whole: gloss !== "" && /\p{P}$/u.test(sentence ?? "") }, performance.now() - began);
   });
 
-  /** @param {(binary: ArrayBuffer) => ArrayBuffer} [prepared] */
-  const started = async (prepared = (binary) => binary) => {
+  const before = async () => (await fetch(browser.runtime.getURL("app/engine-before.wasm"))).arrayBuffer();
+  /** @param {() => Promise<ArrayBuffer>} binary */
+  const started = async (binary) => {
     const made = engine(browser.runtime.getURL("background/engine.worker.js"));
-    await made.ask("start", [prepared(await readEngineBinary())]);
+    await made.ask("start", [await binary()]);
     const { model: bytes, shortlist, vocabs, config } = /** @type {any} */ (await getModelFiles(model.pair));
     await made.ask("load", [pair, { model: bytes, shortlist, vocabs, config: config ?? {} }]);
     return made;
@@ -118,19 +120,24 @@ export async function tryEngine(browser, row) {
     return told(await made.ask("translate", [pair, texts]), performance.now() - began);
   };
 
-  for (const [name, prepared] of /** @type {const} */ ([["Engine, left alone", undefined], ["Engine, marked", marked]])) {
+  /** @param {string} name @param {number} turns @param {() => Promise<ArrayBuffer>} binary @param {(turn: number) => string[]} texts */
+  const oneEngine = async (name, turns, binary, texts) => {
     /** @type {ReturnType<typeof engine> | null} */
     let one = null;
-    await series(name, 16, async (turn) => translated((one ??= await started(prepared)), question(turn)));
+    await series(name, turns, async (turn) => translated((one ??= await started(binary)), texts(turn)));
     /** @type {ReturnType<typeof engine> | null} */ (one)?.stop();
-  }
+  };
+  await oneEngine("Engine, one for all", 16, readEngineBinary, question);
+  await oneEngine("Engine, paragraphs", 3, readEngineBinary, () => [PARAGRAPH]);
+  await oneEngine("Engine before the change", 4, before, question);
 
-  await series("Engine, a new one for a paragraph", 3, async () => {
-    const made = await started();
+  for (const [name, way] of Object.entries(WAYS)) {
+    const say = row(`Kernels, ${name}`);
     try {
-      return await translated(made, [PARAGRAPH]);
-    } finally {
-      made.stop();
+      const wrong = await firstWrong(await before(), way, KERNEL_TURNS);
+      say(wrong === null ? `the same ${KERNEL_TURNS} times` : `OTHER NUMBERS at turn ${wrong}`);
+    } catch (error) {
+      say(`FAILED: ${error instanceof Error ? error.message : String(error)}`);
     }
-  });
+  }
 }
