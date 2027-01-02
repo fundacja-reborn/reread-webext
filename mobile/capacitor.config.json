@@ -1,0 +1,7 @@
+{
+  "appId": "eu.reapps.reread",
+  "appName": "re/read",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "plugins": { "SystemBars": { "insetsHandling": "disable" } }
+}

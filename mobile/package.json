@@ -1,0 +1,23 @@
+{
+  "name": "reread-mobile",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The re/read app for Android and iOS: the extension's own pages in a native shell.",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "sync": "node build.mjs && cap sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.7.2",
+    "@capacitor/app": "8.1.3",
+    "@capacitor/core": "8.7.2",
+    "@capacitor/filesystem": "8.1.7",
+    "@capacitor/ios": "8.7.2",
+    "@capacitor/share": "8.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.7.2"
+  }
+}

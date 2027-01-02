@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>re/read - trial</title>
+    <link rel="stylesheet" href="start.css" />
+  </head>
+  <body>
+    <h1>re/read - trial</h1>
+    <p><a id="library" href="../reader/reader.html">Open the reading list</a></p>
+    <form id="add">
+      <label for="address">Add a page</label>
+      <input id="address" type="url" inputmode="url" placeholder="https://" required />
+      <button>Open</button>
+    </form>
+    <p id="added" role="status"></p>
+    <h2>What works here</h2>
+    <button id="check">Check again</button>
+    <button id="speak">Speak a sentence</button>
+    <button id="copy">Copy the results</button>
+    <table id="results"></table>
+    <script src="start.js" defer></script>
+  </body>
+</html>
