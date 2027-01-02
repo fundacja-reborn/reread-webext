@@ -6,6 +6,9 @@
  * get there and has no link: the settings can be a tab of their own, and no
  * message of the extension opens that page from another tab.
  *
+ * The switch that lets the reader's page send without a press stands here too
+ * (D406), and sends nothing from here: the documents are on that page.
+ *
  * This section talks to a server on exactly two presses - Connect and Check
  * the connection - and each begins with the browser's own question where the
  * browser has one (`agreedToSend`). Opening the settings, typing an address
@@ -28,18 +31,20 @@
 
 import { inPrivateContext } from "../lib/browser.js";
 import { giveBack, signInWith, storageOf } from "../lib/cloud/account.js";
+import { CLOUD_AUTO_KEY } from "../lib/cloud/by-itself.js";
 import { connectionHere, forgetConnection, keepConnection } from "../lib/cloud/connection.js";
 import { agreedToSend, mayAlreadySend } from "../lib/cloud/consent.js";
 import { DROPBOX_APP, dropboxOffered } from "../lib/cloud/dropbox-app.js";
 import { authorizeAddress, newVerifier } from "../lib/cloud/dropbox.js";
 import { joinFolder } from "../lib/cloud/join.js";
 import { codeOfKey, keyOfCode, looksLikeCode } from "../lib/cloud/key.js";
-import { CLOUD_MARK_KEY, readCloudMark } from "../lib/cloud/mark.js";
+import { CLOUD_MARK_KEY, changeCloudMark, readCloudMark } from "../lib/cloud/mark.js";
 import { otherCopies } from "../lib/cloud/receive.js";
 import { forgetSignIn, rememberSignIn, rememberedSignIn } from "../lib/cloud/sign-in.js";
 import { StorageError, StorageFault } from "../lib/cloud/storage.js";
 import { webdavAddress } from "../lib/cloud/webdav.js";
 import { copySentence, faultSentence, receivedSentence, sentSentence, whereSaid } from "../lib/cloud/words.js";
+import { armSwitches } from "../lib/cloud-switches.js";
 import { cleanDeviceName, readConfig, sameDeviceName, writeConfig } from "../lib/config.js";
 import { t } from "../lib/i18n.js";
 import { dropboxAppsLink } from "../lib/sources.js";
@@ -229,6 +234,8 @@ let signedIn = /** @type {{ account: Account, code: string } | null} */ (null);
 let question = /** @type {{ why: string, anew: boolean } | null} */ (null);
 /** Whether the browser has a question of its own to put before the first visit. */
 let browserWillAsk = false;
+/** The switch of the connected card; null until the section is wired. */
+let switches = /** @type {ReturnType<typeof armSwitches> | null} */ (null);
 
 /** The reader's own server, when that is what this device is connected to. */
 const serverHere = () => (here?.account.kind === "webdav" ? here.account : null);
@@ -277,6 +284,7 @@ function paint() {
     show("cloud-received", here.mark.receivedAt !== null);
     show("cloud-apps", here.account.kind === "dropbox");
   }
+  switches?.paint(here?.mark ?? null);
   for (const id of ["cloud-connect", "cloud-new", "cloud-check", "cloud-change", "cloud-disconnect", "cloud-code-toggle"]) {
     const one = button(id);
     if (one !== null) one.disabled = asking !== null;
@@ -701,7 +709,11 @@ async function check() {
   await ask(t("options_cloud_connecting"), account.kind, async (stop) => {
     const joined = await joinFolder(storageOf(account, stop), key, "look");
     if (!joined.ok) say(copySentence(joined.why), "error");
-    else say(joined.states === 0 ? t("options_cloud_check_empty") : t("options_cloud_check_good"));
+    else {
+      say(joined.states === 0 ? t("options_cloud_check_empty") : t("options_cloud_check_good"));
+      // Whatever went wrong without a press is right again (D406).
+      if (here?.mark.trouble) await changeCloudMark({ trouble: null });
+    }
   });
 }
 
@@ -824,8 +836,11 @@ export async function armCloudCopy(onMoved) {
     moved();
   });
   $("cloud-check")?.addEventListener("click", () => void check());
+  switches = armSwitches({ say });
   onStorageChanged((changes, area) => {
-    if (area === "local" && CLOUD_MARK_KEY in changes) void follow();
+    if (area !== "local") return;
+    if (CLOUD_MARK_KEY in changes) void follow();
+    if (CLOUD_AUTO_KEY in changes) void switches?.refresh();
   });
   $("cloud-code-toggle")?.addEventListener("click", () => {
     if ($("cloud-code-shown")?.hidden === false) hideCode();
@@ -853,6 +868,7 @@ export async function armCloudCopy(onMoved) {
   }
   hideCode();
   paint();
+  await switches.refresh();
   here = await connectionHere().catch(() => null);
   const begun = dropboxOffered() ? rememberedSignIn() : null;
   // Unless the reader was quicker and has pressed something here already.

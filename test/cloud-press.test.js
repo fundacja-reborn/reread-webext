@@ -585,7 +585,7 @@ describe("the page of the copy and its doors (D370, D383)", () => {
 
   it("sends nothing more once the connection has ended in another tab, and leaves no day behind (D392)", async () => {
     // Before anything is sent, and with this device's state arriving in the folder at that very moment.
-    for (const [change, held] of /** @type {const} */ ([[{ connected: false }, "PROPFIND"], [{ connected: false }, "PUT"], [{}, "PROPFIND"], [{}, "PUT"]])) {
+    for (const [change, held] of /** @type {const} */ ([[{ connected: false }, "PROPFIND"], [{ connected: false }, "PUT"], [{ since: 1 }, "PROPFIND"], [{ since: 2 }, "PUT"]])) {
       await join([]);
       reading().follow({ here: true, busy: false });
       asks.gather = async () => EMPTY;
@@ -922,6 +922,7 @@ describe("the page of the copy and its doors (D370, D383)", () => {
       makeWay: () => {},
       offer: async () => ({ end: "cancelled" }),
       known: (connected) => void told.push(connected),
+      came: () => {},
     });
     fresh.follow({ here: true, busy: false });
     assert.deepEqual([standing(), held()], [["cloud-copy"], [true, true]]);
