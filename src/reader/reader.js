@@ -1847,7 +1847,8 @@ let listWordSaid = false;
  * (Michał's rule of 2026-11-30: news a reader should have is said once,
  * where they are). The sentence names what matters to a reader of a tool
  * that promised no cloud: the cloud is theirs, only a press sends anything,
- * and nothing goes to re/read's authors. The button leads to the settings.
+ * and nothing goes to re/read's authors. The button leads to the page of the
+ * sync, as every door of it does (D408).
  *
  * The terms of the word about the list (`offerListWord`), and three more:
  * a list with a document in it, a device known to have no connection, and
@@ -1863,7 +1864,7 @@ function offerCloudWord() {
   offerMarkRemoval(null);
   noticeOffer = "cloud";
   listWordSaid = true;
-  const label = t("options_cloud_setup");
+  const label = t("reader_cloud_open");
   noticeAct.removeAttribute("data-label");
   noticeAct.removeAttribute("data-title");
   noticeAct.style.removeProperty("min-width");
@@ -8362,12 +8363,16 @@ let cloudOpener = null;
 
 /**
  * The copy's page opened by one of its doors - a real step, as the
- * highlights are, so Back returns to what stood here.
+ * highlights are, so Back returns to what stood here. The same page on a
+ * device with no cloud connected (D408). Whoever comes here has heard the
+ * word about syncing (D381), by its own button or by another door, so it is
+ * answered for and not said again.
  *
  * @param {HTMLElement | null} opener
  */
 function openCloud(opener) {
   hideNotice();
+  if (!settings.cloudWordSaid) void answerCloudWord();
   // A page read live has no entry of its own: under this one lies the list.
   const over = marksShown !== null ? "marks" : shown !== null && shown.origin !== "live" ? "doc" : "list";
   cloudOpener = opener;
@@ -8375,29 +8380,6 @@ function openCloud(opener) {
   showCloud(over);
   // The door pressed is out of sight now, and the focus with it.
   cloudTitle?.focus({ preventScroll: true });
-}
-
-/**
- * The settings where a cloud is connected, over the list. Whoever goes
- * there has heard the word about syncing (D381), by its own button or by a
- * door that says the same, so it is answered for and not said again.
- */
-function setUpCloud() {
-  if (noticeOffer === "cloud") hideNotice();
-  if (!settings.cloudWordSaid) void answerCloudWord();
-  openRoom("settings", "cloud-copy");
-}
-
-/**
- * One of the list's two doors to the sync (D383): the cloud beside the
- * page's name, the button of the part under Import and export. Both stand
- * with a connection and without one, and lead where the next step is.
- *
- * @param {HTMLElement | null} door
- */
-function onCloudDoor(door) {
-  if (cloudHere === true) openCloud(door);
-  else setUpCloud();
 }
 
 /**
@@ -15136,13 +15118,9 @@ noticeAct?.addEventListener("click", () => {
     void keepPagesToReader();
     return;
   }
-  // The settings of the sync (D381), at their own place on the page.
-  if (noticeOffer === "cloud") {
-    setUpCloud();
-    return;
-  }
-  // Deletions that wait for the reader (D407), at the page with Download.
-  if (noticeOffer === "deletions") {
+  // The word about syncing (D381), and the deletions that wait for the
+  // reader (D407): both at the page of the sync.
+  if (noticeOffer === "cloud" || noticeOffer === "deletions") {
     openCloud(null);
     return;
   }
@@ -16362,16 +16340,16 @@ navMarks?.addEventListener("click", () => {
 });
 
 // The page of the copy in the reader's cloud (D370), by the menu's row and
-// by the list's two doors (D383), which lead to the settings while there is
-// no such page. The keyboard goes back to the menu's button from the first:
-// its row is put away.
+// by the list's two doors (D383), with a connection and without one (D408):
+// one place, whose own frame leads on to the settings. The keyboard goes back
+// to the menu's button from the first: its row is put away.
 navCloud?.addEventListener("click", () => {
   setPanel(menuButton, menuPanel, false);
   openCloud(menuButton);
 });
-libraryCloudLink?.addEventListener("click", () => onCloudDoor(libraryCloudLink));
-cloudSettings?.addEventListener("click", setUpCloud);
-libraryCloudDoor?.addEventListener("click", () => onCloudDoor(libraryCloudDoor));
+libraryCloudLink?.addEventListener("click", () => openCloud(libraryCloudLink));
+libraryCloudDoor?.addEventListener("click", () => openCloud(libraryCloudDoor));
+cloudSettings?.addEventListener("click", () => openRoom("settings", "cloud-copy"));
 
 // The document's note row (D282), the act beside the note under the title
 // (D284) and the note act on the document's highlights page: three doors to

@@ -90,8 +90,8 @@ describe("the word about syncing (D381) - when it is said", () => {
     assert.equal(told.notice.hidden, false);
     assert.equal(told.noticeText.textContent, "reader_cloud_notice");
     assert.equal(told.noticeAct.hidden, false);
-    assert.equal(told.noticeAct.textContent, "options_cloud_setup");
-    assert.deepEqual([...told.attributes], [["aria-label", "options_cloud_setup"]], "the button still wears another act's marks");
+    assert.equal(told.noticeAct.textContent, "reader_cloud_open");
+    assert.deepEqual([...told.attributes], [["aria-label", "reader_cloud_open"]], "the button still wears another act's marks");
     assert.equal(told.now().noticeOffer, "cloud");
   });
 
@@ -162,31 +162,26 @@ describe("the word about syncing (D381) - its answers", () => {
     assert.equal(told.notice.hidden, true);
   });
 
-  it("is stored by the button too, which opens the settings where the sync is", async () => {
-    assert.match(reader, /if \(noticeOffer === "cloud"\) \{\s*setUpCloud\(\);\s*return;/);
+  it("is stored by the button too, which opens the page of the sync (D408)", async () => {
+    assert.match(reader, /if \(noticeOffer === "cloud" \|\| noticeOffer === "deletions"\) \{\s*openCloud\(null\);\s*return;/);
     assert.match(await source("src/options/options.html"), /<h3 id="cloud-copy" data-i18n="cloud_title">/);
   });
 });
 
 describe("the word about syncing (D381) - a door that says the same (D383)", () => {
-  /** @param {{ said: boolean, offer: string | null }} how */
-  const pressed = ({ said, offer }) => {
+  /** @param {boolean} said */
+  const pressed = (said) => {
     /** @type {string[]} */
     const done = [];
-    new Function("noticeOffer", "settings", "hideNotice", "answerCloudWord", "openRoom", bodyOf(reader, "setUpCloud").slice(1, -1))(
-      offer, { cloudWordSaid: said }, () => done.push("hide"), () => done.push("answer"), (/** @type {string[]} */ ...to) => done.push(to.join("#")),
+    new Function("settings", "hideNotice", "answerCloudWord", "marksShown", "shown", "history", "cloudState", "showCloud", "cloudTitle", "opener", `let cloudOpener; ${bodyOf(reader, "openCloud").slice(1, -1)}`)(
+      { cloudWordSaid: said }, () => done.push("hide"), () => done.push("answer"), null, null, { pushState() {} }, () => null, (/** @type {string} */ over) => done.push(`page over ${over}`), null, null,
     );
     return done;
   };
 
-  it("answers for the word as its own button does, and only while it is owed", () => {
-    assert.deepEqual(pressed({ said: false, offer: "cloud" }), ["hide", "answer", "settings#cloud-copy"]);
-    assert.deepEqual(pressed({ said: false, offer: null }), ["answer", "settings#cloud-copy"]);
-    assert.deepEqual(pressed({ said: true, offer: null }), ["settings#cloud-copy"]);
-  });
-
-  it("leaves another sentence over the list alone", () => {
-    assert.deepEqual(pressed({ said: true, offer: "list" }), ["settings#cloud-copy"]);
+  it("answers for the word as its own button does, whatever door led to the page, and only while it is owed", () => {
+    assert.deepEqual(pressed(false), ["hide", "answer", "page over list"]);
+    assert.deepEqual(pressed(true), ["hide", "page over list"]);
   });
 });
 

@@ -167,23 +167,16 @@ describe("the copy's page as a view of the reader (D370)", () => {
 
   it("opens by the menu's row, which puts the menu away, and by the list's two doors", () => {
     assert.match(reader, /navCloud\?\.addEventListener\("click", \(\) => \{\s*setPanel\(menuButton, menuPanel, false\);\s*openCloud\(menuButton\);\s*\}\);/);
-    // The doors stand without a connection too (D383): then there is no
-    // page to open, and they lead to the settings where one is made.
+    // With a connection and without one (D408), each naming itself: the
+    // keyboard has to know where to go back to.
     for (const door of ["libraryCloudLink", "libraryCloudDoor"]) {
-      assert.ok(reader.includes(`${door}?.addEventListener("click", () => onCloudDoor(${door}));`), door);
+      assert.ok(reader.includes(`${door}?.addEventListener("click", () => openCloud(${door}));`), door);
     }
   });
 
-  it("is where a door leads on a connected device, and the settings on any other", () => {
-    for (const [here, leads] of /** @type {[boolean | null, string][]} */ ([[true, "page"], [false, "settings"], [null, "settings"]])) {
-      /** @type {string[]} */
-      const went = [];
-      new Function("cloudHere", "door", "openCloud", "setUpCloud", bodyOf(reader, "onCloudDoor").slice(1, -1))(
-        here, "the door", (/** @type {unknown} */ door) => went.push("page", String(door)), () => went.push("settings"),
-      );
-      assert.equal(went[0], leads, String(here));
-      if (leads === "page") assert.equal(went[1], "the door", "the keyboard does not know where to go back to");
-    }
+  it("is the only way from the list to the settings of the sync (D408)", () => {
+    assert.equal(reader.split('openRoom("settings", "cloud-copy")').length - 1, 1, "another door goes past the page");
+    assert.match(reader, /cloudSettings\?\.addEventListener\("click", \(\) => openRoom\("settings", "cloud-copy"\)\);/);
   });
 });
 
@@ -219,13 +212,21 @@ describe("where the copy stands on the page (D370)", () => {
     // Over the buttons: where they send is known before one is pressed.
     assert.match(page, /<div id="cloud-connection" class="cloud-connection" hidden>\s*<p id="cloud-connection-where"><\/p>[\s\S]*?<button type="button" id="cloud-settings" data-i18n="reader_cloud_settings">[^<]*<\/button>\s*<\/div>/);
     assert.ok(page.indexOf('id="cloud-settings"') < page.indexOf('id="cloud-send"'));
-    assert.match(reader, /cloudSettings\?\.addEventListener\("click", setUpCloud\);/);
     const settings = await source("src/options/options.html");
     const connected = settings.slice(settings.indexOf('id="cloud-connected"'), settings.indexOf('id="cloud-apps"'));
     assert.match(connected, /data-i18n="options_cloud_where_to_send">[^<]*<\/p>\s*<p class="inline">\s*<button type="button" id="cloud-page" data-i18n="reader_cloud_open">/);
     assert.match(await source("src/options/options.js"), /for \(const id of \["nav-cloud", "cloud-page"\]\)[\s\S]{0,200}?askReader\(\{ act: "view", view: "cloud" \}\);/);
     assert.match(guide, /\*\*Sync settings\*\* in it opens the settings of the connection\./);
     assert.match(guide, /has the button \*\*Go to sync\*\*, which leads back to this page\./);
+  });
+
+  it("dresses the way to set it up as the buttons beside it, a finger high, and greys the choices that cannot be made (D408)", () => {
+    const bare = styles.replace(/\/\*[\s\S]*?\*\//g, "");
+    const size = "min-height: var\\(--list-control\\);[^}]*padding: 0\\.2rem 0\\.9rem;\\s*font-size: var\\(--list-control-text\\);";
+    assert.match(bare, new RegExp(`\\.cloud-connection\\[data-cloud="off"\\] > button \\{\\s*${size}`));
+    assert.match(bare, new RegExp(`\\.transfer button \\{\\s*${size}`));
+    assert.match(bare, /\.cloud-connection > button::before \{[^}]*height: 44px;/);
+    assert.match(bare, /\.cloud-copy > \.transfer-option:has\(input:disabled\) \{\s*color: var\(--page-disabled\);/);
   });
 
   it("says under the buttons how the data is protected, in the words of the part under the list, and once (D389)", async () => {
@@ -244,7 +245,7 @@ describe("where the copy stands on the page (D370)", () => {
     assert.doesNotMatch(section("transfer"), / id="[^"]*cloud/, "the files' part still holds a door of the sync");
     assert.match(
       section("library-cloud"),
-      /^<section id="library-cloud" class="transfer-section library-cloud" aria-labelledby="library-cloud-title" hidden>\s*<h2 id="library-cloud-title" data-i18n="cloud_title">[^<]*<\/h2>\s*<p class="hint" id="library-cloud-about" data-i18n="reader_cloud_about">[^<]*<\/p>\s*<p class="hint" data-i18n="reader_cloud_safe">[^<]*<\/p>\s*<p class="transfer">\s*<button type="button" id="library-cloud-link" aria-labelledby="library-cloud-title library-cloud-link" data-i18n="options_cloud_setup">[^<]*<\/button>\s*<\/p>\s*$/,
+      /^<section id="library-cloud" class="transfer-section library-cloud" aria-labelledby="library-cloud-title" hidden>\s*<h2 id="library-cloud-title" data-i18n="cloud_title">[^<]*<\/h2>\s*<p class="hint" id="library-cloud-about" data-i18n="reader_cloud_about">[^<]*<\/p>\s*<p class="hint" data-i18n="reader_cloud_safe">[^<]*<\/p>\s*<p class="transfer">\s*<button type="button" id="library-cloud-link" aria-labelledby="library-cloud-title library-cloud-link" data-i18n="reader_cloud_open">[^<]*<\/button>\s*<\/p>\s*$/,
     );
     assert.ok(list.indexOf('id="transfer"') < list.indexOf('id="library-cloud"'));
     assert.deepEqual(
@@ -280,7 +281,7 @@ describe("where the copy stands on the page (D370)", () => {
       const title = catalog.cloud_title.message;
       assert.ok(catalog.options_cloud_where_to_send.message.includes(title), `${locale}: the settings do not name the page's row`);
       assert.ok(!catalog.options_cloud_where_to_send.message.includes(catalog.transfer_heading.message), locale);
-      // The struck-through cloud is named as the sync is, and then what a press does.
+      // The struck-through cloud is named as the sync is, and then that nothing is connected.
       assert.ok(catalog.reader_cloud_off.message.startsWith(title) && catalog.reader_cloud_off.message.length > title.length + 3, locale);
       for (const key of ["reader_cloud_about", "reader_cloud_about_dropbox"]) assert.ok(catalog[key].message.includes("WebDAV"), `${locale} ${key}`);
       // What is done to the data before Send, by the button's own name, and
@@ -290,8 +291,8 @@ describe("where the copy stands on the page (D370)", () => {
       assert.ok(sealed.length > 0 && safe.includes(sealed) && catalog.options_cloud_intro.message.includes(sealed), `${locale}: the encryption is called otherwise than in the settings`);
       assert.ok(safe.includes(catalog.reader_cloud_send.message), `${locale}: Send is not named`);
     }
-    assert.match(guide, /\*\*Where to find it\.\*\* At the end of the line with the reading list's title there is a cloud icon\. While no cloud is connected the cloud is struck through, and pressing it opens the settings described above\. Once the device is connected the cloud is whole, and pressing it opens the page with \*\*Send\*\* and \*\*Download\*\*\./);
-    assert.match(guide, /\*\*The page\.\*\* Once a device is connected, the menu of the reader, of the saved phrases and of the settings also has a \*\*Sync through your cloud\*\* row, which opens the same page\./);
+    assert.match(guide, /\*\*Where to find it\.\*\* At the end of the line with the reading list's title there is a cloud icon\. Pressing it opens the page \*\*Sync through your cloud\*\*, with \*\*Send\*\* and \*\*Download\*\*\. While no cloud is connected the icon is struck through\. The same page is opened by the \*\*Sync through your cloud\*\* row in the menu of the reader, of the saved phrases and of the settings/);
+    assert.match(guide, /While no cloud is connected, the frame has the button \*\*Set up sync\*\* instead, which opens the settings described above, and the buttons and the switches on the page cannot be pressed\./);
     assert.match(guide, /Keep the tab open until a sending or a download ends\. You can leave the page for the reading list or a document in the same tab in the meantime: the work goes on/);
     assert.match(guide, /A document that was to be deleted here stays if you open it after pressing \*\*Download\*\* in the frame; the next download asks about it again, unless you have read on in it by then\./);
     assert.match(privacy, /\*\*Send\*\* or \*\*Download\*\* on the page \*\*Sync through your cloud\*\* in the reader/);

@@ -1106,6 +1106,12 @@
   "reader_cloud_safe": {
     "message": "Vos données sont chiffrées sur cet appareil avant l'envoi (chiffrement de bout en bout). Quand vous appuyez sur « Envoyer » ou activez l'envoi automatique, les fichiers chiffrés sont envoyés uniquement à votre propre cloud, et nulle part ailleurs. La clé de chiffrement reste sur vos appareils et n'est envoyée nulle part. Nous ne recevons ni les données ni la clé."
   },
+  "reader_cloud_no_connection_dropbox": {
+    "message": "Cet appareil n'est connecté à aucun cloud. Pour envoyer et télécharger, connectez-le à votre Dropbox ou à un autre cloud avec WebDAV (par exemple Nextcloud)."
+  },
+  "reader_cloud_set_up": {
+    "message": "Configurer la synchronisation"
+  },
   "reader_cloud_settings": {
     "message": "Paramètres de synchronisation"
   },
@@ -1113,7 +1119,7 @@
     "message": "Aller à la synchronisation"
   },
   "reader_cloud_off": {
-    "message": "Synchronisation via votre cloud : configurer"
+    "message": "Synchronisation via votre cloud : non configurée"
   },
   "reader_import_waits": {
     "message": "Pour importer un fichier, attendez la fin du téléchargement sur la page « Synchronisation via votre cloud »."
@@ -1185,7 +1191,7 @@
     }
   },
   "reader_cloud_no_connection": {
-    "message": "Cet appareil n'est plus connecté à votre cloud. Reconnectez-le dans les paramètres, sous Données et copies."
+    "message": "Cet appareil n'est connecté à aucun cloud. Pour envoyer et télécharger, connectez-le à votre propre cloud avec WebDAV (par exemple Nextcloud)."
   },
   "reader_cloud_in_settings": {
     "message": "Rien n'a été envoyé. La connexion se trouve dans les paramètres, sous Données et copies : « Modifier la connexion »."
