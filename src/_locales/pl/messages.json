@@ -1621,6 +1621,9 @@
   "reader_cloud_safe": {
     "message": "Dane są szyfrowane na tym urządzeniu przed wysłaniem (szyfrowanie end-to-end). Gdy naciśniesz „Wyślij”, zaszyfrowane pliki są wysyłane tylko do twojej własnej chmury i nigdzie indziej. Klucz szyfrowania zostaje na twoich urządzeniach i nie jest nigdzie wysyłany. My nie otrzymujemy ani danych, ani klucza."
   },
+  "reader_cloud_settings": {
+    "message": "Ustawienia synchronizacji"
+  },
   "reader_cloud_open": {
     "message": "Przejdź do synchronizacji"
   },
@@ -4091,7 +4094,7 @@
     }
   },
   "options_cloud_where_to_send": {
-    "message": "Żeby wysłać kopię albo pobrać to, co wysłały inne urządzenia, przejdź do czytelni i wybierz z menu „Synchronizacja przez twoją chmurę”."
+    "message": "Przyciski „Wyślij” i „Pobierz” są na stronie „Synchronizacja przez twoją chmurę”."
   },
   "options_cloud_show_code": {
     "message": "Pokaż kod"

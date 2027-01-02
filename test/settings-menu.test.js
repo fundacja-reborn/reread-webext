@@ -35,14 +35,14 @@ describe("the settings page's menu", () => {
 
   it("leads to the page of the sync, and so does the menu of the saved phrases - on a connected device (D393)", async () => {
     // Michał's report, 2027-01-01: the row was in the reader's menu alone.
-    for (const { page, name } of [{ page: "options/options", name: 'document.getElementById("nav-cloud")' }, { page: "vocab/vocab", name: "navCloud" }]) {
+    for (const { page, name } of [{ page: "options/options", name: 'for (const id of ["nav-cloud", "cloud-page"]) {\n  document.getElementById(id)' }, { page: "vocab/vocab", name: "navCloud" }]) {
       const markup = await source(`${page}.html`);
       const menu = markup.slice(markup.indexOf('id="menu-panel"'), markup.indexOf("</nav>", markup.indexOf('id="menu-panel"')));
       assert.match(menu, /<button id="nav-cloud" type="button" data-i18n="cloud_title" hidden>/, `${page}: no row, or one that is seen before the device was asked`);
       const script = await source(`${page}.js`);
       const from = script.indexOf(`${name}?.addEventListener("click"`);
       assert.ok(from > 0, `${page}: the row does nothing`);
-      const press = script.slice(from, script.indexOf("\n});", from));
+      const press = script.slice(from, from + script.slice(from).search(/\n *\}\);/));
       assert.match(press, /if \(inReader\) \{\s*askReader\(\{ act: "view", view: "cloud" \}\);\s*return;\s*\}/, `${page}: the row navigates the frame`);
       assert.match(press, /sendMessage\(\{ kind: Message\.OPEN_CLOUD \}\)/, `${page}: the row does not go through the background`);
     }

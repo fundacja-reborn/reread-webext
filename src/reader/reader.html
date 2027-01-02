@@ -1730,11 +1730,19 @@
         <p class="hint" data-i18n="reader_cloud_hint">
           To sync your devices, press "Send" on one of them, and then "Download" on another. "Send" writes an encrypted copy of the whole reading list to your cloud, with the highlights, the reading positions and the saved phrases. "Download" shows what is new from your other devices, and adds it here when you confirm. Documents that are already on the other side are not transferred again.
         </p>
-        <!-- Two reasons the buttons may be grey here with nothing else on
-             the page to show for it: the connection was taken away in the
-             settings, or a file is being written or read in the reading
-             list. -->
-        <p class="hint" id="cloud-none" data-i18n="reader_cloud_no_connection" hidden>This device is no longer connected to your cloud. Connect it again in the settings, under Data and copies.</p>
+        <!-- Where the two buttons under it send and read, and the way to
+             the settings that say so (D405, Michał's ask). The address is
+             the reader's own, read off this device; nothing is asked of the
+             server. -->
+        <div id="cloud-connection" class="cloud-connection" hidden>
+          <p id="cloud-connection-where"></p>
+          <!-- Two reasons the buttons may be grey here with nothing else on
+               the page to show for it: the connection was taken away in the
+               settings, or a file is being written or read in the reading
+               list. -->
+          <p id="cloud-none" data-i18n="reader_cloud_no_connection" hidden>This device is no longer connected to your cloud. Connect it again in the settings, under Data and copies.</p>
+          <button type="button" id="cloud-settings" data-i18n="reader_cloud_settings">Sync settings</button>
+        </div>
         <p class="hint" id="cloud-waits" data-i18n="reader_cloud_waits" hidden>Wait until the export or import of a file in the reading list ends.</p>
         <p class="transfer">
           <button type="button" id="cloud-send" data-i18n="reader_cloud_send">Send</button>
