@@ -1796,6 +1796,12 @@ body.reader:is([data-view="list"], [data-view="marks"], [data-view="cloud"]) #pa
   display: none;
 }
 
+/* A press on a picture shows it over the whole window (D318, and large ones
+   too since D404). */
+#content img[src] {
+  cursor: zoom-in;
+}
+
 /* On dark paper a photograph at full brightness is a lamp in the text;
    dimmed a little it reads as part of the page. `auto` follows the browser
    the way the palettes do; a sepia or light page under a dark browser
@@ -5152,7 +5158,7 @@ body.reader:has(#mark-bar:not([hidden])) {
 
 /* How the pictures a document keeps stand in its text (D318, the Pictures
    row of the Aa panel). `large` is the default and has no rule: the picture
-   as the rules above draw it. The two names under it are for a screen where
+   as the rules above draw it, a press on it included (D404). The two names under it are for a screen where
    a picture costs too much of the page - an e-ink reader read by pages,
    where a picture is one line to the cutter and is never cut in two, so one
    that does not fit the rest of a page moves whole to the next and leaves
@@ -5196,11 +5202,10 @@ body.reader:has(#mark-bar:not([hidden])) {
 :root[data-reader-pictures="small"] #article #content img {
   max-width: min(100%, calc(var(--picture-cap) * var(--picture-ratio, 100)));
   max-height: var(--picture-cap);
-  cursor: zoom-in;
 }
 
-/* One picture over the whole window (D318): the dialog a press on a small
-   picture opens. The page's own paper edge to edge, not a veil over the
+/* One picture over the whole window (D318): the dialog a press on a picture
+   opens. The page's own paper edge to edge, not a veil over the
    text - a veil is a grey an e-ink panel dithers, and the picture is what
    is looked at here - with the picture as large as the window lets it
    stand and never larger than it is. A press on the picture or the paper
