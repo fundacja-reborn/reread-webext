@@ -57,6 +57,23 @@ function inLink(node) {
   return link === null ? "" : link.hasAttribute("href") ? " in a link" : " in <a> without an address";
 }
 
+/**
+ * How far the letter the browser names stands from the finger. In a paragraph
+ * inside an inline element WebKit names one from another line (D403), and the
+ * reader then takes nothing.
+ *
+ * @param {{ offsetNode: Node, offset: number } | null} caret @param {number} x @param {number} y
+ */
+function awayFrom(caret, x, y) {
+  if (!(caret?.offsetNode instanceof Text) || caret.offsetNode.length === 0) return "";
+  const range = document.createRange();
+  const at = Math.min(caret.offset, caret.offsetNode.length - 1);
+  range.setStart(caret.offsetNode, at);
+  range.setEnd(caret.offsetNode, at + 1);
+  const box = range.getBoundingClientRect();
+  return `, letter ${Math.round(box.left - x)} right and ${Math.round((box.top + box.bottom) / 2 - y)} down from the finger`;
+}
+
 export function keepTouches() {
   /** @type {{ at: number, from: string }[]} */
   let scrolls = [];
@@ -75,7 +92,7 @@ export function keepTouches() {
     const caret = document.caretPositionFromPoint?.(x, y) ?? null;
     const painted = PAINTED.filter((name) => (CSS.highlights?.get(name)?.size ?? 0) > 0);
     return [
-      `caret ${caret === null ? "none" : nameOf(caret.offsetNode)}${inLink(caret?.offsetNode ?? null)}`,
+      `caret ${caret === null ? "none" : nameOf(caret.offsetNode)}${inLink(caret?.offsetNode ?? null)}${awayFrom(caret, x, y)}`,
       `layers ${document.elementsFromPoint(x, y).slice(0, 5).map(nameOf).join(" > ")}`,
       `took ${painted.length === 0 ? "nothing" : painted.join("+")}`,
       recent(),
