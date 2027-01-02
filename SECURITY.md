@@ -1,6 +1,6 @@
 # Security policy
 
-re/read asks for `<all_urls>` and reads the page you are on, so it holds itself to a short list of promises: nothing you read, select or save leaves your device, except the copy you send to your own cloud yourself, which is encrypted on your device first ([PRIVACY.md](PRIVACY.md)); the page you read is not changed beyond underlines and a bubble; and the package in the stores is the code in this repository - unminified, with the three third-party components vendored byte for byte and checksummed on every build (`vendor/`, `tools/check-vendor.sh`). A way to break any of these promises is a security issue, whether or not it takes a hostile page to trigger it.
+re/read asks for `<all_urls>` and reads the page you are on, so it holds itself to a short list of promises: nothing you read, select or save leaves your device, except the copy that goes to your own cloud once you set that up, which is encrypted on your device first ([PRIVACY.md](PRIVACY.md)); the page you read is not changed beyond underlines and a bubble; and the package in the stores is the code in this repository - unminified, with the three third-party components vendored byte for byte and checksummed on every build (`vendor/`, `tools/check-vendor.sh`). A way to break any of these promises is a security issue, whether or not it takes a hostile page to trigger it.
 
 ## Reporting a vulnerability
 
@@ -26,7 +26,7 @@ update extensions on their own; there are no maintained older lines.
 
 ## What counts
 
-- Anything that makes text, selections, vocabulary, notes or the addresses of pages you read leave the device unencrypted, or go anywhere other than the cloud you connected, or without a press on **Send**; and any contact with a server other than the ones [PRIVACY.md](PRIVACY.md) lists - and those only on a click, never on their own.
+- Anything that makes text, selections, vocabulary, notes or the addresses of pages you read leave the device unencrypted, or go anywhere other than the cloud you connected, or go there without a press on **Send** while **Send automatically** is off; anything that deletes what is on the device because of a copy in the cloud without the reader's confirmation; and any contact with a server other than the ones [PRIVACY.md](PRIVACY.md) lists - and those only on a click, except the cloud you connected while **Send automatically** or **Download automatically** is on.
 - Anything that sends the key of the copy in your cloud anywhere, lets somebody without it read the copy or put into it something re/read takes for yours, or hands the password or the token the device connects with to anyone but the server they are for.
 - A page's content running as script inside the extension - its reader, options page, popup or
   background - or reaching the extension's database from a page.

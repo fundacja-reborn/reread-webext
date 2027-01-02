@@ -1073,7 +1073,7 @@
     "message": "Sie können Ihre Leseliste, Ihre Markierungen und Ihren gespeicherten Wortschatz zwischen Ihren Geräten über Ihre Dropbox oder eine andere Cloud mit WebDAV (zum Beispiel Nextcloud) synchronisieren."
   },
   "reader_cloud_safe": {
-    "message": "Ihre Daten werden auf diesem Gerät verschlüsselt, bevor sie gesendet werden (Ende-zu-Ende-Verschlüsselung). Wenn Sie „Senden“ drücken, werden die verschlüsselten Dateien nur in Ihre eigene Cloud gesendet und nirgendwo anders hin. Der Schlüssel bleibt auf Ihren Geräten und wird nirgendwohin gesendet. Wir erhalten weder die Daten noch den Schlüssel."
+    "message": "Ihre Daten werden auf diesem Gerät verschlüsselt, bevor sie gesendet werden (Ende-zu-Ende-Verschlüsselung). Wenn Sie „Senden“ drücken oder das automatische Senden einschalten, werden die verschlüsselten Dateien nur in Ihre eigene Cloud gesendet und nirgendwo anders hin. Der Schlüssel bleibt auf Ihren Geräten und wird nirgendwohin gesendet. Wir erhalten weder die Daten noch den Schlüssel."
   },
   "reader_cloud_open": {
     "message": "Zur Synchronisierung"
@@ -1650,7 +1650,46 @@
   "reader_note_line": { "message": "Notiz:" },
   "reader_line_add": { "message": "hinzufügen" },
   "reader_list_notice": { "message": "Die Liste beginnt jetzt mit dem Dokument, das Sie zuletzt geöffnet oder hinzugefügt haben. Die Reihenfolge ändern Sie über der Liste. Dokumente können Tags haben: Sie fügen sie unter dem Titel eines geöffneten Dokuments hinzu." },
-  "reader_cloud_notice": { "message": "Neu: Synchronisierung über Ihre Cloud. Daten verlassen das Gerät nur, wenn Sie „Senden“ drücken, und gehen nie an uns." },
+  "reader_cloud_came": {
+    "message": "Aus Ihrer Cloud heruntergeladen: $PARTS$.",
+    "placeholders": {
+      "parts": { "content": "$1", "example": "3 new documents, 12 new phrases" }
+    }
+  },
+  "reader_cloud_came_documents_one": {
+    "message": "$COUNT$ neues Dokument",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_came_documents_other": {
+    "message": "$COUNT$ neue Dokumente",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_came_phrases_one": {
+    "message": "$COUNT$ neue Phrase",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_came_phrases_other": {
+    "message": "$COUNT$ neue Phrasen",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_deletions_notice": {
+    "message": "Auf einem anderen Gerät wurde etwas gelöscht, das hier noch ist. Entscheiden Sie auf der Seite der Synchronisierung."
+  },
+  "reader_cloud_deletions_wait": {
+    "message": "Auf Ihren anderen Geräten gelöscht und hier noch vorhanden: $COUNT$. Drücken Sie „Herunterladen“, um zu entscheiden.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_notice": { "message": "Neu: Synchronisierung über Ihre Cloud. Ihre Daten werden verschlüsselt nur dorthin gesendet und gehen nie an uns." },
   "reader_tags_change": { "message": "Tags dieses Dokuments ändern" },
   "reader_tags_filter_title": { "message": "Liste nach Tags filtern" },
   "reader_tags_untagged": { "message": "Ohne Tags" },
@@ -2886,17 +2925,47 @@
       "when": { "content": "$1", "example": "Dec 31, 2026, 6:09 PM" }
     }
   },
+  "cloud_auto_send": {
+    "message": "Automatisch senden"
+  },
+  "cloud_auto_send_note": {
+    "message": "Nachdem Sie ein Dokument hinzugefügt haben und wenn Sie aus einem Dokument zur Leseliste zurückkehren, sofern sich etwas geändert hat. Nur solange re/read geöffnet ist."
+  },
+  "cloud_auto_send_failed": {
+    "message": "Das automatische Senden ist fehlgeschlagen ($WHEN$).",
+    "placeholders": {
+      "when": { "content": "$1", "example": "Dec 31, 2026, 6:09 PM" }
+    }
+  },
+  "cloud_auto_receive": {
+    "message": "Automatisch herunterladen"
+  },
+  "cloud_auto_receive_note": {
+    "message": "Wenn Sie die Leseliste öffnen, höchstens alle 15 Minuten. Neues von Ihren anderen Geräten wird ohne Rückfrage hinzugefügt. Was dort gelöscht wurde, wird hier erst gelöscht, wenn Sie es bestätigen."
+  },
+  "cloud_auto_receive_failed": {
+    "message": "Das automatische Herunterladen ist fehlgeschlagen ($WHEN$).",
+    "placeholders": {
+      "when": { "content": "$1", "example": "Dec 31, 2026, 6:09 PM" }
+    }
+  },
+  "cloud_auto_stopped": {
+    "message": "re/read versucht es nicht von selbst noch einmal, bis „Senden“ oder „Herunterladen“ gelingt oder Sie die Verbindung in den Einstellungen ändern."
+  },
+  "cloud_auto_no_consent": {
+    "message": "Es wurde nichts eingeschaltet, weil der Browser Ihre Zustimmung nicht erhalten hat."
+  },
   "options_keywords_cloud": {
-    "message": "Cloud, Server, WebDAV, Nextcloud, Synchronisierung, Verschlüsselung"
+    "message": "Cloud, Server, WebDAV, Nextcloud, Synchronisierung, automatisch, Verschlüsselung"
   },
   "options_keywords_cloud_dropbox": {
-    "message": "Cloud, Server, WebDAV, Nextcloud, Dropbox, Synchronisierung, Verschlüsselung"
+    "message": "Cloud, Server, WebDAV, Nextcloud, Dropbox, Synchronisierung, automatisch, Verschlüsselung"
   },
   "options_cloud_intro": {
-    "message": "Optional. Synchronisieren Sie Ihre Leseliste, Ihre Markierungen und Ihren gespeicherten Wortschatz zwischen Ihren Geräten über Ihren eigenen Server (WebDAV, zum Beispiel Nextcloud). Die Synchronisierung erfolgt von Hand: Sie drücken „Senden“ auf einem Gerät und „Herunterladen“ auf einem anderen, und im Hintergrund geschieht nichts. Ihre Daten bleiben auf diesem Gerät und werden nie an uns gesendet. In Ihrer Cloud liegt nur eine verschlüsselte Kopie: re/read verschlüsselt sie auf diesem Gerät vor dem Senden (Ende-zu-Ende-Verschlüsselung). Ohne den Code der Kopie kann niemand sie lesen, und re/read sendet diesen Code nirgendwohin."
+    "message": "Optional. Synchronisieren Sie Ihre Leseliste, Ihre Markierungen und Ihren gespeicherten Wortschatz zwischen Ihren Geräten über Ihren eigenen Server (WebDAV, zum Beispiel Nextcloud). Sie drücken „Senden“ auf einem Gerät und „Herunterladen“ auf einem anderen. Sie können auch die automatische Synchronisierung einschalten, die nur funktioniert, solange re/read geöffnet ist. Ihre Daten bleiben auf diesem Gerät und werden nie an uns gesendet. In Ihrer Cloud liegt nur eine verschlüsselte Kopie: re/read verschlüsselt sie auf diesem Gerät vor dem Senden (Ende-zu-Ende-Verschlüsselung). Ohne den Code der Kopie kann niemand sie lesen, und re/read sendet diesen Code nirgendwohin."
   },
   "options_cloud_intro_dropbox": {
-    "message": "Optional. Synchronisieren Sie Ihre Leseliste, Ihre Markierungen und Ihren gespeicherten Wortschatz zwischen Ihren Geräten über Ihre Dropbox oder Ihren eigenen Server (WebDAV, zum Beispiel Nextcloud). Die Synchronisierung erfolgt von Hand: Sie drücken „Senden“ auf einem Gerät und „Herunterladen“ auf einem anderen, und im Hintergrund geschieht nichts. Ihre Daten bleiben auf diesem Gerät und werden nie an uns gesendet. In Ihrer Cloud liegt nur eine verschlüsselte Kopie: re/read verschlüsselt sie auf diesem Gerät vor dem Senden (Ende-zu-Ende-Verschlüsselung). Ohne den Code der Kopie kann niemand sie lesen, und re/read sendet diesen Code nirgendwohin."
+    "message": "Optional. Synchronisieren Sie Ihre Leseliste, Ihre Markierungen und Ihren gespeicherten Wortschatz zwischen Ihren Geräten über Ihre Dropbox oder Ihren eigenen Server (WebDAV, zum Beispiel Nextcloud). Sie drücken „Senden“ auf einem Gerät und „Herunterladen“ auf einem anderen. Sie können auch die automatische Synchronisierung einschalten, die nur funktioniert, solange re/read geöffnet ist. Ihre Daten bleiben auf diesem Gerät und werden nie an uns gesendet. In Ihrer Cloud liegt nur eine verschlüsselte Kopie: re/read verschlüsselt sie auf diesem Gerät vor dem Senden (Ende-zu-Ende-Verschlüsselung). Ohne den Code der Kopie kann niemand sie lesen, und re/read sendet diesen Code nirgendwohin."
   },
   "options_cloud_article": {
     "message": "Ein Artikel in unserem Blog (auf Englisch) erklärt, wie die Synchronisierung funktioniert, was gesendet wird, wer was sehen kann und was zu tun ist, wenn Sie den Code verlieren:"

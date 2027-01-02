@@ -46,27 +46,34 @@ import { StorageError, StorageFault } from "./storage.js";
  *   key: Bytes,
  *   device: string,
  *   open: (state: Bytes) => Promise<{ ok: true, copy: C } | { ok: false, fault: "newer" | "damaged" }>,
- * }} asking `device` is this one's id, whose own state is nobody's news
- * @returns {Promise<{ standing: Standing, copies: C[], faults: string[] }>} `faults` says of each
- *   state that did not open why; a server that fails throws, as every call to it does
+ *   known?: (state: Standing["states"][number]) => boolean,
+ * }} asking `device` is this one's id, whose own state is nobody's news; a state that is `known` as
+ *   it stands is not fetched
+ * @returns {Promise<{ standing: Standing, copies: C[], sources: Standing["states"], faults: string[] }>}
+ *   `sources` are the states the copies came out of, one for each; `faults` says of each state that
+ *   did not open why; a server that fails throws, as every call to it does
  */
-export async function otherCopies({ storage, key, device, open }) {
+export async function otherCopies({ storage, key, device, open, known = () => false }) {
   const keys = await keysOf(key);
   const standing = standingOf(await listed(storage));
   const others = standing.states
-    .filter((state) => state.device !== device)
+    .filter((state) => state.device !== device && !known(state))
     .sort((a, b) => (b.modified ?? 0) - (a.modified ?? 0));
   /** @type {C[]} */
   const copies = [];
+  /** @type {Standing["states"]} */
+  const sources = [];
   /** @type {string[]} */
   const faults = [];
   for (const other of others) {
     const state = await getState(storage, keys, other.device, other.size);
     const opened = state.ok ? await open(state.content) : state;
-    if (opened.ok) copies.push(opened.copy);
-    else faults.push(opened.fault);
+    if (opened.ok) {
+      copies.push(opened.copy);
+      sources.push(other);
+    } else faults.push(opened.fault);
   }
-  return { standing, copies, faults };
+  return { standing, copies, sources, faults };
 }
 
 /**

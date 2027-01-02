@@ -153,7 +153,7 @@ describe("the copy's page as a view of the reader (D370)", () => {
 
   it("follows the view, and the files being written or read - and no selection", () => {
     assert.match(bodyOf(reader, "enterView"), /document\.body\.dataset\["view"\] = room;\s*followCloudCopy\(\);/);
-    assert.match(bodyOf(reader, "followCloudCopy"), /cloudCopy\.follow\(\{ here: cloudOnScreen\(\), covered: roomShown !== null, busy: exportBusy !== null \|\| importBusy \}\);/);
+    assert.match(bodyOf(reader, "followCloudCopy"), /cloudCopy\.follow\(\{\s*here: cloudOnScreen\(\),\s*covered: roomShown !== null,\s*busy: exportBusy !== null \|\| importBusy,\s*reading: document\.body\.dataset\["view"\] === "doc",\s*\}\);/);
     assert.match(bodyOf(reader, "setImportBusy"), /followCloudCopy\(\);/);
     // The settings and the saved phrases stand over the page without turning it (D396).
     assert.match(bodyOf(reader, "openRoom"), /roomShown = kind;\s*followCloudCopy\(\);/);
@@ -216,7 +216,8 @@ describe("where the copy stands on the page (D370)", () => {
 
   it("says under the buttons how the data is protected, in the words of the part under the list, and once (D389)", async () => {
     const page = section("cloud-copy");
-    assert.match(page, /<p id="cloud-status"[^>]*><\/p>\s*<!--[^>]*-->\s*<p class="hint cloud-safe" data-i18n="reader_cloud_safe">[^<]*<\/p>\s*$/);
+    // Between them the switches for what goes without a press (D406, D407), for the same reason under every answer.
+    assert.match(page, /<p id="cloud-status"[^>]*><\/p>\s*<!--[^>]*-->\s*<p class="hint transfer-option">\s*<label>\s*<input type="checkbox" id="cloud-auto-send"[^>]*>\s*<span data-i18n="cloud_auto_send">[^<]*<\/span>\s*<\/label>\s*<\/p>\s*<p class="hint transfer-option-note" id="cloud-auto-send-note"[^>]*>[^<]*<\/p>\s*<p class="hint transfer-option">\s*<label>\s*<input type="checkbox" id="cloud-auto-receive"[^>]*>\s*<span data-i18n="cloud_auto_receive">[^<]*<\/span>\s*<\/label>\s*<\/p>\s*<p class="hint transfer-option-note" id="cloud-auto-receive-note"[^>]*>[^<]*<\/p>\s*<p id="cloud-auto-trouble"[^>]* hidden><\/p>\s*<!--[^>]*-->\s*<p class="hint cloud-safe" data-i18n="reader_cloud_safe">[^<]*<\/p>\s*$/);
     for (const [locale, sealed] of Object.entries({ en: "end-to-end", pl: "end-to-end", de: "Ende-zu-Ende", fr: "de bout en bout", es: "de extremo a extremo", uk: "наскрізне" })) {
       const catalog = JSON.parse(await source(`src/_locales/${locale}/messages.json`));
       assert.ok(catalog.reader_cloud_safe.message.includes(sealed) && !catalog.reader_cloud_hint.message.includes(sealed), `${locale}: the page says it twice`);
@@ -283,9 +284,9 @@ describe("where the copy stands on the page (D370)", () => {
     assert.doesNotMatch(guide + privacy, /foot of the reading list/);
   });
 
-  it("is called syncing, and says in the same breath that it is done by hand with its two buttons (D377)", async () => {
+  it("is called syncing, and says in the same breath that it has two buttons, and a way to go by itself while re/read is open (D377, D406)", async () => {
     const SYNC = { en: /\bsync/i, pl: /synchroniz/i, de: /synchronis/i, fr: /synchronis/i, es: /sincroniz|sincronic/i, uk: /синхроніз/i };
-    const BY_HAND = { en: "manual", pl: "ręczna", de: "von Hand", fr: "manuelle", es: "manual", uk: "ручна" };
+    const BY_ITSELF = { en: "automatic sync, which works only while re/read is open", pl: "automatyczną synchronizację, która działa tylko wtedy, gdy re/read jest otwarte", de: "automatische Synchronisierung einschalten, die nur funktioniert, solange re/read geöffnet ist", fr: "synchronisation automatique, qui ne fonctionne que tant que re/read est ouvert", es: "sincronización automática, que solo funciona mientras re/read está abierto", uk: "автоматичну синхронізацію, яка працює лише тоді, коли re/read відкрито" };
     for (const [locale, sync] of Object.entries(SYNC)) {
       const catalog = JSON.parse(await source(`src/_locales/${locale}/messages.json`));
       const two = [catalog.reader_cloud_send.message, catalog.action_download.message];
@@ -295,15 +296,17 @@ describe("where the copy stands on the page (D370)", () => {
         assert.match(text, sync, `${locale}/${key}`);
         for (const button of two) assert.ok(new RegExp(`["„«]\\s?${button}\\s?["”“»]`).test(text), `${locale}/${key} does not name "${button}"`);
       }
-      for (const key of ["options_cloud_intro", "options_cloud_intro_dropbox"]) assert.ok(catalog[key].message.includes(BY_HAND[/** @type {keyof typeof BY_HAND} */ (locale)]), `${locale}/${key}`);
+      for (const key of ["options_cloud_intro", "options_cloud_intro_dropbox"]) assert.ok(catalog[key].message.includes(BY_ITSELF[/** @type {keyof typeof BY_ITSELF} */ (locale)]), `${locale}/${key}`);
       assert.ok(catalog.reader_import_waits.message.includes(catalog.cloud_title.message), locale);
     }
     const title = JSON.parse(await source("src/_locales/en/messages.json")).cloud_title.message;
     const readme = await source("README.md");
-    assert.ok(guide.includes(`\n## ${title}\n`) && privacy.includes(`\n## ${title}\n`) && readme.includes(`**${title}.** Optional and manual`));
+    assert.ok(guide.includes(`\n## ${title}\n`) && privacy.includes(`\n## ${title}\n`) && readme.includes(`**${title}.** Optional: `));
     for (const text of [guide, privacy, readme]) assert.doesNotMatch(text, /\bset up a copy in your cloud|\*A? ?Copy in your cloud\*/i, "a door is called by its former name");
-    // Syncing that happens by itself is still what re/read does not do.
-    assert.match(readme, /No accounts, no automatic sync, no telemetry/);
+    // Nothing goes by itself until the reader has said so, and every text that speaks of it says that.
+    assert.match(readme, /No accounts, no telemetry, no analytics, and no sync unless you set it up/);
+    assert.match(readme, /without a press only if you turn on \*\*Send automatically\*\*/);
+    for (const text of [guide, privacy, readme]) assert.doesNotMatch(text, /Syncing is manual|no automatic sync|only by hand/, "a promise of before the switch");
   });
 });
 

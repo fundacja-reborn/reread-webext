@@ -5,7 +5,7 @@ import { asConnection } from "../src/lib/cloud/connection.js";
 import { joinFolder } from "../src/lib/cloud/join.js";
 import { keysOf, newKey } from "../src/lib/cloud/key.js";
 import { UNCLAIMED_KEPT_MS, contentName, getCodeCheck, getContent, getState, newDevice, putState, stateName } from "../src/lib/cloud/layout.js";
-import { asCloudMark, changeCloudMark } from "../src/lib/cloud/mark.js";
+import { NOTHING_YET, asCloudMark, changeCloudMark } from "../src/lib/cloud/mark.js";
 import { sendCopy } from "../src/lib/cloud/send.js";
 import { DOCUMENTS_ENTRY, contentsNamed, contentsOf, stateEntries } from "../src/lib/cloud/state.js";
 import { StorageError, StorageFault, patienceFor } from "../src/lib/cloud/storage.js";
@@ -182,6 +182,18 @@ describeFolders("one sending (D364)", (folder) => {
     assert.equal(at.files.has(second?.name ?? ""), false, "half a document stands under the name of a whole one");
   });
 
+  it("does not send again what it is told the server has refused, and still says that it is missing (D406)", async () => {
+    const at = folder();
+    const held = library({ articles: [1, 2, 3].map((n) => article(`https://a.example/${n}`)) });
+    const [first] = await contentsOf(KEYS, held);
+    const report = await send(at, newDevice(), held, {
+      refused: new Set([first?.name ?? ""]),
+      read: async (/** @type {import("../src/lib/cloud/state.js").Content} */ content) => (content.name === first?.name ? assert.fail("the file is read for nothing") : bytes("x")),
+    });
+    assert.deepEqual([report.sent.length, report.left.map((one) => one.name), report.fault, report.state], [2, [first?.name], "large", true]);
+    assert.equal(at.asked.includes(`put ${first?.name}`), false);
+  });
+
   it("does not hide a failure of its own as one of the server's", async () => {
     await assert.rejects(send(folder(), newDevice(), library({ articles: [article("https://a.example/")] }), { read: async () => Promise.reject(new TypeError("ours")) }), TypeError);
   });
@@ -330,10 +342,10 @@ describe("what a device keeps of its connection (D364)", () => {
     const mark = await changeCloudMark({ connected: true, sentAt: 5, left: 2, receivedAt: 7 }, deps);
     assert.match(mark.device, /^[0-9a-f]{32}$/);
     const gone = await changeCloudMark({ connected: false, sentAt: null, left: 0 }, deps);
-    assert.deepEqual(gone, { device: mark.device, connected: false, sentAt: null, left: 0, receivedAt: 7 });
-    assert.deepEqual(Object.keys(/** @type {object} */ (stored)).sort(), ["connected", "device", "left", "receivedAt", "sentAt"]);
+    assert.deepEqual(gone, { device: mark.device, connected: false, since: null, ...NOTHING_YET, receivedAt: 7 });
+    assert.deepEqual(Object.keys(/** @type {object} */ (stored)).sort(), ["checkedAt", "connected", "device", "left", "print", "receivedAt", "seen", "sentAt", "since", "trouble"]);
     assert.equal(asCloudMark({ device: "../x", connected: true }), null);
-    assert.deepEqual(asCloudMark({ device: mark.device, connected: "yes", sentAt: -1, left: 1.5, receivedAt: "7" }), { device: mark.device, connected: false, sentAt: null, left: 0, receivedAt: null });
+    assert.deepEqual(asCloudMark({ device: mark.device, connected: "yes", sentAt: -1, left: 1.5, receivedAt: "7", print: 5, since: "now" }), { device: mark.device, connected: false, since: null, ...NOTHING_YET });
   });
 
   it("is a connection only when it is whole", () => {
@@ -432,10 +444,10 @@ describe("what is written about the copy", async () => {
   });
 
   it("promises nowhere that nothing at all is ever sent (D391)", async () => {
-    assert.match(await read("README.md"), /nothing you read or select is sent anywhere, unless you set up the optional sync through your own cloud and press \*\*Send\*\*/);
+    assert.match(await read("README.md"), /nothing you read or select is sent anywhere, unless you set up the optional sync through your own cloud: what goes there is encrypted on your device first/);
     const security = (await read("SECURITY.md")).replace(/\s+/g, " ");
-    assert.ok(security.includes("leaves your device, except the copy you send to your own cloud yourself, which is encrypted on your device first"));
-    assert.ok(security.includes("leave the device unencrypted, or go anywhere other than the cloud you connected, or without a press on **Send**"));
+    assert.ok(security.includes("leaves your device, except the copy that goes to your own cloud once you set that up, which is encrypted on your device first"));
+    assert.ok(security.includes("leave the device unencrypted, or go anywhere other than the cloud you connected, or go there without a press on **Send** while **Send automatically** is off"));
   });
 
   it("says that Disconnect ends what is under way (D392)", async () => {
@@ -445,11 +457,11 @@ describe("what is written about the copy", async () => {
 
   it("is promised in the user guide, the README and the privacy policy", async () => {
     const guide = await read("docs/GUIDE.md");
-    assert.ok(guide.includes("Syncing is manual: you press **Send** on one device and **Download** on another, and nothing is sent or downloaded on its own. re/read connects only to the cloud you choose, and only when you press a button."));
+    assert.ok(guide.includes("You press **Send** on one device and **Download** on another. You can also turn on **Send automatically** and **Download automatically**; until you do, nothing is sent or downloaded on its own. re/read connects only to the cloud you choose."));
     assert.ok(guide.includes(`the largest file re/read sends takes ${PART_BYTES / 1024 / 1024} MB`));
-    assert.ok((await read("README.md")).includes("only when you press **Connect**, **Check the connection**, **Send** or **Download**, never on its own"));
+    assert.ok((await read("README.md")).includes("only when you press **Connect**, **Check the connection**, **Send** or **Download**. It connects on its own only if you turn on **Send automatically** or **Download automatically**, which are off until you do"));
     const privacy = await read("PRIVACY.md");
-    assert.ok(privacy.includes("Nothing is sent on a schedule, in the background or when a page opens."));
+    assert.ok(privacy.includes("Without a press it connects only if you turn on **Send automatically** or **Download automatically**, which are off until you do"));
     assert.ok(privacy.includes("`reread-cloud`"), "PRIVACY does not name the database with the password");
     assert.ok(privacy.includes("They are in no backup, no export and no safety copy."));
   });

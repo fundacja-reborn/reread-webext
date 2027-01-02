@@ -6,6 +6,7 @@
  */
 
 import { t, uiLocale } from "../i18n.js";
+import { waitsForReader } from "./by-itself.js";
 import { StorageFault } from "./storage.js";
 
 /**
@@ -88,6 +89,29 @@ export function copySentence(why) {
     default:
       return t("cloud_copy_damaged");
   }
+}
+
+/** The word for a download that this device's own database refused, beside the storage's words for the rest. */
+export const UNWRITTEN = "unwritten";
+
+/**
+ * What went wrong with work nobody had pressed a button for (D406): when,
+ * why, and whether re/read goes on trying.
+ *
+ * @param {import("./mark.js").Trouble} trouble
+ * @returns {string}
+ */
+export function troubleSentence(trouble) {
+  const { at, fault, kind } = trouble;
+  const sending = trouble.act === "send";
+  const said = [sending ? t("cloud_auto_send_failed", [momentSaid(at)]) : t("cloud_auto_receive_failed", [momentSaid(at)])];
+  if (fault === "consent") said.push(sending ? t("cloud_no_consent") : t("cloud_no_consent_receive"));
+  else if (fault === UNWRITTEN) said.push(t("reader_list_write_failed"));
+  else if (fault === "other") said.push(copySentence("code"));
+  else if (fault === "claimed" || fault === "newer" || fault === "damaged") said.push(copySentence(fault));
+  else said.push(faultSentence(/** @type {import("./storage.js").StorageFaultCode} */ (fault), kind));
+  if (waitsForReader(trouble)) said.push(t("cloud_auto_stopped"));
+  return said.join(" ");
 }
 
 /**

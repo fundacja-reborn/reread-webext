@@ -251,7 +251,7 @@ describe("the import's progress on the reading list page", () => {
     const script = await source("reader/reader.js");
     assert.match(bodyOf(script, "reportImport"), /transferStatus\(text\);\s*closeImportOffer\(\);\s*transferLine\?\.scrollIntoView\(\{ block: "nearest" \}\);/, "the report may end up above the screen");
     for (const name of ["runBackup", "runImport"]) {
-      assert.match(bodyOf(script, name), /reportImport\(sentences\.join\(" "\)\);\s*(?:else ending = receivingSaid\([^\n]*\);\s*)?await refreshLibrary\(\);/, `${name} does not report through the one door`);
+      assert.match(bodyOf(script, name), /reportImport\(sentences\.join\(" "\)\);\s*(?:else \{[^}]*receivingSaid\(\{[^}]*\}, sentences, cloud\.turn\.kind\);[^}]*ending = \{[^}]*\};\s*\}\s*)?await refreshLibrary\(\);/, `${name} does not report through the one door`);
     }
   });
 
