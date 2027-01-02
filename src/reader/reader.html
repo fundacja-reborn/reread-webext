@@ -1742,6 +1742,8 @@
         </p>
         <p class="hint" id="cloud-last-sent"></p>
         <p class="hint" id="cloud-last-received" hidden></p>
+        <!-- What an automatic download has found and not done (D407). -->
+        <p class="hint" id="cloud-deletions" hidden></p>
         <div id="cloud-progress" class="export-progress" hidden>
           <progress
             id="cloud-progress-bar"
@@ -1761,8 +1763,8 @@
           <p class="hint" id="cloud-keep-open" data-i18n="reader_cloud_keep_open">Keep this tab open until the sending ends. You can read in it in the meantime. If you stop the sending, what has been sent stays in your cloud and the next "Send" goes on from there.</p>
         </div>
         <p id="cloud-status" class="status report cloud-report" role="status"></p>
-        <!-- What may go without a press (D406), and the same switch in the
-             settings. Under all that answers the two buttons, so that no
+        <!-- What may go without a press (D406, D407), and the same switches in
+             the settings. Under all that answers the two buttons, so that no
              answer is pushed down by it. -->
         <p class="hint transfer-option">
           <label>
@@ -1771,6 +1773,13 @@
           </label>
         </p>
         <p class="hint transfer-option-note" id="cloud-auto-send-note" data-i18n="cloud_auto_send_note">After you add a document, and when you go back from a document to the reading list, if anything has changed. Only while re/read is open.</p>
+        <p class="hint transfer-option">
+          <label>
+            <input type="checkbox" id="cloud-auto-receive" aria-describedby="cloud-auto-receive-note" />
+            <span data-i18n="cloud_auto_receive">Download automatically</span>
+          </label>
+        </p>
+        <p class="hint transfer-option-note" id="cloud-auto-receive-note" data-i18n="cloud_auto_receive_note">When you open the reading list, at most every 15 minutes. What is new from your other devices is added without asking. What was deleted there is deleted here only when you confirm.</p>
         <p id="cloud-auto-trouble" class="status report" data-tone="error" hidden></p>
         <!-- The words of the part under the reading list (D383), here as well
              (D389, Michał's ask): what is done to the data, and who never gets

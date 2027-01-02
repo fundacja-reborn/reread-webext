@@ -79,11 +79,11 @@ class FakeProgress extends FakeElement {}
 
 /** @type {Map<string, FakeElement>} */
 export const elements = new Map();
-const INPUTS = ["cloud-auto-send", "cloud-address", "cloud-user", "cloud-password", "cloud-device", "cloud-dropbox-code", "cloud-code", "cloud-kind-dropbox", "cloud-kind-webdav"];
+const INPUTS = ["cloud-auto-send", "cloud-auto-receive", "cloud-address", "cloud-user", "cloud-password", "cloud-device", "cloud-dropbox-code", "cloud-code", "cloud-kind-dropbox", "cloud-kind-webdav"];
 const BUTTONS = ["cloud-setup", "cloud-connect", "cloud-new", "cloud-cancel", "cloud-check", "cloud-change", "cloud-code-toggle", "cloud-code-copy", "cloud-disconnect", "cloud-send", "cloud-receive", "cloud-stop", "library-cloud-door", "library-cloud-link"];
-const OTHERS = ["cloud-private", "cloud-offer", "cloud-form", "cloud-connected", "cloud-browser-asks", "cloud-where", "cloud-sent", "cloud-received", "cloud-code-row", "cloud-changing", "cloud-new-row", "cloud-code-text", "cloud-code-shown", "cloud-status", "cloud-copy", "cloud-progress", "cloud-stage", "cloud-keep-open", "cloud-last-sent", "cloud-last-received", "cloud-none", "cloud-waits", "cloud-auto-trouble", "nav-cloud", "library-cloud", "library-cloud-about", "cloud-intro", "cloud-kind", "cloud-webdav", "cloud-device-row", "cloud-dropbox", "cloud-dropbox-link", "cloud-dropbox-address", "cloud-device-name", "cloud-code-why", "cloud-code-replaces", "cloud-apps", "cloud-apps-said", "cloud-apps-link"];
+const OTHERS = ["cloud-private", "cloud-offer", "cloud-form", "cloud-connected", "cloud-browser-asks", "cloud-where", "cloud-sent", "cloud-received", "cloud-code-row", "cloud-changing", "cloud-new-row", "cloud-code-text", "cloud-code-shown", "cloud-status", "cloud-copy", "cloud-progress", "cloud-stage", "cloud-keep-open", "cloud-last-sent", "cloud-last-received", "cloud-none", "cloud-waits", "cloud-auto-trouble", "cloud-deletions", "nav-cloud", "library-cloud", "library-cloud-about", "cloud-intro", "cloud-kind", "cloud-webdav", "cloud-device-row", "cloud-dropbox", "cloud-dropbox-link", "cloud-dropbox-address", "cloud-device-name", "cloud-code-why", "cloud-code-replaces", "cloud-apps", "cloud-apps-said", "cloud-apps-link"];
 /** The fields that are typed into, each with a place for what is wrong with it. */
-const TYPED = INPUTS.filter((id) => !id.startsWith("cloud-kind-") && id !== "cloud-auto-send");
+const TYPED = INPUTS.filter((id) => !id.startsWith("cloud-kind-") && !id.startsWith("cloud-auto-"));
 
 export const page = Object.assign(new EventTarget(), {
   /** @type {FakeElement | null} */
@@ -288,6 +288,8 @@ export const asks = {
   made: [],
   /** What the reader was told of the connection (D381). @type {boolean[]} */
   known: [],
+  /** What a download nobody asked for has told the reader (D407). @type {[import("../src/reader/cloud-receive.js").Brought, boolean][]} */
+  came: [],
   /** @type {Parameters<typeof list.armCloudCopy>[0]["gather"]} */
   gather: async () => EMPTY,
   /** @type {Parameters<typeof list.armCloudCopy>[0]["offer"]} */
@@ -303,6 +305,7 @@ export const reading = () =>
     makeWay: () => void asks.made.push("way"),
     offer: (copy, turn) => asks.offer(copy, turn),
     known: (connected) => void asks.known.push(connected),
+    came: (brought, waits) => void asks.came.push([brought, waits]),
   }));
 
 /** A folder that is not there yet, then is, and is empty. */

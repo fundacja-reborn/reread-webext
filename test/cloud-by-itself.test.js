@@ -2,12 +2,15 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { beforeEach, describe, it } from "node:test";
 
-import { asSwitches, waitsForReader } from "../src/lib/cloud/by-itself.js";
+import { CHECK_EVERY_MS, asSwitches, timeToCheck, waitsForReader } from "../src/lib/cloud/by-itself.js";
 import { forgetConnection, keepConnection } from "../src/lib/cloud/connection.js";
-import { newDevice } from "../src/lib/cloud/layout.js";
+import { keysOf } from "../src/lib/cloud/key.js";
+import { newDevice, putState } from "../src/lib/cloud/layout.js";
 import { NOTHING_YET, asCloudMark } from "../src/lib/cloud/mark.js";
 import { momentSaid } from "../src/lib/cloud/words.js";
-import { printOfState } from "../src/reader/cloud-contents.js";
+import { stateEntries } from "../src/lib/cloud/state.js";
+import { packed, printOfState } from "../src/reader/cloud-contents.js";
+import { broughtSaid } from "../src/reader/cloud-receive.js";
 import { EMPTY, asks, at, click, elements, freshPage, globals, heard, line, reading, rows, settle, stored } from "./cloud-fake-page.js";
 import { NOW, folder } from "./cloud-folder.js";
 import { bodyOf } from "./openings.js";
@@ -71,8 +74,11 @@ beforeEach(async () => {
     inSettings = at("cloud-auto-send");
     inReader = new inSettings.constructor("cloud-auto-send");
     elements.set("cloud-auto-send", inReader);
+    elements.set("cloud-auto-receive", new inSettings.constructor("cloud-auto-receive"));
     shown = reading();
   }
+  asks.came = [];
+  asks.offer = async () => assert.fail("there is no copy to offer");
   cloud = folder();
   library = { ...EMPTY };
   asks.gather = async () => library;
@@ -94,7 +100,7 @@ describe("the switch that sends without a press (D406)", () => {
     await shown.refresh();
     assert.deepEqual([on(), inReader.checked, inReader.disabled], [false, false, false]);
     assert.deepEqual(await moment(), []);
-    for (const value of [undefined, null, {}, { send: 1 }, { send: "true" }, "send"]) assert.deepEqual(asSwitches(value), { send: false });
+    for (const value of [undefined, null, {}, { send: 1 }, { send: "true" }, "send"]) assert.deepEqual(asSwitches(value), { send: false, receive: false });
     for (const path of ["src/reader/reader.html", "src/options/options.html"]) {
       const box = (await source(path)).match(/<input type="checkbox" id="cloud-auto-send"[^>]*>/)?.[0] ?? "";
       assert.ok(box !== "" && !box.includes("checked") && box.includes('aria-describedby="cloud-auto-send-note"'), path);
@@ -112,7 +118,7 @@ describe("the switch that sends without a press (D406)", () => {
     assert.deepEqual([line(), on(), inReader.disabled], ["Waiting for your consent in the browser's window...", false, true]);
     heard.answer(false);
     await settle();
-    assert.deepEqual([line(), on(), inReader.checked, inReader.disabled], ["Automatic sending was not turned on, because the browser did not get your consent.", false, false, false]);
+    assert.deepEqual([line(), on(), inReader.checked, inReader.disabled], ["Nothing was turned on, because the browser did not get your consent.", false, false, false]);
     inReader.checked = true;
     click("cloud-auto-send");
     await settle();
@@ -314,7 +320,7 @@ describe("an automatic sending that went wrong (D406)", () => {
     heard.server = () => new Response(null, { status: 401 });
     assert.equal((await moment()).length, 1);
     const { at: when } = mark().trouble;
-    const SAID = `Automatic sending did not succeed (${momentSaid(when)}). The server did not accept this user name or password. re/read will not try again by itself until "Send" succeeds or you change the connection in the settings.`;
+    const SAID = `Automatic sending did not succeed (${momentSaid(when)}). The server did not accept this user name or password. re/read will not try again by itself until "Send" or "Download" succeeds or you change the connection in the settings.`;
     assert.deepEqual([trouble(), line()], [SAID, ""]);
     assert.deepEqual(await moment(), [], "the password is tried again and again");
     serve();
@@ -383,14 +389,14 @@ describe("the moments a sending may begin at (D406)", () => {
     assert.match(bodyOf(reader, "runImport"), /setImportBusy\(false\);\s*\}\s*cloudCopy\.sendByItself\(\);\s*\}\s*$/);
     assert.match(bodyOf(reader, "runBackup"), /if \(cloud === undefined\) cloudCopy\.sendByItself\(\);\s*\}\s*$/, "what a download brought is sent back");
     assert.match(bodyOf(reader, "leaveDocView"), /^\{?\s*epoch \+= 1;\s*if \(shown !== null\) documentLeft = true;/);
-    assert.match(bodyOf(reader, "showLibrary"), /if \(documentLeft && document\.body\.dataset\["view"\] === "list"\) \{\s*documentLeft = false;\s*cloudCopy\.sendByItself\(\);\s*\}\s*\}\s*$/);
+    assert.match(bodyOf(reader, "showLibrary"), /if \(documentLeft && document\.body\.dataset\["view"\] === "list"\) \{\s*documentLeft = false;\s*cloudCopy\.sendByItself\(\);\s*\}\s*(?:\/\/[^\n]*\s*)?cloudCopy\.receiveByItself\(\);\s*\}\s*$/);
   });
 
   it("are promised in the guide and the privacy policy", async () => {
     const guide = await source("docs/GUIDE.md");
     assert.match(guide, /\*\*Sending automatically\.\*\* [^\n]*It is off until you turn it on\. With it on, re\/read sends what \*\*Send\*\* sends at two moments: after you add a document \(a saved page, or an imported book or file\), and when you go back from a document to the reading list\. It connects only if something has changed since the last sending\./);
-    assert.match(guide, /re\/read does not try again by itself until \*\*Send\*\* succeeds or you change the connection\./);
-    assert.match(await source("PRIVACY.md"), /then it also sends after you add a document, and when you go back from a document to the reading list, if anything has changed since the last sending\. Nothing is sent on a schedule, or while re\/read is closed\./);
+    assert.match(guide, /re\/read does not try again by itself until \*\*Send\*\* or \*\*Download\*\* succeeds or you change the connection\./);
+    assert.match(await source("PRIVACY.md"), /With the first on, it also sends after you add a document, and when you go back from a document to the reading list, if anything has changed since the last sending\./);
   });
 });
 
@@ -401,5 +407,282 @@ describe("the code of a state (D406)", () => {
     assert.equal(await printOfState({ ...EMPTY, now: NOW + 5 }, []), before);
     assert.notEqual(await printOfState({ ...EMPTY, device: "x" }, []), before);
     assert.notEqual(await printOfState({ ...EMPTY, removed: [{ key: "a".repeat(64), kind: "article", at: NOW }] }, []), before);
+  });
+});
+
+describe("a download that begins by itself (D407)", () => {
+  const PHONE = newDevice();
+  const BOOX = newDevice();
+  const NOTHING = { documents: 0, phrases: 0, highlights: 0 };
+  /** What another device sends. @param {string} device @param {object} [more] */
+  const sends = async (device, more = {}) => {
+    cloud.how.now += 60_000;
+    await putState(cloud.storage, await keysOf(KEY), device, await packed(stateEntries({ ...EMPTY, now: Date.now() - 1000, device, ...more }, [])));
+  };
+  /** The list comes on screen. */
+  const list = async () => {
+    heard.requests = [];
+    shown.receiveByItself();
+    await settle();
+    await settle();
+    return heard.requests;
+  };
+  /** Long enough after the last look. */
+  const later = () => write({ cloudCopy: { ...mark(), checkedAt: Date.now() - CHECK_EVERY_MS } });
+  /** @param {object} ending */
+  const offers = (ending) => {
+    /** @type {string[]} */
+    const copies = [];
+    asks.offer = async (copy, turn) => {
+      assert.equal(turn.own, true);
+      turn.working();
+      copies.push(copy.device);
+      return /** @type {any} */ (ending);
+    };
+    return copies;
+  };
+  const written = (/** @type {object} */ more = {}) => ({ end: "written", text: "not said here", whole: true, last: false, complete: true, fault: null, waiting: [], brought: NOTHING, ...more });
+
+  beforeEach(() => write({ cloudAuto: { receive: true } }));
+
+  it("is off until it is turned on, and is not the other switch", async () => {
+    await sends(PHONE);
+    for (const cloudAuto of [{}, { send: true }]) {
+      await write({ cloudAuto });
+      assert.deepEqual(await list(), []);
+    }
+    await write({ cloudAuto: { receive: true } });
+    assert.deepEqual(await moment(), [], "the switch for downloading sends");
+  });
+
+  it("turned on, looks at once, however short a while ago the last look was", async () => {
+    await write({ cloudAuto: {}, cloudCopy: { ...mark(), checkedAt: Date.now() } });
+    at("cloud-auto-receive").checked = true;
+    click("cloud-auto-receive");
+    await settle();
+    assert.deepEqual([asSwitches(stored["cloudAuto"]), mark().checkedAt], [{ send: false, receive: true }, null]);
+    assert.deepEqual(await list(), ["PROPFIND"]);
+  });
+
+  it("brings each device's copy once, tells the list what came, and says nothing here", async () => {
+    await sends(PHONE);
+    await sends(BOOX);
+    const copies = offers(written({ brought: { documents: 2, phrases: 1, highlights: 0 } }));
+    assert.deepEqual(await list(), ["PROPFIND", "GET", "GET"]);
+    assert.deepEqual(copies.sort(), [BOOX, PHONE].sort());
+    assert.deepEqual(asks.came, [[{ documents: 4, phrases: 2, highlights: 0 }, false]]);
+    assert.deepEqual([line(), trouble(), at("cloud-progress").hidden], ["", null, true]);
+    assert.ok(mark().receivedAt > 0 && mark().checkedAt > 0);
+    assert.deepEqual(asks.made.filter((one) => one === "way"), [], "a file's frame is closed for it");
+  });
+
+  it("looks at most every quarter of an hour, and fetches only a copy it has not taken", async () => {
+    await sends(PHONE);
+    await sends(BOOX);
+    const copies = offers({ end: "nothing", missing: [], waiting: [] });
+    await list();
+    assert.deepEqual(await list(), []);
+    await later();
+    assert.deepEqual(await list(), ["PROPFIND"]);
+    await sends(PHONE);
+    await later();
+    copies.length = 0;
+    assert.deepEqual([await list(), copies], [["PROPFIND", "GET"], [PHONE]]);
+    const now = NOW;
+    assert.deepEqual([null, now, now - CHECK_EVERY_MS + 1, now - CHECK_EVERY_MS, now + 5].map((then) => timeToCheck(then, now)), [true, false, false, true, true]);
+  });
+
+  it("fetches a copy again while something of it has not come", async () => {
+    await sends(PHONE);
+    for (const ending of [{ end: "nothing", missing: ["A book"], waiting: [] }, written({ complete: false })]) {
+      offers(ending);
+      await later();
+      assert.deepEqual(await list(), ["PROPFIND", "GET"]);
+      await later();
+      assert.deepEqual(await list(), ["PROPFIND", "GET"], "what is missing never comes");
+    }
+  });
+
+  it("counts the deletions that wait, tells of each set once, and lets a press settle them", async () => {
+    await sends(PHONE);
+    offers({ end: "nothing", missing: [], waiting: ["a", "b"] });
+    await list();
+    assert.deepEqual(asks.came, [[NOTHING, true]]);
+    const waits = () => (at("cloud-deletions").hidden ? null : at("cloud-deletions").textContent);
+    assert.equal(waits(), 'Deleted on your other devices and still here: 2. Press "Download" to decide.');
+    await sends(PHONE);
+    await later();
+    offers({ end: "nothing", missing: [], waiting: ["b", "a"] });
+    await list();
+    assert.deepEqual(asks.came.at(-1), [NOTHING, false], "the same deletions are news again");
+    assert.match(waits() ?? "", /2\./);
+    await sends(PHONE);
+    await later();
+    offers({ end: "nothing", missing: [], waiting: ["a", "b", "c"] });
+    await list();
+    assert.deepEqual(asks.came.at(-1), [NOTHING, true]);
+    // The reader presses Download and answers in the frame.
+    asks.offer = async (_copy, turn) => {
+      assert.equal(turn.own, false);
+      return { end: "written", text: "Deleted: 3.", whole: true, last: false };
+    };
+    click("cloud-receive");
+    await settle();
+    await settle();
+    assert.deepEqual([waits(), line()], [null, "Deleted: 3."]);
+  });
+
+  it("does not begin over a document, and gives way to one that is opened", async () => {
+    await sends(PHONE);
+    shown.follow({ here: false, busy: false, reading: true });
+    assert.deepEqual(await list(), []);
+    shown.follow({ here: false, busy: false, reading: false });
+    /** @type {(ending: any) => void} */
+    let end = () => {};
+    let stopped = () => false;
+    asks.offer = (_copy, turn) => new Promise((resolve) => ([end, stopped] = [resolve, turn.stopped]));
+    await list();
+    assert.equal(stopped(), false);
+    shown.follow({ here: false, busy: false, reading: true });
+    assert.equal(stopped(), true);
+    end(written({ last: true, complete: false, brought: { ...NOTHING, documents: 1 } }));
+    await settle();
+    await settle();
+    assert.deepEqual([mark().checkedAt, mark().trouble], [null, null], "the rest waits a quarter of an hour");
+    shown.follow({ here: false, busy: false, reading: false });
+    offers(written());
+    assert.deepEqual(await list(), ["PROPFIND", "GET"]);
+    // A sending goes on over a document: it changes nothing here.
+    await write({ cloudAuto: { send: true } });
+    heard.server = (_method, _url, { signal }) => new Promise((_resolve, reject) => signal?.addEventListener("abort", () => reject(signal.reason)));
+    shown.sendByItself();
+    await settle();
+    shown.follow({ here: false, busy: false, reading: true });
+    assert.equal(heard.signals.at(-1)?.aborted, false);
+    click("cloud-stop");
+    await settle();
+    shown.follow({ here: false, busy: false, reading: false });
+  });
+
+  it("leaves a copy from more than a year ago to the frame and its warning", async () => {
+    await sends(PHONE, { now: Date.now() - 400 * 86_400_000 });
+    asks.offer = async () => assert.fail("it is taken without the warning");
+    assert.deepEqual(await list(), ["PROPFIND", "GET"]);
+    assert.deepEqual(asks.came, [[NOTHING, false]]);
+  });
+
+  it("tells of what went wrong under the switches, and waits after a refused password", async () => {
+    await sends(PHONE);
+    offers(written({ fault: "unwritten", last: true, whole: false, complete: false }));
+    await list();
+    assert.match(trouble() ?? "", /^Automatic downloading did not succeed \(.+\)\. .*\S/);
+    assert.equal(mark().trouble.fault, "unwritten");
+    heard.server = () => new Response(null, { status: 401 });
+    await later();
+    await list();
+    assert.deepEqual([mark().trouble.act, mark().trouble.fault], ["receive", "denied"]);
+    await later();
+    assert.deepEqual(await list(), []);
+    await write({ cloudAuto: { send: true, receive: true } });
+    assert.deepEqual(await moment(), [], "the other switch tries the same password");
+  });
+
+  it("speaks of a copy it cannot open only when it can open none", async () => {
+    const locked = async () => {
+      cloud.how.now += 1000;
+      await putState(cloud.storage, await keysOf(new Uint8Array(32).fill(1)), newDevice(), new Uint8Array([1, 2, 3]));
+    };
+    await locked();
+    await list();
+    assert.equal(mark().trouble.fault, "other");
+    await write({ cloudCopy: { ...mark(), trouble: null, checkedAt: null } });
+    await sends(PHONE);
+    offers(written());
+    await list();
+    assert.equal(mark().trouble, null);
+  });
+
+  it("keeps the word of one device's copy that failed, and of a sending that did, until that is right", async () => {
+    await sends(PHONE);
+    await sends(BOOX);
+    const ends = [written({ fault: "unwritten", complete: false }), written()];
+    asks.offer = async () => /** @type {any} */ (ends.shift());
+    await list();
+    assert.equal(mark().trouble.fault, "unwritten", "the next copy hides it");
+    const full = { act: "send", at: NOW, fault: "full", kind: "webdav" };
+    await write({ cloudCopy: { ...mark(), trouble: full, checkedAt: null } });
+    offers(written());
+    await list();
+    assert.deepEqual(mark().trouble, full, "a download says that the sending is well");
+  });
+
+  it("goes after a sending that is owed at the same moment", async () => {
+    await write({ cloudAuto: { send: true, receive: true } });
+    await sends(PHONE);
+    offers(written());
+    heard.requests = [];
+    shown.sendByItself();
+    shown.receiveByItself();
+    for (let n = 0; n < 4; n += 1) await settle();
+    assert.ok(heard.requests.indexOf("PUT") !== -1 && heard.requests.indexOf("PUT") < heard.requests.lastIndexOf("PROPFIND"), heard.requests.join());
+    assert.equal(asks.came.length, 1);
+  });
+
+  it("begins when the list is shown and when the reader comes back to it from elsewhere", async () => {
+    const reader = await source("src/reader/reader.js");
+    assert.equal(reader.split("cloudCopy.receiveByItself()").length - 1, 2);
+    assert.match(reader, /if \(document\.visibilityState === "hidden"\) savePositionNow\(\);[\s\S]{0,160}else if \(document\.body\.dataset\["view"\] === "list"\) cloudCopy\.receiveByItself\(\);/);
+  });
+
+  it("is promised in the guide and the privacy policy, with what it never does", async () => {
+    const guide = await source("docs/GUIDE.md");
+    const privacy = await source("PRIVACY.md");
+    assert.match(guide, /\*\*Downloading automatically\.\*\* [^\n]*is off until you turn it on\. With it on, re\/read looks for what your other devices have sent when you open the reading list or come back to it, at most every 15 minutes\./);
+    assert.match(guide, /What was deleted on another device is never deleted here automatically\./);
+    assert.match(privacy, /Only if you turn on \*\*Download automatically\*\* is what is new or changed added without the frame; even then nothing is deleted until you confirm it\./);
+    assert.equal(CHECK_EVERY_MS, 15 * 60_000);
+  });
+});
+
+describe("the sentence over the list after an automatic download (D407)", () => {
+  /** @param {{ view?: string, standing?: string | null, open?: boolean }} [how] */
+  const page = async (how = undefined) => {
+    const { view = "list", standing = null, open = false } = how ?? {};
+    const body = bodyOf(await source("src/reader/reader.js"), "cloudCame");
+    const notice = { hidden: !open };
+    const noticeAct = { hidden: true, textContent: "", style: { removeProperty() {} }, removeAttribute() {}, setAttribute() {} };
+    return new Function(
+      "notice", "noticeAct", "document", "broughtSaid", "t", "standing",
+      `let noticeOffer = standing, listWordSaid = false, said = null;
+       const showNotice = (text) => { said = text; notice.hidden = false; noticeAct.hidden = true; noticeOffer = null; };
+       return (brought, asks) => { (function () ${body})(); return [said, noticeOffer, !noticeAct.hidden]; };`.replace("(function ()", "(function (brought, asks)").replace(")(); return", ")(brought, asks); return"),
+    )(notice, noticeAct, { body: { dataset: { view } } }, broughtSaid, (/** @type {string} */ key) => key, standing);
+  };
+  const NEW = { documents: 3, phrases: 12, highlights: 1 };
+  const NONE = { documents: 0, phrases: 0, highlights: 0 };
+
+  it("counts what is new, names the deletions first, and is silent about the rest", async () => {
+    assert.equal(broughtSaid(NEW), "Downloaded from your cloud: 3 new documents, 12 new phrases, 1 new highlight.");
+    assert.equal(broughtSaid({ ...NONE, highlights: 2 }), "Downloaded from your cloud: 2 new highlights.");
+    assert.equal(broughtSaid(NONE), null);
+    assert.deepEqual((await page())(NEW, false), [broughtSaid(NEW), "came", false]);
+    assert.deepEqual((await page())(NEW, true), ["reader_cloud_deletions_notice", "deletions", true]);
+    assert.deepEqual((await page())(NONE, false), [null, null, false]);
+  });
+
+  it("is said over the list alone, and over no other sentence but its own", async () => {
+    assert.deepEqual((await page({ view: "doc" }))(NEW, false), [null, null, false]);
+    assert.deepEqual((await page({ open: true, standing: "list" }))(NEW, false), [null, "list", false]);
+    assert.deepEqual((await page({ open: true, standing: "came" }))(NEW, true), ["reader_cloud_deletions_notice", "deletions", true]);
+  });
+
+  it("fits over the list in every language", async () => {
+    for (const locale of ["en", "pl", "de", "fr", "es", "uk"]) {
+      const catalogue = JSON.parse(await source(`src/_locales/${locale}/messages.json`));
+      assert.ok(catalogue.reader_cloud_deletions_notice.message.length <= 120, locale);
+      const many = (/** @type {string} */ key) => (catalogue[`${key}_many`] ?? catalogue[`${key}_other`]).message.replace("$COUNT$", "125");
+      const parts = ["reader_cloud_came_documents", "reader_cloud_came_phrases", "reader_cloud_part_highlights"].map(many).join(", ");
+      assert.ok(catalogue.reader_cloud_came.message.replace("$PARTS$", parts).length <= 120, locale);
+    }
   });
 });

@@ -11,21 +11,23 @@
  * the reader is back at the list or in a document of the same tab, and
  * stands here when they return.
  *
- * The two presses here talk to the server, and so does a sending the reader
- * has allowed once for all with the switch under them (D406): after a
- * document is added, and when they are back at the list from one
- * (`sendByItself`). The page opening, the clock, and with the switch off a
- * view changing - none of them does; what a sending is made of stands in
+ * The two presses here talk to the server, and so does what the reader has
+ * allowed once for all with the switches under them: a sending after a
+ * document is added, and when they are back at the list from one (D406,
+ * `sendByItself`), and a download when the list comes on screen (D407,
+ * `receiveByItself`). The page opening, the clock, and with the switches off
+ * a view changing - none of them does; what a sending is made of stands in
  * `lib/cloud/send.js`, a download in `lib/cloud/receive.js`.
  *
  * Download (D365) reads what the reader's other devices sent and changes
  * nothing here: each copy is handed to the page, which shows it in the
  * import's own frame, one after another, and writes it when the reader says
- * so there.
+ * so there. One that nobody asked for has no frame: what is new is added, and
+ * what it would delete here waits for the reader to press Download.
  */
 
 import { storageOf } from "../lib/cloud/account.js";
-import { CLOUD_AUTO_KEY, asSwitches, oneAtATime, readSwitches, waitsForReader } from "../lib/cloud/by-itself.js";
+import { CLOUD_AUTO_KEY, asSwitches, oneAtATime, readSwitches, timeToCheck, waitsForReader } from "../lib/cloud/by-itself.js";
 import { connectionHere } from "../lib/cloud/connection.js";
 import { agreedToSend, mayAlreadySend } from "../lib/cloud/consent.js";
 import { dropboxOffered } from "../lib/cloud/dropbox-app.js";
@@ -42,7 +44,7 @@ import { armSwitches } from "../lib/cloud-switches.js";
 import { fileSize, t } from "../lib/i18n.js";
 import { onStorageChanged } from "../lib/storage-changes.js";
 import { namedInState, openState, packState, printOfState, readContent } from "./cloud-contents.js";
-import { titlesSaid } from "./cloud-receive.js";
+import { isOldCopy, titlesSaid } from "./cloud-receive.js";
 
 /**
  * @typedef {import("../lib/cloud/send.js").SendReport} SendReport
@@ -52,6 +54,8 @@ import { titlesSaid } from "./cloud-receive.js";
  * @typedef {import("./cloud-contents.js").CloudState} CloudState
  * @typedef {import("./cloud-receive.js").Ending} Ending
  * @typedef {import("./cloud-receive.js").Turn} Turn
+ * @typedef {import("./cloud-receive.js").Brought} Brought
+ * @typedef {import("../lib/cloud/mark.js").Seen} Seen
  * @typedef {NonNullable<Awaited<ReturnType<typeof connectionHere>>>} Connected
  */
 
@@ -164,6 +168,27 @@ export function endingsSaid(endings, faults) {
 }
 
 /**
+ * What tells a copy from a later one of the same device, off the folder's
+ * list alone: nothing is fetched to find out that nothing is new.
+ *
+ * @param {{ modified: number | null, size: number | null }} state
+ * @returns {string}
+ */
+const stampOf = ({ modified, size }) => `${modified ?? ""}|${size ?? ""}`;
+
+/**
+ * A one-way code of some deletions, to tell whether the reader has been told
+ * of them.
+ *
+ * @param {string[]} keys
+ * @returns {Promise<string>}
+ */
+async function codeOf(keys) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode([...keys].sort().join("\n")));
+  return Array.from(new Uint8Array(digest).subarray(0, 8), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+/**
  * The section, wired.
  *
  * @param {{
@@ -172,19 +197,22 @@ export function endingsSaid(endings, faults) {
  *   makeWay: () => void,
  *   offer: (copy: CloudState, turn: Turn) => Promise<Ending>,
  *   known: (connected: boolean) => void,
+ *   came: (brought: Brought, asks: boolean) => void,
  * }} page `gather` reads everything a state is made of, off the databases, at the press;
  *   `makeWay` closes a file's frame, which a download's would stand beside; `offer` shows what a
  *   copy brings, writes it when the reader says so, and answers when that is over;
  *   `known` is told whether this device has a connection, each time it has been asked - and never in
- *   a private window, where nothing can be connected
- * @returns {{ refresh: () => Promise<void>, sendByItself: () => void, follow: (page: { here: boolean, covered?: boolean, busy: boolean }) => void }}
+ *   a private window, where nothing can be connected; `came` is told what a download that nobody
+ *   asked for has brought, and whether it has found deletions the reader has not been told of
+ * @returns {{ refresh: () => Promise<void>, sendByItself: () => void, receiveByItself: () => void, follow: (page: { here: boolean, covered?: boolean, busy: boolean, reading?: boolean }) => void }}
  *   `refresh` asks this device whether it has a connection and when it last sent and downloaded;
  *   `follow` is told whether this page is the one on screen, whether the settings or the saved
  *   phrases stand over it, and whether the reader is writing a file or reading one, which holds
- *   the two buttons; `sendByItself` is called at the moments a sending may begin without a press,
- *   and sends where the reader has allowed it and there is something new to send
+ *   the two buttons, and whether a document is being read, which a download begun without a press
+ *   gives way to; `sendByItself` and `receiveByItself` are called at the moments either may begin
+ *   without a press, and do it where the reader has allowed it and there may be something new
  */
-export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
+export function armCloudCopy({ gather, nextPaint, makeWay, offer, known, came }) {
   const section = document.getElementById("cloud-copy");
   const row = document.getElementById("nav-cloud");
   const listPart = document.getElementById("library-cloud");
@@ -204,6 +232,7 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
   const keepOpen = document.getElementById("cloud-keep-open");
   const last = document.getElementById("cloud-last-sent");
   const lastReceived = document.getElementById("cloud-last-received");
+  const deletions = document.getElementById("cloud-deletions");
   const line = document.getElementById("cloud-status");
 
   /** Null until this device has been asked. @type {boolean | null} */
@@ -213,6 +242,8 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
   let here = false;
   /** On screen with nothing over it: what is said here is read. */
   let seen = false;
+  /** A document is on screen. */
+  let reading = false;
   let busy = false;
   /**
    * The press being answered. A download stands still while its frame waits
@@ -224,8 +255,8 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
    * @type {{ act: "send" | "receive", stop: AbortController, moving: boolean, parted: boolean, own: boolean } | null}
    */
   let round = null;
-  /** A moment to send at has come, and the sending has not begun yet. */
-  let owed = false;
+  /** What a moment without a press has asked for and has not begun yet. @type {Set<"send" | "receive">} */
+  const owed = new Set();
   /** The contents the server has found too large while this page stands: tried again at a press alone. @type {Set<string>} */
   let refused = new Set();
 
@@ -269,6 +300,11 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
     if (lastReceived !== null) {
       lastReceived.textContent = mark === null ? "" : receivedSentence(mark);
       lastReceived.hidden = lastReceived.textContent.length === 0;
+    }
+    if (deletions !== null) {
+      const asks = Object.values(mark?.connected === true ? mark.seen : {}).reduce((sum, one) => sum + one.asks, 0);
+      deletions.textContent = asks === 0 ? "" : t("reader_cloud_deletions_wait", [asks.toLocaleString()]);
+      deletions.hidden = asks === 0;
     }
     if (send instanceof HTMLButtonElement) {
       send.disabled = held;
@@ -338,6 +374,27 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
   };
 
   /**
+   * What is written down of how a round ended (D406). Of a press only that
+   * all is well again: its failure is said to the reader who pressed. Of a
+   * round nobody watched both, each about its own kind of work - and a
+   * connection that works again is right for the other kind too. Not a
+   * device that has no network: that is nothing to put right.
+   *
+   * @param {NonNullable<typeof round>} mine
+   * @param {string | null} fault
+   * @param {import("../lib/cloud/account.js").AccountKind} kind
+   * @returns {{ trouble?: import("../lib/cloud/mark.js").Trouble | null }}
+   */
+  const troubleAfter = (mine, fault, kind) => {
+    if (fault === null) {
+      const standing = mark?.trouble ?? null;
+      return !mine.own || standing?.act === mine.act || waitsForReader(standing) ? { trouble: null } : {};
+    }
+    if (!mine.own || (fault === StorageFault.UNREACHABLE && navigator.onLine === false)) return {};
+    return { trouble: { act: mine.act, at: Date.now(), fault, kind } };
+  };
+
+  /**
    * @param {Connected} connection
    * @param {NonNullable<typeof round>} mine
    */
@@ -377,17 +434,11 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
     });
     await counted;
     if (report.state && report.fault === StorageFault.LARGE) refused = new Set(report.left.map(({ name }) => name));
-    const fault = report.foreign ?? report.fault;
-    // What went wrong with nobody watching is written down for the page
-    // (D406). Not a device that has no network, and not the reader's Stop:
-    // neither is anything to put right.
-    const trouble =
-      fault === null && !report.stopped
-        ? { trouble: null }
-        : mine.own && fault !== null && !(fault === StorageFault.UNREACHABLE && navigator.onLine === false)
-          ? { trouble: { act: /** @type {const} */ ("send"), at: now, fault, kind } }
-          : {};
-    await note(mine, { ...(report.state ? { sentAt: now, left: report.left.length, print } : {}), ...trouble });
+    await note(mine, {
+      ...(report.state ? { sentAt: now, left: report.left.length, print } : {}),
+      // Stopped, it says nothing of the connection either way.
+      ...(report.stopped ? {} : troubleAfter(mine, report.foreign ?? report.fault, kind)),
+    });
     return sendingSaid(report, kind);
   };
 
@@ -409,8 +460,9 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
       return { text: `${t("reader_cloud_receive_failed")} ${faultSentence(error.fault, connection.account.kind)}`, tone: "error" };
     }
     if (stopped()) return { text: t("reader_cloud_receive_failed") };
-    const { copies, faults, standing } = found;
+    const { copies, sources, faults, standing } = found;
     if (copies.length === 0) return noCopySaid(faults);
+    let taken = connection.mark.seen;
 
     /** @param {boolean} moving */
     const move = (moving) => {
@@ -438,10 +490,18 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
           bring(progress);
         },
         show,
+        own: false,
       });
       endings.push(ending);
       const whole = ending.end === "written" ? ending.whole : ending.end === "nothing" && ending.missing.length === 0;
-      if (whole) await note(mine, { receivedAt: Date.now() });
+      if (whole) {
+        // The reader has answered for what this copy would delete (D407),
+        // and the next one that asks is a later copy.
+        const { device } = sources[index] ?? { device: "" };
+        const before = taken[device];
+        if (before !== undefined) taken = { ...taken, [device]: { ...before, asks: 0 } };
+        await note(mine, { receivedAt: Date.now(), seen: taken, ...troubleAfter(mine, null, connection.account.kind) });
+      }
       if (ending.end === "gone" || (ending.end === "written" && ending.last)) break;
       // What came of this device is said while the next one's frame stands.
       const { text, tone } = endingsSaid(endings.filter(({ end }) => end === "written"), []);
@@ -455,6 +515,99 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
       return { text: t("reader_cloud_receive_failed") };
     }
     return endingsSaid(endings, faults);
+  };
+
+  /**
+   * A download nobody asked for (D407). What the other devices have sent
+   * since the last look is added here with no frame and no word on this
+   * page; what it would delete here is counted and left for a press.
+   *
+   * @param {Connected} connection
+   * @param {NonNullable<typeof round>} mine
+   */
+  const receiveUnasked = async (connection, mine) => {
+    const now = Date.now();
+    const { account, key, mark: then } = connection;
+    const stopped = () => mine.stop.signal.aborted;
+    const storage = storageOf(account, mine.stop.signal);
+    /** @type {string | null} */
+    let fault = null;
+    /** What is known of each device's copy after this. @type {Record<string, Seen>} */
+    const known = {};
+    const brought = { documents: 0, phrases: 0, highlights: 0 };
+    let asks = false;
+    let gaveWay = false;
+    try {
+      const { copies, sources, faults, standing } = await otherCopies({
+        storage,
+        key,
+        device: then.device,
+        open: openState,
+        known: (state) => {
+          const before = then.seen[state.device];
+          if (before?.stamp !== stampOf(state)) return false;
+          known[state.device] = before;
+          return true;
+        },
+      });
+      if (copies.length === 0 && faults.length > 0 && Object.keys(known).length === 0) fault = whyNone(faults);
+      for (const [index, copy] of copies.entries()) {
+        const source = sources[index];
+        if (source === undefined || stopped()) break;
+        const stamp = stampOf(source);
+        // What was deleted before it may come back with it: for the reader
+        // to decide, with the warning the frame has.
+        if (isOldCopy(copy.sentAt, now)) {
+          known[source.device] = { stamp, asks: 0, code: "" };
+          continue;
+        }
+        const ending = await offer(copy, {
+          at: index + 1,
+          count: copies.length,
+          kind: account.kind,
+          storage,
+          key,
+          standing,
+          stopped,
+          waiting() {},
+          working: () => {
+            mine.moving = true;
+            paint();
+          },
+          show,
+          own: true,
+        });
+        // A file's frame stands in the list, or the reader has gone to read.
+        if (ending.end === "gone" || ending.end === "cancelled") {
+          gaveWay = true;
+          break;
+        }
+        const waiting = ending.waiting ?? [];
+        const code = waiting.length === 0 ? "" : await codeOf(waiting);
+        if (waiting.length > 0 && code !== then.seen[source.device]?.code) asks = true;
+        const complete = ending.end === "nothing" ? ending.missing.length === 0 : ending.complete === true;
+        known[source.device] = { stamp: complete ? stamp : "", asks: waiting.length, code };
+        if (ending.end !== "written") continue;
+        brought.documents += ending.brought?.documents ?? 0;
+        brought.phrases += ending.brought?.phrases ?? 0;
+        brought.highlights += ending.brought?.highlights ?? 0;
+        fault ??= ending.fault ?? null;
+        if (ending.last) break;
+      }
+    } catch (error) {
+      if (!(error instanceof StorageError)) throw error;
+      fault = error.fault;
+    }
+    // Ended by the reader it is not finished, and begins again at the next
+    // moment; ended by the server, after the usual while.
+    const ended = gaveWay || stopped();
+    const whole = !ended && fault === null;
+    await note(mine, {
+      seen: whole ? known : { ...then.seen, ...known },
+      ...(ended ? {} : { checkedAt: now, ...troubleAfter(mine, fault, account.kind) }),
+      ...(whole && Object.values(known).some(({ stamp }) => stamp !== "") ? { receivedAt: Date.now() } : {}),
+    });
+    if (!mine.parted) came(brought, asks);
   };
 
   /**
@@ -507,50 +660,52 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
         paint();
         // Last: the bar above the line is gone by now, and the days are said.
         bringLine();
-        void sendOwed();
+        void goOn();
       }
     })();
   };
 
   /**
-   * The sending that a moment without a press has asked for (D406), once
-   * nothing else is under way here. The report is the day over the buttons,
-   * or the trouble under the switch: nobody pressed anything, so nothing is
-   * answered.
+   * What a moment without a press has asked for, once nothing else is under
+   * way here: the sending first (D406), then the download (D407). The report
+   * is the day over the buttons, or the trouble under the switches: nobody
+   * pressed anything, so nothing is answered.
    */
-  const sendOwed = async () => {
-    if (!owed || round !== null || busy) return;
-    if (inPrivateContext() || navigator.onLine === false || !(await readSwitches()).send) {
-      owed = false;
+  const goOn = async () => {
+    if (owed.size === 0 || round !== null || busy) return;
+    const [allowed, before] = await Promise.all([readSwitches(), readCloudMark()]);
+    if (inPrivateContext() || navigator.onLine === false || before?.connected !== true || waitsForReader(before.trouble)) {
+      owed.clear();
       return;
     }
-    const before = await readCloudMark();
-    const may = before?.connected === true && !waitsForReader(before.trouble);
-    const agreed = may && (await mayAlreadySend());
+    if (!allowed.send) owed.delete("send");
+    if (!allowed.receive || !timeToCheck(before.checkedAt, Date.now())) owed.delete("receive");
+    const agreed = owed.size > 0 && (await mayAlreadySend());
+    // The reader has gone on to a document: what it stands on is not moved
+    // under them, and the list will ask again.
+    if (reading) owed.delete("receive");
     // Another moment, or a press, may have come first.
-    if (!owed || round !== null || busy) return;
-    owed = false;
-    if (!may) return;
-    const mine = { act: /** @type {const} */ ("send"), stop: new AbortController(), moving: false, parted: false, own: true };
+    if (owed.size === 0 || round !== null || busy) return;
+    const act = owed.has("send") ? /** @type {const} */ ("send") : /** @type {const} */ ("receive");
+    owed.delete(act);
+    const mine = { act, stop: new AbortController(), moving: false, parted: false, own: true };
     round = mine;
     paint();
     try {
       await oneAtATime(false, async () => {
         const connection = await connectionHere();
         if (connection === null) return;
-        if (agreed) await runSend(connection, mine);
+        if (agreed) await (act === "send" ? runSend : receiveUnasked)(connection, mine);
         // Taken back in the browser's settings: said once, and asked for by the next press.
-        else if (before.trouble?.fault !== "consent") {
-          await note(mine, { trouble: { act: "send", at: Date.now(), fault: "consent", kind: connection.account.kind } });
-        }
+        else if (before.trouble?.fault !== "consent") await note(mine, troubleAfter(mine, "consent", connection.account.kind));
       });
     } catch (error) {
-      console.warn("re/read: a sending that began by itself has failed", error);
+      console.warn("re/read: work that began by itself has failed", error);
     } finally {
       await refresh();
       round = null;
       paint();
-      void sendOwed();
+      void goOn();
     }
   };
 
@@ -573,7 +728,7 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
       }
     }
     // Switched off, in this tab or another: what began by it ends by it.
-    if (round?.own === true && CLOUD_AUTO_KEY in changes && !asSwitches(changes[CLOUD_AUTO_KEY]?.newValue).send) round.stop.abort();
+    if (round?.own === true && CLOUD_AUTO_KEY in changes && !asSwitches(changes[CLOUD_AUTO_KEY]?.newValue)[round.act]) round.stop.abort();
     void refresh();
   });
   void refresh();
@@ -581,12 +736,20 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
   return {
     refresh,
     sendByItself() {
-      owed = true;
-      void sendOwed();
+      owed.add("send");
+      void goOn();
+    },
+    receiveByItself() {
+      owed.add("receive");
+      void goOn();
     },
     follow(page) {
       const left = seen;
       ({ here, busy } = page);
+      reading = page.reading === true;
+      // A download that began by itself gives way to the reading: what has
+      // come stays, and the rest comes when the list is back.
+      if (reading && round?.own === true && round.act === "receive") round.stop.abort();
       seen = here && page.covered !== true;
       // The report is about one press. Still standing when the reader comes
       // back to this page, it read as news of something done just now
@@ -596,7 +759,7 @@ export function armCloudCopy({ gather, nextPaint, makeWay, offer, known }) {
       // on, the line is that round's.
       if (left && !seen && round === null) say("");
       paint();
-      void sendOwed();
+      void goOn();
     },
   };
 }

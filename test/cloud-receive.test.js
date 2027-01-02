@@ -693,7 +693,7 @@ describe("a download on the reading list page (D365)", () => {
       assert.doesNotMatch(bodyOf(script, name), /\b(?:importArticles|put\w+|set[A-Z]\w*(?:At|Tags|Title|Moments)|delete\w+|recordRemoved|sendMessage|writeConfig|receiveDocuments)\(/, `${name} writes`);
     }
     const parts = bodyOf(script, "offerParts");
-    assert.match(parts, /if \(cloud\.turn\.stopped\(\)\) return cloud\.settle\(\{ end: "cancelled" \}\);\s*if \(pendingImport !== null \|\| pendingBackup !== null \|\| importBusy\) return cloud\.settle\(\{ end: "gone" \}\);\s*if \(!bringsAnything\(news, progress\)\) \{\s*await keepDeletions\(removal, phraseRemoval\);\s*return cloud\.settle\(\{ end: "nothing"/);
+    assert.match(parts, /if \(cloud\.turn\.stopped\(\)\) return cloud\.settle\(\{ end: "cancelled" \}\);\s*if \(pendingImport !== null \|\| pendingBackup !== null \|\| importBusy\) return cloud\.settle\(\{ end: "gone" \}\);\s*if \(!bringsAnything\(news, progress\)\) \{\s*await keepDeletions\(removal, phraseRemoval, new Set\(waiting\)\);\s*return cloud\.settle\(\{ end: "nothing"/);
     // The one thing written without a press, and only where there is no frame to press in (D391, `cloud-third-device.test.js`).
     assert.equal(script.split("keepDeletions(").length, 3);
     assert.match(parts, /pendingBackup\?\.cloud\?\.settle\(\{ end: "gone" \}\);\s*pendingImport = null;/, "a file's frame leaves the download waiting for ever");

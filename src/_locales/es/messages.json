@@ -1704,6 +1704,45 @@
   "reader_note_line": { "message": "Nota:" },
   "reader_line_add": { "message": "añadir" },
   "reader_list_notice": { "message": "La lista empieza ahora por el documento que abriste o añadiste en último lugar. Puedes cambiar el orden encima de la lista. Los documentos pueden tener etiquetas: añádelas bajo el título de un documento abierto." },
+  "reader_cloud_came": {
+    "message": "Descargado de tu nube: $PARTS$.",
+    "placeholders": {
+      "parts": { "content": "$1", "example": "3 new documents, 12 new phrases" }
+    }
+  },
+  "reader_cloud_came_documents_one": {
+    "message": "$COUNT$ documento nuevo",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_came_documents_other": {
+    "message": "$COUNT$ documentos nuevos",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_came_phrases_one": {
+    "message": "$COUNT$ frase nueva",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_came_phrases_other": {
+    "message": "$COUNT$ frases nuevas",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
+  "reader_cloud_deletions_notice": {
+    "message": "En otro dispositivo se eliminó algo que sigue aquí. Decide en la página de sincronización si eliminarlo aquí también."
+  },
+  "reader_cloud_deletions_wait": {
+    "message": "Eliminado en tus otros dispositivos y todavía aquí: $COUNT$. Pulsa «Descargar» para decidir.",
+    "placeholders": {
+      "count": { "content": "$1", "example": "12" }
+    }
+  },
   "reader_cloud_notice": { "message": "Nuevo: sincronización a través de tu nube. Tus datos se envían cifrados solo allí, y nunca nos llegan." },
   "reader_tags_change": { "message": "Cambiar las etiquetas de este documento" },
   "reader_tags_filter_title": { "message": "Filtrar la lista por etiquetas" },
@@ -2972,11 +3011,23 @@
       "when": { "content": "$1", "example": "Dec 31, 2026, 6:09 PM" }
     }
   },
+  "cloud_auto_receive": {
+    "message": "Descargar automáticamente"
+  },
+  "cloud_auto_receive_note": {
+    "message": "Cuando abres la lista de lectura, como máximo cada 15 minutos. Lo nuevo de tus otros dispositivos se añade sin preguntar. Lo que se eliminó allí solo se elimina aquí cuando lo confirmas."
+  },
+  "cloud_auto_receive_failed": {
+    "message": "La descarga automática ha fallado ($WHEN$).",
+    "placeholders": {
+      "when": { "content": "$1", "example": "Dec 31, 2026, 6:09 PM" }
+    }
+  },
   "cloud_auto_stopped": {
-    "message": "re/read no volverá a intentarlo por sí solo hasta que «Enviar» funcione o cambies la conexión en los ajustes."
+    "message": "re/read no volverá a intentarlo por sí solo hasta que «Enviar» o «Descargar» funcione o cambies la conexión en los ajustes."
   },
   "cloud_auto_no_consent": {
-    "message": "El envío automático no se ha activado, porque el navegador no ha recibido tu consentimiento."
+    "message": "No se ha activado nada, porque el navegador no ha recibido tu consentimiento."
   },
   "options_keywords_cloud": {
     "message": "nube, servidor, WebDAV, Nextcloud, sincronización, automática, cifrado"

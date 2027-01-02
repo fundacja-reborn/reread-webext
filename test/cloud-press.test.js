@@ -907,6 +907,7 @@ describe("the page of the copy and its doors (D370, D383)", () => {
       makeWay: () => {},
       offer: async () => ({ end: "cancelled" }),
       known: (connected) => void told.push(connected),
+      came: () => {},
     });
     fresh.follow({ here: true, busy: false });
     assert.deepEqual([standing(), held()], [["cloud-copy"], [true, true]]);

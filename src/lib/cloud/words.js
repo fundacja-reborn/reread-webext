@@ -91,6 +91,9 @@ export function copySentence(why) {
   }
 }
 
+/** The word for a download that this device's own database refused, beside the storage's words for the rest. */
+export const UNWRITTEN = "unwritten";
+
 /**
  * What went wrong with work nobody had pressed a button for (D406): when,
  * why, and whether re/read goes on trying.
@@ -100,8 +103,10 @@ export function copySentence(why) {
  */
 export function troubleSentence(trouble) {
   const { at, fault, kind } = trouble;
-  const said = [t("cloud_auto_send_failed", [momentSaid(at)])];
-  if (fault === "consent") said.push(t("cloud_no_consent"));
+  const sending = trouble.act === "send";
+  const said = [sending ? t("cloud_auto_send_failed", [momentSaid(at)]) : t("cloud_auto_receive_failed", [momentSaid(at)])];
+  if (fault === "consent") said.push(sending ? t("cloud_no_consent") : t("cloud_no_consent_receive"));
+  else if (fault === UNWRITTEN) said.push(t("reader_list_write_failed"));
   else if (fault === "other") said.push(copySentence("code"));
   else if (fault === "claimed" || fault === "newer" || fault === "damaged") said.push(copySentence(fault));
   else said.push(faultSentence(/** @type {import("./storage.js").StorageFaultCode} */ (fault), kind));

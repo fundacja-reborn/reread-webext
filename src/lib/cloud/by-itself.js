@@ -1,16 +1,17 @@
 /**
- * What the copy in the reader's cloud may do without a press (D406): the
- * switch, off until the reader turns it on, and the rules around it.
+ * What the copy in the reader's cloud may do without a press: send (D406)
+ * and download (D407), each with a switch that is off until the reader turns
+ * it on, and the rules around them.
  *
  * In `storage.local` under a key of its own, and not beside the days of the
  * copy (`mark.js`): a sending writes those down with every file, each time
  * the whole of them, and one that had read them a moment before the reader
- * turned the switch off would have written it on again. This key is written
+ * turned a switch off would have written it on again. This key is written
  * by the reader's hand alone.
  *
- * Not in the settings either: the switch is about this device's connection,
- * so no backup carries it to another device, and it goes off with the
- * connection (`connection.js`).
+ * Not in the settings either: the switches are about this device's
+ * connection, so no backup carries them to another device, and they go off
+ * with the connection (`connection.js`).
  */
 
 import { webext } from "../browser.js";
@@ -22,15 +23,21 @@ export const CLOUD_AUTO_KEY = "cloudAuto";
 /** The name of the lock a sending holds, so that two tabs do not send the same thing at once. */
 const ROUND_LOCK = "reread-cloud-round";
 
-/** @typedef {{ send: boolean }} Switches */
+/** The time a download that nobody asked for leaves between itself and the one before it. */
+export const CHECK_EVERY_MS = 15 * 60_000;
+
+/** @typedef {{ send: boolean, receive: boolean }} Switches */
+
+/** @type {Readonly<Switches>} */
+export const ALL_OFF = Object.freeze({ send: false, receive: false });
 
 /**
  * @param {unknown} value
  * @returns {Switches}
  */
 export function asSwitches(value) {
-  const { send } = /** @type {Record<string, unknown>} */ (typeof value === "object" && value !== null ? value : {});
-  return { send: send === true };
+  const { send, receive } = /** @type {Record<string, unknown>} */ (typeof value === "object" && value !== null ? value : {});
+  return { send: send === true, receive: receive === true };
 }
 
 /** @returns {Promise<Switches>} */
@@ -56,6 +63,18 @@ export async function writeSwitches(change) {
  */
 export function waitsForReader(trouble) {
   return trouble !== null && [StorageFault.DENIED, "other", "claimed"].includes(trouble.fault);
+}
+
+/**
+ * Whether it is time to look for what the other devices sent. A clock set
+ * back since the last look is no reason to wait for it to catch up.
+ *
+ * @param {number | null} checkedAt
+ * @param {number} now
+ * @returns {boolean}
+ */
+export function timeToCheck(checkedAt, now) {
+  return checkedAt === null || now < checkedAt || now - checkedAt >= CHECK_EVERY_MS;
 }
 
 /**

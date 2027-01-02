@@ -1700,12 +1700,17 @@
         <p id="cloud-where" class="cloud-where"></p>
         <p id="cloud-sent" class="row-note"></p>
         <p id="cloud-received" class="row-note" hidden></p>
-        <!-- What may go without a press (D406): the same switch as on the
-             page with Send and Download, and the same words. -->
+        <!-- What may go without a press (D406, D407): the same switches as on
+             the page with Send and Download, and the same words. -->
         <div class="cloud-switch">
           <input type="checkbox" id="cloud-auto-send" aria-describedby="cloud-auto-send-note" />
           <label class="row-name" for="cloud-auto-send" data-i18n="cloud_auto_send">Send automatically</label>
           <p class="row-note" id="cloud-auto-send-note" data-i18n="cloud_auto_send_note">After you add a document, and when you go back from a document to the reading list, if anything has changed. Only while re/read is open.</p>
+        </div>
+        <div class="cloud-switch">
+          <input type="checkbox" id="cloud-auto-receive" aria-describedby="cloud-auto-receive-note" />
+          <label class="row-name" for="cloud-auto-receive" data-i18n="cloud_auto_receive">Download automatically</label>
+          <p class="row-note" id="cloud-auto-receive-note" data-i18n="cloud_auto_receive_note">When you open the reading list, at most every 15 minutes. What is new from your other devices is added without asking. What was deleted there is deleted here only when you confirm.</p>
         </div>
         <p id="cloud-auto-trouble" class="status" data-tone="error" hidden></p>
         <p class="row-note" data-i18n="options_cloud_where_to_send">
