@@ -41,8 +41,12 @@ describe("the gesture that turns a page by touch (D250)", () => {
     const reader = await source("reader/reader.js");
     const tap = bodyOf(reader, "onBareTap");
     // One door for both roads, and `off` leaves neither open.
-    assert.match(tap, /if \(touchTurnNow\(\) !== "zones"\) return;/, "a tap turns the page under a setting that asks for a slide, or for nothing");
-    assert.match(tap, /const turn = tapIntent\(tap\);/, "the tap is not read as a whole signature");
+    // The tap's half stands in a function of its own since D404: a press on
+    // a picture asks the same question.
+    assert.match(tap, /const turn = tappedTurn\(\);\s*if \(turn !== null\) turnPage\(turn\);/, "a bare tap is read past the one rule");
+    const asked = bodyOf(reader, "tappedTurn");
+    assert.match(asked, /if \(touchTurnNow\(\) !== "zones"\) return null;/, "a tap turns the page under a setting that asks for a slide, or for nothing");
+    assert.match(asked, /tapIntent\(tap\)/, "the tap is not read as a whole signature");
     // The drag up and down - a hand's scrolling habit - turns pages in both
     // touch settings, the slide sideways in the swipe's own (D279); off
     // leaves neither.
@@ -93,8 +97,8 @@ describe("the gesture that turns a page by touch (D250)", () => {
   it("never reads a tap by its position alone again", async () => {
     const reader = await source("reader/reader.js");
     assert.doesNotMatch(reader, /\btapZone\(/, "the reader still turns pages on where a contact landed, whatever the hand did");
-    const tap = bodyOf(reader, "onBareTap");
-    assert.match(tap, /const tap = lastTap\(\);\s*if \(tap === null\) return;/, "a bare tap with no gesture behind it turns a page");
+    const tap = bodyOf(reader, "tappedTurn");
+    assert.match(tap, /const tap = lastTap\(\);\s*return tap === null \? null : tapIntent\(tap\);/, "a bare tap with no gesture behind it turns a page");
   });
 
   it("keeps the pointers itself, because the bare tap arrives as a mouse event", async () => {

@@ -4502,13 +4502,40 @@ function refreshCurtain() {
  */
 function onBareTap(x, y, target) {
   if (!paged() || markerOn || pressHadWork || roomShown !== null) return;
-  if (target instanceof Element && target.closest(TURN_STOPS) !== null) return;
-  if (target instanceof Element && target.closest(PICTURE_PRESS) !== null) return;
-  if (touchTurnNow() !== "zones") return;
-  const tap = lastTap();
-  if (tap === null) return;
-  const turn = tapIntent(tap);
+  // A picture before the list: one that is a link too is a picture here.
+  if (target instanceof Element && target.closest(PICTURE_PRESS) !== null) {
+    if (!turnsOverPicture()) return;
+  } else if (target instanceof Element && target.closest(TURN_STOPS) !== null) return;
+  const turn = tappedTurn();
   if (turn !== null) turnPage(turn);
+}
+
+/**
+ * The turn the tap just made asks for, or null: where taps do not turn
+ * pages, where the tap is none this page can answer for, and where its
+ * signature or its place says it was not meant as one (`tapIntent`).
+ */
+function tappedTurn() {
+  if (touchTurnNow() !== "zones") return null;
+  const tap = lastTap();
+  return tap === null ? null : tapIntent(tap);
+}
+
+/**
+ * Whether the press now ending on a picture is a turn of the page and not
+ * the picture's (D404): a finger on the left or right third of the page,
+ * where taps turn it, over a picture that stands large. Such a picture can
+ * be the whole of its page, and a reader who turns pages there with a thumb
+ * would open it, close it and open it again, and never get past it. A small
+ * one is a target of its own and leaves the thirds free around it; a mouse
+ * aims at what it presses, and the picture's cursor says what that does.
+ *
+ * Asked twice for one press - by the tap, which turns, and by the click
+ * after it, which opens - so the two cannot both answer it.
+ */
+function turnsOverPicture() {
+  if (!paged() || effectivePictures(settings.reader) !== "large") return false;
+  return lastTap()?.pointerType === "touch" && tappedTurn() !== null;
 }
 
 /**
@@ -4521,14 +4548,15 @@ const TURN_STOPS =
   "button, a[href], input, select, textarea, summary, dialog, .reader-chrome, .panel-scrim, .speech-bar, .mark-bar, .pager, .article-actions, .note-popover, #mark-note-badges";
 
 /**
- * A picture that answers a press (D318): one that is shown, while pictures
- * are small. A tap on it opens it over the window and must not also turn
- * the page it stands on. Asked by the tap alone and kept off the list above:
- * a swipe that began over a picture is still a swipe - a finger that
- * travels opens nothing, and a small picture is too much of the page to be
- * a place where turning it stops working.
+ * A picture that answers a press: one that is shown - while pictures are
+ * small (D318), and since D404 while they are large as well. A tap on it
+ * opens it over the window and must not also turn the page it stands on
+ * (`turnsOverPicture` has the one exception). Asked by the tap alone and
+ * kept off the list above: a swipe that began over a picture is still a
+ * swipe - a finger that travels opens nothing, and a picture is too much of
+ * the page to be a place where turning it stops working.
  */
-const PICTURE_PRESS = ':root[data-reader-pictures="small"] #content img[src]';
+const PICTURE_PRESS = ':root:not([data-reader-pictures="hidden"]) #content img[src]';
 
 /**
  * A swipe, read at the pointer's own lift (D250) - which is the only place
@@ -4774,7 +4802,7 @@ let pressHadWork = false;
  * Whether the pen was in the hand when the press now ending began (D318).
  * Read at `pointerdown` for the reason above: a press on bare ground puts
  * the pen down before its click arrives, and a click that asked `markerOn`
- * then would find the pen already away - and open a small picture on the
+ * then would find the pen already away - and open a picture on the
  * very press that was the marker's.
  */
 let pressWithPen = false;
@@ -13481,7 +13509,7 @@ function applyAppearance(reader) {
   // full-screen tool cannot see for itself.
   refreshFullscreenTool();
   applyLinkStops(reader.links);
-  // The pictures answer a press only while they are small (D318). The
+  // The pictures answer a press while they are shown (D318, D404). The
   // dialog a picture is shown in stays as it is: since D319 it is opened
   // from the menu as well, under any setting. The line under the header
   // and the menu's hint say how the pictures stand, so they are drawn
@@ -13560,10 +13588,11 @@ function applyLinkStops(links) {
  *
  * Each shown picture is told its own proportions (`--picture-ratio`, from
  * the size the database gave it), which is what lets the stylesheet end a
- * small picture's box where the picture ends. And while pictures are small
- * each is a press: a stop in the tab order, a button to whoever hears the
- * page rather than sees it, with a title that says what the press does. All
- * of it taken back in the other two modes, where a picture is a picture.
+ * small picture's box where the picture ends. And each picture shown, small
+ * or large (D404), is a press: a stop in the tab order, a button to whoever
+ * hears the page rather than sees it, with a title that says what the press
+ * does. All of it taken back while pictures are hidden: nothing is there to
+ * press or to stop at.
  *
  * Only pictures with an address of this page's making: a picture nobody
  * downloaded takes no room and answers nothing - and a live page, the one
@@ -13578,7 +13607,7 @@ function applyPictureStops(pictures) {
     if (!(picture instanceof HTMLImageElement)) continue;
     const ratio = pictureRatio(picture.getAttribute("width"), picture.getAttribute("height"));
     if (ratio !== null) picture.style.setProperty("--picture-ratio", ratio);
-    if (pictures === "small") {
+    if (pictures !== "hidden") {
       picture.setAttribute("tabindex", "0");
       picture.setAttribute("role", "button");
       picture.title = t("reader_picture_open");
@@ -13891,7 +13920,7 @@ async function firstReadable(source, from) {
 
 /**
  * Opens the look through the pictures of the document on screen (D319) -
- * the dialog a small picture is shown in (D318), on the page's own paper,
+ * the dialog a pressed picture is shown in (D318), on the page's own paper,
  * with an entry in the history so that the step back every platform offers
  * closes it instead of leaving the document under it.
  *
@@ -14056,11 +14085,21 @@ async function returnToReading() {
 }
 
 /**
- * A press on the text that may be a press on a small picture (D318): a
- * click, or Enter or Space with the focus on one. Nothing in the other two
- * modes, where a picture answers no press, and nothing with the pen in the
- * hand: every press on the text is the marker's then, and one on a picture
- * puts the pen down as one on bare text does - the next press opens it.
+ * A press on the text that may be a press on a picture (D318; a large one
+ * too since D404): a click, or Enter or Space with the focus on one. Nothing
+ * where the same press has just turned the page (`turnsOverPicture`), and
+ * nothing with the pen in the hand: every press on the text is the marker's
+ * then, and one on a picture puts the pen down as one on bare text does -
+ * the next press opens it.
+ *
+ * A picture is often a link as well, to its own file or to another page,
+ * and where links are live the plain press is still the picture's: one rule
+ * for every picture, and the link keeps the presses a browser gives it
+ * besides (the middle button, Ctrl or Cmd, the menu).
+ *
+ * The focus a pointer leaves on the picture is taken off it. It would come
+ * back when the view closes, and the Space that turns pages would open the
+ * picture again instead.
  *
  * The pen is asked about as it was when the press began (`pressWithPen`):
  * by the time a click arrives the same press has put the pen away, and on
@@ -14073,7 +14112,6 @@ async function returnToReading() {
  * @param {Event} event
  */
 function onPicturePress(event) {
-  if (effectivePictures(settings.reader) !== "small") return;
   const picture = event.target;
   if (!(picture instanceof HTMLImageElement) || !picture.hasAttribute("src")) return;
   if (event instanceof KeyboardEvent) {
@@ -14082,8 +14120,11 @@ function onPicturePress(event) {
     event.preventDefault();
     event.stopPropagation();
   } else if (event instanceof MouseEvent) {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     if (event.detail === 0 ? markerOn : pressWithPen) return;
+    if (picture.closest("a[href]") !== null) event.preventDefault();
+    if (event.detail !== 0 && turnsOverPicture()) return;
+    if (event.detail !== 0) picture.blur();
   }
   void openGallery(picture);
 }
@@ -14094,7 +14135,7 @@ function onPicturePress(event) {
  * through the document's pictures - which opens on it, and steps on from
  * it. A click is all there is to hear: the act is a button, and a key on
  * it clicks. With the pen in the hand the press is the marker's, on a
- * small picture's own terms (`onPicturePress`).
+ * picture's own terms (`onPicturePress`).
  *
  * @param {Event} event
  */
