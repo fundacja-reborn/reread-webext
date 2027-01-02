@@ -12,8 +12,8 @@
  * about as many such calls (some 850). Here the calls name the exported
  * function itself. The imports stay declared, and nothing calls them.
  *
- * Tried on an iPad on 2027-01-02, twice: this engine gave every answer whole,
- * the one it is made from cut its first in the usual place. The kernels alone
+ * Tried on an iPad on 2027-01-02: this engine gave 25 answers of 25 whole, the
+ * one it is made from cut its first in the usual place. The kernels alone
  * give the right numbers either way, so what goes wrong is the way out of the
  * engine and back into it, not the multiplication.
  */
