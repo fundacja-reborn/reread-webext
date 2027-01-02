@@ -34,6 +34,10 @@ const own = globalThis.fetch.bind(globalThis);
 const isTop = window.top === window;
 const isBackground = location.href.startsWith(new URL(BACKGROUND, root).href);
 
+// An app has the whole screen already. The pages offer a full screen only
+// where the document says there is one, in the bar and in the menu alike.
+Object.defineProperty(document, "fullscreenEnabled", { value: false });
+
 /** The top document's part, made once there and reached from the frames. */
 function makeTop() {
   const native = nativeSide();
